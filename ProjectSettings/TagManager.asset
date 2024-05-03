@@ -38,6 +38,12 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 2803935749
+    locked: 0
+  - name: Hero
+    uniqueID: 2817427487
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
