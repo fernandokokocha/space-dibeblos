@@ -136,7 +136,7 @@ GameObject:
   - component: {fileID: 390116468}
   - component: {fileID: 390116469}
   m_Layer: 0
-  m_Name: Hero
+  m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -259,6 +259,7 @@ GameObject:
   - component: {fileID: 519420032}
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -334,12 +335,26 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -25}
+  m_LocalPosition: {x: 0, y: 0, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c1b27c4de58741a3ae32e8756ac38fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  player: {fileID: 390116467}
+  offset: {x: 0, y: 0, z: -20}
 --- !u!1 &968110759
 GameObject:
   m_ObjectHideFlags: 0
@@ -551,7 +566,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7c54fff53a2764c0ba08d19d110fc37b, type: 2}
   - {fileID: 11400000, guid: f0e3ac256367b41a49ec07fa06abd0f7, type: 2}
   - {fileID: 11400000, guid: 42446bc71a26a4b518604b7985aaf660, type: 2}
-  - {fileID: 11400000, guid: d10d438526d9a4aa9b7901d0130c5039, type: 2}
   - {fileID: 11400000, guid: 569976aaad82c4ad7bdb4198c9cc843d, type: 2}
   - {fileID: 11400000, guid: 1c78bc7e71ad8431a908cfe542f8441a, type: 2}
   - {fileID: 11400000, guid: ae7a8cf9bb73b4a0ca9a5a2f1332de9a, type: 2}

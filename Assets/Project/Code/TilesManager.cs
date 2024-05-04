@@ -28,10 +28,13 @@ public class TilesManager : MonoBehaviour
 
     public void GenerateIfNotExists(int x, int y)
     {
-        TileBase tile = tilemap.GetTile(new Vector3Int(x, y, 0));
+        Vector3Int coords = new Vector3Int(x, y, 0);
+
+        TileBase tile = tilemap.GetTile(coords);
         if (tile)
             return;
-        tilemap.SetTile(new Vector3Int(x, y, 0), tiles[Random.Range(0, tiles.Length - 1)]);
+
+        tilemap.SetTile(coords, tiles[Random.Range(0, tiles.Length - 1)]);
     }
 
     public void GenerateIfNotExistsFromLocal(Vector3 pos)
