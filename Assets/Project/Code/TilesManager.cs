@@ -12,18 +12,14 @@ public class TilesManager : MonoBehaviour
     Tile[] tiles;
 
     [SerializeField]
-    Grid grid;
+    int rangeX;
 
-    // Start is called before the first frame update
+    [SerializeField]
+    int rangeY;
+
     void Start()
     {
-        for (int i = -3; i < 3; i++)
-        {
-            for (int j = -3; j < 3; j++)
-            {
-                GenerateIfNotExists(i, j);
-            }
-        }
+        EnsureTiles(new Vector3Int(0, 0, 0));
     }
 
     public void GenerateIfNotExists(int x, int y)
@@ -37,9 +33,20 @@ public class TilesManager : MonoBehaviour
         tilemap.SetTile(coords, tiles[Random.Range(0, tiles.Length - 1)]);
     }
 
-    public void GenerateIfNotExistsFromLocal(Vector3 pos)
+    public void EnsureTiles(Vector3Int cell)
     {
-        Vector3Int cell = grid.LocalToCell(pos);
-        GenerateIfNotExists(cell.x, cell.y);
+        for (int i = cell.x - rangeX; i < cell.x + rangeX; i++)
+        {
+            for (int j = cell.y - rangeY; j < cell.y + rangeY; j++)
+            {
+                GenerateIfNotExists(i, j);
+            }
+        }
     }
+
+    // public void GenerateIfNotExistsFromLocal(Vector3 pos)
+    // {
+    //     Vector3Int cell = grid.LocalToCell(pos);
+    //     GenerateIfNotExists(cell.x, cell.y);
+    // }
 }

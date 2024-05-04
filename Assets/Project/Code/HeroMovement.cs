@@ -25,6 +25,11 @@ public class HeroMovement : MonoBehaviour
     [SerializeField]
     public TilesManager tilesManager;
 
+    [SerializeField]
+    Grid grid;
+
+    private Vector3Int cell = new Vector3Int(100, 100, 100);
+
     void Start()
     {
         animator = GetComponent<Animator>();
@@ -35,8 +40,13 @@ public class HeroMovement : MonoBehaviour
 
     void Update()
     {
-        Vector3 tempPos = transform.position;
+        UpdateAnimation();
+        UpdateMovement();
+        UpdateTileData();
+    }
 
+    private void UpdateAnimation()
+    {
         bool isMovingLeft = Input.GetKey(KeyCode.LeftArrow);
         bool isMovingRight = Input.GetKey(KeyCode.RightArrow);
         bool isMovingUp = Input.GetKey(KeyCode.UpArrow);
@@ -48,20 +58,17 @@ public class HeroMovement : MonoBehaviour
 
         if (isMovingRight)
         {
-            tempPos.x = tempPos.x + speed;
             animator.runtimeAnimatorController = sideController;
             sr.flipX = true;
         }
         else if (isMovingLeft)
         {
-            tempPos.x = tempPos.x - speed;
             animator.runtimeAnimatorController = sideController;
             sr.flipX = false;
         }
 
         if (isMovingUp)
         {
-            tempPos.y = tempPos.y + speed;
             if (!isMovingHorizontally)
             {
                 animator.runtimeAnimatorController = upController;
@@ -70,7 +77,6 @@ public class HeroMovement : MonoBehaviour
         }
         else if (isMovingDown)
         {
-            tempPos.y = tempPos.y - speed;
             if (!isMovingHorizontally)
             {
                 animator.runtimeAnimatorController = downController;
@@ -83,23 +89,24 @@ public class HeroMovement : MonoBehaviour
             animator.runtimeAnimatorController = idleController;
             sr.flipX = false;
         }
-
-        transform.position = tempPos;
-
-        GenerateNewTiles();
     }
 
-    private void GenerateNewTiles()
+    private void UpdateMovement()
     {
-        Vector3 topLeft = GetComponent<Renderer>().bounds.min;
-        Vector3 bottomRight = GetComponent<Renderer>().bounds.max;
+        float x = Input.GetAxis("Horizontal");
+        float y = Input.GetAxis("Vertical");
 
-        tilesManager.GenerateIfNotExistsFromLocal(new Vector3(topLeft.x, topLeft.y, 0.0f));
-        tilesManager.GenerateIfNotExistsFromLocal(new Vector3(topLeft.x, bottomRight.y, 0.0f));
-        tilesManager.GenerateIfNotExistsFromLocal(new Vector3(bottomRight.x, bottomRight.y, 0.0f));
-        tilesManager.GenerateIfNotExistsFromLocal(new Vector3(bottomRight.x, topLeft.y, 0.0f));
+        Vector3 movement = new Vector3(x, y, 0);
+        transform.Translate(movement * speed * Time.deltaTime);
+    }
 
-        Vector3 center = GetComponent<Renderer>().bounds.center;
-        tilesManager.GenerateIfNotExistsFromLocal(center);
+    private void UpdateTileData()
+    {
+        Vector3Int nextCell = grid.LocalToCell(transform.position);
+        if (nextCell != cell)
+        {
+            cell = nextCell;
+            tilesManager.EnsureTiles(cell);
+        }
     }
 }

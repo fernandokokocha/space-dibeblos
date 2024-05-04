@@ -10,6 +10,11 @@ public class FollowPlayer : MonoBehaviour
     [SerializeField]
     public Vector3 offset;
 
+    void Start()
+    {
+        offset = transform.position;
+    }
+
     void Update()
     {
         transform.position = new Vector3(

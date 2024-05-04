@@ -225,8 +225,9 @@ MonoBehaviour:
   upController: {fileID: 9100000, guid: 43a7cd9c0d8f46ba9dce92cd27caf448, type: 2}
   downController: {fileID: 9100000, guid: f789707be5b348f8a3fd13de57875ebf, type: 2}
   sideController: {fileID: 9100000, guid: 342d2585f82144758e9dc8e09abf705f, type: 2}
-  speed: 0.01
+  speed: 10
   tilesManager: {fileID: 1066513922}
+  grid: {fileID: 1500998005}
 --- !u!95 &390116469
 Animator:
   serializedVersion: 5
@@ -354,7 +355,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 390116467}
-  offset: {x: 0, y: 0, z: -20}
+  offset: {x: 0, y: 0, z: 0}
 --- !u!1 &968110759
 GameObject:
   m_ObjectHideFlags: 0
@@ -572,7 +573,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f986c28f2581f48fdb2537184557f949, type: 2}
   - {fileID: 11400000, guid: 537e2a81b659d4667b649d377eec712f, type: 2}
   - {fileID: 11400000, guid: 2e6c9aa4cf7a64efe9e12e072d9d8efe, type: 2}
-  grid: {fileID: 1500998005}
+  rangeX: 10
+  rangeY: 10
 --- !u!1 &1500998004
 GameObject:
   m_ObjectHideFlags: 0
