@@ -5,17 +5,10 @@ using UnityEngine.Tilemaps;
 
 public class TilesManager : MonoBehaviour
 {
-    [SerializeField]
-    Tilemap tilemap;
-
-    [SerializeField]
-    Tile[] tiles;
-
-    [SerializeField]
-    int rangeX;
-
-    [SerializeField]
-    int rangeY;
+    public Tilemap tilemap;
+    public Tile[] tiles;
+    public int rangeX;
+    public int rangeY;
 
     void Start()
     {

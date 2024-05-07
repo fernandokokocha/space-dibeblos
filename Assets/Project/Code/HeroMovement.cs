@@ -4,30 +4,16 @@ using UnityEngine;
 
 public class HeroMovement : MonoBehaviour
 {
-    Animator animator;
-    SpriteRenderer sr;
-
-    [SerializeField]
     public RuntimeAnimatorController idleController;
-
-    [SerializeField]
     public RuntimeAnimatorController upController;
-
-    [SerializeField]
     public RuntimeAnimatorController downController;
-
-    [SerializeField]
     public RuntimeAnimatorController sideController;
-
-    [SerializeField]
     public float speed;
-
-    [SerializeField]
     public TilesManager tilesManager;
+    public Grid grid;
 
-    [SerializeField]
-    Grid grid;
-
+    private Animator animator;
+    private SpriteRenderer sr;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
 
     void Start()

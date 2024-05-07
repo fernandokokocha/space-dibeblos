@@ -41,6 +41,9 @@ TagManager:
   - name: Background
     uniqueID: 2803935749
     locked: 0
+  - name: Mob
+    uniqueID: 2053310103
+    locked: 0
   - name: Hero
     uniqueID: 2817427487
     locked: 0

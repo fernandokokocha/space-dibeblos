@@ -4,16 +4,9 @@ using UnityEngine;
 
 public class Health : MonoBehaviour
 {
-    [SerializeField]
     Transform maxHPtransform;
-
-    [SerializeField]
     Transform currentHPtransform;
-
-    [SerializeField]
     public float maxHP;
-
-    [SerializeField]
     public float currentHP;
 
     void SetMax(float hp)

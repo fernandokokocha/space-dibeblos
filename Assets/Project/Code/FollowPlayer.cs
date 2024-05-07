@@ -4,10 +4,7 @@ using UnityEngine;
 
 public class FollowPlayer : MonoBehaviour
 {
-    [SerializeField]
     public Transform player;
-
-    [SerializeField]
     public Vector3 offset;
 
     void Start()
