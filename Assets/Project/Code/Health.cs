@@ -29,10 +29,9 @@ public class Health : MonoBehaviour
 
     void ResizeCurrent()
     {
-        float precentage = Mathf.Clamp(currentHP / maxHP, 0.0f, 1.0f);
+        float precentage = Mathf.Clamp01(currentHP / maxHP);
         float missingPercentage = 1.0f - precentage;
 
-        // currentHPtransform = maxHPtransform;
         currentHPtransform.localPosition = new Vector3(
             (
                 maxHPtransform.localPosition.x

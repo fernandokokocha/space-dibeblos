@@ -47,10 +47,13 @@ public class HeroMovement : MonoBehaviour
 
     private void UpdateAnimation()
     {
-        bool isMovingLeft = Input.GetKey(KeyCode.LeftArrow);
-        bool isMovingRight = Input.GetKey(KeyCode.RightArrow);
-        bool isMovingUp = Input.GetKey(KeyCode.UpArrow);
-        bool isMovingDown = Input.GetKey(KeyCode.DownArrow);
+        float x = Input.GetAxis("Horizontal");
+        float y = Input.GetAxis("Vertical");
+
+        bool isMovingLeft = x < 0.0f;
+        bool isMovingRight = x > 0.0f;
+        bool isMovingUp = y > 0.0f;
+        bool isMovingDown = y < 0.0f;
 
         bool isMovingHorizontally = isMovingLeft | isMovingRight;
         bool isMovingVertically = isMovingUp | isMovingDown;
