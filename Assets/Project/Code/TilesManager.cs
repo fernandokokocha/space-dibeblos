@@ -36,10 +36,4 @@ public class TilesManager : MonoBehaviour
             }
         }
     }
-
-    // public void GenerateIfNotExistsFromLocal(Vector3 pos)
-    // {
-    //     Vector3Int cell = grid.LocalToCell(pos);
-    //     GenerateIfNotExists(cell.x, cell.y);
-    // }
 }

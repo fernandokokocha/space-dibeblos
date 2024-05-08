@@ -31,7 +31,7 @@ public class MobController : MonoBehaviour
 
     private Vector3 GetOffCameraPoint()
     {
-        // Equasion for circle: r^2 = x^2 + y^2
+        // Equation for circle: r^2 = x^2 + y^2
         float r = 1.5f;
         float x = Random.Range(-r, r);
         float y = Mathf.Sqrt(r * r - x * x);
