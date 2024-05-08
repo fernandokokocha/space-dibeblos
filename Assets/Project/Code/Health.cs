@@ -1,42 +1,26 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class Health : MonoBehaviour
 {
-    Transform maxHPtransform;
-    Transform currentHPtransform;
     public float maxHP;
     public float currentHP;
 
-    void SetMax(float hp)
-    {
-        maxHP = hp;
-    }
+    public event Action<float> OnHPChanged;
 
-    void SetCurrent(float hp)
+    void UpdateHP(float diff)
     {
-        currentHP = hp;
-        ResizeCurrent();
-    }
+        if (diff == 0.0f)
+            return;
 
-    void ResizeCurrent()
-    {
-        float precentage = Mathf.Clamp01(currentHP / maxHP);
-        float missingPercentage = 1.0f - precentage;
+        currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
+        OnHPChanged?.Invoke(currentHP);
 
-        currentHPtransform.localPosition = new Vector3(
-            (
-                maxHPtransform.localPosition.x
-                - (missingPercentage / 2.0f * maxHPtransform.localScale.x)
-            ),
-            maxHPtransform.localPosition.y,
-            0.0f
-        );
-        currentHPtransform.localScale = new Vector3(
-            maxHPtransform.localScale.x * precentage,
-            maxHPtransform.localScale.y,
-            maxHPtransform.localScale.z
-        );
+        if (currentHP == 0.0f)
+        {
+            // dead
+        }
     }
 }

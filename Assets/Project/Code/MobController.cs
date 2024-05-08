@@ -13,8 +13,8 @@ public class MobController : MonoBehaviour
 
     void Start()
     {
-        float initialSpawn = 1.0f;
-        float subsequentSpawns = 2.0f;
+        float initialSpawn = 0.0f;
+        float subsequentSpawns = 3.0f;
         InvokeRepeating("SpawnMob", initialSpawn, subsequentSpawns);
     }
 

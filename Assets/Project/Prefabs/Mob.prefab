@@ -208,6 +208,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Health
       objectReference: {fileID: 0}
+    - target: {fileID: 8315918606845310539, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: currentHP
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.8
