@@ -30,4 +30,13 @@ public class Mob : MonoBehaviour
             sr.flipX = transform.position.x > player.position.x;
         }
     }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "Player")
+        {
+            Health playerHealth = collision.gameObject.transform.GetChild(0).GetComponent<Health>();
+            playerHealth.UpdateHP(-1.0f);
+        }
+    }
 }

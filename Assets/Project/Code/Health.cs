@@ -10,7 +10,7 @@ public class Health : MonoBehaviour
 
     public event Action<float> OnHPChanged;
 
-    void UpdateHP(float diff)
+    public void UpdateHP(float diff)
     {
         if (diff == 0.0f)
             return;
