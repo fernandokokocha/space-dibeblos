@@ -14,12 +14,16 @@ public class HeroMovement : MonoBehaviour
 
     private Animator animator;
     private SpriteRenderer sr;
+    private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
 
     void Start()
     {
         animator = GetComponent<Animator>();
         animator.runtimeAnimatorController = idleController;
+
+        rb = GetComponent<Rigidbody2D>();
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         sr = GetComponent<SpriteRenderer>();
     }
@@ -86,7 +90,7 @@ public class HeroMovement : MonoBehaviour
         float y = Input.GetAxis("Vertical");
 
         Vector3 movement = new Vector3(x, y, 0);
-        transform.Translate(movement * speed * Time.deltaTime);
+        rb.transform.Translate(movement * speed * Time.deltaTime);
     }
 
     private void UpdateTileData()
