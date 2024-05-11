@@ -5,6 +5,7 @@ using UnityEngine;
 public class Mob : MonoBehaviour
 {
     public Transform player;
+    public AudioSource audio;
     public float speed;
     public float damageCooldown;
 
@@ -48,6 +49,7 @@ public class Mob : MonoBehaviour
             {
                 playerHealth.UpdateHP(-1.0f);
                 currentCooldown = damageCooldown;
+                audio.Play();
             }
         }
     }
@@ -60,6 +62,7 @@ public class Mob : MonoBehaviour
             {
                 playerHealth.UpdateHP(-1.0f);
                 currentCooldown = damageCooldown;
+                audio.Play();
             }
         }
     }
