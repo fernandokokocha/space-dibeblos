@@ -6,12 +6,15 @@ public class Mob : MonoBehaviour
 {
     public Transform player;
     public float speed;
+    public float damageCooldown;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
+    private float currentCooldown;
 
     void Start()
     {
+        currentCooldown = 0.0f;
         sr = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
@@ -29,6 +32,11 @@ public class Mob : MonoBehaviour
             rb.MovePosition(newPosition);
             sr.flipX = transform.position.x > player.position.x;
         }
+
+        if (currentCooldown > 0)
+        {
+            currentCooldown -= Time.deltaTime;
+        }
     }
 
     void OnCollisionEnter2D(Collision2D collision)
@@ -36,7 +44,23 @@ public class Mob : MonoBehaviour
         if (collision.gameObject.tag == "Player")
         {
             Health playerHealth = collision.gameObject.transform.GetChild(0).GetComponent<Health>();
-            playerHealth.UpdateHP(-1.0f);
+            if (currentCooldown <= 0)
+            {
+                playerHealth.UpdateHP(-1.0f);
+                currentCooldown = damageCooldown;
+            }
+        }
+    }
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "Player")
+        {
+            Health playerHealth = collision.gameObject.transform.GetChild(0).GetComponent<Health>();
+            if (currentCooldown <= 0)
+            {
+                playerHealth.UpdateHP(-1.0f);
+                currentCooldown = damageCooldown;
+            }
         }
     }
 }

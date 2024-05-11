@@ -124,6 +124,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   speed: 0.1
+  damageCooldown: 0.5
 --- !u!50 &8379454997971508183
 Rigidbody2D:
   serializedVersion: 4
