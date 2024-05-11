@@ -9,6 +9,7 @@ public class Health : MonoBehaviour
     public float currentHP;
 
     public event Action<float> OnHPChanged;
+    public event Action OnDeath;
 
     public void UpdateHP(float diff)
     {
@@ -18,9 +19,9 @@ public class Health : MonoBehaviour
         currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         OnHPChanged?.Invoke(currentHP);
 
-        if (currentHP == 0.0f)
+        if (currentHP <= 0.0f)
         {
-            // dead
+            OnDeath?.Invoke();
         }
     }
 }
