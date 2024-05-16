@@ -22,6 +22,7 @@ public class Health : MonoBehaviour
         if (currentHP <= 0.0f)
         {
             OnDeath?.Invoke();
+            Destroy(transform.parent.gameObject);
         }
     }
 }

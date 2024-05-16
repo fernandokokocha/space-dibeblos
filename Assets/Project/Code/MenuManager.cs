@@ -4,7 +4,7 @@ using System.Collections;
 
 public class MenuManager : MonoBehaviour
 {
-    [SerializeField] public AudioSource audio;
+    [SerializeField] new public AudioSource audio;
     public void OnPlayClick()
     {
         StartCoroutine(HandlePlayClick());

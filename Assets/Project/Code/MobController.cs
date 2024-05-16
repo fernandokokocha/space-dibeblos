@@ -23,7 +23,7 @@ public class MobController : MonoBehaviour
         myIndex = index++;
         Vector3 offCamera = GetOffCameraPoint();
         Quaternion rotation = Quaternion.identity;
-        var newMob = GameObject.Instantiate(mobPrefab, offCamera, rotation, mobsContainer);
+        var newMob = Instantiate(mobPrefab, offCamera, rotation, mobsContainer);
         newMob.name = $"Mob {myIndex}";
         Mob mob = newMob.GetComponent<Mob>();
         mob.player = player;

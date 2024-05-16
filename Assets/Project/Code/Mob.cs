@@ -5,7 +5,7 @@ using UnityEngine;
 public class Mob : MonoBehaviour
 {
     public Transform player;
-    public AudioSource audio;
+    new public AudioSource audio;
     public float speed;
     public float damageCooldown;
 
@@ -44,26 +44,25 @@ public class Mob : MonoBehaviour
     {
         if (collision.gameObject.tag == "Player")
         {
-            Health playerHealth = collision.gameObject.transform.GetChild(0).GetComponent<Health>();
-            if (currentCooldown <= 0)
-            {
-                playerHealth.UpdateHP(-1.0f);
-                currentCooldown = damageCooldown;
-                audio.Play();
-            }
+            DealOneDmg(collision.gameObject);
         }
     }
     void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.tag == "Player")
         {
-            Health playerHealth = collision.gameObject.transform.GetChild(0).GetComponent<Health>();
-            if (currentCooldown <= 0)
-            {
-                playerHealth.UpdateHP(-1.0f);
-                currentCooldown = damageCooldown;
-                audio.Play();
-            }
+            DealOneDmg(collision.gameObject);
+        }
+    }
+
+    private void DealOneDmg(GameObject go)
+    {
+        Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
+        if (currentCooldown <= 0)
+        {
+            playerHealth.UpdateHP(-1.0f);
+            currentCooldown = damageCooldown;
+            audio.Play();
         }
     }
 }
