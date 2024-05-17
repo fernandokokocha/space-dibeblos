@@ -14,7 +14,7 @@ public class Weapon : MonoBehaviour
     private float cooldown = 0.5f;
     private float currentCooldown = 0;
 
-    private bool autoattack = true;
+    private bool autoattack = false;
     public void Start()
     {
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
@@ -28,18 +28,18 @@ public class Weapon : MonoBehaviour
 
         if (currentCooldown <= 0)
         {
-            if (autoattack)
-            {
-                Transform closestMob = mobController.GetClosestMob(range);
-                if (closestMob) SpawnBullet(closestMob.position);
-            }
-            else if (Input.GetMouseButtonDown(0))
+            if (Input.GetMouseButtonDown(0))
             {
                 Vector3 mousePositionInScreen = Input.mousePosition;
                 Vector3 mousePosition = Camera.main.ScreenToWorldPoint(new Vector3(mousePositionInScreen.x, mousePositionInScreen.y, -Camera.main.transform.position.z));
                 mousePosition.z = 0;
 
                 SpawnBullet(mousePosition);
+            }
+            else if (autoattack)
+            {
+                Transform closestMob = mobController.GetClosestMob(range);
+                if (closestMob) SpawnBullet(closestMob.position);
             }
         }
     }
