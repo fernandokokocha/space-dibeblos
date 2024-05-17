@@ -9,7 +9,7 @@ public class Gem : MonoBehaviour
         if (collider.gameObject.tag == "Player")
         {
             XP xp = collider.gameObject.GetComponent<XP>();
-            xp.Add(1.0f);
+            xp.Add(1);
             transform.parent.GetComponent<AudioSource>().Play();
             Destroy(gameObject);
         }

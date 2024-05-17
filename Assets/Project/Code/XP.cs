@@ -1,13 +1,29 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class XP : MonoBehaviour
 {
-    private float xp = 0;
+    private int xp = 0;
+    private int level = 1;
+    private int maxXPInLevel = 10;
+    private int nextLevelDiff = 2;
 
-    public void Add(float amount)
+    public event Action<int, int, int> OnXPChanged;
+
+    public void Add(int amount)
     {
         xp += amount;
+        if (xp >= maxXPInLevel)
+        {
+            level++;
+            xp = 0;
+            maxXPInLevel += nextLevelDiff;
+            nextLevelDiff += 2;
+
+            // play sound
+        }
+        OnXPChanged?.Invoke(level, xp, maxXPInLevel);
     }
 }
