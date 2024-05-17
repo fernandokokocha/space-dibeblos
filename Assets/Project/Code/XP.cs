@@ -7,7 +7,7 @@ public class XP : MonoBehaviour
 {
     private int xp = 0;
     private int level = 1;
-    private int maxXPInLevel = 10;
+    private int maxXPInLevel = 4;
     private int nextLevelDiff = 2;
 
     public event Action<int, int, int> OnXPChanged;
