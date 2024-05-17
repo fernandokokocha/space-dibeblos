@@ -6,6 +6,7 @@ public class MobController : MonoBehaviour
 {
     public GameObject mobPrefab;
     public Transform mobsContainer;
+    public Transform gemsContainer;
     public Transform player;
 
     private int index = 0;
@@ -27,6 +28,7 @@ public class MobController : MonoBehaviour
         newMob.name = $"Mob {myIndex}";
         Mob mob = newMob.GetComponent<Mob>();
         mob.player = player;
+        mob.gemsContainer = gemsContainer;
     }
 
     private Vector3 GetOffCameraPoint()

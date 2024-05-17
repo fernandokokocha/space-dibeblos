@@ -4,10 +4,14 @@ using UnityEngine;
 
 public class Mob : MonoBehaviour
 {
+    // you can't set Transforms in Prefabs in the editor - these fields are public for other scripts
     public Transform player;
+    public Transform gemsContainer;
+
     new public AudioSource audio;
     public float speed;
     public float damageCooldown;
+    public GameObject gemPrefab;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
@@ -19,6 +23,9 @@ public class Mob : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+        Health myHealth = transform.GetChild(0).GetComponent<Health>();
+        myHealth.OnDeath += SpawnXPGem;
     }
 
     void Update()
@@ -44,25 +51,31 @@ public class Mob : MonoBehaviour
     {
         if (collision.gameObject.tag == "Player")
         {
-            DealOneDmg(collision.gameObject);
+            DealOneDmgRespectingCooldown(collision.gameObject);
         }
     }
     void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.tag == "Player")
         {
-            DealOneDmg(collision.gameObject);
+            DealOneDmgRespectingCooldown(collision.gameObject);
         }
     }
 
-    private void DealOneDmg(GameObject go)
+    private void DealOneDmgRespectingCooldown(GameObject go)
     {
-        Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
         if (currentCooldown <= 0)
         {
+            Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
             playerHealth.UpdateHP(-1.0f);
             currentCooldown = damageCooldown;
             audio.Play();
         }
+    }
+
+    private void SpawnXPGem()
+    {
+        Quaternion rotation = gemPrefab.transform.rotation;
+        Instantiate(gemPrefab, transform.position, rotation, gemsContainer);
     }
 }

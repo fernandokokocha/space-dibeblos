@@ -169,6 +169,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mobPrefab: {fileID: 5034770347957700993, guid: d5fb06dfcba47457ab98f8a03dbffbeb, type: 3}
   mobsContainer: {fileID: 311958190}
+  gemsContainer: {fileID: 2129378563}
   player: {fileID: 390116467}
 --- !u!1 &122328928
 GameObject:
@@ -418,6 +419,7 @@ GameObject:
   - component: {fileID: 390116469}
   - component: {fileID: 390116471}
   - component: {fileID: 390116470}
+  - component: {fileID: 390116472}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -503,7 +505,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 390116465}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ebc25f8a2632e4917987956c8acbb2af, type: 3}
+  m_Script: {fileID: 11500000, guid: 356edb735614e124392db4591e18fee8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   idleController: {fileID: 9100000, guid: 2f3caa9104174133b9ad4de1734b5eaf, type: 2}
@@ -606,6 +608,18 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &390116472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 390116465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3cf1c48c726b5c4b9bc03359cd2025e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -861,7 +875,7 @@ TilemapRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: -1491031547
-  m_SortingLayer: -3
+  m_SortingLayer: -5
   m_SortingOrder: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
@@ -927,7 +941,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.8679245, g: 0.8679245, b: 0.8679245, a: 1}
   m_Origin: {x: -2, y: -2, z: 0}
   m_Size: {x: 5, y: 4, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -1303,6 +1317,37 @@ MonoBehaviour:
   audio: {fileID: 1483227132}
   bulletPrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
   player: {fileID: 390116467}
+--- !u!1 &2129378562
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2129378563}
+  m_Layer: 0
+  m_Name: Gems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2129378563
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2129378562}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1311,6 +1356,7 @@ SceneRoots:
   - {fileID: 390116467}
   - {fileID: 1500998006}
   - {fileID: 311958190}
+  - {fileID: 2129378563}
   - {fileID: 769422522}
   - {fileID: 122328930}
   - {fileID: 1556981779}
