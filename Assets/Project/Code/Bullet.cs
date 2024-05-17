@@ -5,10 +5,13 @@ using UnityEngine;
 public class Bullet : MonoBehaviour
 {
     private bool dispatched = false;
-    private float TTL = 2.0f;
-    private void Start()
+    public float range;
+    public float speed;
+    private float TTL;
+    public void Setup(float range, float speed)
     {
-        StartCoroutine(DestroyAfterTTL());
+        TTL = range / speed;
+        StartCoroutine(DestroyAfter(TTL));
     }
     void OnTriggerEnter2D(Collider2D collider)
     {
@@ -21,7 +24,7 @@ public class Bullet : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    private IEnumerator DestroyAfterTTL()
+    private IEnumerator DestroyAfter(float TTL)
     {
         yield return new WaitForSeconds(TTL);
         Destroy(gameObject);

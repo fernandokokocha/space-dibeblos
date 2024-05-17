@@ -15,7 +15,6 @@ public class XPDisplay : MonoBehaviour
     void Start()
     {
         text = GetComponent<TMP_Text>();
-
         player.GetComponent<XP>().OnXPChanged += UpdateText;
     }
 

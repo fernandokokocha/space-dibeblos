@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,6 +17,9 @@ public class PlayerMovement : MonoBehaviour
     private SpriteRenderer sr;
     private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
+    private bool autoAttack = false;
+
+    public event Action<bool> OnAutoAttackToggle;
 
     void Start()
     {
@@ -30,6 +34,11 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            autoAttack = !autoAttack;
+            OnAutoAttackToggle?.Invoke(autoAttack);
+        }
         UpdateAnimation();
         UpdateMovement();
         UpdateTileData();
