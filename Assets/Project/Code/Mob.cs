@@ -8,7 +8,7 @@ public class Mob : MonoBehaviour
     public Transform player;
     public Transform gemsContainer;
 
-    new public AudioSource audio;
+    public AudioSource audio;
     public float speed;
     public float damageCooldown;
     public GameObject gemPrefab;

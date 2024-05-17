@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Weapon : MonoBehaviour
 {
-    new public AudioSource audio;
+    public AudioSource audio;
     public GameObject bulletPrefab;
     public Transform player;
     public void Update()
