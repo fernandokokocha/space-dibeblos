@@ -10,6 +10,7 @@ public class Gem : MonoBehaviour
         {
             XP xp = collider.gameObject.GetComponent<XP>();
             xp.Add(1.0f);
+            transform.parent.GetComponent<AudioSource>().Play();
             Destroy(gameObject);
         }
     }

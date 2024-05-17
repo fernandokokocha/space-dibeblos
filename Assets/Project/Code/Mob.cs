@@ -25,6 +25,7 @@ public class Mob : MonoBehaviour
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         Health myHealth = transform.GetChild(0).GetComponent<Health>();
+        myHealth.OnDeath += PlayDeathSound;
         myHealth.OnDeath += SpawnXPGem;
     }
 
@@ -77,5 +78,10 @@ public class Mob : MonoBehaviour
     {
         Quaternion rotation = gemPrefab.transform.rotation;
         Instantiate(gemPrefab, transform.position, rotation, gemsContainer);
+    }
+
+    private void PlayDeathSound()
+    {
+        transform.parent.GetComponent<AudioSource>().Play();
     }
 }
