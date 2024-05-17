@@ -2,13 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEditor.Animations;
 
 public class Message : MonoBehaviour
 {
     public Transform player;
     private TMP_Text text;
-    private AnimatorController ac;
     void Start()
     {
         gameObject.SetActive(false);
