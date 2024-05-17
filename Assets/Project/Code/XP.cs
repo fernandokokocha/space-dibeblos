@@ -22,7 +22,7 @@ public class XP : MonoBehaviour
             maxXPInLevel += nextLevelDiff;
             nextLevelDiff += 2;
 
-            // play sound
+            GetComponent<AudioSource>().Play();
         }
         OnXPChanged?.Invoke(level, xp, maxXPInLevel);
     }
