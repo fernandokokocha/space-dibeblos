@@ -37,6 +37,7 @@ public class MobController : MonoBehaviour
         float r = 1.5f;
         float x = Random.Range(-r, r);
         float y = Mathf.Sqrt(r * r - x * x);
+        if (Random.Range(0.0f, 1.0f) > 0.5f) y = -y;
         float z = -Camera.main.transform.position.z;
         return Camera.main.ViewportToWorldPoint(new Vector3(x, y, z));
     }
