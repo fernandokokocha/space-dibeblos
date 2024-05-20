@@ -54,6 +54,9 @@ TagManager:
   - name: Hero
     uniqueID: 2817427487
     locked: 0
+  - name: Level up UI
+    uniqueID: 488651255
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0

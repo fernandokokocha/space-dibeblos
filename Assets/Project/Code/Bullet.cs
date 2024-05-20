@@ -7,9 +7,11 @@ public class Bullet : MonoBehaviour
     private bool dispatched = false;
     public float range;
     public float speed;
+    public float damage;
     private float TTL;
-    public void Setup(float range, float speed)
+    public void Setup(float range, float speed, float dmg)
     {
+        damage = dmg;
         TTL = range / speed;
         StartCoroutine(DestroyAfter(TTL));
     }
@@ -20,7 +22,7 @@ public class Bullet : MonoBehaviour
         {
             dispatched = true;
             Health health = collider.gameObject.transform.GetChild(0).GetComponent<Health>();
-            health.UpdateHP(-1.0f);
+            health.UpdateHP(-damage);
             Destroy(gameObject);
         }
     }

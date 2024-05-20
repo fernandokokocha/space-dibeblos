@@ -12,12 +12,14 @@ public class PlayerMovement : MonoBehaviour
     public float speed;
     public TilesManager tilesManager;
     public Grid grid;
+    public GameManager gameManager;
 
     private Animator animator;
     private SpriteRenderer sr;
     private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
     private bool autoAttack = false;
+    private bool paused = false;
 
     public event Action<bool> OnAutoAttackToggle;
 
@@ -30,10 +32,13 @@ public class PlayerMovement : MonoBehaviour
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         sr = GetComponent<SpriteRenderer>();
+
+        gameManager.OnTogglePause += TogglePaused;
     }
 
     void Update()
     {
+        if (paused) return;
         if (Input.GetKeyDown(KeyCode.Q))
         {
             autoAttack = !autoAttack;
@@ -110,5 +115,10 @@ public class PlayerMovement : MonoBehaviour
             cell = nextCell;
             tilesManager.EnsureTiles(cell);
         }
+    }
+
+    private void TogglePaused(bool newValue)
+    {
+        paused = newValue;
     }
 }

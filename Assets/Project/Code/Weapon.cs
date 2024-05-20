@@ -8,19 +8,25 @@ public class Weapon : MonoBehaviour
     public GameObject bulletPrefab;
     public Transform player;
     public MobController mobController;
+    public GameManager gameManager;
+
+    private Stats stats;
 
     private float range = 10.0f;
     private float speed = 50.0f;
-    private float cooldown = 0.5f;
     private float currentCooldown = 0;
 
     private bool autoattack = false;
+    private bool paused = false;
     public void Start()
     {
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
+        stats = player.GetComponent<Stats>();
+        gameManager.OnTogglePause += TogglePaused;
     }
     public void Update()
     {
+        if (paused) return;
         if (currentCooldown > 0)
         {
             currentCooldown -= Time.deltaTime;
@@ -34,32 +40,45 @@ public class Weapon : MonoBehaviour
                 Vector3 mousePosition = Camera.main.ScreenToWorldPoint(new Vector3(mousePositionInScreen.x, mousePositionInScreen.y, -Camera.main.transform.position.z));
                 mousePosition.z = 0;
 
-                SpawnBullet(mousePosition);
+                SpawnBullets(mousePosition);
             }
             else if (autoattack)
             {
                 Transform closestMob = mobController.GetClosestMob(range);
-                if (closestMob) SpawnBullet(closestMob.position);
+                if (closestMob) SpawnBullets(closestMob.position);
             }
         }
     }
 
-    private void SpawnBullet(Vector3 targetPosition)
+    private void SpawnBullets(Vector3 targetPosition)
     {
         audio.Play();
 
-        var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
-        Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
-        Bullet bullet = newBullet.GetComponent<Bullet>();
-        bullet.Setup(range, speed);
-        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-        rb.velocity = (targetPosition - player.position).normalized * speed;
+        Vector3 baseVelocity = (targetPosition - player.position).normalized;
 
-        currentCooldown = cooldown;
+        for (int i = 0; i < stats.projectiles; i++)
+        {
+            var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
+            Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
+            Bullet bullet = newBullet.GetComponent<Bullet>();
+            bullet.Setup(range, speed, stats.damage);
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+            float angleDiff = 10.0f;
+            float angle = (angleDiff * i) - (angleDiff / 2.0f * (stats.projectiles - 1));
+            rb.velocity = Quaternion.Euler(0, 0, angle) * baseVelocity * speed;
+        }
+
+        currentCooldown = stats.cooldown;
     }
 
     private void ToggleAutoAttack(bool newValue)
     {
         autoattack = newValue;
+    }
+
+    private void TogglePaused(bool newValue)
+    {
+        paused = newValue;
     }
 }
