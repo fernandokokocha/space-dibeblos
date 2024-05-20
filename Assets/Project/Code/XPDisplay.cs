@@ -27,10 +27,13 @@ public class XPDisplay : MonoBehaviour
 
     void ResizeCurrentXP(int xp, int maxXPInLevel)
     {
+        Debug.Log("ResizeCurrentXP");
         float precentage = Mathf.Clamp01((float)xp / (float)maxXPInLevel);
         float missingPercentage = 1.0f - precentage;
 
+        Debug.Log($"precentage={precentage}");
         float width = precentage * maxXP.sizeDelta.x;
+        Debug.Log($"width={width}");
         currentXP.sizeDelta = new Vector2(width, currentXP.sizeDelta.y);
 
         currentXP.anchoredPosition = new Vector3(
