@@ -64,7 +64,7 @@ public class Weapon : MonoBehaviour
             bullet.Setup(range, speed, stats.damage);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-            float angleDiff = 10.0f;
+            float angleDiff = 20.0f;
             float angle = (angleDiff * i) - (angleDiff / 2.0f * (stats.projectiles - 1));
             rb.velocity = Quaternion.Euler(0, 0, angle) * baseVelocity * speed;
         }
