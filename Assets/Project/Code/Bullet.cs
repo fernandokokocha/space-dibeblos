@@ -4,15 +4,20 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
+    private Transform player;
+
     private bool dispatched = false;
     public float range;
     public float speed;
     public float damage;
+    public float lifesteal;
     private float TTL;
-    public void Setup(float range, float speed, float dmg)
+    public void Setup(float range, float speed, float damage, float lifesteal)
     {
-        damage = dmg;
         TTL = range / speed;
+        this.damage = damage;
+        this.lifesteal = lifesteal;
+        this.player = GameObject.FindWithTag("Player").transform;
         StartCoroutine(DestroyAfter(TTL));
     }
     void OnTriggerEnter2D(Collider2D collider)
@@ -21,8 +26,13 @@ public class Bullet : MonoBehaviour
         if (collider.gameObject.tag == "Mob")
         {
             dispatched = true;
-            Health health = collider.gameObject.transform.GetChild(0).GetComponent<Health>();
-            health.UpdateHP(-damage);
+            
+            Health mobHealth = collider.gameObject.transform.GetChild(0).GetComponent<Health>();
+            mobHealth.UpdateHP(-damage);
+
+            Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
+            playerHealth.UpdateHP(damage * lifesteal);
+
             Destroy(gameObject);
         }
     }

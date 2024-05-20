@@ -14,9 +14,20 @@ public class MobController : MonoBehaviour
 
     void Start()
     {
-        float initialSpawn = 0.0f;
-        float subsequentSpawns = 3.0f;
-        InvokeRepeating("SpawnMob", initialSpawn, subsequentSpawns);
+        float spawnCooldown = 2.5f;
+        float cooldownDiff = -0.005f;
+        SpawnMob();
+        StartCoroutine(SpawnMobsForever(spawnCooldown, cooldownDiff));
+    }
+
+    private IEnumerator SpawnMobsForever(float spawnCooldown, float cooldownDiff)
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(spawnCooldown);
+            spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.5f, spawnCooldown);
+            SpawnMob();
+        }
     }
 
     void SpawnMob()

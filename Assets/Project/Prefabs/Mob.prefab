@@ -395,11 +395,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: maxHP
-      value: 8
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
-      value: 8
+      value: 4
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1295,6 +1295,8 @@ MonoBehaviour:
   cooldown: 0.7
   damage: 1
   projectiles: 1
+  lifesteal: 0
+  range: 10
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -2352,7 +2354,7 @@ GameObject:
   - component: {fileID: 1346449887}
   - component: {fileID: 1346449886}
   m_Layer: 5
-  m_Name: Button Dmg
+  m_Name: Choice 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2421,19 +2423,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1346449887}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 180360126}
-        m_TargetAssemblyTypeName: LevelUp, Assembly-CSharp
-        m_MethodName: PickDamage
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1346449887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3171,7 +3161,7 @@ GameObject:
   - component: {fileID: 2100092678}
   - component: {fileID: 2100092677}
   m_Layer: 5
-  m_Name: Button Projectiles
+  m_Name: Choice 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3240,19 +3230,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2100092678}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 180360126}
-        m_TargetAssemblyTypeName: LevelUp, Assembly-CSharp
-        m_MethodName: PickProjectlies
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &2100092678
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3304,7 +3282,7 @@ GameObject:
   - component: {fileID: 2121207707}
   - component: {fileID: 2121207706}
   m_Layer: 5
-  m_Name: Button Attack Speed
+  m_Name: Choice 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3373,19 +3351,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2121207707}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 180360126}
-        m_TargetAssemblyTypeName: LevelUp, Assembly-CSharp
-        m_MethodName: PickAttackSpeed
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &2121207707
 MonoBehaviour:
   m_ObjectHideFlags: 0

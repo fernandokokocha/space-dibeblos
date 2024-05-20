@@ -12,7 +12,6 @@ public class Weapon : MonoBehaviour
 
     private Stats stats;
 
-    private float range = 10.0f;
     private float speed = 50.0f;
     private float currentCooldown = 0;
 
@@ -44,7 +43,7 @@ public class Weapon : MonoBehaviour
             }
             else if (autoattack)
             {
-                Transform closestMob = mobController.GetClosestMob(range);
+                Transform closestMob = mobController.GetClosestMob(stats.range);
                 if (closestMob) SpawnBullets(closestMob.position);
             }
         }
@@ -61,7 +60,7 @@ public class Weapon : MonoBehaviour
             var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             Bullet bullet = newBullet.GetComponent<Bullet>();
-            bullet.Setup(range, speed, stats.damage);
+            bullet.Setup(stats.range, speed, stats.damage, stats.lifesteal);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
             float angleDiff = 20.0f;

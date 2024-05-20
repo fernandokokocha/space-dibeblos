@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
@@ -13,6 +14,7 @@ public class PlayerMovement : MonoBehaviour
     public TilesManager tilesManager;
     public Grid grid;
     public GameManager gameManager;
+    private Stats stats;
 
     private Animator animator;
     private SpriteRenderer sr;
@@ -25,6 +27,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
+        stats = GetComponent<Stats>();
+
         animator = GetComponent<Animator>();
         animator.runtimeAnimatorController = idleController;
 
@@ -104,7 +108,7 @@ public class PlayerMovement : MonoBehaviour
         float y = Input.GetAxis("Vertical");
 
         Vector3 movement = new Vector3(x, y, 0);
-        rb.transform.Translate(movement * speed * Time.deltaTime);
+        rb.transform.Translate(movement * stats.movementSpeed * Time.deltaTime);
     }
 
     private void UpdateTileData()
