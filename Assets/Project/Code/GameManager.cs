@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     public event Action<bool> OnTogglePause;
 
     private bool paused = false;
+    private int sourcesOfPause = 0;
     void Start()
     {
         Health playerHealth = player.GetChild(0).GetComponent<Health>();
@@ -20,15 +21,23 @@ public class GameManager : MonoBehaviour
 
     public void PauseGame()
     {
-        Time.timeScale = 0;
-        paused = true;
-        OnTogglePause?.Invoke(true);
+        sourcesOfPause++;
+        if (sourcesOfPause == 1)
+        {
+            Time.timeScale = 0;
+            paused = true;
+            OnTogglePause?.Invoke(true);
+        }
     }
 
     public void ResumeGame()
     {
-        Time.timeScale = 1;
-        paused = false;
-        OnTogglePause?.Invoke(false);
+        sourcesOfPause--;
+        if (sourcesOfPause == 0)
+        {
+            Time.timeScale = 1;
+            paused = false;
+            OnTogglePause?.Invoke(false);
+        }
     }
 }

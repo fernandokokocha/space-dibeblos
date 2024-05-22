@@ -10,7 +10,7 @@ public class XP : MonoBehaviour
     private int xp = 0;
     private int level = 1;
     private int maxXPInLevel = 2;
-    private int nextLevelDiff = 1;
+    private int nextLevelDiff = 2;
     private bool leveledUp = false;
 
     public event Action<int, int, int> OnXPChanged;
@@ -37,7 +37,6 @@ public class XP : MonoBehaviour
         level++;
         xp = 0;
         maxXPInLevel += nextLevelDiff;
-        nextLevelDiff += 2;
 
         GetComponent<AudioSource>().Play();
     }

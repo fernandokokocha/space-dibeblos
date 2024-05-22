@@ -36,7 +36,7 @@ public class LevelUp : MonoBehaviour
     {
         perks = new Perk[] {
             new Perk("+10% attack speed", 1.0f, Color.green, PickAttackSpeed),
-            new Perk("+20% damage", 1.0f, Color.red, PickDamage),
+            new Perk("+10% damage", 1.0f, Color.red, PickDamage),
             new Perk("+1 projectile", 0.5f, Color.yellow, PickProjectlies),
             new Perk("+10% attack range", 1.0f, Color.magenta, PickRange),
             new Perk("+10% life steal", 1.0f, Color.white, PickLifeSteal),
@@ -57,14 +57,15 @@ public class LevelUp : MonoBehaviour
     public void PickDamage()
     {
         canvas.enabled = false;
-        stats.damage *= 1.2f;
+        stats.damage += stats.baseDamage * 0.1f;
         gameManager.ResumeGame();
     }
 
     public void PickAttackSpeed()
     {
         canvas.enabled = false;
-        stats.cooldown *= 0.9f;
+        stats.attackSpeed += stats.attackSpeed * 0.1f;
+        stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
     }
 
@@ -78,7 +79,7 @@ public class LevelUp : MonoBehaviour
     public void PickRange()
     {
         canvas.enabled = false;
-        stats.range *= 1.1f;
+        stats.range += stats.baseRange * 0.1f;
         gameManager.ResumeGame();
     }
     public void PickLifeSteal()
@@ -90,7 +91,7 @@ public class LevelUp : MonoBehaviour
     public void PickMovementSpeed()
     {
         canvas.enabled = false;
-        stats.movementSpeed *= 1.1f;
+        stats.movementSpeed += stats.baseMovementSpeed * 0.1f;
         gameManager.ResumeGame();
     }
 

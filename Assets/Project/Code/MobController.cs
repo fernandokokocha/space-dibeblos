@@ -15,7 +15,7 @@ public class MobController : MonoBehaviour
     void Start()
     {
         float spawnCooldown = 2.5f;
-        float cooldownDiff = -0.005f;
+        float cooldownDiff = -0.02f;
         SpawnMob();
         StartCoroutine(SpawnMobsForever(spawnCooldown, cooldownDiff));
     }
@@ -25,8 +25,9 @@ public class MobController : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(spawnCooldown);
-            spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.5f, spawnCooldown);
+            spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.1f, spawnCooldown);
             SpawnMob();
+            Debug.Log(spawnCooldown);
         }
     }
 

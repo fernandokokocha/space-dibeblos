@@ -14,6 +14,7 @@ public class PlayerMovement : MonoBehaviour
     public TilesManager tilesManager;
     public Grid grid;
     public GameManager gameManager;
+    public StatsPanel statsPanel;
     private Stats stats;
 
     private Animator animator;
@@ -22,6 +23,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector3Int cell = new Vector3Int(100, 100, 100);
     private bool autoAttack = false;
     private bool paused = false;
+    private bool showStats = false;
 
     public event Action<bool> OnAutoAttackToggle;
 
@@ -42,6 +44,11 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            ToggleShowStats();
+        }
+
         if (paused) return;
         if (Input.GetKeyDown(KeyCode.Q))
         {
@@ -124,5 +131,21 @@ public class PlayerMovement : MonoBehaviour
     private void TogglePaused(bool newValue)
     {
         paused = newValue;
+    }
+    private void ToggleShowStats()
+    {
+        showStats = !showStats;
+
+        if (showStats)
+        {
+            gameManager.PauseGame();
+            statsPanel.Show(stats);
+        }
+        else
+        {
+            statsPanel.Hide();
+            gameManager.ResumeGame();
+        }
+
     }
 }
