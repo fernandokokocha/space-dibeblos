@@ -255,7 +255,7 @@ MonoBehaviour:
   gemsContainer: {fileID: 0}
   audio: {fileID: 460467659035283882}
   speed: 0.1
-  damageCooldown: 0.5
+  damageCooldown: 0.2
   gemPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
 --- !u!50 &8379454997971508183
 Rigidbody2D:

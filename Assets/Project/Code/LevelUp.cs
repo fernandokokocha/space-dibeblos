@@ -98,6 +98,7 @@ public class LevelUp : MonoBehaviour
     private void HandleLevelUp()
     {
         gameManager.PauseGame();
+        GetComponent<AudioSource>().Play();
 
         for (int j = 0; j < perks.Length; j++)
         {

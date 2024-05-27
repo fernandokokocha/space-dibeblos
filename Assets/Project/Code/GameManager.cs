@@ -7,7 +7,7 @@ public class GameManager : MonoBehaviour
 
     public event Action<bool> OnTogglePause;
 
-    private bool paused = false;
+    public bool paused = false;
     private int sourcesOfPause = 0;
     void Start()
     {

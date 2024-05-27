@@ -27,7 +27,6 @@ public class MobController : MonoBehaviour
             yield return new WaitForSeconds(spawnCooldown);
             spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.1f, spawnCooldown);
             SpawnMob();
-            Debug.Log(spawnCooldown);
         }
     }
 

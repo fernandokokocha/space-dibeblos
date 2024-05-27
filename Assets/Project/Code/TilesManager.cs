@@ -4,6 +4,7 @@ using UnityEngine.Tilemaps;
 
 public class TilesManager : MonoBehaviour
 {
+    public PlayerMovement playerMovement;
     public Tilemap tilemap;
     public Tile[] tiles;
     public int rangeX;
@@ -11,9 +12,20 @@ public class TilesManager : MonoBehaviour
 
     void Start()
     {
-        EnsureTiles(new Vector3Int(0, 0, 0));
+        playerMovement.OnTileChange += EnsureTiles;
+        EnsureTiles(0, 0);
     }
 
+    public void EnsureTiles(int x, int y)
+    {
+        for (int i = x - rangeX; i < x + rangeX; i++)
+        {
+            for (int j = y - rangeY; j < y + rangeY; j++)
+            {
+                GenerateIfNotExists(i, j);
+            }
+        }
+    }
     public void GenerateIfNotExists(int x, int y)
     {
         Vector3Int coords = new Vector3Int(x, y, 0);
@@ -23,16 +35,5 @@ public class TilesManager : MonoBehaviour
             return;
 
         tilemap.SetTile(coords, tiles[Random.Range(0, tiles.Length - 1)]);
-    }
-
-    public void EnsureTiles(Vector3Int cell)
-    {
-        for (int i = cell.x - rangeX; i < cell.x + rangeX; i++)
-        {
-            for (int j = cell.y - rangeY; j < cell.y + rangeY; j++)
-            {
-                GenerateIfNotExists(i, j);
-            }
-        }
     }
 }

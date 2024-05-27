@@ -1,54 +1,43 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    public RuntimeAnimatorController idleController;
-    public RuntimeAnimatorController upController;
-    public RuntimeAnimatorController downController;
-    public RuntimeAnimatorController sideController;
-    public float speed;
-    public TilesManager tilesManager;
     public Grid grid;
     public GameManager gameManager;
-    public StatsPanel statsPanel;
-    private Stats stats;
+    public GameSetup gameSetup;
+    public GameObject druidPrefab;
+    public GameObject dibeblosPrefab;
+    private Appearance appearance;
 
-    private Animator animator;
-    private SpriteRenderer sr;
+    private Stats stats;
     private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
     private bool autoAttack = false;
     private bool paused = false;
-    private bool showStats = false;
 
     public event Action<bool> OnAutoAttackToggle;
+    public event Action<int, int> OnTileChange;
 
     void Start()
     {
-        stats = GetComponent<Stats>();
+        GameObject prefab = gameSetup.klass == "Dibeblos" ? dibeblosPrefab : druidPrefab;
+        GameObject dibeblos = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
+        appearance = dibeblos.GetComponent<Appearance>();
 
-        animator = GetComponent<Animator>();
-        animator.runtimeAnimatorController = idleController;
+        stats = GetComponent<Stats>();
 
         rb = GetComponent<Rigidbody2D>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-        sr = GetComponent<SpriteRenderer>();
-
         gameManager.OnTogglePause += TogglePaused;
+        paused = gameManager.paused;
     }
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Tab))
-        {
-            ToggleShowStats();
-        }
-
         if (paused) return;
         if (Input.GetKeyDown(KeyCode.Q))
         {
@@ -74,38 +63,30 @@ public class PlayerMovement : MonoBehaviour
         bool isMovingVertically = isMovingUp | isMovingDown;
         bool isMoving = isMovingHorizontally | isMovingVertically;
 
-        if (isMovingRight)
-        {
-            animator.runtimeAnimatorController = sideController;
-            sr.flipX = true;
-        }
-        else if (isMovingLeft)
-        {
-            animator.runtimeAnimatorController = sideController;
-            sr.flipX = false;
-        }
-
-        if (isMovingUp)
-        {
-            if (!isMovingHorizontally)
-            {
-                animator.runtimeAnimatorController = upController;
-                sr.flipX = false;
-            }
-        }
-        else if (isMovingDown)
-        {
-            if (!isMovingHorizontally)
-            {
-                animator.runtimeAnimatorController = downController;
-                sr.flipX = false;
-            }
-        }
-
         if (!isMoving)
         {
-            animator.runtimeAnimatorController = idleController;
-            sr.flipX = false;
+            appearance.GoIdle();
+            return;
+        }
+        if (isMovingRight)
+        {
+            appearance.TurnRight();
+            return;
+        }
+        if (isMovingLeft)
+        {
+            appearance.TurnLeft();
+            return;
+        }
+        if (isMovingUp)
+        {
+            appearance.TurnUp();
+            return;
+        }
+        if (isMovingDown)
+        {
+            appearance.TurnDown();
+            return;
         }
     }
 
@@ -124,28 +105,12 @@ public class PlayerMovement : MonoBehaviour
         if (nextCell != cell)
         {
             cell = nextCell;
-            tilesManager.EnsureTiles(cell);
+            OnTileChange?.Invoke(cell.x, cell.y);
         }
     }
 
     private void TogglePaused(bool newValue)
     {
         paused = newValue;
-    }
-    private void ToggleShowStats()
-    {
-        showStats = !showStats;
-
-        if (showStats)
-        {
-            gameManager.PauseGame();
-            statsPanel.Show(stats);
-        }
-        else
-        {
-            statsPanel.Hide();
-            gameManager.ResumeGame();
-        }
-
     }
 }

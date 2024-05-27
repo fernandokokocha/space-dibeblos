@@ -2,24 +2,53 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
+using JetBrains.Annotations;
 
 public class StatsPanel : MonoBehaviour
 {
+    public GameManager gameManager;
+    public Stats stats;
+    private bool showStats = false;
+    private Transform canvas;
     private TMP_Text rightText;
     void Start()
     {
-        gameObject.SetActive(false);
-        rightText = transform.Find("Right Text").GetComponent<TMP_Text>();
+        canvas = transform.GetChild(0);
+        canvas.gameObject.SetActive(false);
+        rightText = canvas.Find("Right Text").GetComponent<TMP_Text>();
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            ToggleShowStats();
+        }
+    }
+    private void ToggleShowStats()
+    {
+        showStats = !showStats;
+
+        if (showStats)
+        {
+            gameManager.PauseGame();
+            Show(stats);
+        }
+        else
+        {
+            Hide();
+            gameManager.ResumeGame();
+        }
     }
 
     public void Show(Stats stats)
     {
         UpdateStats(stats);
-        gameObject.SetActive(true);
+        canvas.gameObject.SetActive(true);
     }
     public void Hide()
     {
-        gameObject.SetActive(false);
+        canvas.gameObject.SetActive(false);
     }
 
     private void UpdateStats(Stats stats)

@@ -4,12 +4,8 @@ using UnityEngine;
 
 public class HealthBar : MonoBehaviour
 {
-    [SerializeField]
-    Transform maxHPtransform;
-
-    [SerializeField]
-    Transform currentHPtransform;
-
+    [SerializeField] Transform maxHPtransform;
+    [SerializeField] Transform currentHPtransform;
     Health health;
 
     void Start()
