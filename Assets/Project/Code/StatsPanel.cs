@@ -53,8 +53,8 @@ public class StatsPanel : MonoBehaviour
 
     private void UpdateStats(Stats stats)
     {
-        rightText.text = "";
-        rightText.text += $"Dibeblos\r\n";
+        rightText.text = $"{stats.klass}\r\n";
+        rightText.text += $"{stats.baseHP}\r\n";
         AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed);
         AddStatInt(stats.damage, stats.baseDamage);
         AddStatFloat(stats.lifesteal, stats.baseLifesteal);

@@ -12,6 +12,7 @@ public class MenuManager : MonoBehaviour
     public void OnPlayClick()
     {
         audio.Play();
+        gameSetup.Clear();
         pickHero.SetActive(true);
     }
     public void OnQuitClick()
@@ -21,6 +22,10 @@ public class MenuManager : MonoBehaviour
     public void OnStartGame(string klass)
     {
         gameSetup.klass = klass;
+        gameSetup.bonusHP = klass == "Dibeblos" ? 6 : 0;
+        gameSetup.bonusDamage = klass == "Dibeblos" ? 0.4f : 0;
+        gameSetup.bonusAS = klass == "Dibeblos" ? 0 : 0.3f;
+        gameSetup.bonusMS = klass == "Dibeblos" ? 0 : 3;
         StartCoroutine(HandlePlayClick());
     }
     public IEnumerator HandlePlayClick()

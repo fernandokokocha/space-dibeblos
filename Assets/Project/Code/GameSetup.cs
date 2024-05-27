@@ -6,4 +6,17 @@ using UnityEngine;
 public class GameSetup : ScriptableObject
 {
     public string klass;
+    public int bonusHP = 0;
+    public float bonusDamage = 0;
+    public float bonusAS = 0;
+    public float bonusMS = 0;
+
+    public void Clear()
+    {
+        klass = "N/A";
+        bonusHP = 0;
+        bonusDamage = 0;
+        bonusAS = 0;
+        bonusMS = 0;
+    }
 }

@@ -10,7 +10,7 @@ public class AppearanceDibeblos : MonoBehaviour, Appearance
     private Animator animator;
     private SpriteRenderer sr;
 
-    void Start()
+    void Awake()
     {
         animator = GetComponent<Animator>();
         animator.runtimeAnimatorController = idleController;

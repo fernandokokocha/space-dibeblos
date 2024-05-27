@@ -11,6 +11,12 @@ public class Health : MonoBehaviour
     public event Action<float> OnHPChanged;
     public event Action OnDeath;
 
+    public void SetMaxHP(float hp)
+    {
+        maxHP = currentHP = hp;
+        OnHPChanged?.Invoke(currentHP);
+    }
+
     public void UpdateHP(float diff)
     {
         if (diff == 0.0f)

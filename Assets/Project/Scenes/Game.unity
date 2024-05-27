@@ -2481,6 +2481,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Dibeblos
 
+    Max HP:
+
     Attack speed:
 
     Damage:
@@ -3064,6 +3066,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Class:
 
+    Max HP:
+
     Attack speed:
 
     Damage:
@@ -3618,20 +3622,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9171efdef4c91fd4d8c65852600765df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseCooldown: 0.7
-  cooldown: 0.7
-  baseAttackSpeed: 1.4
-  attackSpeed: 1.4
-  baseDamage: 1
-  damage: 1
-  baseProjectiles: 1
-  projectiles: 1
-  baseLifesteal: 0
-  lifesteal: 0
-  baseRange: 10
-  range: 10
-  baseMovementSpeed: 10
-  movementSpeed: 10
 --- !u!114 &3065879937648433497
 MonoBehaviour:
   m_ObjectHideFlags: 0

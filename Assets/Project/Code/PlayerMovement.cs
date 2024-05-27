@@ -28,6 +28,8 @@ public class PlayerMovement : MonoBehaviour
         appearance = dibeblos.GetComponent<Appearance>();
 
         stats = GetComponent<Stats>();
+        stats.Setup(gameSetup);
+        transform.GetChild(0).GetComponent<Health>().SetMaxHP(stats.baseHP);
 
         rb = GetComponent<Rigidbody2D>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
