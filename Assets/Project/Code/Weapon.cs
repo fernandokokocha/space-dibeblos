@@ -4,21 +4,21 @@ using UnityEngine;
 
 public class Weapon : MonoBehaviour
 {
-    public AudioSource audio;
     public GameObject bulletPrefab;
-    public Transform player;
-    public MobController mobController;
-    public GameManager gameManager;
 
+    private Transform player;
+    private GameManager gameManager;
+    private AudioSource audio;
     private Stats stats;
 
-    private float speed = 50.0f;
+    public float speed = 50.0f;
     private float currentCooldown = 0;
-
     private bool autoattack = false;
     private bool paused = false;
     public void Start()
     {
+        audio = transform.GetChild(0).GetComponent<AudioSource>();
+
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
         stats = player.GetComponent<Stats>();
         gameManager.OnTogglePause += TogglePaused;
@@ -43,12 +43,16 @@ public class Weapon : MonoBehaviour
             }
             else if (autoattack)
             {
-                Transform closestMob = mobController.GetClosestMob(stats.range);
+                Transform closestMob = GetClosestMob(stats.range);
                 if (closestMob) SpawnBullets(closestMob.position);
             }
         }
     }
-
+    public void Setup(Transform player, GameManager gameManager)
+    {
+        this.player = player;
+        this.gameManager = gameManager;
+    }
     private void SpawnBullets(Vector3 targetPosition)
     {
         audio.Play();
@@ -70,7 +74,25 @@ public class Weapon : MonoBehaviour
 
         currentCooldown = stats.cooldown;
     }
+    private Transform GetClosestMob(float maxRange)
+    {
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Mob");
+        Transform tMin = null;
+        float minDist = Mathf.Infinity;
+        Vector3 currentPos = player.position;
+        foreach (GameObject t in enemies)
+        {
+            float dist = Vector3.Distance(t.transform.position, currentPos);
 
+            if (dist <= maxRange && dist < minDist)
+            {
+                tMin = t.transform;
+                minDist = dist;
+            }
+        }
+
+        return tMin;
+    }
     private void ToggleAutoAttack(bool newValue)
     {
         autoattack = newValue;

@@ -24,8 +24,8 @@ public class MenuManager : MonoBehaviour
         gameSetup.klass = klass;
         gameSetup.bonusHP = klass == "Dibeblos" ? 6 : 0;
         gameSetup.bonusDamage = klass == "Dibeblos" ? 0.4f : 0;
-        gameSetup.bonusAS = klass == "Dibeblos" ? 0 : 0.3f;
         gameSetup.bonusMS = klass == "Dibeblos" ? 0 : 3;
+        gameSetup.bonusRange = klass == "Dibeblos" ? 0 : -3;
         StartCoroutine(HandlePlayClick());
     }
     public IEnumerator HandlePlayClick()

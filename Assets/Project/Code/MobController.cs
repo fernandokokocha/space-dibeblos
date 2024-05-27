@@ -52,24 +52,4 @@ public class MobController : MonoBehaviour
         float z = -Camera.main.transform.position.z;
         return Camera.main.ViewportToWorldPoint(new Vector3(x, y, z));
     }
-
-    public Transform GetClosestMob(float maxRange)
-    {
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Mob");
-        Transform tMin = null;
-        float minDist = Mathf.Infinity;
-        Vector3 currentPos = player.position;
-        foreach (GameObject t in enemies)
-        {
-            float dist = Vector3.Distance(t.transform.position, currentPos);
-
-            if (dist <= maxRange && dist < minDist)
-            {
-                tMin = t.transform;
-                minDist = dist;
-            }
-        }
-
-        return tMin;
-    }
 }

@@ -47,5 +47,8 @@ public class Stats : MonoBehaviour
 
         baseCooldown = 1 / baseAttackSpeed;
         cooldown = baseCooldown;
+
+        baseRange += gameSetup.bonusRange;
+        range = baseRange;
     }
 }

@@ -10,6 +10,7 @@ public class GameSetup : ScriptableObject
     public float bonusDamage = 0;
     public float bonusAS = 0;
     public float bonusMS = 0;
+    public float bonusRange = 0;
 
     public void Clear()
     {
@@ -18,5 +19,6 @@ public class GameSetup : ScriptableObject
         bonusDamage = 0;
         bonusAS = 0;
         bonusMS = 0;
+        bonusRange = 0;
     }
 }

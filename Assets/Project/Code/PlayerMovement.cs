@@ -10,8 +10,10 @@ public class PlayerMovement : MonoBehaviour
     public GameSetup gameSetup;
     public GameObject druidPrefab;
     public GameObject dibeblosPrefab;
-    private Appearance appearance;
+    public GameObject normalWeaponPrefab;
+    public GameObject druidWeaponPrefab;
 
+    private Appearance appearance;
     private Stats stats;
     private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
@@ -23,19 +25,28 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
-        GameObject prefab = gameSetup.klass == "Dibeblos" ? dibeblosPrefab : druidPrefab;
-        GameObject dibeblos = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
-        appearance = dibeblos.GetComponent<Appearance>();
-
-        stats = GetComponent<Stats>();
-        stats.Setup(gameSetup);
-        transform.GetChild(0).GetComponent<Health>().SetMaxHP(stats.baseHP);
+        SetupClass();
 
         rb = GetComponent<Rigidbody2D>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         gameManager.OnTogglePause += TogglePaused;
         paused = gameManager.paused;
+    }
+
+    private void SetupClass()
+    {
+        stats = GetComponent<Stats>();
+        stats.Setup(gameSetup);
+        transform.GetChild(0).GetComponent<Health>().SetMaxHP(stats.baseHP);
+
+        GameObject prefab = gameSetup.klass == "Dibeblos" ? dibeblosPrefab : druidPrefab;
+        GameObject dibeblos = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
+        appearance = dibeblos.GetComponent<Appearance>();
+
+        GameObject weaponPrefab = gameSetup.klass == "Dibeblos" ? normalWeaponPrefab : druidWeaponPrefab;
+        GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
+        weapon.GetComponent<Weapon>().Setup(transform, gameManager);
     }
 
     void Update()
