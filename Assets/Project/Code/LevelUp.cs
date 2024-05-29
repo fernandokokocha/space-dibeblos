@@ -64,7 +64,7 @@ public class LevelUp : MonoBehaviour
     public void PickAttackSpeed()
     {
         canvas.enabled = false;
-        stats.attackSpeed += stats.attackSpeed * 0.1f;
+        stats.attackSpeed += stats.baseAttackSpeed * 0.1f;
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
     }

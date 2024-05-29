@@ -66,13 +66,15 @@ public class StatsPanel : MonoBehaviour
     private void AddStatFloat(float value, float baseValue)
     {
         rightText.text += $"{value.ToString("n2")}";
-        if (value != baseValue) rightText.text += $" (<color=green>+{(value - baseValue).ToString("n2")}</color>)";
+        if (value > baseValue) rightText.text += $" (<color=green>+{(value - baseValue).ToString("n2")}</color>)";
+        else if (value < baseValue) rightText.text += $" (<color=red>{(value - baseValue).ToString("n2")}</color>)";
         rightText.text += "\r\n";
     }
     private void AddStatInt(float value, float baseValue)
     {
         rightText.text += $"{value}";
-        if (value != baseValue) rightText.text += $" (<color=green>+{(value - baseValue)}</color>)";
+        if (value > baseValue) rightText.text += $" (<color=green>+{(value - baseValue)}</color>)";
+        else if (value < baseValue) rightText.text += $" (<color=red>{(value - baseValue)}</color>)";
         rightText.text += "\r\n";
     }
 }

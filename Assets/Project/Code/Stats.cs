@@ -36,19 +36,13 @@ public class Stats : MonoBehaviour
 
         baseHP += gameSetup.bonusHP;
 
-        baseDamage += gameSetup.bonusDamage;
-        damage = baseDamage;
+        damage += gameSetup.bonusDamage;
 
-        baseMovementSpeed += gameSetup.bonusMS;
-        movementSpeed = baseMovementSpeed;
+        movementSpeed += gameSetup.bonusMS;
 
-        baseAttackSpeed += gameSetup.bonusAS;
-        attackSpeed = baseAttackSpeed;
+        attackSpeed += gameSetup.bonusAS;
+        cooldown = 1 / baseAttackSpeed;
 
-        baseCooldown = 1 / baseAttackSpeed;
-        cooldown = baseCooldown;
-
-        baseRange += gameSetup.bonusRange;
-        range = baseRange;
+        range += gameSetup.bonusRange;
     }
 }

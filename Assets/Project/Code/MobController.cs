@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting.ReorderableList;
 using UnityEngine;
 
 public class MobController : MonoBehaviour
@@ -11,6 +12,8 @@ public class MobController : MonoBehaviour
 
     private int index = 0;
     private int myIndex;
+    private int maxMobs = 200;
+    private int currentMobs = 0;
 
     void Start()
     {
@@ -18,6 +21,7 @@ public class MobController : MonoBehaviour
         float cooldownDiff = -0.02f;
         SpawnMob();
         StartCoroutine(SpawnMobsForever(spawnCooldown, cooldownDiff));
+        StartCoroutine(UpdateCurrentMobs(2.0f));
     }
 
     private IEnumerator SpawnMobsForever(float spawnCooldown, float cooldownDiff)
@@ -26,7 +30,19 @@ public class MobController : MonoBehaviour
         {
             yield return new WaitForSeconds(spawnCooldown);
             spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.1f, spawnCooldown);
-            SpawnMob();
+            if (currentMobs < maxMobs)
+            {
+                SpawnMob();
+            }
+        }
+    }
+
+    private IEnumerator UpdateCurrentMobs(float cooldown)
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(cooldown);
+            currentMobs = GameObject.FindGameObjectsWithTag("Mob").Length;
         }
     }
 
@@ -44,11 +60,25 @@ public class MobController : MonoBehaviour
 
     private Vector3 GetOffCameraPoint()
     {
-        // Equation for circle: r^2 = x^2 + y^2
-        float r = 1.5f;
-        float x = Random.Range(-r, r);
-        float y = Mathf.Sqrt(r * r - x * x);
-        if (Random.Range(0.0f, 1.0f) > 0.5f) y = -y;
+        float x, y;
+        if (Random.Range(0, 2) == 0)
+        {
+            x = 1.05f;
+            y = Random.Range(0.5f, 1.05f);
+        } else
+        {
+            x = Random.Range(0.5f, 1.05f);
+            y = 1.05f;
+        }
+        if (Random.Range(0, 2) == 0)
+        {
+            x = 1f - x;
+        }
+        if (Random.Range(0, 2) == 0)
+        {
+            y = 1f - y;
+        }
+
         float z = -Camera.main.transform.position.z;
         return Camera.main.ViewportToWorldPoint(new Vector3(x, y, z));
     }
