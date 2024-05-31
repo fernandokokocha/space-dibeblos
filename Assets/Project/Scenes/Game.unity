@@ -168,6 +168,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mobPrefab: {fileID: 5034770347957700993, guid: d5fb06dfcba47457ab98f8a03dbffbeb, type: 3}
+  mobPrefab2: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
   mobsContainer: {fileID: 311958190}
   gemsContainer: {fileID: 2129378563}
   player: {fileID: 1359870432555104442}

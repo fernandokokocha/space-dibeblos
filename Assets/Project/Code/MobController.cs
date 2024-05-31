@@ -5,6 +5,7 @@ using UnityEngine;
 public class MobController : MonoBehaviour
 {
     public GameObject mobPrefab;
+    public GameObject mobPrefab2;
     public Transform mobsContainer;
     public Transform gemsContainer;
     public Transform player;
@@ -16,23 +17,22 @@ public class MobController : MonoBehaviour
 
     void Start()
     {
-        float spawnCooldown = 2.5f;
-        float cooldownDiff = -0.02f;
-        SpawnMob();
-        StartCoroutine(SpawnMobsForever(spawnCooldown, cooldownDiff));
+        StartCoroutine(SpawnMobsForever(0f, 2.2f, -0.02f, mobPrefab, false));
+        StartCoroutine(SpawnMobsForever(60.0f, 30.0f, 0f, mobPrefab2, true));
         StartCoroutine(UpdateCurrentMobs(2.0f));
     }
 
-    private IEnumerator SpawnMobsForever(float spawnCooldown, float cooldownDiff)
+    private IEnumerator SpawnMobsForever(float offset, float spawnCooldown, float cooldownDiff, GameObject prefab, bool ignoreLimit)
     {
+        yield return new WaitForSeconds(offset);
         while (true)
         {
+            if (ignoreLimit || (currentMobs < maxMobs))
+            {
+                SpawnMob(prefab);
+            }
             yield return new WaitForSeconds(spawnCooldown);
             spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.1f, spawnCooldown);
-            if (currentMobs < maxMobs)
-            {
-                SpawnMob();
-            }
         }
     }
 
@@ -45,12 +45,12 @@ public class MobController : MonoBehaviour
         }
     }
 
-    void SpawnMob()
+    void SpawnMob(GameObject prefab)
     {
         myIndex = index++;
         Vector3 offCamera = GetOffCameraPoint();
         Quaternion rotation = Quaternion.identity;
-        var newMob = Instantiate(mobPrefab, offCamera, rotation, mobsContainer);
+        var newMob = Instantiate(prefab, offCamera, rotation, mobsContainer);
         newMob.name = $"Mob {myIndex}";
         Mob mob = newMob.GetComponent<Mob>();
         mob.player = player;

@@ -11,6 +11,7 @@ public class Mob : MonoBehaviour
     public AudioSource audio;
     public float speed;
     public float damageCooldown;
+    public float pGem;
     public GameObject gemPrefab;
 
     private SpriteRenderer sr;
@@ -76,9 +77,11 @@ public class Mob : MonoBehaviour
 
     private void MaybeSpawnXPGem()
     {
-        if (Random.Range(0f, 1f) < 0.3f) return;
-        Quaternion rotation = gemPrefab.transform.rotation;
-        Instantiate(gemPrefab, transform.position, rotation, gemsContainer);
+        if (Random.Range(0f, 1f) < pGem)
+        {
+            Quaternion rotation = gemPrefab.transform.rotation;
+            Instantiate(gemPrefab, transform.position, rotation, gemsContainer);
+        }
     }
 
     private void PlayDeathSound()
