@@ -19,6 +19,10 @@ public class PlayerMovement : MonoBehaviour
     private Vector3Int cell = new Vector3Int(100, 100, 100);
     private bool autoAttack = false;
     private bool paused = false;
+    private bool showPull = false;
+    private Transform pullGems;
+    private Color pullGemsColor;
+    private Color transparent = new Color (0,0,0,0);
 
     public event Action<bool> OnAutoAttackToggle;
     public event Action<int, int> OnTileChange;
@@ -36,9 +40,17 @@ public class PlayerMovement : MonoBehaviour
 
     private void SetupClass()
     {
+        gameSetup.Setup();
+
         stats = GetComponent<Stats>();
         stats.Setup(gameSetup);
+
         transform.GetChild(0).GetComponent<Health>().SetMaxHP(stats.baseHP);
+
+        pullGems = transform.GetChild(1);
+        pullGemsColor = pullGems.GetComponent<SpriteRenderer>().color;
+        RescalePullGems();
+        ToogleShowPull(showPull);
 
         GameObject prefab = gameSetup.klass == "Dibeblos" ? dibeblosPrefab : druidPrefab;
         GameObject dibeblos = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
@@ -57,9 +69,18 @@ public class PlayerMovement : MonoBehaviour
             autoAttack = !autoAttack;
             OnAutoAttackToggle?.Invoke(autoAttack);
         }
+        if (Input.GetKeyDown(KeyCode.P))
+        {
+            showPull = !showPull;
+            ToogleShowPull(showPull);
+        }
         UpdateAnimation();
         UpdateMovement();
         UpdateTileData();
+    }
+    public void RescalePullGems()
+    {
+        pullGems.transform.localScale = new Vector3(stats.pullGemsRange, stats.pullGemsRange, 0);
     }
 
     private void UpdateAnimation()
@@ -125,5 +146,9 @@ public class PlayerMovement : MonoBehaviour
     private void TogglePaused(bool newValue)
     {
         paused = newValue;
+    }
+    private void ToogleShowPull(bool newValue)
+    {
+        pullGems.GetComponent<SpriteRenderer>().color = newValue ? pullGemsColor : transparent;
     }
 }

@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 2
   tags:
   - Mob
+  - Gem
+  - Pull gems
   layers:
   - Default
   - TransparentFX

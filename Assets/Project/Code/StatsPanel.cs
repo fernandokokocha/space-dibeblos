@@ -56,11 +56,12 @@ public class StatsPanel : MonoBehaviour
         rightText.text = $"{stats.klass}\r\n";
         rightText.text += $"{stats.baseHP}\r\n";
         AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed);
-        AddStatInt(stats.damage, stats.baseDamage);
+        AddStatFloat(stats.damage, stats.baseDamage);
         AddStatFloat(stats.lifesteal, stats.baseLifesteal);
-        AddStatInt(stats.range, stats.baseRange);
-        AddStatInt(stats.projectiles, stats.baseProjectiles);
-        AddStatInt(stats.movementSpeed, stats.baseMovementSpeed);
+        AddStatFloat(stats.range, stats.baseRange);
+        AddStatFloat(stats.projectiles, stats.baseProjectiles);
+        AddStatFloat(stats.movementSpeed, stats.baseMovementSpeed);
+        AddStatFloat(stats.pullGemsRange, stats.basePullGemsRange);
     }
 
     private void AddStatFloat(float value, float baseValue)

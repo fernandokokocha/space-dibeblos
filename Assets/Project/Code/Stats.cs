@@ -30,6 +30,9 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int baseHP = 6;
 
+    [System.NonSerialized] public float basePullGemsRange = 6;
+    [System.NonSerialized] public float pullGemsRange = 6;
+
     public void Setup(GameSetup gameSetup)
     {
         klass = gameSetup.klass;

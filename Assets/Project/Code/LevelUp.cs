@@ -5,23 +5,52 @@ using System;
 using TMPro;
 using UnityEngine.UI;
 
-class Perk
+public enum Rarity
+{
+    Common,
+    Rare,
+    Epic
+}
+public class Perk
 {
     public string name;
+    public int baseBonus;
     public float weight;
     public Color color;
-    public Action callback;
+    public Action<Stats, Perk> callback;
     public bool picked = false;
+    public Rarity rarity;
 
-    public Perk(string name, float weight, Color color, Action callback)
+    const int rareMultiplier = 2;
+    const int epicMultiplier = 3;
+
+    public Perk(string name, int baseBonus, float weight, Color color, Action<Stats, Perk> callback)
     {
         this.name = name;
+        this.baseBonus = baseBonus;
         this.weight = weight;
         this.color = color;
         this.callback = callback;
     }
+    public void RollRarity()
+    {
+        int r = UnityEngine.Random.Range(0, 21);
+        if (r > 19) rarity = Rarity.Epic;
+        else if (r > 15) rarity = Rarity.Rare;
+        else rarity = Rarity.Common;
+    }
+    public int GetRarityMultiplier()
+    {
+        if (rarity == Rarity.Epic) return epicMultiplier;
+        if (rarity == Rarity.Rare) return rareMultiplier;
+        return 1;
+    }
+    public string GetNameWithRarity()
+    {
+        int bonus = baseBonus * GetRarityMultiplier();
+        return name.Replace("X", bonus.ToString());
+    }
 }
-
 public class LevelUp : MonoBehaviour
 {
     public Transform player;
@@ -32,15 +61,19 @@ public class LevelUp : MonoBehaviour
     private Perk[] perks;
     private Transform[] choices;
 
+    const int rareMultiplier = 2;
+    const int epicMultiplier = 3;
+
     void Start()
     {
         perks = new Perk[] {
-            new Perk("+10% attack speed", 1.0f, Color.green, PickAttackSpeed),
-            new Perk("+10% damage", 1.0f, Color.red, PickDamage),
-            new Perk("+1 projectile", 0.5f, Color.yellow, PickProjectlies),
-            new Perk("+10% attack range", 1.0f, Color.magenta, PickRange),
-            new Perk("+10% life steal", 1.0f, Color.white, PickLifeSteal),
-            new Perk("+10% movement speed", 1.0f, Color.cyan, PickMovementSpeed),
+            new Perk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
+            new Perk("+X% damage", 10, 1.0f, Color.red, PickDamage),
+            new Perk("+X projectile", 1, 0.5f, Color.yellow, PickProjectlies),
+            new Perk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
+            new Perk("+X% life steal", 10, 1.0f, Color.white, PickLifeSteal),
+            new Perk("+X% movement speed", 10, 1.0f, Color.cyan, PickMovementSpeed),
+            new Perk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems)
         };
         choices = new Transform[]
         {
@@ -54,44 +87,52 @@ public class LevelUp : MonoBehaviour
         canvas = GetComponent<Canvas>();
         canvas.enabled = false;
     }
-    public void PickDamage()
+    public void PickDamage(Stats stats, Perk perk)
     {
         canvas.enabled = false;
-        stats.damage += stats.baseDamage * 0.1f;
+        stats.damage += stats.baseDamage * 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
     }
 
-    public void PickAttackSpeed()
+    public void PickAttackSpeed(Stats stats, Perk perk)
     {
         canvas.enabled = false;
-        stats.attackSpeed += stats.baseAttackSpeed * 0.1f;
+        stats.attackSpeed += stats.baseAttackSpeed * 0.1f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
     }
 
-    public void PickProjectlies()
+    public void PickProjectlies(Stats stats, Perk perk)
     {
         canvas.enabled = false;
-        stats.projectiles++;
+        int bonusProjectiles = perk.GetRarityMultiplier();
+        stats.projectiles += bonusProjectiles;
         gameManager.ResumeGame();
     }
 
-    public void PickRange()
+    public void PickRange(Stats stats, Perk perk)
     {
         canvas.enabled = false;
-        stats.range += stats.baseRange * 0.1f;
+        stats.range += stats.baseRange * 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
     }
-    public void PickLifeSteal()
+    public void PickLifeSteal(Stats stats, Perk perk)
     {
         canvas.enabled = false;
-        stats.lifesteal += 0.1f;
+        stats.lifesteal += 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
     }
-    public void PickMovementSpeed()
+    public void PickMovementSpeed(Stats stats, Perk perk)
     {
         canvas.enabled = false;
-        stats.movementSpeed += stats.baseMovementSpeed * 0.1f;
+        stats.movementSpeed += stats.baseMovementSpeed * 0.1f * perk.GetRarityMultiplier();
+        gameManager.ResumeGame();
+    }
+    public void PickPullGems(Stats stats, Perk perk)
+    {
+        canvas.enabled = false;
+        stats.pullGemsRange += stats.basePullGemsRange * 0.1f * perk.GetRarityMultiplier();
+        player.GetComponent<PlayerMovement>().RescalePullGems();
         gameManager.ResumeGame();
     }
 
@@ -135,10 +176,15 @@ public class LevelUp : MonoBehaviour
 
             perks[foundIndex].picked = true;
 
-            choices[i].Find("Text (TMP)").GetComponent<TMP_Text>().text = perks[foundIndex].name;
+            // random rarity
+            perks[foundIndex].RollRarity();
+
+            choices[i].Find("Desc").GetComponent<TMP_Text>().text = perks[foundIndex].GetNameWithRarity();
             choices[i].GetComponent<Image>().color = perks[foundIndex].color;
             choices[i].GetComponent<Button>().onClick.RemoveAllListeners();
-            choices[i].GetComponent<Button>().onClick.AddListener(delegate { perks[foundIndex].callback(); });
+            choices[i].GetComponent<Button>().onClick.AddListener(delegate { perks[foundIndex].callback(stats, perks[foundIndex]); });
+
+            choices[i].Find("Rarity").GetComponent<TMP_Text>().text = perks[foundIndex].rarity.ToString();
         };
 
         canvas.enabled = true;

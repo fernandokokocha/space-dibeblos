@@ -11,7 +11,7 @@ public class MobController : MonoBehaviour
 
     private int index = 0;
     private int myIndex;
-    private int maxMobs = 200;
+    private int maxMobs = 500;
     private int currentMobs = 0;
 
     void Start()

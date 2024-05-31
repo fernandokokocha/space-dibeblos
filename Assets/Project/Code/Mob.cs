@@ -26,7 +26,7 @@ public class Mob : MonoBehaviour
 
         Health myHealth = transform.GetChild(0).GetComponent<Health>();
         myHealth.OnDeath += PlayDeathSound;
-        myHealth.OnDeath += SpawnXPGem;
+        myHealth.OnDeath += MaybeSpawnXPGem;
     }
 
     void Update()
@@ -74,8 +74,9 @@ public class Mob : MonoBehaviour
         }
     }
 
-    private void SpawnXPGem()
+    private void MaybeSpawnXPGem()
     {
+        if (Random.Range(0f, 1f) < 0.3f) return;
         Quaternion rotation = gemPrefab.transform.rotation;
         Instantiate(gemPrefab, transform.position, rotation, gemsContainer);
     }
