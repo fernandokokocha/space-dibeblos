@@ -5,21 +5,23 @@ using System.Collections;
 public class MenuManager : MonoBehaviour
 {
     [SerializeField] public AudioSource audio;
-    [SerializeField] private GameSetup gameSetup;
+    public GameObject pickHeroPrefab;
 
-    public GameObject pickHero;
+    private  PickHero pickHero;
+    [SerializeField] private GameSetup gameSetup;
 
     public void OnPlayClick()
     {
         audio.Play();
         gameSetup.Clear();
-        pickHero.SetActive(true);
+        pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
+        pickHero.OnHeroPicked += StartGame;
     }
     public void OnQuitClick()
     {
         StartCoroutine(HandleQuitClick());
     }
-    public void OnStartGame(string klass)
+    public void StartGame(string klass)
     {
         gameSetup.klass = klass;
         StartCoroutine(HandlePlayClick());

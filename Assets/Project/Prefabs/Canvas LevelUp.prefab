@@ -1260,7 +1260,7 @@ GameObject:
   - component: {fileID: 1993892471235126477}
   - component: {fileID: 7618664535894768858}
   m_Layer: 5
-  m_Name: LevelUp
+  m_Name: Canvas LevelUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
