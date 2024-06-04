@@ -1975,7 +1975,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameManager: {fileID: 769422521}
-  levelUpPrefab: {fileID: 2654723809143533515, guid: 0f2ad26490cb5b446bd0b24e5efda18c, type: 3}
+  levelUpPrefab: {fileID: 8105454753910976184, guid: 6c4bac73798effd4e8f242ac7ca72e08, type: 3}
   mainUI: {fileID: 551704265}
 --- !u!1 &84858951205676824
 GameObject:
