@@ -12,14 +12,17 @@ public class PlayerMovement : MonoBehaviour
     public GameObject dibeblosPrefab;
     public GameObject normalWeaponPrefab;
     public GameObject druidWeaponPrefab;
+    public GameObject statsPanelPrefab;
 
     private Appearance appearance;
     private Stats stats;
+    private StatsPanel statsPanel;
     private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
     private bool autoAttack = false;
     private bool paused = false;
     private bool showPull = false;
+    private bool showStats = false;
     private Transform pullGems;
     private Color pullGemsColor;
     private Color transparent = new Color (0,0,0,0);
@@ -63,6 +66,11 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            showStats = !showStats;
+            ToggleShowStats(showStats);
+        }
         if (paused) return;
         if (Input.GetKeyDown(KeyCode.Q))
         {
@@ -78,6 +86,22 @@ public class PlayerMovement : MonoBehaviour
         UpdateMovement();
         UpdateTileData();
     }
+    private void ToggleShowStats(bool newValue)
+    {
+        if (newValue)
+        {
+            gameManager.PauseGame();
+            Debug.Log(transform.position);
+            statsPanel = Instantiate(statsPanelPrefab, transform.position, Quaternion.identity).GetComponent<StatsPanel>();
+            statsPanel.Show(stats);
+        }
+        else
+        {
+            statsPanel.Hide();
+            gameManager.ResumeGame();
+        }
+    }
+
     public void RescalePullGems()
     {
         pullGems.transform.localScale = new Vector3(stats.pullGemsRange, stats.pullGemsRange, 0);
