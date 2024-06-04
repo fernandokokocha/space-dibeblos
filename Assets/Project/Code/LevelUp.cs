@@ -53,19 +53,19 @@ public class Perk
 }
 public class LevelUp : MonoBehaviour
 {
-    public Transform player;
-    public GameManager gameManager;
+    public Canvas canvas;
 
-    private Canvas canvas;
+    private Transform player;
+    private GameManager gameManager;
     private Stats stats;
     private Perk[] perks;
     private Transform[] choices;
 
-    const int rareMultiplier = 2;
-    const int epicMultiplier = 3;
-
-    void Start()
+    void Awake()
     {
+        canvas.worldCamera = Camera.main;
+        canvas.enabled = false;
+
         perks = new Perk[] {
             new Perk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
             new Perk("+X% damage", 10, 1.0f, Color.red, PickDamage),
@@ -81,17 +81,13 @@ public class LevelUp : MonoBehaviour
             transform.Find("Choice 2"),
             transform.Find("Choice 3"),
         };
-
-        player.GetComponent<XP>().OnLevelUp += HandleLevelUp;
-        stats = player.GetComponent<Stats>();
-        canvas = GetComponent<Canvas>();
-        canvas.enabled = false;
     }
     public void PickDamage(Stats stats, Perk perk)
     {
         canvas.enabled = false;
         stats.damage += stats.baseDamage * 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
 
     public void PickAttackSpeed(Stats stats, Perk perk)
@@ -100,6 +96,7 @@ public class LevelUp : MonoBehaviour
         stats.attackSpeed += stats.baseAttackSpeed * 0.1f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
 
     public void PickProjectlies(Stats stats, Perk perk)
@@ -108,6 +105,7 @@ public class LevelUp : MonoBehaviour
         int bonusProjectiles = perk.GetRarityMultiplier();
         stats.projectiles += bonusProjectiles;
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
 
     public void PickRange(Stats stats, Perk perk)
@@ -115,18 +113,21 @@ public class LevelUp : MonoBehaviour
         canvas.enabled = false;
         stats.range += stats.baseRange * 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
     public void PickLifeSteal(Stats stats, Perk perk)
     {
         canvas.enabled = false;
         stats.lifesteal += 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
     public void PickMovementSpeed(Stats stats, Perk perk)
     {
         canvas.enabled = false;
         stats.movementSpeed += stats.baseMovementSpeed * 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
     public void PickPullGems(Stats stats, Perk perk)
     {
@@ -134,10 +135,14 @@ public class LevelUp : MonoBehaviour
         stats.pullGemsRange += stats.basePullGemsRange * 0.1f * perk.GetRarityMultiplier();
         player.GetComponent<PlayerMovement>().RescalePullGems();
         gameManager.ResumeGame();
+        Destroy(gameObject);
     }
-
-    private void HandleLevelUp()
+    public void Show(Transform player, GameManager gameManager)
     {
+        this.player = player;
+        this.stats = player.GetComponent<Stats>();
+        this.gameManager = gameManager;
+
         gameManager.PauseGame();
         GetComponent<AudioSource>().Play();
 

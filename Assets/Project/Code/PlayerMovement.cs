@@ -91,7 +91,6 @@ public class PlayerMovement : MonoBehaviour
         if (newValue)
         {
             gameManager.PauseGame();
-            Debug.Log(transform.position);
             statsPanel = Instantiate(statsPanelPrefab, transform.position, Quaternion.identity).GetComponent<StatsPanel>();
             statsPanel.Show(stats);
         }
@@ -166,7 +165,6 @@ public class PlayerMovement : MonoBehaviour
             OnTileChange?.Invoke(cell.x, cell.y);
         }
     }
-
     private void TogglePaused(bool newValue)
     {
         paused = newValue;
