@@ -29,13 +29,12 @@ public class StatsPanel : MonoBehaviour
         rightText.text += $"{stats.baseHP}\r\n";
         AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed);
         AddStatFloat(stats.damage, stats.baseDamage);
-        AddStatFloat(stats.lifesteal, stats.baseLifesteal);
-        AddStatFloat(stats.range, stats.baseRange);
-        AddStatFloat(stats.projectiles, stats.baseProjectiles);
-        AddStatFloat(stats.movementSpeed, stats.baseMovementSpeed);
-        AddStatFloat(stats.pullGemsRange, stats.basePullGemsRange);
+        AddStatPercent(stats.lifesteal, stats.baseLifesteal);
+        AddStatInt(stats.range, stats.baseRange);
+        AddStatInt(stats.projectiles, stats.baseProjectiles);
+        AddStatInt(stats.movementSpeed, stats.baseMovementSpeed);
+        AddStatInt(stats.pullGemsRange, stats.basePullGemsRange);
     }
-
     private void AddStatFloat(float value, float baseValue)
     {
         rightText.text += $"{value.ToString("n2")}";
@@ -45,9 +44,20 @@ public class StatsPanel : MonoBehaviour
     }
     private void AddStatInt(float value, float baseValue)
     {
-        rightText.text += $"{value}";
-        if (value > baseValue) rightText.text += $" (<color=green>+{(value - baseValue)}</color>)";
-        else if (value < baseValue) rightText.text += $" (<color=red>{(value - baseValue)}</color>)";
+        int iValue = (int)value;
+        int iBase = (int)baseValue;
+        rightText.text += $"{iValue}";
+        if (iValue > iBase) rightText.text += $" (<color=green>+{(iValue - iBase)}</color>)";
+        else if (iValue < iBase) rightText.text += $" (<color=red>{(iValue - iBase)}</color>)";
+        rightText.text += "\r\n";
+    }
+    private void AddStatPercent(float value, float baseValue)
+    {
+        int pValue = (int)(value * 100);
+        int pBase = (int)(baseValue * 100);
+        rightText.text += $"{pValue.ToString("n0")}%";
+        if (pValue > pBase) rightText.text += $" (<color=green>+{(pValue - pBase).ToString("n0")}%</color>)";
+        else if (pValue < pBase) rightText.text += $" (<color=red>{(pValue - pBase).ToString("n0")}%</color>)";
         rightText.text += "\r\n";
     }
 }
