@@ -82,6 +82,21 @@ public class LevelUp : MonoBehaviour
             transform.Find("Choice 3"),
         };
     }
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
+        {
+            choices[0].GetComponent<Button>().onClick?.Invoke();
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
+        {
+            choices[1].GetComponent<Button>().onClick?.Invoke();
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
+        {
+            choices[2].GetComponent<Button>().onClick?.Invoke();
+        }
+    }
     public void PickDamage(Stats stats, Perk perk)
     {
         canvas.enabled = false;
