@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Gem : MonoBehaviour
+public class GemXP : MonoBehaviour
 {
     private float speed = 15f;
     private Transform followObject;

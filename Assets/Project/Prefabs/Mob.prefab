@@ -335,11 +335,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 0}
-  gemsContainer: {fileID: 0}
+  gemsXPContainer: {fileID: 0}
+  gemsUpgradeContainer: {fileID: 0}
   mobController: {fileID: 0}
-  speed: 0.1
-  pGem: 0.7
-  gemPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
+  speed: 0.09
+  pGemXP: 0.7
+  pGemUpgrade: 0
+  gemXPPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
+  gemUpgradePrefab: {fileID: 3666170258739564550, guid: 01978425bc7d9f546bdd292f8f3b7e7a, type: 3}
 --- !u!50 &8379454997971508183
 Rigidbody2D:
   serializedVersion: 4
@@ -399,7 +402,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.017, y: 0}
+  m_Offset: {x: 0.05, y: -0.17}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -410,7 +413,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.53, y: 1.26}
+  m_Size: {x: 1.6, y: 1.5}
   m_EdgeRadius: 0
 --- !u!1001 &6723838537149074426
 PrefabInstance:

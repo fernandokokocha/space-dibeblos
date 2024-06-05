@@ -7,7 +7,8 @@ public class MobController : MonoBehaviour
     public GameObject mobPrefab;
     public GameObject mobPrefab2;
     public Transform mobsContainer;
-    public Transform gemsContainer;
+    public Transform gemsXPContainer;
+    public Transform gemsUpgradeContainer;
     public Transform player;
 
     private int index = 0;
@@ -54,7 +55,8 @@ public class MobController : MonoBehaviour
         newMob.name = $"Mob {myIndex}";
         Mob mob = newMob.GetComponent<Mob>();
         mob.player = player;
-        mob.gemsContainer = gemsContainer;
+        mob.gemsXPContainer = gemsXPContainer;
+        mob.gemsUpgradeContainer = gemsUpgradeContainer;
         mob.mobController = this;
     }
 

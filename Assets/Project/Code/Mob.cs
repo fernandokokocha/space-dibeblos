@@ -6,12 +6,15 @@ public class Mob : MonoBehaviour
 {
     // you can't set Transforms in Prefabs in the editor - these fields are public for other scripts
     public Transform player;
-    public Transform gemsContainer;
+    public Transform gemsXPContainer;
+    public Transform gemsUpgradeContainer;
     public MobController mobController;
 
     public float speed;
-    public float pGem;
-    public GameObject gemPrefab;
+    public float pGemXP;
+    public float pGemUpgrade;
+    public GameObject gemXPPrefab;
+    public GameObject gemUpgradePrefab;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
@@ -24,7 +27,7 @@ public class Mob : MonoBehaviour
 
         Health myHealth = transform.GetChild(0).GetComponent<Health>();
         myHealth.OnDeath += PlayDeathSound;
-        myHealth.OnDeath += MaybeSpawnXPGem;
+        myHealth.OnDeath += MaybeSpawnGems;
     }
 
     void FixedUpdate()
@@ -45,12 +48,21 @@ public class Mob : MonoBehaviour
             sr.flipX = transform.position.x > player.position.x;
         }
     }
-    private void MaybeSpawnXPGem()
+    private void MaybeSpawnGems()
     {
-        if (Random.Range(0f, 1f) < pGem)
+        float r = Random.Range(0f, 1f);
+        if (r < pGemUpgrade)
         {
-            Quaternion rotation = gemPrefab.transform.rotation;
-            Instantiate(gemPrefab, transform.position, rotation, gemsContainer);
+            Quaternion rotation = gemUpgradePrefab.transform.rotation;
+            Instantiate(gemUpgradePrefab, transform.position, rotation, gemsUpgradeContainer);
+            return;
+        }
+
+        r = Random.Range(0f, 1f);
+        if (r < pGemXP)
+        {
+            Quaternion rotation = gemXPPrefab.transform.rotation;
+            Instantiate(gemXPPrefab, transform.position, rotation, gemsXPContainer);
         }
     }
     private void PlayDeathSound()
@@ -60,7 +72,7 @@ public class Mob : MonoBehaviour
     private bool IsWayOffCamera()
     {
         Vector3 inCameraPosition = Camera.main.WorldToViewportPoint(transform.position);
-        return inCameraPosition.x < -0.10f || inCameraPosition.x > 1.10f || inCameraPosition.y < -0.10f || inCameraPosition.y > 1.10f;
+        return inCameraPosition.x < -0.20f || inCameraPosition.x > 1.20f || inCameraPosition.y < -0.20f || inCameraPosition.y > 1.20f;
     }
     private void TeleportToCameraEdge()
     {

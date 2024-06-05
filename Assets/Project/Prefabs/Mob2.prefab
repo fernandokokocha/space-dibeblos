@@ -141,7 +141,6 @@ GameObject:
   - component: {fileID: 1893307201157877537}
   - component: {fileID: -6930534746922978046}
   - component: {fileID: 8379454997971508183}
-  - component: {fileID: 5454774458290639924}
   m_Layer: 3
   m_Name: Mob2
   m_TagString: Mob
@@ -207,7 +206,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 2053310103
   m_SortingLayer: -4
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_Sprite: {fileID: 21300000, guid: d692dcc7ef4854bb0b35411f364a7914, type: 3}
   m_Color: {r: 0, g: 0.41886997, b: 1, a: 1}
   m_FlipX: 0
@@ -253,11 +252,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 0}
-  gemsContainer: {fileID: 0}
+  gemsXPContainer: {fileID: 0}
+  gemsUpgradeContainer: {fileID: 0}
   mobController: {fileID: 0}
-  speed: 0.25
-  pGem: 1
-  gemPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
+  speed: 0.2
+  pGemXP: 1
+  pGemUpgrade: 0.3
+  gemXPPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
+  gemUpgradePrefab: {fileID: 3666170258739564550, guid: 01978425bc7d9f546bdd292f8f3b7e7a, type: 3}
 --- !u!50 &8379454997971508183
 Rigidbody2D:
   serializedVersion: 4
@@ -285,51 +287,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!61 &5454774458290639924
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5034770347957700993}
-  m_Enabled: 1
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_UsedByComposite: 0
-  m_Offset: {x: 0.017, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 5.12, y: 5.12}
-    newSize: {x: 5.12, y: 5.12}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  serializedVersion: 2
-  m_Size: {x: 1.53, y: 1.26}
-  m_EdgeRadius: 0
 --- !u!1 &8678183366709257120
 GameObject:
   m_ObjectHideFlags: 0

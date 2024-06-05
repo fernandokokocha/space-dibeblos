@@ -1,0 +1,31 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class GemUpgrade : MonoBehaviour
+{
+    private float speed = 15f;
+    private Transform followObject;
+    void Update()
+    {
+        if (followObject)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, followObject.position, speed * Time.deltaTime);
+        }
+    }
+    void OnTriggerEnter2D(Collider2D collider)
+    {
+        if (collider.gameObject.tag == "Pull gems")
+        {
+            followObject = GameObject.FindWithTag("Player").transform;
+        }
+
+        if (collider.gameObject.tag == "Player")
+        {
+            XP xp = collider.gameObject.GetComponent<XP>();
+            xp.AddUpgrade(1);
+            transform.parent.GetComponent<AudioSource>().Play();
+            Destroy(gameObject);
+        }
+    }
+}

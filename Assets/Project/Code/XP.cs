@@ -7,6 +7,7 @@ public class XP : MonoBehaviour
 {
     public GameManager gameManager;
     public GameObject levelUpPrefab;
+    public GameSetup gameSetup;
 
     private int xp = 0;
     private int level = 1;
@@ -17,6 +18,7 @@ public class XP : MonoBehaviour
 
     public event Action<int, int, int> OnXPChanged;
     public event Action OnLevelUp;
+    public event Action OnUpgradesChanged;
 
     public void Add(int amount)
     {
@@ -35,7 +37,11 @@ public class XP : MonoBehaviour
             levelUp.Show(transform, gameManager);
         }
     }
-
+    public void AddUpgrade(int quantity)
+    {
+        gameSetup.upgrades += quantity;
+        OnUpgradesChanged?.Invoke();
+    }
     private void CalculateLevelUp()
     {
         level++;
