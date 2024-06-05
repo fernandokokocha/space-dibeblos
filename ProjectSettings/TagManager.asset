@@ -11,11 +11,11 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Mobs
   - Water
   - UI
-  - 
-  - 
+  - MobsToPlayerCollider
+  - Player
   - 
   - 
   - 

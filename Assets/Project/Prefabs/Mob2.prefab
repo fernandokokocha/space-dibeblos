@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 429881996967892768}
   - component: {fileID: 460467659035283882}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Sound
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -142,7 +142,7 @@ GameObject:
   - component: {fileID: -6930534746922978046}
   - component: {fileID: 8379454997971508183}
   - component: {fileID: 5454774458290639924}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Mob2
   m_TagString: Mob
   m_Icon: {fileID: 0}
@@ -164,6 +164,7 @@ Transform:
   m_Children:
   - {fileID: 2691430787136116140}
   - {fileID: 429881996967892768}
+  - {fileID: 5323619351140323668}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8149151919670704540
@@ -317,7 +318,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.10762119, y: -0.21524191}
+  m_Offset: {x: 0.017, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -328,8 +329,90 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 3.7978, y: 4.2590313}
+  m_Size: {x: 1.53, y: 1.26}
   m_EdgeRadius: 0
+--- !u!1 &8678183366709257120
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5323619351140323668}
+  - component: {fileID: 949069123983277913}
+  - component: {fileID: 6698382802546870476}
+  m_Layer: 6
+  m_Name: MobsToPlayerCollider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5323619351140323668
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8678183366709257120}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7568433169472566180}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!70 &949069123983277913
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8678183366709257120}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0.17, y: -0.25}
+  m_Size: {x: 3.61, y: 4.21}
+  m_Direction: 0
+--- !u!114 &6698382802546870476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8678183366709257120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 964e6ef797b1aa046960801c243a3c24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  audio: {fileID: 460467659035283882}
+  damageCooldown: 0.1
 --- !u!1001 &6723838537149074426
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -341,6 +424,18 @@ PrefabInstance:
     - target: {fileID: 2550602017088713339, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_Name
       value: Health
+      objectReference: {fileID: 0}
+    - target: {fileID: 2550602017088713339, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: m_Layer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2575897431385669315, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: m_Layer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5499869598140789527, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: m_Layer
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8315918606845310539, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP

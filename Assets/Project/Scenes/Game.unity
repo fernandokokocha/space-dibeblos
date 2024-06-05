@@ -133,7 +133,7 @@ GameObject:
   m_Component:
   - component: {fileID: 18001481}
   - component: {fileID: 18001482}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: MobController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -310,7 +310,7 @@ GameObject:
   m_Component:
   - component: {fileID: 311958190}
   - component: {fileID: 311958191}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Mobs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -650,7 +650,7 @@ GameObject:
   - component: {fileID: 643327039}
   - component: {fileID: 643327040}
   - component: {fileID: 643327041}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Pull gems
   m_TagString: Pull gems
   m_Icon: {fileID: 0}
@@ -1976,7 +1976,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameManager: {fileID: 769422521}
   levelUpPrefab: {fileID: 8105454753910976184, guid: 6c4bac73798effd4e8f242ac7ca72e08, type: 3}
-  mainUI: {fileID: 551704265}
 --- !u!1 &84858951205676824
 GameObject:
   m_ObjectHideFlags: 0
@@ -1991,7 +1990,7 @@ GameObject:
   - component: {fileID: 6978321689557138650}
   - component: {fileID: 54695701454916944}
   - component: {fileID: 2942387287895641695}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -2132,8 +2131,20 @@ PrefabInstance:
       value: Health
       objectReference: {fileID: 0}
     - target: {fileID: 2550602017088713339, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 2550602017088713339, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2575897431385669315, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 5499869598140789527, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 8315918606845310539, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
