@@ -23,11 +23,11 @@ public class Bullet : MonoBehaviour
     void OnTriggerEnter2D(Collider2D collider)
     {
         if (dispatched) return;
-        if (collider.gameObject.tag == "Mob")
+        if (collider.gameObject.tag == "MobsToPlayer")
         {
             dispatched = true;
             
-            Health mobHealth = collider.gameObject.transform.GetChild(0).GetComponent<Health>();
+            Health mobHealth = collider.gameObject.transform.parent.GetChild(0).GetComponent<Health>();
             mobHealth.UpdateHP(-damage);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();

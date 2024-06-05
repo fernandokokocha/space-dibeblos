@@ -17,7 +17,7 @@ public class MobController : MonoBehaviour
 
     void Start()
     {
-        StartCoroutine(SpawnMobsForever(0f, 2.2f, -0.02f, mobPrefab, false));
+        StartCoroutine(SpawnMobsForever(0f, 2.0f, -0.010f, mobPrefab, false));
         StartCoroutine(SpawnMobsForever(60.0f, 30.0f, 0f, mobPrefab2, true));
         StartCoroutine(UpdateCurrentMobs(2.0f));
     }
@@ -55,9 +55,10 @@ public class MobController : MonoBehaviour
         Mob mob = newMob.GetComponent<Mob>();
         mob.player = player;
         mob.gemsContainer = gemsContainer;
+        mob.mobController = this;
     }
 
-    private Vector3 GetOffCameraPoint()
+    public Vector3 GetOffCameraPoint()
     {
         float x, y;
         if (Random.Range(0, 2) == 0)

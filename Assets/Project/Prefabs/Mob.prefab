@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3830922585589839328}
   m_Layer: 6
   m_Name: MobsToPlayerCollider
-  m_TagString: Untagged
+  m_TagString: MobsToPlayer
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -336,6 +336,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   gemsContainer: {fileID: 0}
+  mobController: {fileID: 0}
   speed: 0.1
   pGem: 0.7
   gemPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}

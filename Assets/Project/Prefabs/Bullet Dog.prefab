@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: -5740693790394092182}
   - component: {fileID: 2978578372724271254}
   - component: {fileID: 6522182327989651114}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Bullet Dog
   m_TagString: Untagged
   m_Icon: {fileID: 0}

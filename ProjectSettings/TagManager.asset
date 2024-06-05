@@ -7,6 +7,7 @@ TagManager:
   - Mob
   - Gem
   - Pull gems
+  - MobsToPlayer
   layers:
   - Default
   - TransparentFX

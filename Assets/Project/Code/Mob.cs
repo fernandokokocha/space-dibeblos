@@ -7,6 +7,7 @@ public class Mob : MonoBehaviour
     // you can't set Transforms in Prefabs in the editor - these fields are public for other scripts
     public Transform player;
     public Transform gemsContainer;
+    public MobController mobController;
 
     public float speed;
     public float pGem;
@@ -28,6 +29,11 @@ public class Mob : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsWayOffCamera())
+        {
+            TeleportToCameraEdge();
+        }
+
         if (player)
         {
             Vector3 newPosition = Vector3.MoveTowards(
@@ -50,5 +56,14 @@ public class Mob : MonoBehaviour
     private void PlayDeathSound()
     {
         transform.parent.GetComponent<AudioSource>().Play();
+    }
+    private bool IsWayOffCamera()
+    {
+        Vector3 inCameraPosition = Camera.main.WorldToViewportPoint(transform.position);
+        return inCameraPosition.x < -0.10f || inCameraPosition.x > 1.10f || inCameraPosition.y < -0.10f || inCameraPosition.y > 1.10f;
+    }
+    private void TeleportToCameraEdge()
+    {
+        transform.position = mobController.GetOffCameraPoint();
     }
 }

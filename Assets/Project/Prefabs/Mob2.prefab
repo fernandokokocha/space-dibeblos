@@ -254,9 +254,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   gemsContainer: {fileID: 0}
-  audio: {fileID: 460467659035283882}
+  mobController: {fileID: 0}
   speed: 0.25
-  damageCooldown: 0.1
   pGem: 1
   gemPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
 --- !u!50 &8379454997971508183
@@ -344,7 +343,7 @@ GameObject:
   - component: {fileID: 6698382802546870476}
   m_Layer: 6
   m_Name: MobsToPlayerCollider
-  m_TagString: Untagged
+  m_TagString: MobsToPlayer
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
