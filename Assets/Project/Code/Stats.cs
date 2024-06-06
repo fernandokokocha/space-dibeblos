@@ -18,6 +18,7 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int baseProjectiles = 1;
     [System.NonSerialized] public int projectiles = 1;
+    [System.NonSerialized] public int maxProjectiles = 1;
 
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
@@ -47,5 +48,7 @@ public class Stats : MonoBehaviour
         cooldown = 1 / baseAttackSpeed;
 
         range += gameSetup.bonusRange;
+
+        maxProjectiles = gameSetup.maxProjectiles;
     }
 }

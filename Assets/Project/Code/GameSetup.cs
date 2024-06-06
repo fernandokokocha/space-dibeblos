@@ -12,6 +12,7 @@ public class GameSetup : ScriptableObject
     public float bonusMS = 0;
     public float bonusRange = 0;
     public int upgrades = 0;
+    public int maxProjectiles = 0;
 
     public void Clear()
     {

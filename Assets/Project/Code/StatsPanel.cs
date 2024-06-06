@@ -31,7 +31,7 @@ public class StatsPanel : MonoBehaviour
         AddStatFloat(stats.damage, stats.baseDamage);
         AddStatPercent(stats.lifesteal, stats.baseLifesteal);
         AddStatInt(stats.range, stats.baseRange);
-        AddStatInt(stats.projectiles, stats.baseProjectiles);
+        AddStatInt(stats.projectiles, stats.baseProjectiles, stats.maxProjectiles);
         AddStatInt(stats.movementSpeed, stats.baseMovementSpeed);
         AddStatInt(stats.pullGemsRange, stats.basePullGemsRange);
     }
@@ -42,13 +42,19 @@ public class StatsPanel : MonoBehaviour
         else if (value < baseValue) rightText.text += $" (<color=red>{(value - baseValue).ToString("n2")}</color>)";
         rightText.text += "\r\n";
     }
-    private void AddStatInt(float value, float baseValue)
+    private void AddStatInt(float value, float baseValue, float max = -1001f)
     {
         int iValue = (int)value;
         int iBase = (int)baseValue;
         rightText.text += $"{iValue}";
         if (iValue > iBase) rightText.text += $" (<color=green>+{(iValue - iBase)}</color>)";
         else if (iValue < iBase) rightText.text += $" (<color=red>{(iValue - iBase)}</color>)";
+
+        if (max > -1000f)
+        {
+            int iMax = (int)max;
+            rightText.text += $" (MAX: {iMax})";
+        }
         rightText.text += "\r\n";
     }
     private void AddStatPercent(float value, float baseValue)

@@ -12,7 +12,7 @@ public class XP : MonoBehaviour
     private int xp = 0;
     private int level = 1;
     private int maxXPInLevel = 2;
-    private int nextLevelDiff = 2;
+    private int nextLevelDiff = 0;
     private bool leveledUp = false;
     private LevelUp levelUp;
 
