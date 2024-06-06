@@ -19,4 +19,6 @@ MonoBehaviour:
   bonusMS: 3
   bonusRange: -3
   upgrades: 0
-  maxProjectiles: 6
+  maxProjectiles: 3
+  maxProjectilesLifesteal: 1
+  luck: 0

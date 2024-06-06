@@ -19,7 +19,7 @@ public class MobController : MonoBehaviour
 
     void Start()
     {
-        StartCoroutine(SpawnMobsForever(2.0f, -0.010f, mobPrefab));
+        StartCoroutine(SpawnMobsForever(2.0f, -0.020f, mobPrefab));
         StartCoroutine(SpawnEliteMobsForever(40.0f, 60.0f, mobPrefab2));
         StartCoroutine(UpdateCurrentMobs(2.0f));
     }

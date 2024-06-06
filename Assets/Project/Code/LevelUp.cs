@@ -79,7 +79,7 @@ public class LevelUp : MonoBehaviour
     public void PickLifeSteal(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.lifesteal += 0.1f * perk.GetRarityMultiplier();
+        stats.lifesteal += 0.05f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -115,7 +115,7 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
                 new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-                new NormalPerk("+X% life steal", 10, 1.0f, Color.white, PickLifeSteal),
+                new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
                 new NormalPerk("+X% movement speed", 10, 1.0f, Color.cyan, PickMovementSpeed),
                 new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems),
                 pp
@@ -127,7 +127,7 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
                 new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-                new NormalPerk("+X% life steal", 10, 1.0f, Color.white, PickLifeSteal),
+                new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
                 new NormalPerk("+X% movement speed", 10, 1.0f, Color.cyan, PickMovementSpeed),
                 new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems)
             };
@@ -169,7 +169,7 @@ public class LevelUp : MonoBehaviour
             perks[foundIndex].picked = true;
 
             // random rarity
-            perks[foundIndex].RollRarity();
+            perks[foundIndex].RollRarity(stats.luck);
 
             choices[i].Find("Desc").GetComponent<TMP_Text>().text = perks[foundIndex].GetNameWithRarity();
             choices[i].GetComponent<Image>().color = perks[foundIndex].color;

@@ -12,12 +12,12 @@ public class Bullet : MonoBehaviour
     public float damage;
     public float lifesteal;
     private float TTL;
-    public void Setup(float range, float speed, float damage, float lifesteal)
+    public void Setup(Stats stats, float speed, bool withEffect)
     {
-        TTL = range / speed;
-        this.damage = damage;
-        this.lifesteal = lifesteal;
-        this.player = GameObject.FindWithTag("Player").transform;
+        TTL = stats.range / speed;
+        damage = stats.damage;
+        lifesteal = withEffect ? stats.lifesteal : 0;
+        player = GameObject.FindWithTag("Player").transform;
         StartCoroutine(DestroyAfter(TTL));
     }
     void OnTriggerEnter2D(Collider2D collider)

@@ -1,6 +1,5 @@
 using UnityEngine;
 using System;
-using Unity.VisualScripting.Antlr3.Runtime.Misc;
 
 public enum Rarity
 {
@@ -18,7 +17,7 @@ public interface IPerk
     Action<Stats, IPerk> callback { get; set; }
     bool picked { get; set; }
     Rarity rarity { get; set; }
-    public void RollRarity();
+    public void RollRarity(int luck);
     public int GetRarityMultiplier();
     public string GetNameWithRarity();
     public bool ShouldShow(Stats stats);
@@ -45,11 +44,14 @@ public class NormalPerk : IPerk
         this.color = color;
         this.callback = callback;
     }
-    public void RollRarity()
+    public void RollRarity(int luck)
     {
-        int r = UnityEngine.Random.Range(0, 21);
-        if (r > 19) rarity = Rarity.Epic;
-        else if (r > 15) rarity = Rarity.Rare;
+        float r = UnityEngine.Random.Range(0f, 21f);
+        float luckToR = luck / 10f / 20f;
+        r += luckToR;
+
+        if (r > 19f) rarity = Rarity.Epic;
+        else if (r > 15f) rarity = Rarity.Rare;
         else rarity = Rarity.Common;
     }
     public int GetRarityMultiplier()
@@ -92,13 +94,16 @@ public class ProjectilesPerk : IPerk
         this.callback = callback;
         this.stats = stats;
     }
-    public void RollRarity()
+    public void RollRarity(int luck)
     {
+        float r = UnityEngine.Random.Range(0f, 21f);
+        float luckToR = luck / 10f / 20f;
+        r += luckToR;
+
         int projectilesSpace = stats.maxProjectiles - stats.projectiles;
 
-        int r = UnityEngine.Random.Range(0, 21);
-        if (projectilesSpace >= 3 && r > 19) rarity = Rarity.Epic;
-        else if (projectilesSpace >= 2 && r > 15) rarity = Rarity.Rare;
+        if (projectilesSpace >= 3 && r > 19f) rarity = Rarity.Epic;
+        else if (projectilesSpace >= 2 && r > 15f) rarity = Rarity.Rare;
         else rarity = Rarity.Common;
     }
     public int GetRarityMultiplier()
