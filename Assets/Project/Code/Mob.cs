@@ -15,6 +15,7 @@ public class Mob : MonoBehaviour
     public float pGemUpgrade;
     public GameObject gemXPPrefab;
     public GameObject gemUpgradePrefab;
+    public bool alwaysSpawnUpgrade = false;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
@@ -51,6 +52,7 @@ public class Mob : MonoBehaviour
     private void MaybeSpawnGems()
     {
         float r = Random.Range(0f, 1f);
+        if (alwaysSpawnUpgrade) r = 0.0f;
         if (r < pGemUpgrade)
         {
             Quaternion rotation = gemUpgradePrefab.transform.rotation;

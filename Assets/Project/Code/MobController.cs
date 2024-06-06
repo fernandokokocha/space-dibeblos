@@ -10,30 +10,40 @@ public class MobController : MonoBehaviour
     public Transform gemsXPContainer;
     public Transform gemsUpgradeContainer;
     public Transform player;
+    public GameSetup gameSetup;
 
     private int index = 0;
     private int myIndex;
-    private int maxMobs = 500;
+    private int maxMobs = 100;
     private int currentMobs = 0;
 
     void Start()
     {
-        StartCoroutine(SpawnMobsForever(0f, 2.0f, -0.010f, mobPrefab, false));
-        StartCoroutine(SpawnMobsForever(60.0f, 30.0f, 0f, mobPrefab2, true));
+        StartCoroutine(SpawnMobsForever(2.0f, -0.010f, mobPrefab));
+        StartCoroutine(SpawnEliteMobsForever(40.0f, 60.0f, mobPrefab2));
         StartCoroutine(UpdateCurrentMobs(2.0f));
     }
 
-    private IEnumerator SpawnMobsForever(float offset, float spawnCooldown, float cooldownDiff, GameObject prefab, bool ignoreLimit)
+    private IEnumerator SpawnMobsForever(float spawnCooldown, float cooldownDiff, GameObject prefab)
     {
-        yield return new WaitForSeconds(offset);
         while (true)
         {
-            if (ignoreLimit || (currentMobs < maxMobs))
+            if (currentMobs < maxMobs)
             {
                 SpawnMob(prefab);
             }
             yield return new WaitForSeconds(spawnCooldown);
             spawnCooldown = Mathf.Clamp(spawnCooldown + cooldownDiff, 0.1f, spawnCooldown);
+        }
+    }
+    private IEnumerator SpawnEliteMobsForever(float minCooldown, float maxCooldown, GameObject prefab)
+    {
+        while (true)
+        {
+            float r = Random.Range(minCooldown, maxCooldown);
+            yield return new WaitForSeconds(r);
+            Mob mob = SpawnMob(prefab);
+            mob.alwaysSpawnUpgrade = (gameSetup.upgrades == 0); 
         }
     }
 
@@ -46,7 +56,7 @@ public class MobController : MonoBehaviour
         }
     }
 
-    void SpawnMob(GameObject prefab)
+    Mob SpawnMob(GameObject prefab)
     {
         myIndex = index++;
         Vector3 offCamera = GetOffCameraPoint();
@@ -58,6 +68,7 @@ public class MobController : MonoBehaviour
         mob.gemsXPContainer = gemsXPContainer;
         mob.gemsUpgradeContainer = gemsUpgradeContainer;
         mob.mobController = this;
+        return mob;
     }
 
     public Vector3 GetOffCameraPoint()
@@ -67,7 +78,8 @@ public class MobController : MonoBehaviour
         {
             x = 1.05f;
             y = Random.Range(0.5f, 1.05f);
-        } else
+        }
+        else
         {
             x = Random.Range(0.5f, 1.05f);
             y = 1.05f;

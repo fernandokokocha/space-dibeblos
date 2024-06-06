@@ -173,6 +173,7 @@ MonoBehaviour:
   gemsXPContainer: {fileID: 2129378563}
   gemsUpgradeContainer: {fileID: 1812755006}
   player: {fileID: 1359870432555104442}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
 --- !u!1 &122328928
 GameObject:
   m_ObjectHideFlags: 0
