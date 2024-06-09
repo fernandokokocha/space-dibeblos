@@ -7,25 +7,23 @@ public class Message : MonoBehaviour
 {
     public Transform player;
     private TMP_Text text;
-    void Start()
+    void Awake()
     {
         gameObject.SetActive(false);
-        player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ShowMessage;
         text = GetComponent<TMP_Text>();
     }
 
-    void ShowMessage(bool newValue)
+    public void Show(bool newValue)
     {
-        gameObject.SetActive(true);
         string v = newValue ? "on" : "off";
         text.text = $"Auto attack {v}";
-        // TODO: reset animation & reset disabling
-        StartCoroutine(DisableAfter(1));
+        gameObject.SetActive(true);
+        StartCoroutine(DestroyAfter(1));
     }
 
-    private IEnumerator DisableAfter(float TTL)
+    private IEnumerator DestroyAfter(float TTL)
     {
         yield return new WaitForSeconds(TTL);
-        gameObject.SetActive(false);
+        Destroy(gameObject);
     }
 }
