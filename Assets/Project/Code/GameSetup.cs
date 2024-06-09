@@ -12,8 +12,8 @@ public class GameSetup : ScriptableObject
     public float bonusMS = 0;
     public float bonusRange = 0;
     public int upgrades = 0;
-    public int maxProjectiles = 0;
-    public int maxProjectilesLifesteal = 0;
+    public int maxProjectiles = 3;
+    public int maxProjectilesLifesteal = 1;
     public int luck = 0;
 
     public void Clear()
@@ -25,7 +25,6 @@ public class GameSetup : ScriptableObject
         bonusMS = 0;
         bonusRange = 0;
     }
-
     public void Setup()
     {
         bonusHP = klass == "Dibeblos" ? 4 : 0;
