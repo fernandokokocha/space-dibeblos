@@ -6,34 +6,75 @@ public class MenuManager : MonoBehaviour
 {
     [SerializeField] public AudioSource audio;
     public GameObject pickHeroPrefab;
+    public GameObject historyPrefab;
 
-    private  PickHero pickHero;
     [SerializeField] private GameSetup gameSetup;
+    private PickHero pickHero;
+    private History history;
+    private bool gameSetupOpen = false;
+    private bool historyOpen = false;
+    public void Start()
+    {
+        gameSetupOpen = false;
+        historyOpen = false;
+        gameSetup.Clear();
+    }
 
     public void OnPlayClick()
     {
         audio.Play();
-        gameSetup.Clear();
-        pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
-        pickHero.OnHeroPicked += StartGame;
+        gameSetupOpen = !gameSetupOpen;
+        if (historyOpen) historyOpen = false;
+        UpdateWindows();
     }
+    public void OnHistoryClick()
+    {
+        audio.Play();
+        historyOpen = !historyOpen;
+        if (gameSetupOpen) gameSetupOpen = false;
+        UpdateWindows();
+
+    }
+    private void UpdateWindows()
+    {
+        if (gameSetupOpen)
+        {
+            pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
+            pickHero.OnHeroPicked += StartGame;
+        }
+        else
+        {
+            if (pickHero) Destroy(pickHero.gameObject);
+        }
+
+        if (historyOpen)
+        {
+            history = Instantiate(historyPrefab, transform.position, Quaternion.identity).GetComponent<History>();
+            history.Show();
+        }
+        else
+        {
+            if (history) Destroy(history.gameObject);
+        }
+    }
+
     public void OnQuitClick()
     {
-        StartCoroutine(HandleQuitClick());
+        StartCoroutine(DeferQuit());
     }
     public void StartGame(string klass)
     {
         gameSetup.klass = klass;
-        StartCoroutine(HandlePlayClick());
+        StartCoroutine(DeferPlay());
     }
-    public IEnumerator HandlePlayClick()
+    public IEnumerator DeferPlay()
     {
         audio.Play();
         yield return new WaitForSeconds(audio.clip.length);
         SceneManager.LoadScene("Game");
         yield return null;
     }
-    public IEnumerator HandleQuitClick()
+    public IEnumerator DeferQuit()
     {
         audio.Play();
         yield return new WaitForSeconds(audio.clip.length);

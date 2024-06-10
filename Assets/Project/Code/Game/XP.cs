@@ -10,7 +10,7 @@ public class XP : MonoBehaviour
     public GameSetup gameSetup;
 
     private int xp = 0;
-    private int level = 1;
+    public int level = 1;
     private int maxXPInLevel = 2;
     private int nextLevelDiff = 1;
     private bool leveledUp = false;

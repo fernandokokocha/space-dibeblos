@@ -987,6 +987,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 1359870432555104442}
+  history: {fileID: 11400000, guid: 78c02b778c74767479d1d9181ccb7909, type: 2}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  timer: {fileID: 1484967592}
   paused: 0
 --- !u!4 &769422522
 Transform:
@@ -1646,6 +1649,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3ecfb6fc19ca4b4a899a1b3a51426cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playTime: 0
 --- !u!114 &1484967593
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2133,6 +2137,7 @@ MonoBehaviour:
   gameManager: {fileID: 769422521}
   levelUpPrefab: {fileID: 8105454753910976184, guid: 6c4bac73798effd4e8f242ac7ca72e08, type: 3}
   gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  level: 1
 --- !u!1 &84858951205676824
 GameObject:
   m_ObjectHideFlags: 0

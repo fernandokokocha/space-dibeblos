@@ -6,7 +6,7 @@ using TMPro;
 
 public class Timer : MonoBehaviour
 {
-    private int playTime = 0;
+    public int playTime = 0;
     private TMP_Text text;
 
     void Start()

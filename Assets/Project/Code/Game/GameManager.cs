@@ -1,21 +1,32 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
+using System.Linq;
 public class GameManager : MonoBehaviour
 {
     [SerializeField] Transform player;
+    public GameHistory history;
+    public GameSetup gameSetup;
+    public Timer timer;
+    public bool paused = false;
 
     public event Action<bool> OnTogglePause;
 
-    public bool paused = false;
+    private XP xp;
     private int sourcesOfPause = 0;
+    private int upgradesOnStart = 0;
     void Start()
     {
+        upgradesOnStart = gameSetup.upgrades;
+
+        xp = player.GetComponent<XP>();
         Health playerHealth = player.GetChild(0).GetComponent<Health>();
         playerHealth.OnDeath += GameOver;
     }
     public void GameOver()
     {
+        Run run = new Run(DateTime.Now, gameSetup.klass, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, false);
+        history.runs.Add(run);
         SceneManager.LoadScene("Menu");
     }
 
