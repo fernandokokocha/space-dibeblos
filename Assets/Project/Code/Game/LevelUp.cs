@@ -45,7 +45,7 @@ public class LevelUp : MonoBehaviour
     public void PickDamage(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.damage += stats.baseDamage * 0.1f * perk.GetRarityMultiplier();
+        stats.damage += stats.baseDamage * 0.2f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -53,7 +53,7 @@ public class LevelUp : MonoBehaviour
     public void PickAttackSpeed(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.attackSpeed += stats.baseAttackSpeed * 0.1f * perk.GetRarityMultiplier();
+        stats.attackSpeed += stats.baseAttackSpeed * 0.05f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
         Destroy(gameObject);
@@ -86,7 +86,7 @@ public class LevelUp : MonoBehaviour
     public void PickMovementSpeed(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.movementSpeed += stats.baseMovementSpeed * 0.1f * perk.GetRarityMultiplier();
+        stats.movementSpeed += stats.baseMovementSpeed * 0.05f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -112,11 +112,11 @@ public class LevelUp : MonoBehaviour
         if (pp.ShouldShow(stats))
         {
             perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
+                new NormalPerk("+X% attack speed", 5, 1.0f, Color.green, PickAttackSpeed),
+                new NormalPerk("+X% damage", 20, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% movement speed", 10, 1.0f, Color.cyan, PickMovementSpeed),
+                new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
                 new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems),
                 pp
             };
@@ -124,11 +124,11 @@ public class LevelUp : MonoBehaviour
         else
         {
             perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
+                new NormalPerk("+X% attack speed", 5, 1.0f, Color.green, PickAttackSpeed),
+                new NormalPerk("+X% damage", 20, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% movement speed", 10, 1.0f, Color.cyan, PickMovementSpeed),
+                new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
                 new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems)
             };
         }
@@ -176,7 +176,18 @@ public class LevelUp : MonoBehaviour
             choices[i].GetComponent<Button>().onClick.RemoveAllListeners();
             choices[i].GetComponent<Button>().onClick.AddListener(delegate { perks[foundIndex].callback(stats, perks[foundIndex]); });
 
-            choices[i].Find("Rarity").GetComponent<TMP_Text>().text = perks[foundIndex].rarity.ToString();
+            switch (perks[foundIndex].rarity)
+            {
+                case Rarity.Common:
+                    choices[i].Find("Rarity").GetComponent<TMP_Text>().text = $"<size=16>Common</size>";
+                    break;
+                case Rarity.Rare:
+                    choices[i].Find("Rarity").GetComponent<TMP_Text>().text = $"<size=18>Rare</size>";
+                    break;
+                case Rarity.Epic:
+                    choices[i].Find("Rarity").GetComponent<TMP_Text>().text = $"<size=20>Epic</size>";
+                    break;
+            }
         };
 
         canvas.enabled = true;

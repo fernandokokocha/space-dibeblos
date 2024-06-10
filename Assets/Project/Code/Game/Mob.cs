@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,7 +9,7 @@ public class Mob : MonoBehaviour
     public Transform player;
     public Transform gemsXPContainer;
     public Transform gemsUpgradeContainer;
-    public MobController mobController;
+    public DibeblosCamera dibeblosCamera;
 
     public float speed;
     public float pGemXP;
@@ -29,6 +30,11 @@ public class Mob : MonoBehaviour
         Health myHealth = transform.GetChild(0).GetComponent<Health>();
         myHealth.OnDeath += PlayDeathSound;
         myHealth.OnDeath += MaybeSpawnGems;
+    }
+    public void SetOnDeath(Action OnDeath)
+    {
+        Health myHealth = transform.GetChild(0).GetComponent<Health>();
+        myHealth.OnDeath += OnDeath;
     }
 
     void FixedUpdate()
@@ -51,7 +57,7 @@ public class Mob : MonoBehaviour
     }
     private void MaybeSpawnGems()
     {
-        float r = Random.Range(0f, 1f);
+        float r = UnityEngine.Random.Range(0f, 1f);
         if (alwaysSpawnUpgrade) r = 0.0f;
         if (r < pGemUpgrade)
         {
@@ -60,7 +66,7 @@ public class Mob : MonoBehaviour
             return;
         }
 
-        r = Random.Range(0f, 1f);
+        r = UnityEngine.Random.Range(0f, 1f);
         if (r < pGemXP)
         {
             Quaternion rotation = gemXPPrefab.transform.rotation;
@@ -78,6 +84,6 @@ public class Mob : MonoBehaviour
     }
     private void TeleportToCameraEdge()
     {
-        transform.position = mobController.GetOffCameraPoint();
+        transform.position = dibeblosCamera.GetOffCameraPoint();
     }
 }

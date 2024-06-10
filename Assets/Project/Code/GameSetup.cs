@@ -28,8 +28,6 @@ public class GameSetup : ScriptableObject
     public void Setup()
     {
         bonusHP = klass == "Dibeblos" ? 4 : 0;
-        bonusDamage = klass == "Dibeblos" ? 0.5f : 0;
-        bonusMS = klass == "Dibeblos" ? 0 : 3;
-        bonusRange = klass == "Dibeblos" ? 0 : -3;
+        bonusMS = klass == "Dibeblos" ? 0 : 4;
     }
 }

@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 18001481}
   - component: {fileID: 18001482}
   m_Layer: 3
-  m_Name: MobController
+  m_Name: Mob1Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -167,13 +167,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be858b1b07c314090a9fc29cc9495d55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mobPrefab: {fileID: 5034770347957700993, guid: d5fb06dfcba47457ab98f8a03dbffbeb, type: 3}
-  mobPrefab2: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+  mobPrefab: {fileID: 5034770347957700993, guid: 99528c8facb1b444ab1ce44fd8d03925, type: 3}
   mobsContainer: {fileID: 311958190}
   gemsXPContainer: {fileID: 2129378563}
   gemsUpgradeContainer: {fileID: 1812755006}
   player: {fileID: 1359870432555104442}
   gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  dibeblosCamera: {fileID: 519420033}
+  offset: 0
+  startingMaxMobs: 6
+  maxMaxMobs: 50
+  batchIncrease: 0.4
 --- !u!1 &122328928
 GameObject:
   m_ObjectHideFlags: 0
@@ -380,6 +384,8 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 18001481}
+  - {fileID: 451466478}
+  - {fileID: 1014388405}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!82 &311958191
@@ -478,6 +484,61 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &451466477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 451466478}
+  - component: {fileID: 451466479}
+  m_Layer: 3
+  m_Name: Mob2Controller
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &451466478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 451466477}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 311958190}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &451466479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 451466477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be858b1b07c314090a9fc29cc9495d55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mobPrefab: {fileID: 5034770347957700993, guid: d5fb06dfcba47457ab98f8a03dbffbeb, type: 3}
+  mobsContainer: {fileID: 311958190}
+  gemsXPContainer: {fileID: 2129378563}
+  gemsUpgradeContainer: {fileID: 1812755006}
+  player: {fileID: 1359870432555104442}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  dibeblosCamera: {fileID: 519420033}
+  offset: 30
+  startingMaxMobs: 2
+  maxMaxMobs: 20
+  batchIncrease: 0.1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -565,7 +626,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -17}
+  m_LocalPosition: {x: 0, y: 0, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -580,11 +641,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 519420028}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8c1b27c4de58741a3ae32e8756ac38fe, type: 3}
+  m_Script: {fileID: 11500000, guid: c4f2b4421f23af542b6028f5402dce8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 1359870432555104442}
-  offset: {x: 0, y: 0, z: 0}
 --- !u!1 &551704261
 GameObject:
   m_ObjectHideFlags: 0
@@ -1166,6 +1226,60 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1014388404
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1014388405}
+  - component: {fileID: 1014388406}
+  m_Layer: 3
+  m_Name: MobEliteController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1014388405
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1014388404}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 311958190}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1014388406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1014388404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 006d32040eea8bf4c88c5c50fc246b96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mobPrefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+  mobsContainer: {fileID: 311958190}
+  gemsXPContainer: {fileID: 2129378563}
+  gemsUpgradeContainer: {fileID: 1812755006}
+  player: {fileID: 1359870432555104442}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  dibeblosCamera: {fileID: 519420033}
+  offset: 30
+  minCooldown: 30
+  maxCooldown: 60
 --- !u!1 &1059226833
 GameObject:
   m_ObjectHideFlags: 0

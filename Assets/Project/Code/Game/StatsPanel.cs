@@ -32,8 +32,8 @@ public class StatsPanel : MonoBehaviour
         AddStatPercent(stats.lifesteal, stats.baseLifesteal);
         AddStatInt(stats.range, stats.baseRange);
         AddStatInt(stats.projectiles, stats.baseProjectiles, stats.maxProjectiles);
-        AddStatInt(stats.movementSpeed, stats.baseMovementSpeed);
-        AddStatInt(stats.pullGemsRange, stats.basePullGemsRange);
+        AddStatFloat(stats.movementSpeed, stats.baseMovementSpeed);
+        AddStatFloat(stats.pullGemsRange, stats.basePullGemsRange);
     }
     private void AddStatFloat(float value, float baseValue)
     {
