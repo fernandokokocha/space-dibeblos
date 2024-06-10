@@ -13,7 +13,6 @@ public class HealthBar : MonoBehaviour
         health = GetComponent<Health>();
         health.OnHPChanged += ResizeCurrent;
     }
-
     void ResizeCurrent(float currentHP)
     {
         float precentage = Mathf.Clamp01(currentHP / health.maxHP);

@@ -20,20 +20,21 @@ public class Mob : MonoBehaviour
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
+    private Health myHealth;
 
-    void Start()
+    void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-        Health myHealth = transform.GetChild(0).GetComponent<Health>();
+        myHealth = transform.GetChild(0).GetComponent<Health>();
         myHealth.OnDeath += PlayDeathSound;
         myHealth.OnDeath += MaybeSpawnGems;
     }
     public void SetOnDeath(Action OnDeath)
     {
-        Health myHealth = transform.GetChild(0).GetComponent<Health>();
+        myHealth = transform.GetChild(0).GetComponent<Health>();
         myHealth.OnDeath += OnDeath;
     }
 
@@ -80,7 +81,7 @@ public class Mob : MonoBehaviour
     private bool IsWayOffCamera()
     {
         Vector3 inCameraPosition = Camera.main.WorldToViewportPoint(transform.position);
-        return inCameraPosition.x < -0.20f || inCameraPosition.x > 1.20f || inCameraPosition.y < -0.20f || inCameraPosition.y > 1.20f;
+        return inCameraPosition.x < -0.30f || inCameraPosition.x > 1.30f || inCameraPosition.y < -0.30f || inCameraPosition.y > 1.30f;
     }
     private void TeleportToCameraEdge()
     {

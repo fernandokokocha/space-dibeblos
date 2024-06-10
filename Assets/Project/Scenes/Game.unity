@@ -1271,15 +1271,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mobPrefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+  bossPrefab: {fileID: 5034770347957700993, guid: b72a6b5baaae19246bd647352c13256b, type: 3}
   mobsContainer: {fileID: 311958190}
   gemsXPContainer: {fileID: 2129378563}
   gemsUpgradeContainer: {fileID: 1812755006}
   player: {fileID: 1359870432555104442}
   gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
   dibeblosCamera: {fileID: 519420033}
+  gameManager: {fileID: 769422521}
   offset: 30
   minCooldown: 30
   maxCooldown: 60
+  bossOffset: 600
 --- !u!1 &1059226833
 GameObject:
   m_ObjectHideFlags: 0

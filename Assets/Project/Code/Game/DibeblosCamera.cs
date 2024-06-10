@@ -26,13 +26,13 @@ public class DibeblosCamera : MonoBehaviour
         float x, y;
         if (Random.Range(0, 2) == 0)
         {
-            x = 1.05f;
-            y = Random.Range(0.5f, 1.05f);
+            x = 1.2f;
+            y = Random.Range(0.5f, 1.2f);
         }
         else
         {
-            x = Random.Range(0.5f, 1.05f);
-            y = 1.05f;
+            x = Random.Range(0.5f, 1.2f);
+            y = 1.2f;
         }
         if (Random.Range(0, 2) == 0)
         {
