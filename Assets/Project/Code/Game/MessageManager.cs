@@ -6,16 +6,20 @@ public class MessageManager : MonoBehaviour
 {
     public PlayerMovement player;
     public GameObject messagePrefab;
+    public GameObject critPrefab;
     public Canvas mainCanvas;
     void Start()
     {
         player.OnAutoAttackToggle += SpawnAutoAttackMessage;
     }
-
-    void SpawnAutoAttackMessage(bool newValue)
+    public void SpawnAutoAttackMessage(bool newValue)
     {
-        Quaternion rotation = Quaternion.identity;
-        var message = Instantiate(messagePrefab, player.transform.position, rotation, mainCanvas.transform);
-        message.GetComponent<Message>().Show(newValue);
+        var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity, mainCanvas.transform);
+        string v = newValue ? "on" : "off";
+        message.GetComponent<Message>().Show($"Auto attack {v}");
+    }
+    public void SpawnCritMessage(Vector3 p)
+    {
+        Instantiate(critPrefab, p, Quaternion.identity);
     }
 }

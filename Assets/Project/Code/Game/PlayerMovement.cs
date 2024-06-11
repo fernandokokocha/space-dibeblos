@@ -7,6 +7,7 @@ public class PlayerMovement : MonoBehaviour
 {
     public Grid grid;
     public GameManager gameManager;
+    public MessageManager messageManager;
     public GameSetup gameSetup;
     public GameObject druidPrefab;
     public GameObject dibeblosPrefab;
@@ -16,6 +17,7 @@ public class PlayerMovement : MonoBehaviour
 
     private Appearance appearance;
     private Stats stats;
+    private Health health;
     private StatsPanel statsPanel;
     private Rigidbody2D rb;
     private Vector3Int cell = new Vector3Int(100, 100, 100);
@@ -25,7 +27,7 @@ public class PlayerMovement : MonoBehaviour
     private bool showStats = false;
     private Transform pullGems;
     private Color pullGemsColor;
-    private Color transparent = new Color (0,0,0,0);
+    private Color transparent = new Color(0, 0, 0, 0);
 
     public event Action<bool> OnAutoAttackToggle;
     public event Action<int, int> OnTileChange;
@@ -48,7 +50,8 @@ public class PlayerMovement : MonoBehaviour
         stats = GetComponent<Stats>();
         stats.Setup(gameSetup);
 
-        transform.GetChild(0).GetComponent<Health>().SetMaxHP(stats.baseHP);
+        health = transform.GetChild(0).GetComponent<Health>();
+        health.SetMaxHP(stats.baseHP);
 
         pullGems = transform.GetChild(1);
         pullGemsColor = pullGems.GetComponent<SpriteRenderer>().color;
@@ -61,7 +64,7 @@ public class PlayerMovement : MonoBehaviour
 
         GameObject weaponPrefab = gameSetup.klass == "Dibeblos" ? normalWeaponPrefab : druidWeaponPrefab;
         GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
-        weapon.GetComponent<Weapon>().Setup(transform, gameManager);
+        weapon.GetComponent<Weapon>().Setup(transform, gameManager, messageManager);
     }
 
     void Update()
@@ -92,7 +95,7 @@ public class PlayerMovement : MonoBehaviour
         {
             gameManager.PauseGame();
             statsPanel = Instantiate(statsPanelPrefab, transform.position, Quaternion.identity).GetComponent<StatsPanel>();
-            statsPanel.Show(stats);
+            statsPanel.Show(stats, GetComponent<XP>(), health, gameSetup);
         }
         else
         {
@@ -103,7 +106,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void RescalePullGems()
     {
-        pullGems.transform.localScale = new Vector3(stats.pullGemsRange, stats.pullGemsRange, 0);
+        pullGems.transform.localScale = new Vector3(gameSetup.pullRange, gameSetup.pullRange, 0);
     }
 
     private void UpdateAnimation()

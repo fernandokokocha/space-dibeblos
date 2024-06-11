@@ -9,9 +9,9 @@ public class XP : MonoBehaviour
     public GameObject levelUpPrefab;
     public GameSetup gameSetup;
 
-    private int xp = 0;
     public int level = 1;
-    private int maxXPInLevel = 2;
+    public int xp = 0;
+    public int maxXPInLevel = 2;
     private int nextLevelDiff = 1;
     private bool leveledUp = false;
     private LevelUp levelUp;

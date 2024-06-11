@@ -9,7 +9,6 @@ public class LevelUp : MonoBehaviour
 {
     public Canvas canvas;
 
-    private Transform player;
     private GameManager gameManager;
     private Stats stats;
     private IPerk[] perks;
@@ -90,20 +89,18 @@ public class LevelUp : MonoBehaviour
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
-    public void PickPullGems(Stats stats, IPerk perk)
+    public void PickCritChance(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.pullGemsRange += stats.basePullGemsRange * 0.1f * perk.GetRarityMultiplier();
-        player.GetComponent<PlayerMovement>().RescalePullGems();
+        stats.critChance += 0.01f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
-        Destroy(gameObject);
     }
+
     public void Show(Transform player, GameManager gameManager)
     {
         gameManager.PauseGame();
         GetComponent<AudioSource>().Play();
 
-        this.player = player;
         this.stats = player.GetComponent<Stats>();
         this.gameManager = gameManager;
 
@@ -116,8 +113,9 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
-                new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems),
+                new NormalPerk("+X% crit chance", 1, 1.0f, Color.cyan, PickCritChance),
+                //new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
+                //new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems),
                 pp
             };
         }
@@ -128,8 +126,9 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
-                new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems)
+                new NormalPerk("+X% crit chance", 1, 1.0f, Color.cyan, PickCritChance),
+                //new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
+                //new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems)
             };
         }
 

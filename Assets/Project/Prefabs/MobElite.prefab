@@ -254,7 +254,7 @@ MonoBehaviour:
   player: {fileID: 0}
   gemsXPContainer: {fileID: 0}
   gemsUpgradeContainer: {fileID: 0}
-  mobController: {fileID: 0}
+  dibeblosCamera: {fileID: 0}
   speed: 0.2
   pGemXP: 1
   pGemUpgrade: 0.7
@@ -448,11 +448,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: maxHP
-      value: 8
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
-      value: 8
+      value: 15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -6,6 +6,7 @@ public class Weapon : MonoBehaviour
 {
     public GameObject bulletPrefab;
 
+    private MessageManager messageManager;
     private Transform player;
     private GameManager gameManager;
     private AudioSource audio;
@@ -48,10 +49,11 @@ public class Weapon : MonoBehaviour
             }
         }
     }
-    public void Setup(Transform player, GameManager gameManager)
+    public void Setup(Transform player, GameManager gameManager, MessageManager messageManager)
     {
         this.player = player;
         this.gameManager = gameManager;
+        this.messageManager = messageManager;
     }
     private void SpawnBullets(Vector3 targetPosition)
     {
@@ -65,7 +67,7 @@ public class Weapon : MonoBehaviour
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             Bullet bullet = newBullet.GetComponent<Bullet>();
             bool withEffect = i < stats.maxProjectilesLifesteal;
-            bullet.Setup(stats, speed, withEffect);
+            bullet.Setup(stats, speed, withEffect, messageManager);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
             float angleDiff = 20.0f;

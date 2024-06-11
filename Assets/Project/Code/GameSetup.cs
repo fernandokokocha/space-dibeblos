@@ -12,9 +12,11 @@ public class GameSetup : ScriptableObject
     public float bonusMS = 0;
     public float bonusRange = 0;
     public int upgrades = 0;
+    public int upgradesPicked = 0;
     public int maxProjectiles = 3;
     public int maxProjectilesLifesteal = 1;
     public int luck = 0;
+    public int pullRange = 6;
 
     public void Clear()
     {
@@ -29,5 +31,6 @@ public class GameSetup : ScriptableObject
     {
         bonusHP = klass == "Dibeblos" ? 4 : 0;
         bonusMS = klass == "Dibeblos" ? 0 : 4;
+        bonusRange = klass == "Dibeblos" ? 0 : -4;
     }
 }

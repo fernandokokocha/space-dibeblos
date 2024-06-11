@@ -337,7 +337,7 @@ MonoBehaviour:
   player: {fileID: 0}
   gemsXPContainer: {fileID: 0}
   gemsUpgradeContainer: {fileID: 0}
-  mobController: {fileID: 0}
+  dibeblosCamera: {fileID: 0}
   speed: 0.04
   pGemXP: 0.5
   pGemUpgrade: 0

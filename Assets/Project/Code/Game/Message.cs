@@ -13,10 +13,9 @@ public class Message : MonoBehaviour
         text = GetComponent<TMP_Text>();
     }
 
-    public void Show(bool newValue)
+    public void Show(string s)
     {
-        string v = newValue ? "on" : "off";
-        text.text = $"Auto attack {v}";
+        text.text = s;
         gameObject.SetActive(true);
         StartCoroutine(DestroyAfter(1));
     }

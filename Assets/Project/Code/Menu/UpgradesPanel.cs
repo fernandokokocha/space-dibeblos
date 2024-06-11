@@ -10,75 +10,70 @@ public class UpgradesPanel : MonoBehaviour
     public TMP_Text topText;
 
     public TMP_Text projectilesText;
-    public Button buttonProjPlus;
     public Button buttonProjMinus;
+    public Button buttonProjPlus;
 
     public TMP_Text projectilesWEffectText;
-    public Button buttonProjLifestealPlus;
     public Button buttonProjLifestealMinus;
+    public Button buttonProjLifestealPlus;
 
     public TMP_Text luckText;
-    public Button buttonLuckPlus;
     public Button buttonLuckMinus;
+    public Button buttonLuckPlus;
 
-    private int upgradesTotal;
-    private int upgradesPicked;
+    public TMP_Text pullRangeText;
+    public Button pullRangeMinus;
+    public Button pullRangePlus;
 
-    private int projectilesCount;
     private int projectilesMin = 3;
     private int projectilesMax = 12;
 
-    private int projectilesWEffect;
     private int projectilesWEffectMin = 1;
     private int projectilesWEffectMax = 12;
 
-    private int luck;
     private int luckMin = 0;
-    private int luckMax = 500;
+    private int luckMax = 300;
+
+    private int pullRangeMin = 6;
+    private int pullRangeMax = 25;
 
     private void Awake()
     {
-        upgradesTotal = gameSetup.upgrades;
-        projectilesCount = gameSetup.maxProjectiles;
-        projectilesWEffect = gameSetup.maxProjectilesLifesteal;
-        luck = gameSetup.luck;
-        upgradesPicked = (gameSetup.maxProjectiles - projectilesMin) +
-            (gameSetup.maxProjectilesLifesteal - projectilesWEffectMin) +
-            (gameSetup.luck - luckMin);
         UpdatePanel();
     }
     void UpdatePanel()
     {
-        topText.text = $"Upgrades ({upgradesPicked}/{upgradesTotal})";
-        projectilesText.text = $"Max. projectiles: {projectilesCount}";
-        projectilesWEffectText.text = $"Projectiles w/effect: {projectilesWEffect}";
-        luckText.text = $"Luck (rariry): {luck / 10},{luck % 10}%";
+        topText.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
+        projectilesText.text = $"Max. projectiles: {gameSetup.maxProjectiles}";
+        projectilesWEffectText.text = $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}";
+        luckText.text = $"Luck (rariry): {gameSetup.luck / 10},{gameSetup.luck % 10}%";
+        pullRangeText.text = $"Pull range: {gameSetup.pullRange}";
 
-        bool limit = upgradesPicked >= upgradesTotal;
+        bool limit = gameSetup.upgradesPicked >= gameSetup.upgrades;
 
-        buttonProjPlus.interactable = !limit && (projectilesCount < projectilesMax);
-        buttonProjMinus.interactable = (projectilesCount > projectilesMin);
+        buttonProjPlus.interactable = !limit && (gameSetup.maxProjectiles < projectilesMax);
+        buttonProjMinus.interactable = (gameSetup.maxProjectiles > projectilesMin);
 
-        projectilesWEffectMax = projectilesCount;
-        buttonProjLifestealPlus.interactable = !limit && (projectilesWEffect < projectilesWEffectMax);
-        buttonProjLifestealMinus.interactable = (projectilesWEffect > projectilesWEffectMin);
+        buttonProjLifestealPlus.interactable = !limit && (gameSetup.maxProjectilesLifesteal < projectilesWEffectMax);
+        buttonProjLifestealMinus.interactable = (gameSetup.maxProjectilesLifesteal > projectilesWEffectMin);
 
-        buttonLuckPlus.interactable = !limit && (luck < luckMax);
-        buttonLuckMinus.interactable = (luck > luckMin);
+        buttonLuckPlus.interactable = !limit && (gameSetup.luck < luckMax);
+        buttonLuckMinus.interactable = (gameSetup.luck > luckMin);
+
+        pullRangePlus.interactable = !limit && (gameSetup.pullRange < pullRangeMax);
+        pullRangeMinus.interactable = (gameSetup.pullRange > pullRangeMin);
     }
     public void IncrementProjectiles()
     {
-        projectilesCount++;
         gameSetup.maxProjectiles++;
-        upgradesPicked++;
+        gameSetup.upgradesPicked++;
         UpdatePanel();
     }
     public void DecrementProjectiles()
     {
-        projectilesCount--;
         gameSetup.maxProjectiles--;
-        upgradesPicked--;
-        while (projectilesWEffect > projectilesCount)
+        gameSetup.upgradesPicked--;
+        while (gameSetup.maxProjectilesLifesteal > gameSetup.maxProjectiles)
         {
             DecrementProjectilesWEffect();
         }
@@ -86,30 +81,38 @@ public class UpgradesPanel : MonoBehaviour
     }
     public void IncrementProjectilesWEffect()
     {
-        projectilesWEffect++;
         gameSetup.maxProjectilesLifesteal++;
-        upgradesPicked++;
+        gameSetup.upgradesPicked++;
         UpdatePanel();
     }
     public void DecrementProjectilesWEffect()
     {
-        projectilesWEffect--;
         gameSetup.maxProjectilesLifesteal--;
-        upgradesPicked--;
+        gameSetup.upgradesPicked--;
         UpdatePanel();
     }
     public void IncrementLuck()
     {
-        luck++;
         gameSetup.luck++;
-        upgradesPicked++;
+        gameSetup.upgradesPicked++;
         UpdatePanel();
     }
     public void DecrementLuck()
     {
-        luck--;
         gameSetup.luck--;
-        upgradesPicked--;
+        gameSetup.upgradesPicked--;
+        UpdatePanel();
+    }
+    public void IncrementPullRange()
+    {
+        gameSetup.pullRange++;
+        gameSetup.upgradesPicked++;
+        UpdatePanel();
+    }
+    public void DecrementPullRange()
+    {
+        gameSetup.pullRange--;
+        gameSetup.upgradesPicked--;
         UpdatePanel();
     }
 }
