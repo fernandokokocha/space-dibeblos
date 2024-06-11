@@ -42,6 +42,8 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int luck = 0;
 
+    [System.NonSerialized] public float xpGain = 1;
+
     public void Setup(GameSetup gameSetup)
     {
         klass = gameSetup.klass;

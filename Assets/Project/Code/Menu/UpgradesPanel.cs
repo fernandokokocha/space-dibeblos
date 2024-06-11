@@ -25,6 +25,10 @@ public class UpgradesPanel : MonoBehaviour
     public Button pullRangeMinus;
     public Button pullRangePlus;
 
+    public TMP_Text xpGainText;
+    public Button xpGainMinus;
+    public Button xpGainPlus;
+
     private int projectilesMin = 3;
     private int projectilesMax = 12;
 
@@ -37,6 +41,9 @@ public class UpgradesPanel : MonoBehaviour
     private int pullRangeMin = 6;
     private int pullRangeMax = 25;
 
+    private int xpGainMin = 100;
+    private int xpGainMax = 200;
+
     private void Awake()
     {
         UpdatePanel();
@@ -48,6 +55,8 @@ public class UpgradesPanel : MonoBehaviour
         projectilesWEffectText.text = $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}";
         luckText.text = $"Luck (rariry): {gameSetup.luck / 10},{gameSetup.luck % 10}%";
         pullRangeText.text = $"Pull range: {gameSetup.pullRange}";
+        xpGainText.text = $"XP gain: {gameSetup.xpGain}%";
+
 
         bool limit = gameSetup.upgradesPicked >= gameSetup.upgrades;
 
@@ -62,6 +71,9 @@ public class UpgradesPanel : MonoBehaviour
 
         pullRangePlus.interactable = !limit && (gameSetup.pullRange < pullRangeMax);
         pullRangeMinus.interactable = (gameSetup.pullRange > pullRangeMin);
+
+        xpGainPlus.interactable = !limit && (gameSetup.xpGain < xpGainMax);
+        xpGainMinus.interactable = (gameSetup.xpGain > xpGainMin);
     }
     public void IncrementProjectiles()
     {
@@ -112,6 +124,18 @@ public class UpgradesPanel : MonoBehaviour
     public void DecrementPullRange()
     {
         gameSetup.pullRange--;
+        gameSetup.upgradesPicked--;
+        UpdatePanel();
+    }
+    public void IncrementXPGain()
+    {
+        gameSetup.xpGain++;
+        gameSetup.upgradesPicked++;
+        UpdatePanel();
+    }
+    public void DecrementXPGain()
+    {
+        gameSetup.xpGain--;
         gameSetup.upgradesPicked--;
         UpdatePanel();
     }

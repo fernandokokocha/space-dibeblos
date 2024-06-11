@@ -17,14 +17,14 @@ public class XPDisplay : MonoBehaviour
         player.GetComponent<XP>().OnXPChanged += UpdateText;
     }
 
-    void UpdateText(int level, int xp, int maxXPInLevel)
+    void UpdateText(int level, float xp, int maxXPInLevel)
     {
         text.text = $"lvl {level}";
         ResizeCurrentXP(xp, maxXPInLevel);
     }
 
 
-    void ResizeCurrentXP(int xp, int maxXPInLevel)
+    void ResizeCurrentXP(float xp, int maxXPInLevel)
     {
         float precentage = Mathf.Clamp01((float)xp / (float)maxXPInLevel);
         float missingPercentage = 1.0f - precentage;

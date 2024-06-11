@@ -17,6 +17,7 @@ public class GameSetup : ScriptableObject
     public int maxProjectilesLifesteal = 1;
     public int luck = 0;
     public int pullRange = 6;
+    public float xpGain = 1;
 
     public void Clear()
     {

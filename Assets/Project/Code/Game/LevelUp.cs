@@ -78,7 +78,7 @@ public class LevelUp : MonoBehaviour
     public void PickLifeSteal(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.lifesteal += 0.05f * perk.GetRarityMultiplier();
+        stats.lifesteal += 0.01f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -112,10 +112,8 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
                 new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-                new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% crit chance", 1, 1.0f, Color.cyan, PickCritChance),
-                //new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
-                //new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems),
+                new NormalPerk("+X% life steal (effect)", 1, 1.0f, Color.white, PickLifeSteal),
+                new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
                 pp
             };
         }
@@ -125,10 +123,8 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
                 new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-                new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% crit chance", 1, 1.0f, Color.cyan, PickCritChance),
-                //new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
-                //new NormalPerk("+X% pull gems range", 10, 1.0f, new Color(1f, 0.5f, 0.5f, 1), PickPullGems)
+                new NormalPerk("+X% life steal (effect)", 1, 1.0f, Color.white, PickLifeSteal),
+                new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
             };
         }
 

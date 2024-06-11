@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using UnityEditor.UIElements;
 
 public class XP : MonoBehaviour
 {
@@ -10,18 +11,19 @@ public class XP : MonoBehaviour
     public GameSetup gameSetup;
 
     public int level = 1;
-    public int xp = 0;
+    public float xp = 0;
     public int maxXPInLevel = 2;
     private int nextLevelDiff = 1;
     private bool leveledUp = false;
     private LevelUp levelUp;
 
-    public event Action<int, int, int> OnXPChanged;
+    public event Action<int, float, int> OnXPChanged;
     public event Action OnLevelUp;
     public event Action OnUpgradesChanged;
 
-    public void Add(int amount)
+    public void Add(float amount)
     {
+        amount *= (gameSetup.xpGain / 100);
         xp += amount;
         leveledUp = (xp >= maxXPInLevel);
         if (leveledUp)
