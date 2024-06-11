@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b674b9b9e5815fa49a7e1c5f5ab1ae9a, type: 3}
   m_Name: GameSetupData
   m_EditorClassIdentifier: 
-  klass: Druid
+  klass: N/A
   bonusHP: 0
   bonusDamage: 0
   bonusAS: 0
-  bonusMS: 3
-  bonusRange: -3
-  upgrades: 0
+  bonusMS: 0
+  bonusRange: 0
+  upgrades: 100
   maxProjectiles: 3
   maxProjectilesLifesteal: 1
   luck: 0

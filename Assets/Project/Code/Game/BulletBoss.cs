@@ -1,0 +1,41 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class BulletBoss : MonoBehaviour
+{
+    private bool dispatched = false;
+    private float damage;
+    private float TTL;
+
+    private Transform player;
+    private AudioSource damageAudio;
+    public void Setup(float speed, float range, float damage, AudioSource damageAudio)
+    {
+        this.damageAudio = damageAudio;
+        this.damage = damage;
+        TTL = range / speed;
+        player = GameObject.FindWithTag("Player").transform;
+        StartCoroutine(DestroyAfter(TTL));
+    }
+    void OnTriggerEnter2D(Collider2D collider)
+    {
+        if (dispatched) return;
+        if (collider.gameObject.tag == "Player")
+        {
+            dispatched = true;
+
+            damageAudio.Play();
+
+            Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
+            playerHealth.UpdateHP(-damage);
+
+            Destroy(gameObject);
+        }
+    }
+    private IEnumerator DestroyAfter(float TTL)
+    {
+        yield return new WaitForSeconds(TTL);
+        Destroy(gameObject);
+    }
+}

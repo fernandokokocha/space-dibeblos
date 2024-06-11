@@ -45,7 +45,7 @@ public class LevelUp : MonoBehaviour
     public void PickDamage(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.damage += stats.baseDamage * 0.2f * perk.GetRarityMultiplier();
+        stats.damage += stats.baseDamage * 0.1f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -53,7 +53,7 @@ public class LevelUp : MonoBehaviour
     public void PickAttackSpeed(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.attackSpeed += stats.baseAttackSpeed * 0.05f * perk.GetRarityMultiplier();
+        stats.attackSpeed += stats.baseAttackSpeed * 0.1f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
         Destroy(gameObject);
@@ -112,8 +112,8 @@ public class LevelUp : MonoBehaviour
         if (pp.ShouldShow(stats))
         {
             perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 5, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 20, 1.0f, Color.red, PickDamage),
+                new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
+                new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
                 new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),
@@ -124,8 +124,8 @@ public class LevelUp : MonoBehaviour
         else
         {
             perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 5, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 20, 1.0f, Color.red, PickDamage),
+                new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
+                new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal", 5, 1.0f, Color.white, PickLifeSteal),
                 new NormalPerk("+X% movement speed", 5, 1.0f, Color.cyan, PickMovementSpeed),

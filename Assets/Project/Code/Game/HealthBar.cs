@@ -15,8 +15,8 @@ public class HealthBar : MonoBehaviour
     }
     void ResizeCurrent(float currentHP)
     {
-        float precentage = Mathf.Clamp01(currentHP / health.maxHP);
-        float missingPercentage = 1.0f - precentage;
+        float percentage = Mathf.Clamp01(currentHP / health.maxHP);
+        float missingPercentage = 1.0f - percentage;
 
         currentHPtransform.localPosition = new Vector3(
             (
@@ -27,7 +27,7 @@ public class HealthBar : MonoBehaviour
             0.0f
         );
         currentHPtransform.localScale = new Vector3(
-            maxHPtransform.localScale.x * precentage,
+            maxHPtransform.localScale.x * percentage,
             maxHPtransform.localScale.y,
             maxHPtransform.localScale.z
         );

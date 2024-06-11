@@ -17,10 +17,10 @@ public class Mob : MonoBehaviour
     public GameObject gemXPPrefab;
     public GameObject gemUpgradePrefab;
     public bool alwaysSpawnUpgrade = false;
+    [System.NonSerialized] public Health myHealth;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
-    private Health myHealth;
 
     void Awake()
     {
