@@ -4,6 +4,7 @@ using UnityEngine;
 using System;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.Assertions;
 
 public class LevelUp : MonoBehaviour
 {
@@ -98,7 +99,8 @@ public class LevelUp : MonoBehaviour
 
     public void Show(Transform player, GameManager gameManager)
     {
-        gameManager.PauseGame();
+        Assert.IsTrue(gameManager.paused, "LevelUp.Show: Expected game to be paused but it is not.");
+
         GetComponent<AudioSource>().Play();
 
         this.stats = player.GetComponent<Stats>();

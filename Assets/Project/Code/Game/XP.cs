@@ -17,7 +17,6 @@ public class XP : MonoBehaviour
     private LevelUp levelUp;
 
     public event Action<int, float, int> OnXPChanged;
-    public event Action OnLevelUp;
     public event Action OnUpgradesChanged;
 
     public void Add(float amount)
@@ -33,7 +32,7 @@ public class XP : MonoBehaviour
 
         if (leveledUp)
         {
-            OnLevelUp?.Invoke();
+            gameManager.PauseGame();
             levelUp = Instantiate(levelUpPrefab, transform.position, Quaternion.identity).GetComponent<LevelUp>();
             levelUp.Show(transform, gameManager);
         }
