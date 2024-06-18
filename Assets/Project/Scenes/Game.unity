@@ -1286,7 +1286,7 @@ MonoBehaviour:
   offset: 100
   minCooldown: 30
   maxCooldown: 60
-  bossOffset: 0
+  bossOffset: 600
 --- !u!1 &1066513920
 GameObject:
   m_ObjectHideFlags: 0
