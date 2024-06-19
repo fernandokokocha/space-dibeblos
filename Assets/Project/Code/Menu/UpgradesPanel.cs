@@ -53,7 +53,7 @@ public class UpgradesPanel : MonoBehaviour
         topText.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
         projectilesText.text = $"Max. projectiles: {gameSetup.maxProjectiles}";
         projectilesWEffectText.text = $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}";
-        luckText.text = $"Luck (rariry): {gameSetup.luck / 10},{gameSetup.luck % 10}%";
+        luckText.text = $"Luck (rarity): {gameSetup.luck / 10},{gameSetup.luck % 10}%";
         pullRangeText.text = $"Pull range: {gameSetup.pullRange}";
         xpGainText.text = $"XP gain: {gameSetup.xpGain}%";
 

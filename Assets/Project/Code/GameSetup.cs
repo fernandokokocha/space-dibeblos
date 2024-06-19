@@ -13,7 +13,7 @@ public class GameSetup : ScriptableObject
     public float bonusRange = 0;
     public int upgrades = 0;
     public int upgradesPicked = 0;
-    public int maxProjectiles = 3;
+    public int maxProjectiles = 1;
     public int maxProjectilesLifesteal = 1;
     public int luck = 0;
     public int pullRange = 6;

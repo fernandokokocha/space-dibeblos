@@ -12,6 +12,7 @@ public class LevelUp : MonoBehaviour
 
     private GameManager gameManager;
     private Stats stats;
+    private Health playerHealth;
     private IPerk[] perks;
     private Transform[] choices;
 
@@ -45,7 +46,7 @@ public class LevelUp : MonoBehaviour
     public void PickDamage(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.damage += stats.baseDamage * 0.1f * perk.GetRarityMultiplier();
+        stats.damage += stats.baseDamage * 0.03f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -53,7 +54,7 @@ public class LevelUp : MonoBehaviour
     public void PickAttackSpeed(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.attackSpeed += stats.baseAttackSpeed * 0.1f * perk.GetRarityMultiplier();
+        stats.attackSpeed += stats.baseAttackSpeed * 0.03f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
         Destroy(gameObject);
@@ -83,18 +84,26 @@ public class LevelUp : MonoBehaviour
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
-    public void PickMovementSpeed(Stats stats, IPerk perk)
-    {
-        canvas.enabled = false;
-        stats.movementSpeed += stats.baseMovementSpeed * 0.05f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
-    }
     public void PickCritChance(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
         stats.critChance += 0.01f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
+        Destroy(gameObject);
+    }
+    public void PickCritMultiplier(Stats stats, IPerk perk)
+    {
+        canvas.enabled = false;
+        stats.critMultiplier += 0.1f * perk.GetRarityMultiplier();
+        gameManager.ResumeGame();
+        Destroy(gameObject);
+    }
+    public void PickDodge(Stats stats, IPerk perk)
+    {
+        canvas.enabled = false;
+        stats.dodge += 0.01f * perk.GetRarityMultiplier();
+        gameManager.ResumeGame();
+        Destroy(gameObject);
     }
 
     public void Show(Transform player, GameManager gameManager)
@@ -104,6 +113,7 @@ public class LevelUp : MonoBehaviour
         GetComponent<AudioSource>().Play();
 
         this.stats = player.GetComponent<Stats>();
+        this.playerHealth = player.GetComponent<Health>();
         this.gameManager = gameManager;
 
         // disgusting, has to be done better.
@@ -111,22 +121,26 @@ public class LevelUp : MonoBehaviour
         if (pp.ShouldShow(stats))
         {
             perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
+                new NormalPerk("+X% attack speed", 3, 1.0f, Color.green, PickAttackSpeed),
+                new NormalPerk("+X% damage", 3, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal (effect)", 1, 1.0f, Color.white, PickLifeSteal),
                 new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
+                new NormalPerk("+X% dodge", 1, 1.0f, new Color32(42,119,196, 255), PickDodge),
+                new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
                 pp
             };
         }
         else
         {
             perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 10, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 10, 1.0f, Color.red, PickDamage),
+                new NormalPerk("+X% attack speed", 3, 1.0f, Color.green, PickAttackSpeed),
+                new NormalPerk("+X% damage", 3, 1.0f, Color.red, PickDamage),
                 new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
                 new NormalPerk("+X% life steal (effect)", 1, 1.0f, Color.white, PickLifeSteal),
                 new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
+                new NormalPerk("+X% dodge", 1, 1.0f, new Color32(42,119,196, 255), PickDodge),
+                new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
             };
         }
 

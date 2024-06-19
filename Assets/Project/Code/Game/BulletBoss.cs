@@ -25,10 +25,12 @@ public class BulletBoss : MonoBehaviour
         {
             dispatched = true;
 
-            damageAudio.Play();
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
-            playerHealth.UpdateHP(-damage);
+            if (playerHealth.UpdateHP(-damage))
+            {
+                damageAudio.Play();
+            }
 
             Destroy(gameObject);
         }

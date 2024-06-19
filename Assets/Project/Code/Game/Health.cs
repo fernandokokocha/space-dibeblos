@@ -7,6 +7,8 @@ public class Health : MonoBehaviour
 {
     public float maxHP;
     public float currentHP;
+    public Stats stats;
+    public MessageManager messageManager;
 
     public event Action<float> OnHPChanged;
     public event Action OnDeath;
@@ -17,10 +19,23 @@ public class Health : MonoBehaviour
         OnHPChanged?.Invoke(currentHP);
     }
 
-    public void UpdateHP(float diff)
+    public bool UpdateHP(float diff)
     {
         if (diff == 0.0f)
-            return;
+            return false;
+
+        // dodge can work only on player and Stats and MessageManager are attached only to player
+        // also only when diff is negative - we don't show dodge / play sound when lifesteal
+        if (stats && (diff < 0f))
+        {
+            float r = UnityEngine.Random.Range(0f, 1f);
+            if (r < stats.dodge)
+            {
+                // dodge
+                messageManager.SpawnDodgeMessage();
+                return false;
+            }
+        }
 
         currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         OnHPChanged?.Invoke(currentHP);
@@ -30,5 +45,7 @@ public class Health : MonoBehaviour
             OnDeath?.Invoke();
             Destroy(transform.parent.gameObject);
         }
+
+        return true;
     }
 }

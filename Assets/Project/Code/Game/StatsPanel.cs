@@ -26,19 +26,25 @@ public class StatsPanel : MonoBehaviour
         canvas.gameObject.SetActive(false);
         Destroy(gameObject);
     }
-
     private void UpdateStats(Stats stats, XP xp, Health health)
     {
         topTextRun.text = $"{stats.klass} lvl {xp.level}";
 
         rightTextRun.text = $"{xp.xp}/{xp.maxXPInLevel}\r\n";
         rightTextRun.text += $"{health.currentHP}/{health.maxHP}\r\n";
+        rightTextRun.text += $"{stats.movementSpeed}\r\n";
+        AddStatPercent(stats.dodge, stats.baseDodge);
+        rightTextRun.text += "\r\n";
+        rightTextRun.text += "\r\n";
         AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed);
         AddStatFloat(stats.damage, stats.baseDamage);
-        AddStatPercent(stats.lifesteal, stats.baseLifesteal);
         AddStatInt(stats.range, stats.baseRange);
         AddStatInt(stats.projectiles, stats.baseProjectiles);
+        rightTextRun.text += "\r\n";
+        rightTextRun.text += "\r\n";
+        AddStatPercent(stats.lifesteal, stats.baseLifesteal);
         AddStatPercent(stats.critChance, stats.baseCritChance);
+        AddStatPercent(stats.critMultiplier, stats.baseCritMultiplier);
     }
     private void UpdateUpgrades(Stats stats, GameSetup gameSetup)
     {
@@ -46,7 +52,7 @@ public class StatsPanel : MonoBehaviour
 
         bottomTextUpgrades.text = $"Max. projectiles: {gameSetup.maxProjectiles}\r\n";
         bottomTextUpgrades.text += $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}\r\n";
-        bottomTextUpgrades.text += $"Luck (rariry): {gameSetup.luck / 10},{gameSetup.luck % 10}%\r\n";
+        bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck / 10},{gameSetup.luck % 10}%\r\n";
         bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
         bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
     }
