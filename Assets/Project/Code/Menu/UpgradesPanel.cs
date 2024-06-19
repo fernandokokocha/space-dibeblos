@@ -29,14 +29,14 @@ public class UpgradesPanel : MonoBehaviour
     public Button xpGainMinus;
     public Button xpGainPlus;
 
-    private int projectilesMin = 3;
+    private int projectilesMin = 1;
     private int projectilesMax = 12;
 
     private int projectilesWEffectMin = 1;
     private int projectilesWEffectMax = 12;
 
     private int luckMin = 0;
-    private int luckMax = 300;
+    private int luckMax = 30;
 
     private int pullRangeMin = 6;
     private int pullRangeMax = 25;
@@ -53,7 +53,7 @@ public class UpgradesPanel : MonoBehaviour
         topText.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
         projectilesText.text = $"Max. projectiles: {gameSetup.maxProjectiles}";
         projectilesWEffectText.text = $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}";
-        luckText.text = $"Luck (rarity): {gameSetup.luck / 10},{gameSetup.luck % 10}%";
+        luckText.text = $"Luck (rarity): {gameSetup.luck}%";
         pullRangeText.text = $"Pull range: {gameSetup.pullRange}";
         xpGainText.text = $"XP gain: {gameSetup.xpGain}%";
 

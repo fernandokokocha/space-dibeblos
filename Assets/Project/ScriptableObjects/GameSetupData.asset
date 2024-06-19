@@ -16,11 +16,11 @@ MonoBehaviour:
   bonusHP: 0
   bonusDamage: 0
   bonusAS: 0
-  bonusMS: 0
-  bonusRange: 0
+  bonusMS: 4
+  bonusRange: -4
   upgrades: 0
   upgradesPicked: 0
-  maxProjectiles: 1
+  maxProjectiles: 3
   maxProjectilesLifesteal: 1
   luck: 0
   pullRange: 6

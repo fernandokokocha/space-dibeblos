@@ -47,7 +47,7 @@ public class NormalPerk : IPerk
     public void RollRarity(int luck)
     {
         float r = UnityEngine.Random.Range(0f, 21f);
-        float luckToR = luck / 10f / 20f;
+        float luckToR = luck / 5f;
         r += luckToR;
 
         if (r > 19f) rarity = Rarity.Epic;
@@ -97,7 +97,7 @@ public class ProjectilesPerk : IPerk
     public void RollRarity(int luck)
     {
         float r = UnityEngine.Random.Range(0f, 21f);
-        float luckToR = luck / 10f / 20f;
+        float luckToR = luck / 5f;
         r += luckToR;
 
         int projectilesSpace = stats.maxProjectiles - stats.projectiles;

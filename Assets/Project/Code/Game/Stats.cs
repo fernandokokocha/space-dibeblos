@@ -18,7 +18,7 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int baseProjectiles = 1;
     [System.NonSerialized] public int projectiles = 1;
-    [System.NonSerialized] public int maxProjectiles = 1;
+    [System.NonSerialized] public int maxProjectiles = 3;
 
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
@@ -35,8 +35,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float critMultiplier = 2f;
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
-    [System.NonSerialized] public float dodge = 0.5f;
-    [System.NonSerialized] public float baseDodge= 0.5f;
+    [System.NonSerialized] public float dodge = 0f;
+    [System.NonSerialized] public float baseDodge= 0f;
 
     [System.NonSerialized] public int baseHP = 6;
 
@@ -44,6 +44,9 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float pullGemsRange = 6;
 
     [System.NonSerialized] public int maxProjectilesLifesteal = 0;
+
+    [System.NonSerialized] public float projectileDamagePercent = 0.2f;
+    [System.NonSerialized] public float baseProjectileDamagePercent = 0.2f;
 
     [System.NonSerialized] public int luck = 0;
 

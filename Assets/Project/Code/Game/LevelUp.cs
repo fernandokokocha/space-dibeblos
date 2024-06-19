@@ -105,7 +105,13 @@ public class LevelUp : MonoBehaviour
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
-
+    public void PickProjectilesDamage(Stats stats, IPerk perk)
+    {
+        canvas.enabled = false;
+        stats.projectileDamagePercent += 0.05f * perk.GetRarityMultiplier();
+        gameManager.ResumeGame();
+        Destroy(gameObject);
+    }
     public void Show(Transform player, GameManager gameManager)
     {
         Assert.IsTrue(gameManager.paused, "LevelUp.Show: Expected game to be paused but it is not.");
@@ -117,7 +123,7 @@ public class LevelUp : MonoBehaviour
         this.gameManager = gameManager;
 
         // disgusting, has to be done better.
-        IPerk pp = new ProjectilesPerk("+X projectile", 1, 0.5f, Color.yellow, PickProjectlies, stats);
+        IPerk pp = new ProjectilesPerk("+X projectile", 1, 1f, Color.yellow, PickProjectlies, stats);
         if (pp.ShouldShow(stats))
         {
             perks = new IPerk[] {
@@ -128,6 +134,7 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
                 new NormalPerk("+X% dodge", 1, 1.0f, new Color32(42,119,196, 255), PickDodge),
                 new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
+                new NormalPerk("+X% non-main projectiles damage", 5, 1.0f, new Color32(153,247,89,255), PickProjectilesDamage),
                 pp
             };
         }
@@ -141,6 +148,7 @@ public class LevelUp : MonoBehaviour
                 new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
                 new NormalPerk("+X% dodge", 1, 1.0f, new Color32(42,119,196, 255), PickDodge),
                 new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
+                new NormalPerk("+X% non-main projectiles damage", 5, 1.0f, new Color32(153,247,89,255), PickProjectilesDamage),
             };
         }
 

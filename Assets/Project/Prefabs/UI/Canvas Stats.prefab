@@ -168,7 +168,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -119.1, y: -13.9}
+  m_AnchoredPosition: {x: -119.1, y: -4.5}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &6702116050728004250
@@ -304,7 +304,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 20, y: -57.600037}
+  m_AnchoredPosition: {x: 20, y: -40.90001}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1310913096639599782
@@ -354,11 +354,13 @@ MonoBehaviour:
 
     Projectiles:
 
+    Projectiles
+    dmg:
+
 
     Effects
 
-    Life
-    steal:
+    Life steal:
 
     Crit change:
 
@@ -664,7 +666,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 20, y: -57.6}
+  m_AnchoredPosition: {x: 20, y: -40.9}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5203192776881084537
@@ -714,11 +716,13 @@ MonoBehaviour:
 
     Projectiles:
 
+    Projectiles
+    dmg:
+
 
     Effects
 
-    Life
-    steal:
+    Life steal:
 
     Crit change:
 

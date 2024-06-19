@@ -40,6 +40,7 @@ public class StatsPanel : MonoBehaviour
         AddStatFloat(stats.damage, stats.baseDamage);
         AddStatInt(stats.range, stats.baseRange);
         AddStatInt(stats.projectiles, stats.baseProjectiles);
+        AddStatPercent(stats.projectileDamagePercent, stats.baseProjectileDamagePercent);
         rightTextRun.text += "\r\n";
         rightTextRun.text += "\r\n";
         AddStatPercent(stats.lifesteal, stats.baseLifesteal);
@@ -52,7 +53,7 @@ public class StatsPanel : MonoBehaviour
 
         bottomTextUpgrades.text = $"Max. projectiles: {gameSetup.maxProjectiles}\r\n";
         bottomTextUpgrades.text += $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}\r\n";
-        bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck / 10},{gameSetup.luck % 10}%\r\n";
+        bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck}%\r\n";
         bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
         bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
     }

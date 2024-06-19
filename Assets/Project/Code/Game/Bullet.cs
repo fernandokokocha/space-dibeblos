@@ -15,7 +15,7 @@ public class Bullet : MonoBehaviour
     public float lifesteal;
     public bool isCrit;
     private float TTL;
-    public void Setup(Stats stats, float speed, bool withEffect, MessageManager messageManager)
+    public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, MessageManager messageManager)
     {
         this.messageManager = messageManager;
         TTL = stats.range / speed;
@@ -25,6 +25,7 @@ public class Bullet : MonoBehaviour
         isCrit = Random.Range(0f, 1f) < critChance;
 
         damage = stats.damage;
+        if (!isMainProjectile) damage *= stats.projectileDamagePercent;
         if (isCrit) damage *= stats.critMultiplier;
 
         player = GameObject.FindWithTag("Player").transform;

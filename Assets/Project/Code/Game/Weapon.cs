@@ -66,8 +66,9 @@ public class Weapon : MonoBehaviour
             var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             Bullet bullet = newBullet.GetComponent<Bullet>();
+            bool isMainProjectile = (i == ((stats.projectiles - 1) / 2));
             bool withEffect = i < stats.maxProjectilesLifesteal;
-            bullet.Setup(stats, speed, withEffect, messageManager);
+            bullet.Setup(stats, speed, isMainProjectile, withEffect, messageManager);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
             float angleDiff = 20.0f;
