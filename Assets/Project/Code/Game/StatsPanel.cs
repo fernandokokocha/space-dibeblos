@@ -33,19 +33,20 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text = $"{xp.xp}/{xp.maxXPInLevel}\r\n";
         rightTextRun.text += $"{health.currentHP}/{health.maxHP}\r\n";
         rightTextRun.text += $"{stats.movementSpeed}\r\n";
-        AddStatPercent(stats.dodge, stats.baseDodge);
+        rightTextRun.text += $"{AddStatInt(stats.armor, stats.baseArmor)} (-{(stats.damageReduction * 100).ToString("n0")}% dmg taken)\r\n";
+        rightTextRun.text += $"{AddStatPercent(stats.dodge, stats.baseDodge)}\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += "\r\n";
-        AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed);
-        AddStatFloat(stats.damage, stats.baseDamage);
-        AddStatInt(stats.range, stats.baseRange);
-        AddStatInt(stats.projectiles, stats.baseProjectiles);
-        AddStatPercent(stats.projectileDamagePercent, stats.baseProjectileDamagePercent);
+        rightTextRun.text += $"{AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed)}\r\n";
+        rightTextRun.text += $"{AddStatFloat(stats.damage, stats.baseDamage)}\r\n";
+        rightTextRun.text += $"{AddStatInt(stats.range, stats.baseRange)}\r\n";
+        rightTextRun.text += $"{AddStatInt(stats.projectiles, stats.baseProjectiles)}\r\n";
+        rightTextRun.text += $"{AddStatPercent(stats.projectileDamagePercent, stats.baseProjectileDamagePercent)}\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += "\r\n";
-        AddStatPercent(stats.lifesteal, stats.baseLifesteal);
-        AddStatPercent(stats.critChance, stats.baseCritChance);
-        AddStatPercent(stats.critMultiplier, stats.baseCritMultiplier);
+        rightTextRun.text += $"{AddStatPercent(stats.lifesteal, stats.baseLifesteal)}\r\n";
+        rightTextRun.text += $"{AddStatPercent(stats.critChance, stats.baseCritChance)}\r\n";
+        rightTextRun.text += $"{AddStatPercent(stats.critMultiplier, stats.baseCritMultiplier)}\r\n";
     }
     private void UpdateUpgrades(Stats stats, GameSetup gameSetup)
     {
@@ -56,36 +57,38 @@ public class StatsPanel : MonoBehaviour
         bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck}%\r\n";
         bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
         bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
+        bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls} (left: {stats.rerollsLeft})\r\n";
     }
-    private void AddStatFloat(float value, float baseValue)
+    private string AddStatFloat(float value, float baseValue)
     {
-        rightTextRun.text += $"{value.ToString("n2")}";
-        if (value > baseValue) rightTextRun.text += $" (<color=green>+{(value - baseValue).ToString("n2")}</color>)";
-        else if (value < baseValue) rightTextRun.text += $" (<color=red>{(value - baseValue).ToString("n2")}</color>)";
-        rightTextRun.text += "\r\n";
+        string result = $"{value.ToString("n2")}";
+        if (value > baseValue) result += $" (<color=green>+{(value - baseValue).ToString("n2")}</color>)";
+        else if (value < baseValue) result += $" (<color=red>{(value - baseValue).ToString("n2")}</color>)";
+        return result;
     }
-    private void AddStatInt(float value, float baseValue, float max = -1001f)
+    private string AddStatInt(float value, float baseValue, float max = -1001f)
     {
         int iValue = (int)value;
         int iBase = (int)baseValue;
-        rightTextRun.text += $"{iValue}";
-        if (iValue > iBase) rightTextRun.text += $" (<color=green>+{(iValue - iBase)}</color>)";
-        else if (iValue < iBase) rightTextRun.text += $" (<color=red>{(iValue - iBase)}</color>)";
+        string result = $"{iValue}";
+        if (iValue > iBase) result += $" (<color=green>+{(iValue - iBase)}</color>)";
+        else if (iValue < iBase) result += $" (<color=red>{(iValue - iBase)}</color>)";
 
         if (max > -1000f)
         {
             int iMax = (int)max;
-            rightTextRun.text += $" (MAX: {iMax})";
+            result += $" (MAX: {iMax})";
         }
-        rightTextRun.text += "\r\n";
+        return result;
     }
-    private void AddStatPercent(float value, float baseValue)
+    private string AddStatPercent(float value, float baseValue)
     {
         int pValue = (int)((value + 0.001) * 100);
         int pBase = (int)((baseValue + 0.001) * 100);
-        rightTextRun.text += $"{pValue.ToString("n0")}%";
-        if (pValue > pBase) rightTextRun.text += $" (<color=green>+{(pValue - pBase).ToString("n0")}%</color>)";
-        else if (pValue < pBase) rightTextRun.text += $" (<color=red>{(pValue - pBase).ToString("n0")}%</color>)";
-        rightTextRun.text += "\r\n";
+        string result = $"{pValue.ToString("n0")}%";
+        if (pValue > pBase) result += $" (<color=green>+{(pValue - pBase).ToString("n0")}%</color>)";
+        else if (pValue < pBase) result += $" (<color=red>{(pValue - pBase).ToString("n0")}%</color>)";
+        else if (pValue < pBase) result += $" (<color=red>{(pValue - pBase).ToString("n0")}%</color>)";
+        return result;
     }
 }

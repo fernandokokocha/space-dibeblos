@@ -27,7 +27,7 @@ public class BulletBoss : MonoBehaviour
 
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
-            if (playerHealth.UpdateHP(-damage))
+            if (playerHealth.DealDamage(-damage))
             {
                 damageAudio.Play();
             }

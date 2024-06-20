@@ -25,3 +25,4 @@ MonoBehaviour:
   luck: 0
   pullRange: 6
   xpGain: 100
+  rerolls: 0

@@ -40,10 +40,10 @@ public class Bullet : MonoBehaviour
 
             Health mobHealth = collider.gameObject.transform.parent.GetChild(0).GetComponent<Health>();
             damage = Mathf.Min(damage, mobHealth.currentHP);
-            mobHealth.UpdateHP(-damage);
+            mobHealth.DealDamage(-damage);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
-            playerHealth.UpdateHP(damage * lifesteal);
+            playerHealth.Heal(damage * lifesteal);
 
             if (isCrit)
             {

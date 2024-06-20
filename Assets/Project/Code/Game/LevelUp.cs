@@ -5,15 +5,16 @@ using System;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.Assertions;
+using UnityEngine.UI;
 
 public class LevelUp : MonoBehaviour
 {
     public Canvas canvas;
+    public Button rerollButton;
 
     private GameManager gameManager;
     private Stats stats;
-    private Health playerHealth;
-    private IPerk[] perks;
+    private List<IPerk> perks;
     private Transform[] choices;
 
     void Awake()
@@ -46,20 +47,18 @@ public class LevelUp : MonoBehaviour
     public void PickDamage(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.damage += stats.baseDamage * 0.03f * perk.GetRarityMultiplier();
+        stats.damage += stats.baseDamage * 0.05f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
-
     public void PickAttackSpeed(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.attackSpeed += stats.baseAttackSpeed * 0.03f * perk.GetRarityMultiplier();
+        stats.attackSpeed += stats.baseAttackSpeed * 0.04f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
-
     public void PickProjectlies(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
@@ -69,7 +68,6 @@ public class LevelUp : MonoBehaviour
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
-
     public void PickRange(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
@@ -80,14 +78,14 @@ public class LevelUp : MonoBehaviour
     public void PickLifeSteal(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.lifesteal += 0.01f * perk.GetRarityMultiplier();
+        stats.lifesteal += 0.02f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
     public void PickCritChance(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.critChance += 0.01f * perk.GetRarityMultiplier();
+        stats.critChance += 0.02f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -101,7 +99,7 @@ public class LevelUp : MonoBehaviour
     public void PickDodge(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.dodge += 0.01f * perk.GetRarityMultiplier();
+        stats.dodge += 0.03f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -112,6 +110,14 @@ public class LevelUp : MonoBehaviour
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
+    public void PickArmor(Stats stats, IPerk perk)
+    {
+        canvas.enabled = false;
+        stats.armor += 1 * perk.GetRarityMultiplier();
+        stats.damageReduction = ((float)stats.armor) / ((float)stats.armor + 50f);
+        gameManager.ResumeGame();
+        Destroy(gameObject);
+    }
     public void Show(Transform player, GameManager gameManager)
     {
         Assert.IsTrue(gameManager.paused, "LevelUp.Show: Expected game to be paused but it is not.");
@@ -119,40 +125,38 @@ public class LevelUp : MonoBehaviour
         GetComponent<AudioSource>().Play();
 
         this.stats = player.GetComponent<Stats>();
-        this.playerHealth = player.GetComponent<Health>();
         this.gameManager = gameManager;
 
-        // disgusting, has to be done better.
-        IPerk pp = new ProjectilesPerk("+X projectile", 1, 1f, Color.yellow, PickProjectlies, stats);
-        if (pp.ShouldShow(stats))
+        RollPerks();
+
+        canvas.enabled = true;
+    }
+    public void RollPerks()
+    {
+        perks = new List<IPerk> {
+            new NormalPerk("+X% attack speed", 4, 1.0f, Color.green, PickAttackSpeed),
+            new NormalPerk("+X% damage", 5, 1.0f, Color.red, PickDamage),
+            new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
+            new NormalPerk("+X% life steal (effect)", 2, 1.0f, Color.white, PickLifeSteal),
+            new NormalPerk("+X% crit chance (effect)", 2, 1.0f, Color.cyan, PickCritChance),
+            new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
+            new NormalPerk("+X% non-main projectiles damage", 5, 1.0f, new Color32(153,247,89,255), PickProjectilesDamage),
+            new NormalPerk("+X armor", 1, 1.0f, new Color32(74,86,96,255), PickArmor),
+        };
+
+        IPerk projectilePerk = new ProjectilesPerk("+X projectile", 1, 1f, Color.yellow, PickProjectlies, stats);
+        if (projectilePerk.ShouldShow(stats))
         {
-            perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 3, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 3, 1.0f, Color.red, PickDamage),
-                new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-                new NormalPerk("+X% life steal (effect)", 1, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
-                new NormalPerk("+X% dodge", 1, 1.0f, new Color32(42,119,196, 255), PickDodge),
-                new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
-                new NormalPerk("+X% non-main projectiles damage", 5, 1.0f, new Color32(153,247,89,255), PickProjectilesDamage),
-                pp
-            };
-        }
-        else
-        {
-            perks = new IPerk[] {
-                new NormalPerk("+X% attack speed", 3, 1.0f, Color.green, PickAttackSpeed),
-                new NormalPerk("+X% damage", 3, 1.0f, Color.red, PickDamage),
-                new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-                new NormalPerk("+X% life steal (effect)", 1, 1.0f, Color.white, PickLifeSteal),
-                new NormalPerk("+X% crit chance (effect)", 1, 1.0f, Color.cyan, PickCritChance),
-                new NormalPerk("+X% dodge", 1, 1.0f, new Color32(42,119,196, 255), PickDodge),
-                new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
-                new NormalPerk("+X% non-main projectiles damage", 5, 1.0f, new Color32(153,247,89,255), PickProjectilesDamage),
-            };
+            perks.Add(projectilePerk);
         }
 
-        for (int j = 0; j < perks.Length; j++)
+        IPerk dodgePerk = new DodgePerk("+X% dodge", 3, 1f, new Color32(42, 119, 196, 255), PickDodge, stats);
+        if (dodgePerk.ShouldShow(stats))
+        {
+            perks.Add(dodgePerk);
+        }
+
+        for (int j = 0; j < perks.Count; j++)
         {
             perks[j].picked = false;
         }
@@ -160,7 +164,7 @@ public class LevelUp : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             float sumOfWeights = 0.0f;
-            for (int j = 0; j < perks.Length; j++)
+            for (int j = 0; j < perks.Count; j++)
             {
                 if (perks[j].picked) continue;
                 sumOfWeights += perks[j].weight;
@@ -209,8 +213,12 @@ public class LevelUp : MonoBehaviour
             }
         };
 
-        canvas.enabled = true;
+        rerollButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"Reroll ({stats.rerollsLeft}) left";
+        rerollButton.gameObject.SetActive(stats.rerollsLeft > 0);
     }
-
-
+    public void Reroll()
+    {
+        stats.rerollsLeft--;
+        RollPerks();
+    }
 }

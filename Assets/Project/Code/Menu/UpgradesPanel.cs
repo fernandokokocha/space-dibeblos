@@ -29,6 +29,10 @@ public class UpgradesPanel : MonoBehaviour
     public Button xpGainMinus;
     public Button xpGainPlus;
 
+    public TMP_Text rerollsText;
+    public Button rerollsMinus;
+    public Button rerollsPlus;
+
     private int projectilesMin = 1;
     private int projectilesMax = 12;
 
@@ -44,6 +48,9 @@ public class UpgradesPanel : MonoBehaviour
     private int xpGainMin = 100;
     private int xpGainMax = 200;
 
+    private int rerollsMin = 0;
+    private int rerollsMax = 10;
+
     private void Awake()
     {
         UpdatePanel();
@@ -56,7 +63,7 @@ public class UpgradesPanel : MonoBehaviour
         luckText.text = $"Luck (rarity): {gameSetup.luck}%";
         pullRangeText.text = $"Pull range: {gameSetup.pullRange}";
         xpGainText.text = $"XP gain: {gameSetup.xpGain}%";
-
+        rerollsText.text = $"Rerolls: {gameSetup.rerolls}";
 
         bool limit = gameSetup.upgradesPicked >= gameSetup.upgrades;
 
@@ -74,6 +81,9 @@ public class UpgradesPanel : MonoBehaviour
 
         xpGainPlus.interactable = !limit && (gameSetup.xpGain < xpGainMax);
         xpGainMinus.interactable = (gameSetup.xpGain > xpGainMin);
+
+        rerollsPlus.interactable = !limit && (gameSetup.rerolls < rerollsMax);
+        rerollsMinus.interactable = (gameSetup.rerolls > rerollsMin);
     }
     public void IncrementProjectiles()
     {
@@ -136,6 +146,18 @@ public class UpgradesPanel : MonoBehaviour
     public void DecrementXPGain()
     {
         gameSetup.xpGain--;
+        gameSetup.upgradesPicked--;
+        UpdatePanel();
+    }
+    public void IncrementRerolls()
+    {
+        gameSetup.rerolls++;
+        gameSetup.upgradesPicked++;
+        UpdatePanel();
+    }
+    public void DecrementRerolls()
+    {
+        gameSetup.rerolls--;
         gameSetup.upgradesPicked--;
         UpdatePanel();
     }

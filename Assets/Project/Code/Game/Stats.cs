@@ -48,9 +48,16 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float projectileDamagePercent = 0.2f;
     [System.NonSerialized] public float baseProjectileDamagePercent = 0.2f;
 
+    [System.NonSerialized] public int armor = 0;
+    [System.NonSerialized] public int baseArmor = 0;
+    [System.NonSerialized] public float damageReduction = 0f;
+    [System.NonSerialized] public float baseDamageReduction = 0f;
+
     [System.NonSerialized] public int luck = 0;
 
     [System.NonSerialized] public float xpGain = 1;
+
+    [System.NonSerialized] public int rerollsLeft = 0;
 
     public void Setup(GameSetup gameSetup)
     {
@@ -72,5 +79,13 @@ public class Stats : MonoBehaviour
         maxProjectilesLifesteal = gameSetup.maxProjectilesLifesteal;
 
         luck = gameSetup.luck;
+
+        rerollsLeft = gameSetup.rerolls;
+    }
+    public void Print()
+    {
+        Debug.Log($"as: {attackSpeed}");
+        Debug.Log($"damage: {damage}");
+        Debug.Log($"lifesteal: {lifesteal}");
     }
 }

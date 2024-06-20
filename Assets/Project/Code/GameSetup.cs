@@ -18,6 +18,7 @@ public class GameSetup : ScriptableObject
     public int luck = 0;
     public int pullRange = 6;
     public float xpGain = 1;
+    public int rerolls = 0;
 
     public void Clear()
     {

@@ -19,14 +19,22 @@ public class Health : MonoBehaviour
         OnHPChanged?.Invoke(currentHP);
     }
 
-    public bool UpdateHP(float diff)
+    public bool Heal(float diff)
+    {
+        currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
+        OnHPChanged?.Invoke(currentHP);
+
+        return true;
+    }
+
+    public bool DealDamage(float diff)
     {
         if (diff == 0.0f)
             return false;
 
         // dodge can work only on player and Stats and MessageManager are attached only to player
         // also only when diff is negative - we don't show dodge / play sound when lifesteal
-        if (stats && (diff < 0f))
+        if (stats)
         {
             float r = UnityEngine.Random.Range(0f, 1f);
             if (r < stats.dodge)
@@ -35,6 +43,9 @@ public class Health : MonoBehaviour
                 messageManager.SpawnDodgeMessage();
                 return false;
             }
+
+            // armor also aplies to player only
+            diff *= (1f - stats.damageReduction);
         }
 
         currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
