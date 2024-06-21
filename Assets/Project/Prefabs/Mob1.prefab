@@ -81,7 +81,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   audio: {fileID: 460467659035283882}
-  damageCooldown: 0.2
+  damageCooldown: 0.3
 --- !u!1 &4221593149037439290
 GameObject:
   m_ObjectHideFlags: 0

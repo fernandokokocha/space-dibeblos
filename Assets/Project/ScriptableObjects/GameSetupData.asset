@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   klass: N/A
   bonusHP: 0
-  bonusDamage: 0
-  bonusAS: 0
-  bonusMS: 4
-  bonusRange: -4
+  bonusMS: 0
+  bonusRange: 0
+  bonusArmor: 0
+  bonusDodge: 0
   upgrades: 0
   upgradesPicked: 0
   maxProjectiles: 3

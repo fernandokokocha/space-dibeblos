@@ -176,8 +176,8 @@ MonoBehaviour:
   dibeblosCamera: {fileID: 519420033}
   offset: 0
   startingMaxMobs: 6
-  maxMaxMobs: 45
-  batchIncrease: 0.3
+  maxMaxMobs: 50
+  batchIncrease: 0.35
 --- !u!1 &122328928
 GameObject:
   m_ObjectHideFlags: 0
@@ -635,8 +635,8 @@ MonoBehaviour:
   dibeblosCamera: {fileID: 519420033}
   offset: 60
   startingMaxMobs: 2
-  maxMaxMobs: 18
-  batchIncrease: 0.1
+  maxMaxMobs: 20
+  batchIncrease: 0.12
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

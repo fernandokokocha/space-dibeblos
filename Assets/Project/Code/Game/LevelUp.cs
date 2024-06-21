@@ -78,21 +78,21 @@ public class LevelUp : MonoBehaviour
     public void PickLifeSteal(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.lifesteal += 0.02f * perk.GetRarityMultiplier();
+        stats.lifesteal += 0.05f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
     public void PickCritChance(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.critChance += 0.02f * perk.GetRarityMultiplier();
+        stats.critChance += 0.05f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
     public void PickCritMultiplier(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.critMultiplier += 0.1f * perk.GetRarityMultiplier();
+        stats.critMultiplier += 0.25f * perk.GetRarityMultiplier();
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -113,8 +113,8 @@ public class LevelUp : MonoBehaviour
     public void PickArmor(Stats stats, IPerk perk)
     {
         canvas.enabled = false;
-        stats.armor += 1 * perk.GetRarityMultiplier();
-        stats.damageReduction = ((float)stats.armor) / ((float)stats.armor + 50f);
+        stats.armor += 2 * perk.GetRarityMultiplier();
+        stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
         gameManager.ResumeGame();
         Destroy(gameObject);
     }
@@ -137,11 +137,11 @@ public class LevelUp : MonoBehaviour
             new NormalPerk("+X% attack speed", 4, 1.0f, Color.green, PickAttackSpeed),
             new NormalPerk("+X% damage", 5, 1.0f, Color.red, PickDamage),
             new NormalPerk("+X% attack range", 10, 1.0f, Color.magenta, PickRange),
-            new NormalPerk("+X% life steal (effect)", 2, 1.0f, Color.white, PickLifeSteal),
-            new NormalPerk("+X% crit chance (effect)", 2, 1.0f, Color.cyan, PickCritChance),
-            new NormalPerk("+X% crit multiplier", 10, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
+            new NormalPerk("+X% life steal (effect)", 5, 1.0f, Color.white, PickLifeSteal),
+            new NormalPerk("+X% crit chance (effect)", 5, 1.0f, Color.cyan, PickCritChance),
+            new NormalPerk("+X% crit multiplier", 25, 1.0f, new Color32(174,138,255,255), PickCritMultiplier),
             new NormalPerk("+X% non-main projectiles damage", 5, 1.0f, new Color32(153,247,89,255), PickProjectilesDamage),
-            new NormalPerk("+X armor", 1, 1.0f, new Color32(74,86,96,255), PickArmor),
+            new NormalPerk("+X armor", 2, 1.0f, new Color32(74,86,96,255), PickArmor),
         };
 
         IPerk projectilePerk = new ProjectilesPerk("+X projectile", 1, 1f, Color.yellow, PickProjectlies, stats);

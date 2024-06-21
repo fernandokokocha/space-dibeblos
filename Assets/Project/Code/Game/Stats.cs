@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 public class Stats : MonoBehaviour
@@ -26,8 +27,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseRange = 8.0f;
     [System.NonSerialized] public float range = 8.0f;
 
-    [System.NonSerialized] public float baseMovementSpeed = 6.0f;
-    [System.NonSerialized] public float movementSpeed = 6.0f;
+    [System.NonSerialized] public float baseMovementSpeed = 5.0f;
+    [System.NonSerialized] public float movementSpeed = 5.0f;
 
     [System.NonSerialized] public float critChance = 0f;
     [System.NonSerialized] public float baseCritChance = 0f;
@@ -36,7 +37,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
     [System.NonSerialized] public float dodge = 0f;
-    [System.NonSerialized] public float baseDodge= 0f;
+    [System.NonSerialized] public float baseDodge = 0f;
 
     [System.NonSerialized] public int baseHP = 6;
 
@@ -68,6 +69,7 @@ public class Stats : MonoBehaviour
         movementSpeed += gameSetup.bonusMS;
 
         armor += gameSetup.bonusArmor;
+        damageReduction = Rules.ArmorToDamageReduction(armor);
 
         dodge += gameSetup.bonusDodge;
 

@@ -32,7 +32,7 @@ public class StatsPanel : MonoBehaviour
 
         rightTextRun.text = $"{xp.xp}/{xp.maxXPInLevel}\r\n";
         rightTextRun.text += $"{health.currentHP}/{health.maxHP}\r\n";
-        rightTextRun.text += $"{stats.movementSpeed}\r\n";
+        rightTextRun.text += $"{AddStatInt(stats.movementSpeed, stats.baseMovementSpeed)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.armor, stats.baseArmor)} (-{(stats.damageReduction * 100).ToString("n0")}% dmg taken)\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.dodge, stats.baseDodge)}\r\n";
         rightTextRun.text += "\r\n";

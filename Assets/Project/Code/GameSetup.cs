@@ -37,11 +37,11 @@ public class GameSetup : ScriptableObject
                 bonusRange = 4;
                 break;
             case "Druid":
-                bonusMS = 4;
+                bonusMS = 5;
                 break;
             case "Welder":
                 bonusHP = 6;
-                bonusArmor = 5;
+                bonusArmor = 20;
                 break;
             case "Virus":
                 bonusDodge = 0.5f;

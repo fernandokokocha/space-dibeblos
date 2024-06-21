@@ -369,7 +369,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   audio: {fileID: 460467659035283882}
-  damageCooldown: 0.1
+  damageCooldown: 0.2
 --- !u!1001 &6723838537149074426
 PrefabInstance:
   m_ObjectHideFlags: 0

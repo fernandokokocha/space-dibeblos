@@ -14,7 +14,7 @@ public class Bullet : MonoBehaviour
     public bool isCrit;
     public bool hasPiercing;
     public int piercingsLeft;
-    public float piercingFactor = 0.4f;
+    public float piercingFactor = 0.6f;
     private float TTL;
     private bool isMainProjectile;
     private bool withEffect;
