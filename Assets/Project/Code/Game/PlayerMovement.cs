@@ -16,6 +16,9 @@ public class PlayerMovement : MonoBehaviour
 
     public GameObject normalWeaponPrefab;
     public GameObject druidWeaponPrefab;
+    public GameObject dibeblosWeaponPrefab;
+
+
     public GameObject statsPanelPrefab;
 
     private Appearance appearance;
@@ -77,7 +80,20 @@ public class PlayerMovement : MonoBehaviour
         GameObject appInstance = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         appearance = appInstance.GetComponent<Appearance>();
 
-        GameObject weaponPrefab = gameSetup.klass == "Druid" ? druidWeaponPrefab : normalWeaponPrefab;
+
+        GameObject weaponPrefab;
+        switch (gameSetup.klass)
+        {
+            case "Dibeblos":
+                weaponPrefab = dibeblosWeaponPrefab; break;
+            case "Druid":
+                weaponPrefab = druidWeaponPrefab; break;
+            case "Welder":
+                weaponPrefab = normalWeaponPrefab; break;
+            default:
+                weaponPrefab = normalWeaponPrefab; break;
+        }
+
         GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         weapon.GetComponent<Weapon>().Setup(transform, gameManager, messageManager);
     }

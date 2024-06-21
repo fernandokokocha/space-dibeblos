@@ -13,6 +13,7 @@ public class Weapon : MonoBehaviour
     private Stats stats;
 
     public float speed = 50.0f;
+    public bool hasPiercing;
     private float currentCooldown = 0;
     private bool autoattack = false;
     private bool paused = false;
@@ -68,7 +69,7 @@ public class Weapon : MonoBehaviour
             Bullet bullet = newBullet.GetComponent<Bullet>();
             bool isMainProjectile = (i == ((stats.projectiles - 1) / 2));
             bool withEffect = i < stats.maxProjectilesLifesteal;
-            bullet.Setup(stats, speed, isMainProjectile, withEffect, messageManager);
+            bullet.Setup(stats, speed, isMainProjectile, withEffect, hasPiercing, messageManager);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
             float angleDiff = 20.0f;

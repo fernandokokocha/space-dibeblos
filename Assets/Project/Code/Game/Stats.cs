@@ -23,8 +23,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
 
-    [System.NonSerialized] public float baseRange = 10.0f;
-    [System.NonSerialized] public float range = 10.0f;
+    [System.NonSerialized] public float baseRange = 8.0f;
+    [System.NonSerialized] public float range = 8.0f;
 
     [System.NonSerialized] public float baseMovementSpeed = 6.0f;
     [System.NonSerialized] public float movementSpeed = 6.0f;
@@ -78,11 +78,5 @@ public class Stats : MonoBehaviour
         luck = gameSetup.luck;
 
         rerollsLeft = gameSetup.rerolls;
-    }
-    public void Print()
-    {
-        Debug.Log($"as: {attackSpeed}");
-        Debug.Log($"damage: {damage}");
-        Debug.Log($"lifesteal: {lifesteal}");
     }
 }

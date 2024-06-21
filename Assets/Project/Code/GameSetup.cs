@@ -32,10 +32,10 @@ public class GameSetup : ScriptableObject
         switch (klass)
         {
             case "Dibeblos":
+                bonusRange = 4;
                 break;
             case "Druid":
                 bonusMS = 4;
-                bonusRange = -4;
                 break;
             case "Welder":
                 bonusHP = 6;
