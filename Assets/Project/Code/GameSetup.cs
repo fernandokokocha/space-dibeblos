@@ -7,10 +7,9 @@ public class GameSetup : ScriptableObject
 {
     public string klass;
     public int bonusHP = 0;
-    public float bonusDamage = 0;
-    public float bonusAS = 0;
     public float bonusMS = 0;
     public float bonusRange = 0;
+    public int bonusArmor = 0;
     public int upgrades = 0;
     public int upgradesPicked = 0;
     public int maxProjectiles = 1;
@@ -24,15 +23,24 @@ public class GameSetup : ScriptableObject
     {
         klass = "N/A";
         bonusHP = 0;
-        bonusDamage = 0;
-        bonusAS = 0;
         bonusMS = 0;
         bonusRange = 0;
+        bonusArmor = 0;
     }
     public void Setup()
     {
-        bonusHP = klass == "Dibeblos" ? 4 : 0;
-        bonusMS = klass == "Dibeblos" ? 0 : 4;
-        bonusRange = klass == "Dibeblos" ? 0 : -4;
+        switch (klass)
+        {
+            case "Dibeblos":
+                break;
+            case "Druid":
+                bonusMS = 4;
+                bonusRange = -4;
+                break;
+            case "Welder":
+                bonusHP = 6;
+                bonusArmor = 5;
+                break;
+        }
     }
 }

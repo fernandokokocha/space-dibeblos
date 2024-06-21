@@ -9,8 +9,11 @@ public class PlayerMovement : MonoBehaviour
     public GameManager gameManager;
     public MessageManager messageManager;
     public GameSetup gameSetup;
+
     public GameObject druidPrefab;
     public GameObject dibeblosPrefab;
+    public GameObject welderPrefab;
+
     public GameObject normalWeaponPrefab;
     public GameObject druidWeaponPrefab;
     public GameObject statsPanelPrefab;
@@ -58,11 +61,23 @@ public class PlayerMovement : MonoBehaviour
         RescalePullGems();
         ToogleShowPull(showPull);
 
-        GameObject prefab = gameSetup.klass == "Dibeblos" ? dibeblosPrefab : druidPrefab;
-        GameObject dibeblos = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
-        appearance = dibeblos.GetComponent<Appearance>();
+        GameObject prefab;
+        switch (gameSetup.klass)
+        {
+            case "Dibeblos":
+                prefab = dibeblosPrefab; break;
+            case "Druid":
+                prefab = druidPrefab; break;
+            case "Welder":
+                prefab = welderPrefab; break;
+            default:
+                prefab = dibeblosPrefab; break;
+        }
 
-        GameObject weaponPrefab = gameSetup.klass == "Dibeblos" ? normalWeaponPrefab : druidWeaponPrefab;
+        GameObject appInstance = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
+        appearance = appInstance.GetComponent<Appearance>();
+
+        GameObject weaponPrefab = gameSetup.klass == "Druid" ? druidWeaponPrefab : normalWeaponPrefab;
         GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         weapon.GetComponent<Weapon>().Setup(transform, gameManager, messageManager);
     }

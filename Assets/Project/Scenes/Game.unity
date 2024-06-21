@@ -2276,6 +2276,7 @@ MonoBehaviour:
   gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
   druidPrefab: {fileID: 3096277343389369540, guid: dde182f8acf93ec4fb17cd1848ec712e, type: 3}
   dibeblosPrefab: {fileID: 3644192783741712046, guid: 34d3137da190c124881811c5935082d0, type: 3}
+  welderPrefab: {fileID: 3644192783741712046, guid: 4f1a63047689eba498ac2675bc7d8e75, type: 3}
   normalWeaponPrefab: {fileID: 8738854372465796552, guid: fb48ad6491230e84293fa14c6814a177, type: 3}
   druidWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   statsPanelPrefab: {fileID: 4719580974270667528, guid: a3da032228d998e4ba5f2ab209511342, type: 3}
