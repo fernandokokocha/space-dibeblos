@@ -10,6 +10,7 @@ public class GameSetup : ScriptableObject
     public float bonusMS = 0;
     public float bonusRange = 0;
     public int bonusArmor = 0;
+    public float bonusDodge = 0;
     public int upgrades = 0;
     public int upgradesPicked = 0;
     public int maxProjectiles = 1;
@@ -26,6 +27,7 @@ public class GameSetup : ScriptableObject
         bonusMS = 0;
         bonusRange = 0;
         bonusArmor = 0;
+        bonusDodge = 0;
     }
     public void Setup()
     {
@@ -40,6 +42,9 @@ public class GameSetup : ScriptableObject
             case "Welder":
                 bonusHP = 6;
                 bonusArmor = 5;
+                break;
+            case "Virus":
+                bonusDodge = 0.5f;
                 break;
         }
     }

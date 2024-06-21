@@ -13,11 +13,11 @@ public class PlayerMovement : MonoBehaviour
     public GameObject druidPrefab;
     public GameObject dibeblosPrefab;
     public GameObject welderPrefab;
+    public GameObject virusPrefab;
 
     public GameObject normalWeaponPrefab;
     public GameObject druidWeaponPrefab;
     public GameObject dibeblosWeaponPrefab;
-
 
     public GameObject statsPanelPrefab;
 
@@ -73,13 +73,14 @@ public class PlayerMovement : MonoBehaviour
                 prefab = druidPrefab; break;
             case "Welder":
                 prefab = welderPrefab; break;
+            case "Virus":
+                prefab = virusPrefab; break;
             default:
                 prefab = dibeblosPrefab; break;
         }
 
         GameObject appInstance = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         appearance = appInstance.GetComponent<Appearance>();
-
 
         GameObject weaponPrefab;
         switch (gameSetup.klass)
@@ -96,6 +97,12 @@ public class PlayerMovement : MonoBehaviour
 
         GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         weapon.GetComponent<Weapon>().Setup(transform, gameManager, messageManager);
+
+        if (gameSetup.klass == "Virus")
+        {
+            Vector2 oldSize = GetComponent<BoxCollider2D>().size;
+            GetComponent<BoxCollider2D>().size = new Vector2(oldSize.x / 2, oldSize.y / 2);
+        }
     }
 
     void Update()

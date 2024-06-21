@@ -69,6 +69,8 @@ public class Stats : MonoBehaviour
 
         armor += gameSetup.bonusArmor;
 
+        dodge += gameSetup.bonusDodge;
+
         range += gameSetup.bonusRange;
 
         maxProjectiles = gameSetup.maxProjectiles;
