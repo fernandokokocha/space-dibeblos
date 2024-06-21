@@ -5,7 +5,6 @@ using System;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.Assertions;
-using UnityEngine.UI;
 
 public class LevelUp : MonoBehaviour
 {

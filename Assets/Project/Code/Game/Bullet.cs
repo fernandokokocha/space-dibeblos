@@ -14,7 +14,7 @@ public class Bullet : MonoBehaviour
     public bool isCrit;
     public bool hasPiercing;
     public int piercingsLeft;
-    public float piercingFactor = 0.6f;
+    public float piercingFactor = 0.9f;
     private float TTL;
     private bool isMainProjectile;
     private bool withEffect;
@@ -28,7 +28,7 @@ public class Bullet : MonoBehaviour
         TTL = stats.range / speed;
         lifesteal = withEffect ? stats.lifesteal : 0;
 
-        this.hasPiercing = hasPiercing;
+        this.hasPiercing = withEffect && hasPiercing;
         TrailRenderer tr = GetComponent<TrailRenderer>();
         if (tr)
         {
