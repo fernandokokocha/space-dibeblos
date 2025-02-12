@@ -33,7 +33,7 @@ public class UpgradesPanel : MonoBehaviour
     public Button rerollsMinus;
     public Button rerollsPlus;
 
-    private int projectilesMin = 1;
+    private int projectilesMin = 3;
     private int projectilesMax = 12;
 
     private int projectilesWEffectMin = 1;
