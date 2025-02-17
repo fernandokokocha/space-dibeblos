@@ -27,8 +27,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseRange = 8.0f;
     [System.NonSerialized] public float range = 8.0f;
 
-    [System.NonSerialized] public float baseMovementSpeed = 5.0f;
-    [System.NonSerialized] public float movementSpeed = 5.0f;
+    [System.NonSerialized] public float baseMovementSpeed = 6.0f;
+    [System.NonSerialized] public float movementSpeed = 6.0f;
 
     [System.NonSerialized] public float critChance = 0f;
     [System.NonSerialized] public float baseCritChance = 0f;

@@ -13,7 +13,7 @@ public class GameSetup : ScriptableObject
     public float bonusDodge = 0;
     public int upgrades = 0;
     public int upgradesPicked = 0;
-    public int maxProjectiles = 1;
+    public int maxProjectiles = 3;
     public int maxProjectilesLifesteal = 1;
     public int luck = 0;
     public int pullRange = 6;
@@ -37,7 +37,7 @@ public class GameSetup : ScriptableObject
                 bonusRange = 6;
                 break;
             case "Druid":
-                bonusMS = 5;
+                bonusMS = 3;
                 break;
             case "Welder":
                 bonusHP = 6;
