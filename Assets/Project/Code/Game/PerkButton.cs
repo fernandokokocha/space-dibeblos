@@ -7,8 +7,8 @@ public class PerkButton : MonoBehaviour
 {
     private IPerk perk;
     private Stats stats;
-    private Action Clean;
-    public void Decorate(IPerk perk, Stats stats, Action Clean)
+    private Action<IPerk> Clean;
+    public void Decorate(IPerk perk, Stats stats, Action<IPerk> Clean)
     {
         this.perk = perk;
         this.stats = stats;
@@ -35,6 +35,6 @@ public class PerkButton : MonoBehaviour
     public void Pick()
     {
         perk.callback(stats, perk);
-        Clean();
+        Clean(perk);
     }
 }

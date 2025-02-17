@@ -6,7 +6,6 @@ public class Bullet : MonoBehaviour
     private Transform player;
     private MessageManager messageManager;
 
-    //private bool dispatched = false;
     public float range;
     public float speed;
     public float damage;

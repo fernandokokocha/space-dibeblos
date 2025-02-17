@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
-using System.Linq;
 public class GameManager : MonoBehaviour
 {
     [SerializeField] Transform player;

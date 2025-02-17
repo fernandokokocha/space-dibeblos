@@ -16,11 +16,12 @@ public interface IPerk
     Color color { get; set; }
     Action<Stats, IPerk> callback { get; set; }
     bool picked { get; set; }
+    bool disabled { get; set; }
     Rarity rarity { get; set; }
-    public void RollRarity(int luck);
+    public void ApplyRarity(Rarity rarity);
     public int GetRarityMultiplier();
     public string GetNameWithRarity();
-    public bool ShouldShow(Stats stats);
+    public void DisableIfNeeded(Stats stats);
 }
 public class NormalPerk : IPerk
 {
@@ -30,6 +31,7 @@ public class NormalPerk : IPerk
     public Color color { get; set; }
     public Action<Stats, IPerk> callback { get; set; }
     public bool picked { get; set; }
+    public bool disabled { get; set; }
     public Rarity rarity { get; set; }
 
     const int rareMultiplier = 2;
@@ -38,21 +40,16 @@ public class NormalPerk : IPerk
     public NormalPerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback)
     {
         this.picked = false;
+        this.disabled = false;
         this.name = name;
         this.baseBonus = baseBonus;
         this.weight = weight;
         this.color = color;
         this.callback = callback;
     }
-    public void RollRarity(int luck)
+    public void ApplyRarity(Rarity rarity)
     {
-        float r = UnityEngine.Random.Range(0f, 21f);
-        float luckToR = luck / 5f;
-        r += luckToR;
-
-        if (r > 19f) rarity = Rarity.Epic;
-        else if (r > 15f) rarity = Rarity.Rare;
-        else rarity = Rarity.Common;
+        this.rarity = rarity;
     }
     public int GetRarityMultiplier()
     {
@@ -65,9 +62,89 @@ public class NormalPerk : IPerk
         int bonus = baseBonus * GetRarityMultiplier();
         return name.Replace("X", bonus.ToString());
     }
-    public bool ShouldShow(Stats stats)
+    public void DisableIfNeeded(Stats stats) { }
+}
+
+public class AttackSpeedPerk : NormalPerk
+{
+    public AttackSpeedPerk (float weight) : base("+X% attack speed", 4, weight, Color.green, Apply)
     {
-        return true;
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.attackSpeed += stats.baseAttackSpeed * 0.04f * perk.GetRarityMultiplier();
+        stats.cooldown = 1 / stats.attackSpeed;
+    }
+}
+public class DamagePerk : NormalPerk
+{
+    public DamagePerk(float weight) : base("+X% damage", 5, weight, Color.red, Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.damage += stats.baseDamage * 0.05f * perk.GetRarityMultiplier();
+    }
+}
+public class AttackRangePerk : NormalPerk
+{
+    public AttackRangePerk(float weight) : base("+X% attack range", 10, weight, Color.magenta, Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.range += stats.baseRange * 0.1f * perk.GetRarityMultiplier();
+    }
+}
+public class LifeStealPerk : NormalPerk
+{
+    public LifeStealPerk(float weight) : base("+X% life steal (effect)", 5, weight, Color.white, Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.lifesteal += 0.05f * perk.GetRarityMultiplier();
+    }
+}
+public class CritChancePerk : NormalPerk
+{
+    public CritChancePerk(float weight) : base("+X% crit chance (effect)", 5, weight, Color.cyan, Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.critChance += 0.05f * perk.GetRarityMultiplier();
+    }
+}
+public class CritMultiplierPerk : NormalPerk
+{
+    public CritMultiplierPerk(float weight) : base("+X% crit multiplier", 25, weight, new Color32(174, 138, 255, 255), Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.critMultiplier += 0.25f * perk.GetRarityMultiplier();
+    }
+}
+public class ProjectilesDamagePerk : NormalPerk
+{
+    public ProjectilesDamagePerk(float weight) : base("+X% secondary projectiles damage", 5, weight, new Color32(153, 247, 89, 255), Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.projectileDamagePercent += 0.05f * perk.GetRarityMultiplier();
+    }
+}
+public class ArmorPerk : NormalPerk
+{
+    public ArmorPerk(float weight) : base("+X armor", 2, weight, new Color32(74, 86, 96, 255), Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.armor += 2 * perk.GetRarityMultiplier();
+        stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
     }
 }
 public class ProjectilesPerk : IPerk
@@ -78,33 +155,33 @@ public class ProjectilesPerk : IPerk
     public Color color { get; set; }
     public Action<Stats, IPerk> callback { get; set; }
     public bool picked { get; set; }
+    public bool disabled { get; set; }
     public Rarity rarity { get; set; }
     public Stats stats { get; set; }
 
     const int rareMultiplier = 2;
     const int epicMultiplier = 3;
 
-    public ProjectilesPerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback, Stats stats)
+    public ProjectilesPerk(float weight, Stats stats)
     {
         this.picked = false;
-        this.name = name;
-        this.baseBonus = baseBonus;
+        this.disabled = false;
+        this.name = "+X projectile";
+        this.baseBonus = 1;
         this.weight = weight;
-        this.color = color;
-        this.callback = callback;
+        this.color = Color.yellow;
+        this.callback = Apply;
         this.stats = stats;
     }
-    public void RollRarity(int luck)
+    public void ApplyRarity(Rarity rarity)
     {
-        float r = UnityEngine.Random.Range(0f, 21f);
-        float luckToR = luck / 5f;
-        r += luckToR;
-
         int projectilesSpace = stats.maxProjectiles - stats.projectiles;
 
-        if (projectilesSpace >= 3 && r > 19f) rarity = Rarity.Epic;
-        else if (projectilesSpace >= 2 && r > 15f) rarity = Rarity.Rare;
-        else rarity = Rarity.Common;
+        Rarity appliedRarity = Rarity.Common;
+        if (projectilesSpace >= 3 && rarity == Rarity.Epic) appliedRarity = Rarity.Epic;
+        else if (projectilesSpace >= 2 && rarity != Rarity.Common) appliedRarity = Rarity.Rare;
+
+        this.rarity = appliedRarity;
     }
     public int GetRarityMultiplier()
     {
@@ -117,9 +194,14 @@ public class ProjectilesPerk : IPerk
         int bonus = baseBonus * GetRarityMultiplier();
         return name.Replace("X", bonus.ToString());
     }
-    public bool ShouldShow(Stats stats)
+    public void DisableIfNeeded(Stats stats)
     {
-        return (stats.maxProjectiles - stats.projectiles) > 0;
+        if ((stats.maxProjectiles - stats.projectiles) < 1) disabled = true;
+    }
+    public static void Apply (Stats stats, IPerk perk)
+    {
+        int bonusProjectiles = perk.GetRarityMultiplier();
+        stats.projectiles += bonusProjectiles;
     }
 }
 
@@ -131,6 +213,7 @@ public class DodgePerk : IPerk
     public Color color { get; set; }
     public Action<Stats, IPerk> callback { get; set; }
     public bool picked { get; set; }
+    public bool disabled { get; set; }
     public Rarity rarity { get; set; }
     public Stats stats { get; set; }
 
@@ -139,27 +222,26 @@ public class DodgePerk : IPerk
 
     private const float maxDodge = 0.9f;
 
-    public DodgePerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback, Stats stats)
+    public DodgePerk(float weight, Stats stats)
     {
         this.picked = false;
-        this.name = name;
-        this.baseBonus = baseBonus;
+        this.disabled = false;
+        this.name = "+X% dodge";
+        this.baseBonus = 3;
         this.weight = weight;
-        this.color = color;
-        this.callback = callback;
+        this.color = new Color32(42, 119, 196, 255);
+        this.callback = Apply;
         this.stats = stats;
     }
-    public void RollRarity(int luck)
+    public void ApplyRarity(Rarity rarity)
     {
-        float r = UnityEngine.Random.Range(0f, 21f);
-        float luckToR = luck / 5f;
-        r += luckToR;
-
         float dodgeSpace = maxDodge - stats.dodge;
 
-        if (dodgeSpace >= 0.09 && r > 19f) rarity = Rarity.Epic;
-        else if (dodgeSpace >= 0.06 && r > 15f) rarity = Rarity.Rare;
-        else rarity = Rarity.Common;
+        Rarity appliedRarity = Rarity.Common;
+        if (dodgeSpace >= 0.09 && rarity == Rarity.Epic) appliedRarity = Rarity.Epic;
+        else if (dodgeSpace >= 0.06 && rarity != Rarity.Common) appliedRarity = Rarity.Rare;
+
+        this.rarity = appliedRarity;
     }
     public int GetRarityMultiplier()
     {
@@ -172,8 +254,12 @@ public class DodgePerk : IPerk
         int bonus = baseBonus * GetRarityMultiplier();
         return name.Replace("X", bonus.ToString());
     }
-    public bool ShouldShow(Stats stats)
+    public void DisableIfNeeded(Stats stats)
     {
-        return (maxDodge - stats.dodge) >= 0.03f;
+        if ((maxDodge - stats.dodge) <= 0.03f) disabled = true;
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.dodge += 0.03f * perk.GetRarityMultiplier();
     }
 }

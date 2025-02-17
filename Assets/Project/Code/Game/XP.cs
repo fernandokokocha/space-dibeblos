@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using System;
 
@@ -19,6 +17,11 @@ public class XP : MonoBehaviour
     public event Action<int, float, int> OnXPChanged;
     public event Action OnUpgradesChanged;
 
+    public void Awake()
+    {
+        levelUp = Instantiate(levelUpPrefab, transform.position, Quaternion.identity).GetComponent<LevelUp>();
+        levelUp.Initialize(transform, gameManager);
+    }
     public void Add(float amount)
     {
         amount *= (gameSetup.xpGain / 100);
@@ -33,8 +36,7 @@ public class XP : MonoBehaviour
         if (leveledUp)
         {
             gameManager.PauseGame();
-            levelUp = Instantiate(levelUpPrefab, transform.position, Quaternion.identity).GetComponent<LevelUp>();
-            levelUp.Show(transform, gameManager);
+            levelUp.Show(gameManager);
         }
     }
     public void AddUpgrade(int quantity)
