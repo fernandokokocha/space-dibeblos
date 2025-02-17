@@ -14,108 +14,77 @@ public class LevelUp : MonoBehaviour
     private GameManager gameManager;
     private Stats stats;
     private List<IPerk> perks;
-    private Transform[] choices;
+    private PerkButton[] choices;
 
     void Awake()
     {
         canvas.worldCamera = Camera.main;
         canvas.enabled = false;
 
-        choices = new Transform[]
+        choices = new PerkButton[]
         {
-            transform.Find("Choice 1"),
-            transform.Find("Choice 2"),
-            transform.Find("Choice 3"),
+            transform.Find("Choice 1").GetComponent<PerkButton>(),
+            transform.Find("Choice 2").GetComponent<PerkButton>(),
+            transform.Find("Choice 3").GetComponent<PerkButton>()
         };
     }
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
         {
-            choices[0].GetComponent<Button>().onClick?.Invoke();
+            choices[0].Pick();
         }
         else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
         {
-            choices[1].GetComponent<Button>().onClick?.Invoke();
+            choices[1].Pick();
         }
         else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
         {
-            choices[2].GetComponent<Button>().onClick?.Invoke();
+            choices[2].Pick();
         }
     }
     public void PickDamage(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.damage += stats.baseDamage * 0.05f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickAttackSpeed(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.attackSpeed += stats.baseAttackSpeed * 0.04f * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickProjectlies(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         int bonusProjectiles = perk.GetRarityMultiplier();
         stats.projectiles += bonusProjectiles;
-
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickRange(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.range += stats.baseRange * 0.1f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickLifeSteal(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.lifesteal += 0.05f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickCritChance(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.critChance += 0.05f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickCritMultiplier(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.critMultiplier += 0.25f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickDodge(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.dodge += 0.03f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickProjectilesDamage(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.projectileDamagePercent += 0.05f * perk.GetRarityMultiplier();
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void PickArmor(Stats stats, IPerk perk)
     {
-        canvas.enabled = false;
         stats.armor += 2 * perk.GetRarityMultiplier();
         stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
-        gameManager.ResumeGame();
-        Destroy(gameObject);
     }
     public void Show(Transform player, GameManager gameManager)
     {
@@ -193,27 +162,17 @@ public class LevelUp : MonoBehaviour
             // random rarity
             perks[foundIndex].RollRarity(stats.luck);
 
-            choices[i].Find("Desc").GetComponent<TMP_Text>().text = perks[foundIndex].GetNameWithRarity();
-            choices[i].GetComponent<Image>().color = perks[foundIndex].color;
-            choices[i].GetComponent<Button>().onClick.RemoveAllListeners();
-            choices[i].GetComponent<Button>().onClick.AddListener(delegate { perks[foundIndex].callback(stats, perks[foundIndex]); });
-
-            switch (perks[foundIndex].rarity)
-            {
-                case Rarity.Common:
-                    choices[i].Find("Rarity").GetComponent<TMP_Text>().text = $"<size=16>Common</size>";
-                    break;
-                case Rarity.Rare:
-                    choices[i].Find("Rarity").GetComponent<TMP_Text>().text = $"<size=18>Rare</size>";
-                    break;
-                case Rarity.Epic:
-                    choices[i].Find("Rarity").GetComponent<TMP_Text>().text = $"<size=20>Epic</size>";
-                    break;
-            }
+            choices[i].Decorate(perks[foundIndex], stats, Clean);
         };
 
         rerollButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"Reroll ({stats.rerollsLeft}) left";
         rerollButton.gameObject.SetActive(stats.rerollsLeft > 0);
+    }
+    public void Clean()
+    {
+        canvas.enabled = false;
+        gameManager.ResumeGame();
+        Destroy(gameObject);
     }
     public void Reroll()
     {
