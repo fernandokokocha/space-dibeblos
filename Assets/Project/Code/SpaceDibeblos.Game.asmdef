@@ -1,0 +1,8 @@
+{
+    "name": "SpaceDibeblos.Game",
+    "rootNamespace": "",
+    "references": [
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "name": "SpaceDibeblos.EditModeTests",
+    "references": [
+        "SpaceDibeblos.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

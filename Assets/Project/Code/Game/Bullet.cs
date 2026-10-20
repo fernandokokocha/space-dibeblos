@@ -18,6 +18,7 @@ public class Bullet : MonoBehaviour
     private bool isMainProjectile;
     private bool withEffect;
     private Stats stats;
+    private float baseDamage;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing, MessageManager messageManager)
     {
         this.isMainProjectile = isMainProjectile;
@@ -61,7 +62,7 @@ public class Bullet : MonoBehaviour
 
             if (piercingsLeft >= 0)
             {
-                CalcDamage(damage * piercingFactor);
+                ApplyPiercingDamage();
             }
             else
             {
@@ -71,12 +72,17 @@ public class Bullet : MonoBehaviour
     }
     private void CalcDamage(float damage)
     {
+        baseDamage = damage;
         float critChance = withEffect ? stats.critChance : 0;
         isCrit = Random.Range(0f, 1f) < critChance;
 
         this.damage = damage;
         if (!isMainProjectile) this.damage *= stats.projectileDamagePercent;
         if (isCrit) this.damage *= stats.critMultiplier;
+    }
+    private void ApplyPiercingDamage()
+    {
+        CalcDamage(baseDamage * piercingFactor);
     }
     private IEnumerator DestroyAfter(float TTL)
     {
