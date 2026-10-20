@@ -27,6 +27,8 @@ public class LevelUp : MonoBehaviour
     }
     private void Update()
     {
+        if (!canvas.enabled) return;
+
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
         {
             choices[0].Pick();
