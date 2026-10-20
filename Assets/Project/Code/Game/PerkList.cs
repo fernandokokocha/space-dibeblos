@@ -32,29 +32,11 @@ public class PerkList
             float sumOfWeights = 0.0f;
             for (int j = 0; j < perks.Count; j++)
             {
-                Debug.Log($"{j} {perks[j].name} {perks[j].picked} {perks[j].disabled}");
                 if (perks[j].picked || perks[j].disabled) continue;
                 sumOfWeights += perks[j].weight;
             }
             float rand = Random.Range(0.0f, sumOfWeights);
-            float acc = 0.0f;
-            int foundIndex = -1;
-            int testIndex = 0;
-            while (foundIndex == -1)
-            {
-                if (perks[testIndex].picked || perks[testIndex].disabled || perks[testIndex].weight == 0.0f)
-                {
-                    testIndex++;
-                    continue;
-                }
-
-                acc += perks[testIndex].weight;
-                if (acc > rand)
-                {
-                    foundIndex = testIndex;
-                }
-                testIndex++;
-            }
+            int foundIndex = FindPerkIndex(rand);
             perks[foundIndex].picked = true;
             perks[foundIndex].ApplyRarity(RollRarity(luck));
 
@@ -62,6 +44,19 @@ public class PerkList
         };
 
         return result;
+    }
+    private int FindPerkIndex(float rand)
+    {
+        float acc = 0.0f;
+        for (int i = 0; i < perks.Count; i++)
+        {
+            if (perks[i].picked || perks[i].disabled || perks[i].weight == 0.0f) continue;
+
+            acc += perks[i].weight;
+            if (acc >= rand) return i;
+        }
+
+        throw new System.InvalidOperationException("No eligible perk found for the rolled weight.");
     }
     public Rarity RollRarity(int luck)
     {
