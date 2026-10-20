@@ -33,6 +33,6 @@ public class TilesManager : MonoBehaviour
         if (tile)
             return;
 
-        tilemap.SetTile(coords, tiles[Random.Range(0, tiles.Length - 1)]);
+        tilemap.SetTile(coords, tiles[Random.Range(0, tiles.Length)]);
     }
 }
