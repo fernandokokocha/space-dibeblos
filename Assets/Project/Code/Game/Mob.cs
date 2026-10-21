@@ -13,7 +13,9 @@ public class Mob : MonoBehaviour
 
     public float speed;
     public float pGemXP;
+    public int xpGemsPerDrop = 1;
     public float pGemUpgrade;
+    public bool upgradeReplacesXp = true;
     public GameObject gemXPPrefab;
     public GameObject gemUpgradePrefab;
     public bool alwaysSpawnUpgrade = false;
@@ -82,15 +84,29 @@ public class Mob : MonoBehaviour
         {
             Quaternion rotation = gemUpgradePrefab.transform.rotation;
             Instantiate(gemUpgradePrefab, transform.position, rotation, gemsUpgradeContainer);
-            return;
+            if (upgradeReplacesXp)
+                return;
         }
 
         r = UnityEngine.Random.Range(0f, 1f);
         if (r < pGemXP)
         {
             Quaternion rotation = gemXPPrefab.transform.rotation;
-            Instantiate(gemXPPrefab, transform.position, rotation, gemsXPContainer);
+            int gemCount = Mathf.Max(1, xpGemsPerDrop);
+            for (int i = 0; i < gemCount; i++)
+            {
+                Vector3 spawnPosition = transform.position + (Vector3)CalculateGemOffset(i, gemCount, 0.35f);
+                Instantiate(gemXPPrefab, spawnPosition, rotation, gemsXPContainer);
+            }
         }
+    }
+    public static Vector2 CalculateGemOffset(int index, int count, float radius)
+    {
+        if (count <= 1 || radius <= 0f)
+            return Vector2.zero;
+
+        float angle = Mathf.PI * 2f * Mathf.Clamp(index, 0, count - 1) / count;
+        return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
     }
     private void PlayDeathSound()
     {

@@ -63,6 +63,31 @@ public class ChargerStateMachineTests
         Assert.That(remainingHealth, Is.LessThanOrEqualTo(0.5f));
     }
 
+    [Test]
+    public void ChargeEffects_MatchMobSortingLayer()
+    {
+        GameObject mobObject = new GameObject("Meteor Ram");
+        GameObject effectObject = new GameObject("Charge Lane");
+        SpriteRenderer mobRenderer = mobObject.AddComponent<SpriteRenderer>();
+        LineRenderer effectRenderer = effectObject.AddComponent<LineRenderer>();
+
+        try
+        {
+            mobRenderer.sortingLayerName = "Mob";
+            mobRenderer.sortingOrder = 4;
+
+            ChargerController.MatchMobSorting(effectRenderer, mobRenderer, 1);
+
+            Assert.That(effectRenderer.sortingLayerID, Is.EqualTo(mobRenderer.sortingLayerID));
+            Assert.That(effectRenderer.sortingOrder, Is.EqualTo(5));
+        }
+        finally
+        {
+            Object.DestroyImmediate(effectObject);
+            Object.DestroyImmediate(mobObject);
+        }
+    }
+
     private static ChargerStateMachine CreateMachine()
     {
         return new ChargerStateMachine(

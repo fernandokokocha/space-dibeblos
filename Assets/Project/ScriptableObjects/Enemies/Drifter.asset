@@ -18,4 +18,6 @@ MonoBehaviour:
   contactDamage: 1
   contactCooldown: 0.3
   xpDropChance: 0.6
+  xpGemCount: 1
   upgradeDropChance: 0
+  upgradeReplacesXp: 1

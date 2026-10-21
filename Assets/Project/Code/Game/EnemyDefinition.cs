@@ -13,13 +13,17 @@ public class EnemyDefinition : ScriptableObject
 
     [Header("Rewards")]
     [Range(0f, 1f)] public float xpDropChance = 0.6f;
+    [Min(1)] public int xpGemCount = 1;
     [Range(0f, 1f)] public float upgradeDropChance;
+    public bool upgradeReplacesXp = true;
 
     public void ApplyTo(Mob mob, Health health, DealDamage contactDamageDealer)
     {
         mob.speed = movementSpeed;
         mob.pGemXP = xpDropChance;
+        mob.xpGemsPerDrop = Mathf.Max(1, xpGemCount);
         mob.pGemUpgrade = upgradeDropChance;
+        mob.upgradeReplacesXp = upgradeReplacesXp;
 
         health.SetMaxHP(maxHealth);
 

@@ -135,6 +135,7 @@ public class ChargerController : MonoBehaviour
     private LineRenderer targetRing;
     private TrailRenderer chargeTrail;
     private Material telegraphMaterial;
+    private SpriteRenderer sourceRenderer;
     private ChargerState previousState;
 
     public ChargerState State => stateMachine != null ? stateMachine.State : ChargerState.Approach;
@@ -143,6 +144,7 @@ public class ChargerController : MonoBehaviour
     private void Awake()
     {
         visualFeedback = GetComponent<MobVisualFeedback>();
+        sourceRenderer = GetComponent<SpriteRenderer>();
         CreateTelegraph();
     }
 
@@ -242,7 +244,7 @@ public class ChargerController : MonoBehaviour
         chargeTrail.minVertexDistance = 0.08f;
         chargeTrail.widthCurve = AnimationCurve.Linear(0f, 1.1f, 1f, 0f);
         chargeTrail.colorGradient = CreateTrailGradient();
-        chargeTrail.sortingOrder = -1;
+        MatchMobSorting(chargeTrail, sourceRenderer, 0);
         chargeTrail.enabled = false;
     }
 
@@ -257,9 +259,15 @@ public class ChargerController : MonoBehaviour
         line.textureMode = LineTextureMode.Tile;
         line.numCapVertices = 3;
         line.numCornerVertices = 2;
-        line.sortingOrder = 10;
+        MatchMobSorting(line, sourceRenderer, 1);
         line.enabled = false;
         return line;
+    }
+
+    public static void MatchMobSorting(Renderer effect, SpriteRenderer mobRenderer, int orderOffset)
+    {
+        effect.sortingLayerID = mobRenderer.sortingLayerID;
+        effect.sortingOrder = mobRenderer.sortingOrder + orderOffset;
     }
 
     private static Gradient CreateTrailGradient()
