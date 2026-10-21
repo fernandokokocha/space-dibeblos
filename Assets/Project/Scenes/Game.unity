@@ -593,7 +593,7 @@ GameObject:
   - component: {fileID: 451466478}
   - component: {fileID: 451466479}
   m_Layer: 3
-  m_Name: Mob2Controller
+  m_Name: BruteController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

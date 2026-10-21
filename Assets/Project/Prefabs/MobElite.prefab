@@ -248,6 +248,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 332aaf5d0d31d4f3aad64944212eefa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: 42fafc0336fb4d38a8d11bac3d2a175e, type: 2}
   player: {fileID: 0}
   gemsXPContainer: {fileID: 0}
   gemsUpgradeContainer: {fileID: 0}

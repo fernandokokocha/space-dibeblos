@@ -65,8 +65,8 @@ public class MobEliteController : MonoBehaviour
         Vector3 offCamera = dibeblosCamera.GetOffCameraPoint();
         Quaternion rotation = Quaternion.identity;
         var newMob = Instantiate(prefab, offCamera, rotation, mobsContainer);
-        newMob.name = $"Elite {myIndex}";
         Mob mob = newMob.GetComponent<Mob>();
+        newMob.name = mob.definition ? $"{mob.definition.displayName} {myIndex}" : $"Elite {myIndex}";
         mob.player = player;
         mob.gemsXPContainer = gemsXPContainer;
         mob.gemsUpgradeContainer = gemsUpgradeContainer;

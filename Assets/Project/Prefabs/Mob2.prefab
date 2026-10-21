@@ -66,7 +66,7 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_UsedByComposite: 0
   m_Offset: {x: 0.17, y: -0.25}
-  m_Size: {x: 3.61, y: 4.21}
+  m_Size: {x: 1.4, y: 1.65}
   m_Direction: 0
 --- !u!114 &3830922585589839328
 MonoBehaviour:
@@ -81,7 +81,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   audio: {fileID: 460467659035283882}
-  damageCooldown: 0.2
+  damage: 2
+  damageCooldown: 0.75
 --- !u!1 &4221593149037439290
 GameObject:
   m_ObjectHideFlags: 0
@@ -225,7 +226,7 @@ GameObject:
   - component: {fileID: 8379454997971508183}
   - component: {fileID: 5454774458290639924}
   m_Layer: 3
-  m_Name: Mob2
+  m_Name: Gravity Goon
   m_TagString: Mob
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -241,7 +242,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -10.763946, y: -2.0893161, z: -0.00822871}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 1.35, y: 1.35, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2691430787136116140}
@@ -290,7 +291,7 @@ SpriteRenderer:
   m_SortingLayerID: 2053310103
   m_SortingLayer: -4
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: d692dcc7ef4854bb0b35411f364a7914, type: 3}
+  m_Sprite: {fileID: 100000001, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -316,6 +317,14 @@ MonoBehaviour:
   bobAmount: 0.08
   squashAmount: 0.07
   movementFrequency: 9
+  walkFrames:
+  - {fileID: 100000001, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
+  - {fileID: 100000002, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
+  - {fileID: 100000003, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
+  - {fileID: 100000004, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
+  - {fileID: 100000005, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
+  - {fileID: 100000006, guid: 8425157aac2349889148d5cc522e30c8, type: 3}
+  walkFramesPerSecond: 6
   hitFlashDuration: 0.1
   deathDuration: 0.3
   elite: 0
@@ -331,13 +340,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 332aaf5d0d31d4f3aad64944212eefa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  definition: {fileID: 11400000, guid: 6c945d3161a04437ac258dd536a69924, type: 2}
   player: {fileID: 0}
   gemsXPContainer: {fileID: 0}
   gemsUpgradeContainer: {fileID: 0}
   dibeblosCamera: {fileID: 0}
-  speed: 4
-  pGemXP: 0.8
-  pGemUpgrade: 0
+  speed: 1.2
+  pGemXP: 1
+  pGemUpgrade: 0.02
   gemXPPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
   gemUpgradePrefab: {fileID: 3666170258739564550, guid: 01978425bc7d9f546bdd292f8f3b7e7a, type: 3}
   alwaysSpawnUpgrade: 0
@@ -400,7 +410,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.05, y: -0.17}
+  m_Offset: {x: 0, y: -0.08}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -411,7 +421,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.6, y: 1.5}
+  m_Size: {x: 1.8, y: 1.65}
   m_EdgeRadius: 0
 --- !u!1001 &6723838537149074426
 PrefabInstance:
@@ -439,15 +449,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8315918606845310539, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
-      value: 7
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.8
+      value: 0.35
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.8
+      value: 0.35
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.x
@@ -455,7 +465,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.86
+      value: 1.05
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.z
@@ -491,11 +501,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: maxHP
-      value: 2
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
-      value: 2
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Mob : MonoBehaviour
 {
+    public EnemyDefinition definition;
+
     // you can't set Transforms in Prefabs in the editor - these fields are public for other scripts
     public Transform player;
     public Transform gemsXPContainer;
@@ -27,6 +29,11 @@ public class Mob : MonoBehaviour
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         myHealth = transform.GetChild(0).GetComponent<Health>();
+        if (definition)
+        {
+            definition.ApplyTo(this, myHealth, GetComponentInChildren<DealDamage>());
+            gameObject.name = definition.displayName;
+        }
         myHealth.OnDeath += PlayDeathSound;
         myHealth.OnDeath += MaybeSpawnGems;
     }

@@ -24,6 +24,8 @@ public class MobVisualFeedback : MonoBehaviour
     [Min(0f)] public float bobAmount = 0.06f;
     [Min(0f)] public float squashAmount = 0.05f;
     [Min(0.1f)] public float movementFrequency = 7f;
+    public Sprite[] walkFrames;
+    [Min(0.1f)] public float walkFramesPerSecond = 6f;
 
     [Header("Feedback")]
     [Min(0.01f)] public float hitFlashDuration = 0.1f;
@@ -52,6 +54,14 @@ public class MobVisualFeedback : MonoBehaviour
             new Vector3(1f + bounce * squash, 1f - bounce * squash, 1f),
             0f,
             1f);
+    }
+
+    public static int CalculateWalkFrameIndex(float time, int frameCount, float framesPerSecond)
+    {
+        if (frameCount <= 0)
+            return 0;
+
+        return Mathf.FloorToInt(Mathf.Max(0f, time) * Mathf.Max(0.1f, framesPerSecond)) % frameCount;
     }
 
     public static VisualPose EvaluateDeath(float progress, float direction)
@@ -176,8 +186,20 @@ public class MobVisualFeedback : MonoBehaviour
         }
 
         ApplyPose(EvaluateMovement(Time.time * movementFrequency + phaseOffset, bobAmount, squashAmount));
+        UpdateWalkFrame();
         UpdateHitFlash();
         UpdateEliteHalo();
+    }
+
+    private void UpdateWalkFrame()
+    {
+        if (walkFrames == null || walkFrames.Length == 0)
+            return;
+
+        Sprite frame = walkFrames[CalculateWalkFrameIndex(Time.time + phaseOffset, walkFrames.Length, walkFramesPerSecond)];
+        visualRenderer.sprite = frame;
+        if (eliteHalo)
+            eliteHalo.sprite = frame;
     }
 
     private void ApplyPose(VisualPose pose)

@@ -3,6 +3,7 @@ using UnityEngine;
 public class DealDamage : MonoBehaviour
 {
     public AudioSource audio;
+    [Min(0f)] public float damage = 1f;
     public float damageCooldown;
 
     private float currentCooldown;
@@ -40,7 +41,7 @@ public class DealDamage : MonoBehaviour
         if (currentCooldown <= 0)
         {
             Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
-            if (playerHealth.DealDamage(-1.0f))
+            if (playerHealth.DealDamage(-damage))
             {
                 SoundEffectPlayer.PlayOneShot(audio, SoundEffect.PlayerHurt);
             }
