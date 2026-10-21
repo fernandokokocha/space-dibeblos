@@ -44,6 +44,7 @@ public class MobVisualFeedback : MonoBehaviour
     private float deathDirection;
     private float previousHP;
     private bool dying;
+    private ChargerState chargerState = ChargerState.Approach;
 
     public static VisualPose EvaluateMovement(float phase, float bob, float squash)
     {
@@ -83,6 +84,11 @@ public class MobVisualFeedback : MonoBehaviour
 
         foreach (SpriteRenderer renderer in root.GetComponentsInChildren<SpriteRenderer>())
             renderer.enabled = false;
+    }
+
+    public void SetChargerState(ChargerState state)
+    {
+        chargerState = state;
     }
 
     private void Awake()
@@ -188,7 +194,32 @@ public class MobVisualFeedback : MonoBehaviour
         ApplyPose(EvaluateMovement(Time.time * movementFrequency + phaseOffset, bobAmount, squashAmount));
         UpdateWalkFrame();
         UpdateHitFlash();
+        ApplyChargerState();
         UpdateEliteHalo();
+    }
+
+    private void ApplyChargerState()
+    {
+        if (chargerState == ChargerState.Warning)
+        {
+            float pulse = 0.35f + (Mathf.Sin(Time.time * 15f) + 1f) * 0.3f;
+            visualRenderer.color = Color.Lerp(visualRenderer.color, new Color(1f, 0.92f, 0.25f, baseColor.a), pulse);
+            return;
+        }
+
+        if (chargerState == ChargerState.Charge)
+        {
+            visualRenderer.color = Color.Lerp(visualRenderer.color, new Color(1f, 0.38f, 0.12f, baseColor.a), 0.35f);
+            visualRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, visualRenderer.flipX ? 9f : -9f);
+            return;
+        }
+
+        if (chargerState == ChargerState.Recovery)
+        {
+            visualRenderer.color = Color.Lerp(baseColor, new Color(0.42f, 0.38f, 0.52f, baseColor.a), 0.65f);
+            visualRenderer.transform.localScale = new Vector3(1.12f, 0.72f, 1f);
+            visualRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, visualRenderer.flipX ? -12f : 12f);
+        }
     }
 
     private void UpdateWalkFrame()

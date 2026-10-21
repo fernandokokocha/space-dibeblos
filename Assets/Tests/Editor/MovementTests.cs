@@ -28,7 +28,7 @@ public class MovementTests
     }
 
     [Test]
-    public void FreshDruid_IsFasterThanEliteWithoutDiagonalMovement()
+    public void FreshDruid_IsFasterThanChargerApproachWithoutDiagonalMovement()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         GameObject player = new GameObject("Fresh Druid");
@@ -45,7 +45,7 @@ public class MovementTests
             float eliteSpeed = elitePrefab.GetComponent<Mob>().speed;
 
             Assert.That(stats.movementSpeed, Is.EqualTo(9f).Within(0.001f));
-            Assert.That(eliteSpeed, Is.EqualTo(8f).Within(0.001f));
+            Assert.That(eliteSpeed, Is.EqualTo(2.4f).Within(0.001f));
             Assert.That(stats.movementSpeed, Is.GreaterThan(eliteSpeed));
         }
         finally

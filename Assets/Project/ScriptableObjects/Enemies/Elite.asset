@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3478fb469b38405abf10c1ce5e63ba65, type: 3}
   m_Name: Elite
   m_EditorClassIdentifier:
-  displayName: Elite
+  displayName: Meteor Ram
   maxHealth: 8
-  movementSpeed: 8
+  movementSpeed: 2.4
   contactDamage: 1
   contactCooldown: 0.2
   xpDropChance: 1

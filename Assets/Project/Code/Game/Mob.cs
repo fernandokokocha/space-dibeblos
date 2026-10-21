@@ -21,11 +21,13 @@ public class Mob : MonoBehaviour
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
+    private ChargerController charger;
 
     void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
+        charger = GetComponent<ChargerController>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         myHealth = transform.GetChild(0).GetComponent<Health>();
@@ -45,13 +47,19 @@ public class Mob : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (IsWayOffCamera())
+        if (IsWayOffCamera() && (!charger || charger.AllowsCameraTeleport))
         {
             TeleportToCameraEdge();
         }
 
         if (player)
         {
+            if (charger)
+            {
+                charger.Move(rb, player, sr, Time.fixedDeltaTime);
+                return;
+            }
+
             Vector2 newPosition = CalculateNextPosition(
                 rb.transform.position,
                 player.position,

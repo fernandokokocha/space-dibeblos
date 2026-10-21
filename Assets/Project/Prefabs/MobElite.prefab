@@ -141,8 +141,9 @@ GameObject:
   - component: {fileID: 7000000000000000001}
   - component: {fileID: -6930534746922978046}
   - component: {fileID: 8379454997971508183}
+  - component: {fileID: 7316845109201008842}
   m_Layer: 3
-  m_Name: MobElite
+  m_Name: Meteor Ram
   m_TagString: Mob
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -158,7 +159,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -10.763946, y: -2.0893161, z: -0.00822871}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 1}
+  m_LocalScale: {x: 1.25, y: 1.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2691430787136116140}
@@ -207,8 +208,8 @@ SpriteRenderer:
   m_SortingLayerID: 2053310103
   m_SortingLayer: -4
   m_SortingOrder: 1
-  m_Sprite: {fileID: 21300000, guid: d692dcc7ef4854bb0b35411f364a7914, type: 3}
-  m_Color: {r: 0, g: 0.41886997, b: 1, a: 1}
+  m_Sprite: {fileID: 100000001, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -230,12 +231,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06a2b7c11ce849c29eb5676e994d861e, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  bobAmount: 0.09
-  squashAmount: 0.06
-  movementFrequency: 8
+  bobAmount: 0.07
+  squashAmount: 0.05
+  movementFrequency: 7
+  walkFrames:
+  - {fileID: 100000001, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  - {fileID: 100000002, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  - {fileID: 100000003, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  - {fileID: 100000004, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  - {fileID: 100000005, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  - {fileID: 100000006, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
+  walkFramesPerSecond: 6
   hitFlashDuration: 0.12
   deathDuration: 0.4
-  elite: 1
+  elite: 0
 --- !u!114 &-6930534746922978046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -253,7 +262,7 @@ MonoBehaviour:
   gemsXPContainer: {fileID: 0}
   gemsUpgradeContainer: {fileID: 0}
   dibeblosCamera: {fileID: 0}
-  speed: 8
+  speed: 2.4
   pGemXP: 1
   pGemUpgrade: 0.7
   gemXPPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
@@ -271,7 +280,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 0.0001
+  m_Mass: 1
   m_LinearDrag: 0
   m_AngularDrag: 0.05
   m_GravityScale: 0
@@ -282,10 +291,29 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
+--- !u!114 &7316845109201008842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5034770347957700993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb8d246d573a47a68ada9f0c65b18f60, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  approachSpeed: 2.4
+  triggerDistance: 6.5
+  approachCooldown: 1.4
+  warningDuration: 1.05
+  chargeSpeed: 15
+  chargeDistance: 9
+  recoveryDuration: 1.2
 --- !u!1 &8678183366709257120
 GameObject:
   m_ObjectHideFlags: 0
@@ -351,8 +379,8 @@ CapsuleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.17, y: -0.25}
-  m_Size: {x: 3.61, y: 4.21}
+  m_Offset: {x: 0, y: -0.1}
+  m_Size: {x: 1.8, y: 1.15}
   m_Direction: 0
 --- !u!114 &6698382802546870476
 MonoBehaviour:
@@ -410,7 +438,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.86
+      value: 1.25
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.z

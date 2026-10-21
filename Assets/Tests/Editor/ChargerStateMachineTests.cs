@@ -1,0 +1,65 @@
+using NUnit.Framework;
+using UnityEngine;
+
+public class ChargerStateMachineTests
+{
+    [Test]
+    public void Warning_LocksChargeDirectionBeforePlayerCanSidestep()
+    {
+        ChargerStateMachine machine = CreateMachine();
+
+        Vector2 position = machine.Step(Vector2.zero, new Vector2(4f, 0f), 1f);
+        Assert.That(machine.State, Is.EqualTo(ChargerState.Warning));
+        Assert.That(machine.LockedDirection, Is.EqualTo(Vector2.right));
+
+        position = machine.Step(position, new Vector2(0f, 4f), 0.5f);
+        position = machine.Step(position, new Vector2(0f, 4f), 0.5f);
+        Assert.That(machine.State, Is.EqualTo(ChargerState.Charge));
+
+        position = machine.Step(position, new Vector2(0f, 4f), 0.1f);
+        Assert.That(position.x, Is.EqualTo(1.5f).Within(0.001f));
+        Assert.That(position.y, Is.EqualTo(0f).Within(0.001f));
+    }
+
+    [Test]
+    public void FullCycle_RequiresRecoveryAndFreshApproachBeforeAnotherWarning()
+    {
+        ChargerStateMachine machine = CreateMachine();
+        Vector2 position = Vector2.zero;
+        Vector2 player = Vector2.right * 4f;
+
+        position = machine.Step(position, player, 1f);
+        position = machine.Step(position, player, 1f);
+        position = machine.Step(position, player, 1f);
+        Assert.That(machine.State, Is.EqualTo(ChargerState.Recovery));
+
+        position = machine.Step(position, player, 1.2f);
+        Assert.That(machine.State, Is.EqualTo(ChargerState.Approach));
+
+        position = machine.Step(position, player, 0.5f);
+        Assert.That(machine.State, Is.EqualTo(ChargerState.Approach));
+        position = machine.Step(position, player, 0.5f);
+        Assert.That(machine.State, Is.EqualTo(ChargerState.Warning));
+    }
+
+    [Test]
+    public void DamageMultiplier_IsStrongOnlyDuringChargeAndSafeDuringRecovery()
+    {
+        Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Approach), Is.EqualTo(1f));
+        Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Warning), Is.EqualTo(1f));
+        Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Charge), Is.EqualTo(2f));
+        Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Recovery), Is.EqualTo(0f));
+    }
+
+    private static ChargerStateMachine CreateMachine()
+    {
+        return new ChargerStateMachine(
+            approachSpeed: 2f,
+            triggerDistance: 5f,
+            approachCooldown: 1f,
+            warningDuration: 1f,
+            chargeSpeed: 15f,
+            chargeDistance: 9f,
+            recoveryDuration: 1.2f);
+    }
+}
