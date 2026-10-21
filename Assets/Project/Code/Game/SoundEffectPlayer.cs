@@ -19,6 +19,7 @@ public enum SoundEffect
 public static class SoundEffectPlayer
 {
     private const string ApprovedSoundsRoot = "Sounds/Approved/";
+    private const float EffectVolume = 0.75f;
     private const float MinimumPitch = 0.96f;
     private const float MaximumPitch = 1.04f;
 
@@ -59,6 +60,7 @@ public static class SoundEffectPlayer
         int clipIndex = ChooseIndex(clips.Length, lastIndex, randomIndex);
         LastIndexByEffect[effect] = clipIndex;
 
+        source.volume = EffectVolume;
         source.pitch = Random.Range(MinimumPitch, MaximumPitch);
         source.PlayOneShot(clips[clipIndex]);
         return clips[clipIndex].length / Mathf.Abs(source.pitch);
