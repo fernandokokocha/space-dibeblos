@@ -335,7 +335,7 @@ MonoBehaviour:
   gemsXPContainer: {fileID: 0}
   gemsUpgradeContainer: {fileID: 0}
   dibeblosCamera: {fileID: 0}
-  speed: 0.08
+  speed: 4
   pGemXP: 0.8
   pGemUpgrade: 0
   gemXPPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}

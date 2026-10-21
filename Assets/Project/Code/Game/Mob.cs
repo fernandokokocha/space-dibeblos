@@ -45,14 +45,19 @@ public class Mob : MonoBehaviour
 
         if (player)
         {
-            Vector3 newPosition = Vector3.MoveTowards(
+            Vector2 newPosition = CalculateNextPosition(
                 rb.transform.position,
                 player.position,
-                speed
+                speed,
+                Time.fixedDeltaTime
             );
             rb.MovePosition(newPosition);
             sr.flipX = transform.position.x > player.position.x;
         }
+    }
+    public static Vector2 CalculateNextPosition(Vector2 currentPosition, Vector2 targetPosition, float speed, float deltaTime)
+    {
+        return Vector2.MoveTowards(currentPosition, targetPosition, speed * deltaTime);
     }
     private void MaybeSpawnGems()
     {

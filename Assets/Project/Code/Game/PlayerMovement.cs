@@ -193,8 +193,13 @@ public class PlayerMovement : MonoBehaviour
         float x = Input.GetAxis("Horizontal");
         float y = Input.GetAxis("Vertical");
 
-        Vector3 movement = new Vector3(x, y, 0);
-        rb.transform.Translate(movement * stats.movementSpeed * Time.deltaTime);
+        rb.transform.Translate(CalculateMovement(new Vector2(x, y), stats.movementSpeed, Time.deltaTime));
+    }
+
+    public static Vector3 CalculateMovement(Vector2 input, float speed, float deltaTime)
+    {
+        Vector2 normalizedInput = Vector2.ClampMagnitude(input, 1f);
+        return normalizedInput * speed * deltaTime;
     }
 
     private void UpdateTileData()
