@@ -8,7 +8,7 @@ window.SOUNDBOARD_DATA = [
         "id": "xp_pickup_current",
         "title": "Current \u2014 Casual Gem",
         "intent": "The clip wired to GemsXP in the Game scene",
-        "path": "../../../CasualGameSounds/DM-CGS-27.wav",
+        "path": "../../../CasualGameSounds/DM-CGS-45.wav",
         "current": true
       },
       {
@@ -92,7 +92,7 @@ window.SOUNDBOARD_DATA = [
         "id": "enemy_death_current",
         "title": "Current \u2014 Casual Pop",
         "intent": "The clip wired to the Mobs container in the Game scene",
-        "path": "../../../CasualGameSounds/DM-CGS-45.wav",
+        "path": "../../../CasualGameSounds/DM-CGS-27.wav",
         "current": true
       },
       {
@@ -222,31 +222,31 @@ window.SOUNDBOARD_DATA = [
         "current": true
       },
       {
-        "id": "level_up_01_little_legend",
-        "title": "Little Legend",
-        "intent": "Bright ascending victory ladder",
-        "path": "level_up_01_little_legend.wav",
+        "id": "level_up_01_barcelona_square",
+        "title": "Barcelona Pocket Console",
+        "intent": "The original B\u2013D\u266f\u2013F\u266f\u2013D\u266f\u2013B melody in a clean square-wave voice",
+        "path": "level_up_01_barcelona_square.wav",
         "current": false
       },
       {
-        "id": "level_up_02_perk_machine",
-        "title": "Perk Machine",
-        "intent": "Mechanical arcade payout",
-        "path": "level_up_02_perk_machine.wav",
+        "id": "level_up_02_barcelona_triangle",
+        "title": "Barcelona Soft Platform",
+        "intent": "The same five-note jingle with a warm triangle-wave tone",
+        "path": "level_up_02_barcelona_triangle.wav",
         "current": false
       },
       {
-        "id": "level_up_03_cosmic_diploma",
-        "title": "Cosmic Diploma",
-        "intent": "Wide shimmering promotion ceremony",
-        "path": "level_up_03_cosmic_diploma.wav",
+        "id": "level_up_03_barcelona_sparkle",
+        "title": "Barcelona Turnstile Sparkle",
+        "intent": "The original melody with a light octave shimmer and crisp arcade edges",
+        "path": "level_up_03_barcelona_sparkle.wav",
         "current": false
       },
       {
-        "id": "level_up_04_gremlin_fanfare",
-        "title": "Gremlin Fanfare",
-        "intent": "Crooked but celebratory mini-fanfare",
-        "path": "level_up_04_gremlin_fanfare.wav",
+        "id": "level_up_04_barcelona_crunch",
+        "title": "Barcelona Crunchy Carriage",
+        "intent": "The same recognizable jingle through a rougher 8-bit saw voice",
+        "path": "level_up_04_barcelona_crunch.wav",
         "current": false
       }
     ]
