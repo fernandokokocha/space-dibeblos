@@ -85,4 +85,55 @@ public class EnemyDefinitionTests
         Assert.That(MobVisualFeedback.CalculateWalkFrameIndex(0.5f, 6, 6f), Is.EqualTo(3));
         Assert.That(MobVisualFeedback.CalculateWalkFrameIndex(1f, 6, 6f), Is.EqualTo(0));
     }
+
+    [Test]
+    public void SpawnBatch_RespectsGroupSizeAndRemainingLiveCap()
+    {
+        Assert.That(MobController.CalculateSpawnBatch(0, 5, 5), Is.EqualTo(5));
+        Assert.That(MobController.CalculateSpawnBatch(3, 5, 5), Is.EqualTo(2));
+        Assert.That(MobController.CalculateSpawnBatch(5, 5, 5), Is.Zero);
+        Assert.That(MobController.CalculateSpawnBatch(0, 20, 1), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void GroupOffsets_SpreadAMobCohortWithoutMovingItsCenter()
+    {
+        Vector2 total = Vector2.zero;
+        for (int i = 0; i < 5; i++)
+        {
+            Vector2 offset = MobController.CalculateGroupOffset(i, 5, 1.25f);
+            Assert.That(offset.magnitude, Is.EqualTo(1.25f).Within(0.001f));
+            total += offset;
+        }
+
+        Assert.That(total.magnitude, Is.LessThan(0.001f));
+    }
+
+    [Test]
+    public void MoonMite_IsFragileFastAndLowReward()
+    {
+        EnemyDefinition mite = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+            "Assets/Project/ScriptableObjects/Enemies/Moon Mite.asset");
+
+        Assert.That(mite, Is.Not.Null);
+        Assert.That(mite.maxHealth, Is.LessThanOrEqualTo(1f));
+        Assert.That(mite.movementSpeed, Is.GreaterThan(4f));
+        Assert.That(mite.contactDamage, Is.LessThan(1f));
+        Assert.That(mite.xpDropChance, Is.LessThanOrEqualTo(0.3f));
+    }
+
+    [Test]
+    public void MoonMitePrefab_UsesItsDefinitionAndSixFrameWalk()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/MobSwarmer.prefab");
+
+        Assert.That(prefab, Is.Not.Null);
+        Assert.That(prefab.GetComponent<Mob>().definition.displayName, Is.EqualTo("Moon Mite"));
+
+        MobVisualFeedback visuals = prefab.GetComponent<MobVisualFeedback>();
+        Assert.That(visuals.walkFrames, Has.Length.EqualTo(6));
+        Assert.That(visuals.walkFrames, Has.None.Null);
+        Assert.That(visuals.walkFramesPerSecond, Is.GreaterThanOrEqualTo(9f));
+    }
 }
