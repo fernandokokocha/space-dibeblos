@@ -5,12 +5,7 @@ using UnityEngine;
 public enum MeadowDecoration
 {
     LightPatch,
-    DarkPatch,
-    Crater,
-    Rock,
-    Mushroom,
-    Grass,
-    Pebbles
+    DarkPatch
 }
 
 public readonly struct MeadowPlacement
@@ -40,8 +35,11 @@ public static class MeadowPlacementGenerator
         var random = new System.Random(SeedFor(chunkX, chunkY));
         var placements = new List<MeadowPlacement>();
 
-        // A broad translucent patch in every chunk overlaps its neighbours, so the
-        // landscape has landmarks without bringing back a visible tile grid.
+        // Most chunks are intentionally empty. Occasional broad, translucent marks
+        // make movement readable without turning the ground into a prop field.
+        if (random.NextDouble() > 0.32)
+            return placements;
+
         MeadowDecoration patch = random.NextDouble() < 0.52
             ? MeadowDecoration.LightPatch
             : MeadowDecoration.DarkPatch;
@@ -49,22 +47,8 @@ public static class MeadowPlacementGenerator
             patch,
             RandomPosition(random, chunkSize, 0.72f),
             NextFloat(random, 0f, 360f),
-            NextFloat(random, 1.35f, 2.25f),
+            NextFloat(random, 1.05f, 1.55f),
             random.Next(2) == 0));
-
-        int propCount = random.Next(2, 5);
-        for (int i = 0; i < propCount; i++)
-        {
-            MeadowDecoration decoration = (MeadowDecoration)random.Next(
-                (int)MeadowDecoration.Crater,
-                (int)MeadowDecoration.Pebbles + 1);
-            placements.Add(new MeadowPlacement(
-                decoration,
-                RandomPosition(random, chunkSize, 0.88f),
-                NextFloat(random, -25f, 25f),
-                NextFloat(random, 0.72f, 1.25f),
-                random.Next(2) == 0));
-        }
 
         return placements;
     }

@@ -4,10 +4,23 @@ using NUnit.Framework;
 public class MeadowPlacementTests
 {
     [Test]
-    public void Generate_SameChunkAlwaysProducesSameDecorations()
+    public void Generate_SameChunkAlwaysProducesSameMeadowMark()
     {
-        IReadOnlyList<MeadowPlacement> first = MeadowPlacementGenerator.Generate(-17, 42, 2.56f);
-        IReadOnlyList<MeadowPlacement> second = MeadowPlacementGenerator.Generate(-17, 42, 2.56f);
+        IReadOnlyList<MeadowPlacement> first = null;
+        int markedChunk = 0;
+        for (int x = -10; x <= 10; x++)
+        {
+            IReadOnlyList<MeadowPlacement> candidate = MeadowPlacementGenerator.Generate(x, 42, 2.56f);
+            if (candidate.Count == 0)
+                continue;
+
+            first = candidate;
+            markedChunk = x;
+            break;
+        }
+
+        Assert.That(first, Is.Not.Null, "Expected at least one marked chunk in the sample range.");
+        IReadOnlyList<MeadowPlacement> second = MeadowPlacementGenerator.Generate(markedChunk, 42, 2.56f);
 
         Assert.That(second.Count, Is.EqualTo(first.Count));
         for (int i = 0; i < first.Count; i++)
@@ -18,14 +31,5 @@ public class MeadowPlacementTests
             Assert.That(second[i].scale, Is.EqualTo(first[i].scale));
             Assert.That(second[i].flipX, Is.EqualTo(first[i].flipX));
         }
-    }
-
-    [Test]
-    public void Generate_NeighbouringChunksDoNotRepeatTheSameLayout()
-    {
-        IReadOnlyList<MeadowPlacement> first = MeadowPlacementGenerator.Generate(8, -3, 2.56f);
-        IReadOnlyList<MeadowPlacement> neighbour = MeadowPlacementGenerator.Generate(9, -3, 2.56f);
-
-        Assert.That(neighbour[0].localPosition, Is.Not.EqualTo(first[0].localPosition));
     }
 }

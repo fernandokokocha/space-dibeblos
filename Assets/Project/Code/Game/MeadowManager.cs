@@ -9,11 +9,6 @@ public class MeadowManager : MonoBehaviour
     public int rangeY = 8;
     public Sprite lightPatch;
     public Sprite darkPatch;
-    public Sprite crater;
-    public Sprite rock;
-    public Sprite mushroom;
-    public Sprite grass;
-    public Sprite pebbles;
 
     private readonly HashSet<Vector2Int> generatedChunks = new HashSet<Vector2Int>();
 
@@ -73,8 +68,7 @@ public class MeadowManager : MonoBehaviour
         renderer.sprite = sprite;
         renderer.flipX = placement.flipX;
         renderer.sortingLayerName = "Background";
-        renderer.sortingOrder = placement.decoration == MeadowDecoration.LightPatch ||
-            placement.decoration == MeadowDecoration.DarkPatch ? -10 : 0;
+        renderer.sortingOrder = -10;
     }
 
     private Sprite GetSprite(MeadowDecoration decoration)
@@ -83,11 +77,6 @@ public class MeadowManager : MonoBehaviour
         {
             case MeadowDecoration.LightPatch: return lightPatch;
             case MeadowDecoration.DarkPatch: return darkPatch;
-            case MeadowDecoration.Crater: return crater;
-            case MeadowDecoration.Rock: return rock;
-            case MeadowDecoration.Mushroom: return mushroom;
-            case MeadowDecoration.Grass: return grass;
-            case MeadowDecoration.Pebbles: return pebbles;
             default: return null;
         }
     }

@@ -13,11 +13,6 @@ public static class GenerateMeadowPlaceholders
     {
         WriteSprite("Meadow Patch Light", 256, DrawLightPatch);
         WriteSprite("Meadow Patch Dark", 256, DrawDarkPatch);
-        WriteSprite("Meadow Crater", 96, DrawCrater);
-        WriteSprite("Meadow Rock", 80, DrawRock);
-        WriteSprite("Meadow Mushroom", 80, DrawMushroom);
-        WriteSprite("Meadow Grass", 80, DrawGrass);
-        WriteSprite("Meadow Pebbles", 80, DrawPebbles);
         AssetDatabase.Refresh();
     }
 
@@ -40,11 +35,6 @@ public static class GenerateMeadowPlaceholders
         meadow.playerMovement = GameObject.Find("Player").GetComponent<PlayerMovement>();
         meadow.lightPatch = Load("Meadow Patch Light");
         meadow.darkPatch = Load("Meadow Patch Dark");
-        meadow.crater = Load("Meadow Crater");
-        meadow.rock = Load("Meadow Rock");
-        meadow.mushroom = Load("Meadow Mushroom");
-        meadow.grass = Load("Meadow Grass");
-        meadow.pebbles = Load("Meadow Pebbles");
 
         Camera.main.backgroundColor = new Color32(22, 20, 52, 255);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -100,73 +90,5 @@ public static class GenerateMeadowPlaceholders
         return color;
     }
 
-    private static Color32 DrawCrater(int x, int y, int size)
-    {
-        Vector2 p = Normalized(x, y, size);
-        float d = new Vector2(p.x, p.y * 1.45f).magnitude;
-        if (d > 0.78f) return Clear;
-        if (d > 0.58f) return new Color32(78, 68, 112, 230);
-        if (d > 0.44f) return new Color32(29, 26, 65, 245);
-        return new Color32(12, 13, 39, 238);
-    }
-
-    private static Color32 DrawRock(int x, int y, int size)
-    {
-        Vector2 p = Normalized(x, y, size);
-        float edge = Mathf.Abs(p.x) * 0.78f + Mathf.Abs(p.y) * 0.62f;
-        if (p.y < -0.57f || edge > 0.78f || p.y > 0.68f - Mathf.Abs(p.x) * 0.28f) return Clear;
-        return p.x + p.y > 0.2f ? new Color32(120, 117, 154, 255) : new Color32(63, 61, 94, 255);
-    }
-
-    private static Color32 DrawMushroom(int x, int y, int size)
-    {
-        Vector2 p = Normalized(x, y, size);
-        if (Mathf.Abs(p.x) < 0.12f && p.y > -0.68f && p.y < 0.12f)
-            return new Color32(116, 231, 219, 255);
-        Vector2 cap = new Vector2(p.x / 0.56f, (p.y - 0.2f) / 0.34f);
-        if (cap.sqrMagnitude < 1f && p.y > 0.05f)
-            return new Color32(97, 255, 207, 255);
-        if (new Vector2(p.x / 0.18f, (p.y - 0.27f) / 0.11f).sqrMagnitude < 1f)
-            return new Color32(222, 255, 180, 255);
-        return Clear;
-    }
-
-    private static Color32 DrawGrass(int x, int y, int size)
-    {
-        Vector2 p = Normalized(x, y, size);
-        bool blade = Line(p, new Vector2(-0.45f, -0.6f), new Vector2(-0.23f, 0.48f), 0.055f) ||
-            Line(p, new Vector2(-0.1f, -0.6f), new Vector2(0.03f, 0.62f), 0.055f) ||
-            Line(p, new Vector2(0.23f, -0.6f), new Vector2(0.5f, 0.35f), 0.055f);
-        return blade ? new Color32(79, 135, 145, 255) : Clear;
-    }
-
-    private static Color32 DrawPebbles(int x, int y, int size)
-    {
-        Vector2 p = Normalized(x, y, size);
-        bool pebble = Ellipse(p, new Vector2(-0.42f, -0.25f), 0.2f, 0.13f) ||
-            Ellipse(p, new Vector2(0.05f, 0.18f), 0.15f, 0.11f) ||
-            Ellipse(p, new Vector2(0.43f, -0.12f), 0.13f, 0.09f);
-        return pebble ? new Color32(111, 105, 144, 255) : Clear;
-    }
-
-    private static Vector2 Normalized(int x, int y, int size)
-    {
-        return new Vector2((x + 0.5f) / size * 2f - 1f, (y + 0.5f) / size * 2f - 1f);
-    }
-
-    private static bool Ellipse(Vector2 p, Vector2 center, float rx, float ry)
-    {
-        Vector2 q = p - center;
-        return q.x * q.x / (rx * rx) + q.y * q.y / (ry * ry) <= 1f;
-    }
-
-    private static bool Line(Vector2 p, Vector2 a, Vector2 b, float width)
-    {
-        Vector2 ab = b - a;
-        float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
-        return Vector2.Distance(p, a + ab * t) <= width;
-    }
-
-    private static readonly Color32 Clear = new Color32(0, 0, 0, 0);
 }
 #endif

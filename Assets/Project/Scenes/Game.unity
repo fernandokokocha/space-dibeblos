@@ -1434,11 +1434,6 @@ MonoBehaviour:
   rangeY: 8
   lightPatch: {fileID: 0}
   darkPatch: {fileID: 0}
-  crater: {fileID: 0}
-  rock: {fileID: 0}
-  mushroom: {fileID: 0}
-  grass: {fileID: 0}
-  pebbles: {fileID: 0}
 --- !u!1 &1287484497
 GameObject:
   m_ObjectHideFlags: 0
