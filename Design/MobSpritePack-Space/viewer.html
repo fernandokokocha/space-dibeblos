@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Space Dibeblos — Space mob walk cycles</title>
+  <style>
+    :root{color-scheme:dark;--bg:#11121c;--game:#18183c;--panel:#20213a;--line:#3a3d66;--ink:#f8f5ff;--muted:#aaaac4;--cyan:#54e7ee;--violet:#9d7cff}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-rounded,system-ui,sans-serif}
+    header{padding:42px clamp(20px,5vw,72px) 30px;background:radial-gradient(circle at 85% -10%,#313080 0,transparent 36%),linear-gradient(135deg,#17182c,#10111b);border-bottom:1px solid var(--line)}
+    h1{margin:0 0 8px;font-size:clamp(32px,5vw,60px);line-height:1;letter-spacing:-.04em} h2{margin:0;font-size:25px} p{color:var(--muted);max-width:80ch}
+    .kicker{display:inline-block;margin-bottom:12px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+    .toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding:14px clamp(20px,5vw,72px);background:#151625ee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    label{color:var(--muted);font-size:13px;font-weight:750} input,select{margin-left:8px;accent-color:var(--cyan)} main{padding:28px clamp(20px,5vw,72px) 64px}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:42px 0 15px}.section-head p{margin:0;text-align:right}
+    .scale{display:block;width:min(1100px,100%);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--game)}
+    .legend{display:grid;grid-template-columns:repeat(5,1fr);width:min(1100px,100%);text-align:center;font-size:11px;font-weight:850;letter-spacing:.05em;color:#cecee5;margin-top:8px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(250px,1fr));gap:16px}.card{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--panel);box-shadow:0 15px 36px #07081266}
+    .stage{min-height:278px;display:grid;place-items:center;background-color:var(--game);background-image:radial-gradient(circle at 18% 18%,#16596766,transparent 36%),radial-gradient(circle at 86% 80%,#4e327566,transparent 40%)}
+    canvas{width:256px;height:256px}.copy{padding:16px}.titleline{display:flex;align-items:center;justify-content:space-between;gap:12px}.name{font-size:19px;font-weight:900}.badge{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#111228;font-weight:950}
+    .desc{min-height:45px;margin:8px 0 13px;color:var(--muted);font-size:13px}.links{display:flex;gap:7px;flex-wrap:wrap}a{padding:6px 9px;border:1px solid #4b4f7c;border-radius:8px;background:#292b4a;color:white;text-decoration:none;font-size:12px;font-weight:800}a:hover{border-color:var(--cyan)}
+    .strip{display:block;width:100%;height:auto;margin-top:14px;padding:4px;border-radius:7px;background:var(--game)}
+    .palette{display:flex;gap:6px;margin-top:12px}.swatch{width:17px;height:17px;border-radius:50%;border:1px solid #ffffff44}
+    footer{padding:25px clamp(20px,5vw,72px);border-top:1px solid var(--line);color:var(--muted)}
+    @media(max-width:860px){.grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.section-head p{text-align:left}.legend{font-size:8px}}
+  </style>
+</head>
+<body>
+  <header><span class="kicker">Second casting call · now actually from space</span><h1>Walk this way, weirdos.</h1><p>Twelve new UFOs, aliens, mutants, rogue astronauts, and suspicious space vegetables. Each option is a true six-pose walk cycle, shown by default on the Game scene’s exact midnight-indigo camera color with its cyan and violet tint family.</p></header>
+  <div class="toolbar">
+    <label>Playback <input id="speed" type="range" min="3" max="15" value="9"> <span id="fps">9 fps</span></label>
+    <label>Backdrop <select id="backdrop"><option value="tinted">Current color + tints</option><option value="exact">Exact #18183C</option><option value="alpha">Transparency grid</option></select></label>
+    <label><input id="pause" type="checkbox"> Pause on frame <span id="frameNo">1</span></label>
+  </div>
+  <main>
+    <section><div class="section-head"><div><span class="kicker">Scale check</span><h2>Current mob → specialist roles</h2></div><p>Current mob, Swarmer, Spitter, Charger, Brute.</p></div><img class="scale" src="scale-comparison.png" alt="Current mob and new space enemies at intended relative sizes"><div class="legend"><span>Current mob</span><span>Swarmer</span><span>Spitter</span><span>Charger</span><span>Brute</span></div></section>
+    <div id="catalog"></div>
+  </main>
+  <footer>The original red candidates remain in their first review pack. This edition is also review-only: no prefabs, scenes, controllers, or gameplay code were changed.</footer>
+  <script>
+    const data={
+      brute:{title:'Brute',note:'Big readable stomps; cobalt, turquoise, and indigo.',colors:['#315bd8','#33d2d0','#725ccc'],options:[['The Bulkhead','A cracked-visor rogue astronaut built like a vending machine.'],['Gravity Goon','Four fists orbiting one extremely inadvisable belly.'],['Saucer Stomper','Sleepy pilot. Industrial legs. Mandatory union break.']]},
+      swarmer:{title:'Swarmer',note:'Fast alternating feet and maximum low-level panic.',colors:['#f22b9d','#ffd02e','#ff668f'],options:[['Moon Mite','Six magenta legs and two enormous scheduling conflicts.'],['Pocket Saucer','Tiny yellow UFO running because flying felt too normal.'],['Comet Seed','A terrified space vegetable escaping its own roots.']]},
+      spitter:{title:'Spitter',note:'Walking silhouettes with unmistakable ranged mouths.',colors:['#c9ef22','#2fcdb7','#b9a9ff'],options:[['Acid Mooncalf','Lime amphibian carrying one medically impressive cheek.'],['Nebula Pitcher','Alien flora with roots, trumpet, and no indoor voice.'],['Leakwalker','The suit is walking. The astronaut is no longer consulted.']]},
+      charger:{title:'Charger',note:'Forward-weighted strides that advertise the incoming hit.',colors:['#ef8a24','#ff7b21','#8e63dd'],options:[['Meteor Ram','An orange asteroid that has chosen violence and legs.'],['Rocket Rascal','Rogue astronaut sprinting ahead of a bad backpack decision.'],['Battering Saucer','Cosmic bumper car with a very personal energy ram.']]}
+    };
+    const catalog=document.querySelector('#catalog');
+    Object.entries(data).forEach(([mob,g])=>{const section=document.createElement('section');section.innerHTML=`<div class="section-head"><div><span class="kicker">${mob}</span><h2>${g.title}</h2></div><p>${g.note}</p></div><div class="grid"></div>`;g.options.forEach((o,i)=>{const letter='abc'[i],id=`${mob}-${letter}`;section.querySelector('.grid').insertAdjacentHTML('beforeend',`<article class="card"><div class="stage"><canvas width="256" height="256" data-strip="strips/${id}-strip.png"></canvas></div><div class="copy"><div class="titleline"><span class="name">${o[0]}</span><span class="badge">${letter.toUpperCase()}</span></div><div class="desc">${o[1]}</div><div class="links"><a href="previews/${id}.gif">GIF</a><a href="previews/${id}.webp">WebP</a><a href="strips/${id}-strip.png">PNG strip</a><a href="sources/${id}-atlas.png">Source atlas</a></div><div class="palette"><span class="swatch" style="background:${g.colors[i]}"></span><span class="swatch" style="background:#54e7ee"></span><span class="swatch" style="background:#18183c"></span></div><img class="strip" src="strips/${id}-strip.png" alt="Six-pose walk strip for ${o[0]}"></div></article>`)});catalog.append(section)});
+    const speedControl=document.querySelector('#speed'),fpsLabel=document.querySelector('#fps'),pauseControl=document.querySelector('#pause'),frameLabel=document.querySelector('#frameNo'),backdropControl=document.querySelector('#backdrop');
+    const players=[...document.querySelectorAll('canvas')].map(canvas=>{const img=new Image();img.src=canvas.dataset.strip;return{canvas,img,ctx:canvas.getContext('2d')}});let frame=0,last=0,acc=0;
+    function animate(now){const fps=+speedControl.value,paused=pauseControl.checked;acc+=now-last;last=now;if(!paused&&acc>1000/fps){frame=(frame+1)%6;acc=0}frameLabel.textContent=frame+1;players.forEach(({img,ctx})=>{if(img.complete){ctx.clearRect(0,0,256,256);ctx.drawImage(img,frame*256,0,256,256,0,0,256,256)}});requestAnimationFrame(animate)}requestAnimationFrame(animate);
+    speedControl.addEventListener('input',()=>fpsLabel.textContent=`${speedControl.value} fps`);backdropControl.addEventListener('change',()=>document.querySelectorAll('.stage').forEach(stage=>{const v=backdropControl.value;if(v==='tinted'){stage.style.backgroundColor='#18183c';stage.style.backgroundImage='radial-gradient(circle at 18% 18%,#16596766,transparent 36%),radial-gradient(circle at 86% 80%,#4e327566,transparent 40%)'}else if(v==='exact'){stage.style.backgroundColor='#18183c';stage.style.backgroundImage='none'}else{stage.style.backgroundColor='#d6d1c4';stage.style.backgroundImage='linear-gradient(45deg,#c1bbaa 25%,transparent 25%),linear-gradient(-45deg,#c1bbaa 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#c1bbaa 75%),linear-gradient(-45deg,transparent 75%,#c1bbaa 75%)';stage.style.backgroundSize='24px 24px';stage.style.backgroundPosition='0 0,0 12px,12px -12px,-12px 0'}}));
+  </script>
+</body>
+</html>
