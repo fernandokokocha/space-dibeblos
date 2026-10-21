@@ -29,14 +29,10 @@ public class Bullet : MonoBehaviour
         lifesteal = withEffect ? stats.lifesteal : 0;
 
         this.hasPiercing = withEffect && hasPiercing;
-        TrailRenderer tr = GetComponent<TrailRenderer>();
-        if (tr)
-        {
-            tr.enabled = hasPiercing;
-        }
-        this.piercingsLeft = hasPiercing ? 2 : 0;
+        this.piercingsLeft = this.hasPiercing ? 2 : 0;
 
         CalcDamage(stats.damage);
+        ProjectileVisuals.Apply(gameObject, isMainProjectile, lifesteal > 0f, this.hasPiercing, isCrit);
 
         player = GameObject.FindWithTag("Player").transform;
         StartCoroutine(DestroyAfter(TTL));
