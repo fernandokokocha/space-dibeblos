@@ -4,8 +4,16 @@ using UnityEngine;
 
 public enum MeadowDecoration
 {
-    LightPatch,
-    DarkPatch
+    CraterA,
+    CraterB,
+    CraterC,
+    RockA,
+    RockB,
+    RockC,
+    MushroomsA,
+    MushroomsB,
+    GrassA,
+    GrassB
 }
 
 public readonly struct MeadowPlacement
@@ -35,20 +43,17 @@ public static class MeadowPlacementGenerator
         var random = new System.Random(SeedFor(chunkX, chunkY));
         var placements = new List<MeadowPlacement>();
 
-        // Most chunks are empty. Broad, low-contrast color islands overlap across
-        // chunk edges to form an organic ground pattern rather than a tile grid.
+        // Most chunks are empty so movement and pickups remain easy to read.
         if (random.NextDouble() > 0.32)
             return placements;
 
-        MeadowDecoration patch = random.NextDouble() < 0.52
-            ? MeadowDecoration.LightPatch
-            : MeadowDecoration.DarkPatch;
+        MeadowDecoration prop = (MeadowDecoration)random.Next(0, 10);
         placements.Add(new MeadowPlacement(
-            patch,
+            prop,
             RandomPosition(random, chunkSize, 0.9f),
-            NextFloat(random, 0f, 360f),
-            NextFloat(random, 1.25f, 1.9f),
-            random.Next(2) == 0));
+            0f,
+            NextFloat(random, 0.9f, 1.1f),
+            false));
 
         return placements;
     }

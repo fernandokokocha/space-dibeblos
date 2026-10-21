@@ -7,14 +7,13 @@ public class MeadowManager : MonoBehaviour
     public float chunkSize = 2.56f;
     public int rangeX = 10;
     public int rangeY = 8;
-    public Sprite lightPatch;
-    public Sprite darkPatch;
+    public Sprite[] propSprites;
+    public float[] propScales;
 
     private readonly HashSet<Vector2Int> generatedChunks = new HashSet<Vector2Int>();
 
     private void Start()
     {
-        MeadowPlaceholderSprites.FillMissing(this);
         playerMovement.OnTileChange += EnsureChunks;
         EnsureChunks(0, 0);
     }
@@ -62,7 +61,7 @@ public class MeadowManager : MonoBehaviour
         decoration.transform.SetParent(parent, false);
         decoration.transform.localPosition = placement.localPosition;
         decoration.transform.localRotation = Quaternion.Euler(0f, 0f, placement.rotation);
-        decoration.transform.localScale = Vector3.one * placement.scale;
+        decoration.transform.localScale = Vector3.one * placement.scale * GetPropScale(placement.decoration);
 
         SpriteRenderer renderer = decoration.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
@@ -73,11 +72,17 @@ public class MeadowManager : MonoBehaviour
 
     private Sprite GetSprite(MeadowDecoration decoration)
     {
-        switch (decoration)
-        {
-            case MeadowDecoration.LightPatch: return lightPatch;
-            case MeadowDecoration.DarkPatch: return darkPatch;
-            default: return null;
-        }
+        int index = (int)decoration;
+        return propSprites != null && index >= 0 && index < propSprites.Length
+            ? propSprites[index]
+            : null;
+    }
+
+    private float GetPropScale(MeadowDecoration decoration)
+    {
+        int index = (int)decoration;
+        return propScales != null && index >= 0 && index < propScales.Length
+            ? propScales[index]
+            : 1f;
     }
 }

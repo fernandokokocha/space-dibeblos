@@ -1,0 +1,11 @@
+Use case: stylized-concept
+Asset type: production sprite sheet for a 2D Unity survivor-like
+Input images: Squares_p1.png is the painted rendering-style reference; MainMenu.png is the night blue-purple/cyan palette reference; the current meadow screenshot is the scale/readability reference.
+Primary request: Create ONE transparent sprite sheet containing exactly 10 separate meadow props: three distinct shallow impact craters, three distinct angular rocks, two distinct glowing alien mushroom clusters, and two distinct grass tufts.
+Scene/backdrop: fully transparent RGBA canvas; no ground, tiles, panel, border, or labels.
+Style/medium: hand-painted 2D game sprites matching Squares_p1.png's bold dark outlines, slightly rough painterly texture, chunky readable silhouettes, and whimsical organic shapes. Recolor into MainMenu.png's midnight indigo, blue-violet, turquoise, cyan, and restrained electric-magenta accents. Goofy and handmade, not generic stock fantasy art.
+Composition/framing: exact 5 columns by 2 rows grid. Every prop isolated and centered in its own equal cell with generous transparent padding; no overlap; all ten objects fully visible. Row 1 left-to-right: crater A, crater B, crater C, rock A, rock B. Row 2 left-to-right: rock C, mushroom cluster A, mushroom cluster B, grass tuft A, grass tuft B. Camera directly overhead, orthographic top-down, with shapes readable from above.
+Lighting/mood: consistent cool light from upper-left on every prop; subtle lower-right painted shadow contained within each isolated sprite; mushrooms glow cyan/violet but remain readable on a dark meadow.
+Scale/readability: craters broad and low; rocks compact; mushroom clusters medium; grass tufts medium. Details must survive at roughly mob-sized game scale.
+Constraints: exactly 10 props; true transparent background and transparent gaps; consistent outline weight and light direction; no cast-shadow blobs extending into another cell; no text, numbers, icons, UI, characters, mobs, gems, watermark, checkerboard, colored background, or rectangular tile bases.
+Avoid: perspective side views, isometric angle, photorealism, pixel art, green daytime palette, muddy low contrast, clipped objects, merged props.

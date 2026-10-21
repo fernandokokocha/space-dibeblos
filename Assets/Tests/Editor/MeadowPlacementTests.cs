@@ -32,4 +32,38 @@ public class MeadowPlacementTests
             Assert.That(second[i].flipX, Is.EqualTo(first[i].flipX));
         }
     }
+
+    [Test]
+    public void Generate_UsesAllAuthoredPropsWithoutRotatingTheirPaintedLight()
+    {
+        var seen = new HashSet<MeadowDecoration>();
+
+        for (int x = -30; x <= 30; x++)
+        {
+            for (int y = -30; y <= 30; y++)
+            {
+                IReadOnlyList<MeadowPlacement> placements = MeadowPlacementGenerator.Generate(x, y, 2.56f);
+                foreach (MeadowPlacement placement in placements)
+                {
+                    seen.Add(placement.decoration);
+                    Assert.That(placement.rotation, Is.Zero);
+                    Assert.That(placement.flipX, Is.False);
+                }
+            }
+        }
+
+        Assert.That(seen, Is.EquivalentTo(new[]
+        {
+            MeadowDecoration.CraterA,
+            MeadowDecoration.CraterB,
+            MeadowDecoration.CraterC,
+            MeadowDecoration.RockA,
+            MeadowDecoration.RockB,
+            MeadowDecoration.RockC,
+            MeadowDecoration.MushroomsA,
+            MeadowDecoration.MushroomsB,
+            MeadowDecoration.GrassA,
+            MeadowDecoration.GrassB
+        }));
+    }
 }

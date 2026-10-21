@@ -1,0 +1,304 @@
+fileFormatVersion: 2
+guid: ee1efecdb0124f84a411c85e92f762d7
+TextureImporter:
+  internalIDToNameTable:
+  - first: {213: 8200000000000000001}
+    second: Meadow Props_Crater A
+  - first: {213: 8200000000000000002}
+    second: Meadow Props_Crater B
+  - first: {213: 8200000000000000003}
+    second: Meadow Props_Crater C
+  - first: {213: 8200000000000000004}
+    second: Meadow Props_Rock A
+  - first: {213: 8200000000000000005}
+    second: Meadow Props_Rock B
+  - first: {213: 8200000000000000006}
+    second: Meadow Props_Rock C
+  - first: {213: 8200000000000000007}
+    second: Meadow Props_Mushrooms A
+  - first: {213: 8200000000000000008}
+    second: Meadow Props_Mushrooms B
+  - first: {213: 8200000000000000009}
+    second: Meadow Props_Grass A
+  - first: {213: 8200000000000000010}
+    second: Meadow Props_Grass B
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Meadow Props_Crater A
+      rect: {serializedVersion: 2, x: 0, y: 397, width: 397, height: 396}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bc185c0057849bd89d51e272ff7a041
+      internalID: 8200000000000000001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Crater B
+      rect: {serializedVersion: 2, x: 397, y: 397, width: 396, height: 396}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 320f537689444a4e8082ef463e0143e6
+      internalID: 8200000000000000002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Crater C
+      rect: {serializedVersion: 2, x: 793, y: 397, width: 397, height: 396}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5e1959d4e7fc4871a4055144d22afdf4
+      internalID: 8200000000000000003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Rock A
+      rect: {serializedVersion: 2, x: 1190, y: 397, width: 396, height: 396}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88f0d05a328341c29d80ecbf5f373cb4
+      internalID: 8200000000000000004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Rock B
+      rect: {serializedVersion: 2, x: 1586, y: 397, width: 397, height: 396}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71f79fcd7053406ea2f3d12c09b32cb6
+      internalID: 8200000000000000005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Rock C
+      rect: {serializedVersion: 2, x: 0, y: 0, width: 397, height: 397}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e8f99335381485ba94c59bf93fd0ed5
+      internalID: 8200000000000000006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Mushrooms A
+      rect: {serializedVersion: 2, x: 397, y: 0, width: 396, height: 397}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5772cfc978bb49d893c48b4bf3e5fcc1
+      internalID: 8200000000000000007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Mushrooms B
+      rect: {serializedVersion: 2, x: 793, y: 0, width: 397, height: 397}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afb8bfc9c2d04fd79bf49fad3b70ba24
+      internalID: 8200000000000000008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Grass A
+      rect: {serializedVersion: 2, x: 1190, y: 0, width: 396, height: 397}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91b058ccecb54bbe8c2ff5992f446321
+      internalID: 8200000000000000009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Meadow Props_Grass B
+      rect: {serializedVersion: 2, x: 1586, y: 0, width: 397, height: 397}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa332060d2d240bf84c7c858ceb206cd
+      internalID: 8200000000000000010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 528f128b7a0f4618b0f1c7f36af0dce0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Meadow Props_Crater A: 8200000000000000001
+      Meadow Props_Crater B: 8200000000000000002
+      Meadow Props_Crater C: 8200000000000000003
+      Meadow Props_Rock A: 8200000000000000004
+      Meadow Props_Rock B: 8200000000000000005
+      Meadow Props_Rock C: 8200000000000000006
+      Meadow Props_Mushrooms A: 8200000000000000007
+      Meadow Props_Mushrooms B: 8200000000000000008
+      Meadow Props_Grass A: 8200000000000000009
+      Meadow Props_Grass B: 8200000000000000010
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
