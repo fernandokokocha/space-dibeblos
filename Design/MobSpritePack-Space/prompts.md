@@ -4,6 +4,8 @@ Generated with the built-in image generation tool, using the current meadow-prop
 
 ## Brute — cobalt / turquoise / indigo
 
+The Brute atlases were revised after review while keeping the drawings intact. Their loops now use short planted steps, alternating foot contacts, compression and passing poses, counter-swinging arms, a consistent ground line, and generous cell gutters.
+
 - **A — The Bulkhead:** rogue astronaut in a dented cobalt EVA suit, cracked cyan visor, huge magnetic boots and swinging gauntlets.
 - **B — Gravity Goon:** turquoise space mutant grown around a floating black-hole belly, four knuckle arms, tiny feet.
 - **C — Saucer Stomper:** indigo UFO mech with a sleepy alien pilot, piston legs and dangling grabbers.

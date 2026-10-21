@@ -13,6 +13,8 @@ Review-only art pack; nothing is connected to gameplay.
 
 The original all-red pack remains untouched in `Design/MobSpritePack/`.
 
+Review update: Moon Mite, Leakwalker, and Meteor Ram are marked approved in the viewer. All three Brute options retain their original designs but use revised heavy walk cycles with clearer foot alternation and weight transfer.
+
 Regenerate with:
 
 ```sh
