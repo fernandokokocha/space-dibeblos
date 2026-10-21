@@ -8,11 +8,15 @@ public class Health : MonoBehaviour
     public Stats stats;
     public MessageManager messageManager;
     [Min(0f)] public float deathDelay;
+    [Min(0f)] public float playerInvulnerabilityDuration = 0.45f;
 
     public event Action<float> OnHPChanged;
     public event Action OnDeath;
+    public event Action OnDamageTaken;
+    public event Action OnDamageDodged;
 
     private bool isDead;
+    private float invulnerableUntil;
 
     public void SetMaxHP(float hp)
     {
@@ -37,20 +41,28 @@ public class Health : MonoBehaviour
         // also only when diff is negative - we don't show dodge / play sound when lifesteal
         if (stats)
         {
+            if (Time.time < invulnerableUntil)
+                return false;
+
             float r = UnityEngine.Random.Range(0f, 1f);
             if (r < stats.dodge)
             {
                 // dodge
-                messageManager.SpawnDodgeMessage();
+                if (messageManager)
+                    messageManager.SpawnDodgeMessage();
+                OnDamageDodged?.Invoke();
                 return false;
             }
 
-            // armor also aplies to player only
+            // armor also applies to player only
             diff *= (1f - stats.damageReduction);
+            invulnerableUntil = Time.time + playerInvulnerabilityDuration;
         }
 
         currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         OnHPChanged?.Invoke(currentHP);
+        if (diff < 0f)
+            OnDamageTaken?.Invoke();
 
         if (currentHP <= 0.0f)
         {

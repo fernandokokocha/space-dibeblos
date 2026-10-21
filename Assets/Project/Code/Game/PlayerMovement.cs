@@ -79,6 +79,8 @@ public class PlayerMovement : MonoBehaviour
 
         GameObject appInstance = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         appearance = appInstance.GetComponent<Appearance>();
+        PlayerHitFeedback hitFeedback = gameObject.AddComponent<PlayerHitFeedback>();
+        hitFeedback.Setup(health, appInstance.GetComponent<SpriteRenderer>());
 
         GameObject weaponPrefab;
         switch (gameSetup.klass)
