@@ -48,6 +48,9 @@ A failed build: look in the log for `error CS`, `Compilation failed` and the fir
 - Write an EditMode test first wherever the logic can be tested without a scene, then make it pass.
 - Finish with a green test run **and** a successful macOS build, left in `Builds/` (gitignored).
   The playtest is the user's, done on that build.
+- If Unity can't start (an agent's sandbox blocks it), don't stop there: make sure the code
+  compiles, say in the report that tests and build were not run, and finish with status "done".
+  The tests run again before the card is merged; the playtest is the user's, in the editor.
 - In the report's "how to check", list what to try in the playtest: concrete actions and what
   should happen, in the order to try them.
 - Don't commit, publish or upload anything; the dispatcher commits and the user publishes.
