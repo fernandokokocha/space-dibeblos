@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Elite
   m_EditorClassIdentifier:
   displayName: Meteor Ram
-  maxHealth: 8
+  maxHealth: 14
   movementSpeed: 2.4
   contactDamage: 1
   contactCooldown: 0.2

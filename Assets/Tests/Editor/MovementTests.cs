@@ -54,4 +54,55 @@ public class MovementTests
             Object.DestroyImmediate(setup);
         }
     }
+
+    [Test]
+    public void DirectMovementPlayerBody_DoesNotAcceptPhysicsPushes()
+    {
+        GameObject player = new GameObject("Player");
+        Rigidbody2D body = player.AddComponent<Rigidbody2D>();
+        body.velocity = new Vector2(3f, -2f);
+
+        try
+        {
+            PlayerMovement.ConfigureBodyForDirectMovement(body);
+
+            Assert.That(body.bodyType, Is.EqualTo(RigidbodyType2D.Kinematic));
+            Assert.That(body.velocity, Is.EqualTo(Vector2.zero));
+            Assert.That(body.angularVelocity, Is.EqualTo(0f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void SpecialistHealthBars_MatchRegularMobWorldScale()
+    {
+        float regularScale = HealthBarWorldScale("Assets/Project/Prefabs/Mob2.prefab");
+
+        Assert.That(HealthBarWorldScale("Assets/Project/Prefabs/MobBrute.prefab"), Is.EqualTo(regularScale).Within(0.001f));
+        Assert.That(HealthBarWorldScale("Assets/Project/Prefabs/MobElite.prefab"), Is.EqualTo(regularScale).Within(0.001f));
+    }
+
+    [Test]
+    public void Mob2_UsesItsTwelveFrameAstronautWalkCycle()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Mob2.prefab");
+        MobVisualFeedback feedback = prefab.GetComponent<MobVisualFeedback>();
+
+        Assert.That(feedback.walkFrames, Has.Length.EqualTo(12));
+        Assert.That(feedback.walkFramesPerSecond, Is.EqualTo(12f));
+        Assert.That(feedback.walkFrames[0].name, Is.EqualTo("hero_walk_0001"));
+        Assert.That(feedback.walkFrames[11].name, Is.EqualTo("hero_walk_0012"));
+    }
+
+    private static float HealthBarWorldScale(string prefabPath)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        Health health = prefab.GetComponentInChildren<Health>();
+        Assert.That(prefab, Is.Not.Null, prefabPath);
+        Assert.That(health, Is.Not.Null, prefabPath);
+        return prefab.transform.localScale.x * health.transform.localScale.x;
+    }
 }

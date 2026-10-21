@@ -280,7 +280,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 1
+  m_Mass: 0.0001
   m_LinearDrag: 0
   m_AngularDrag: 0.05
   m_GravityScale: 0
@@ -309,11 +309,11 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   approachSpeed: 2.4
   triggerDistance: 6.5
-  approachCooldown: 1.4
-  warningDuration: 1.05
+  approachCooldown: 0.8
+  warningDuration: 0.9
   chargeSpeed: 15
   chargeDistance: 9
-  recoveryDuration: 1.2
+  recoveryDuration: 0.9
 --- !u!1 &8678183366709257120
 GameObject:
   m_ObjectHideFlags: 0
@@ -422,15 +422,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8315918606845310539, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
-      value: 7
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.8
+      value: 0.32
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.8
+      value: 0.32
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.x
@@ -474,11 +474,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: maxHP
-      value: 8
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 8722346680965918691, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: currentHP
-      value: 8
+      value: 14
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

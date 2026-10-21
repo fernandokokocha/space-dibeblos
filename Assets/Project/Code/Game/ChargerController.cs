@@ -89,7 +89,7 @@ public sealed class ChargerStateMachine
     public static float DamageMultiplier(ChargerState state)
     {
         if (state == ChargerState.Charge)
-            return 2f;
+            return 2.5f;
         if (state == ChargerState.Recovery)
             return 0f;
         return 1f;

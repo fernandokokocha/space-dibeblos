@@ -41,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
         SetupClass();
 
         rb = GetComponent<Rigidbody2D>();
+        ConfigureBodyForDirectMovement(rb);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         gameManager.OnTogglePause += TogglePaused;
@@ -200,6 +201,13 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector2 normalizedInput = Vector2.ClampMagnitude(input, 1f);
         return normalizedInput * speed * deltaTime;
+    }
+
+    public static void ConfigureBodyForDirectMovement(Rigidbody2D body)
+    {
+        body.velocity = Vector2.zero;
+        body.angularVelocity = 0f;
+        body.bodyType = RigidbodyType2D.Kinematic;
     }
 
     private void UpdateTileData()

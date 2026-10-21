@@ -47,8 +47,20 @@ public class ChargerStateMachineTests
     {
         Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Approach), Is.EqualTo(1f));
         Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Warning), Is.EqualTo(1f));
-        Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Charge), Is.EqualTo(2f));
+        Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Charge), Is.EqualTo(2.5f));
         Assert.That(ChargerStateMachine.DamageMultiplier(ChargerState.Recovery), Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void LandedCharge_LeavesFreshUnarmoredHeroBarelyAlive()
+    {
+        const float freshHeroHealth = 3f;
+        const float chargerContactDamage = 1f;
+        float remainingHealth = freshHeroHealth -
+            chargerContactDamage * ChargerStateMachine.DamageMultiplier(ChargerState.Charge);
+
+        Assert.That(remainingHealth, Is.GreaterThan(0f));
+        Assert.That(remainingHealth, Is.LessThanOrEqualTo(0.5f));
     }
 
     private static ChargerStateMachine CreateMachine()

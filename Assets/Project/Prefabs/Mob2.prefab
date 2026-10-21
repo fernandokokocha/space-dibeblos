@@ -317,8 +317,20 @@ MonoBehaviour:
   bobAmount: 0.08
   squashAmount: 0.07
   movementFrequency: 9
-  walkFrames: []
-  walkFramesPerSecond: 6
+  walkFrames:
+  - {fileID: 21300000, guid: 171a2917b1c194a8bbe0d8ab9d1b0726, type: 3}
+  - {fileID: 21300000, guid: 44a1838446c0648c5bd3d672deb54ca5, type: 3}
+  - {fileID: 21300000, guid: 3387e289e9da1480da48dfe6f115ea88, type: 3}
+  - {fileID: 21300000, guid: b59536c50c7ec4142a7f7708e67bf1cc, type: 3}
+  - {fileID: 21300000, guid: 0f77b1c4511544fd8abdf8e94fd58c6e, type: 3}
+  - {fileID: 21300000, guid: f3da944b9b20a4d029452bd044d0d2d6, type: 3}
+  - {fileID: 21300000, guid: b8033d7c542944bffac3acab100d3786, type: 3}
+  - {fileID: 21300000, guid: e961de1b789684eceaf0b1857fd2a337, type: 3}
+  - {fileID: 21300000, guid: bdb57b26e38a74644b34cc6649f2b889, type: 3}
+  - {fileID: 21300000, guid: a6cb35a2faae045cc9fff08e8a5115fc, type: 3}
+  - {fileID: 21300000, guid: 37fc02ce3825a425e99d5f8c1217798e, type: 3}
+  - {fileID: 21300000, guid: 5dc498fe449bd4de09d95b2607a2c747, type: 3}
+  walkFramesPerSecond: 12
   hitFlashDuration: 0.1
   deathDuration: 0.3
   elite: 0
