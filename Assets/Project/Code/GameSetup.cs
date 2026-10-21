@@ -50,7 +50,7 @@ public class GameSetup : ScriptableObject
                 bonusMS = 3;
                 break;
             case "Welder":
-                bonusHP = 6;
+                bonusHP = 3;
                 bonusArmor = 20;
                 break;
             case "Virus":

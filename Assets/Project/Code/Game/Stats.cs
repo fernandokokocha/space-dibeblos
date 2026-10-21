@@ -35,7 +35,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float dodge = 0f;
     [System.NonSerialized] public float baseDodge = 0f;
 
-    [System.NonSerialized] public int baseHP = 6;
+    [System.NonSerialized] public int baseHP = 3;
 
     [System.NonSerialized] public float basePullGemsRange = 6;
     [System.NonSerialized] public float pullGemsRange = 6;

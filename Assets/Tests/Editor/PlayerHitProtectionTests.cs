@@ -3,6 +3,26 @@ using UnityEngine;
 
 public class PlayerHitProtectionTests
 {
+    [TestCase("Dibeblos", 3)]
+    [TestCase("Druid", 3)]
+    [TestCase("Virus", 3)]
+    [TestCase("Welder", 6)]
+    public void Hero_MaxHPIsHalfOfPreviousTotal(string heroClass, int expectedHP)
+    {
+        GameSetup gameSetup = ScriptableObject.CreateInstance<GameSetup>();
+        gameSetup.klass = heroClass;
+        gameSetup.Setup();
+        GameObject player = new GameObject("Player");
+        Stats stats = player.AddComponent<Stats>();
+
+        stats.Setup(gameSetup);
+
+        Assert.That(stats.baseHP, Is.EqualTo(expectedHP));
+
+        Object.DestroyImmediate(player);
+        Object.DestroyImmediate(gameSetup);
+    }
+
     [Test]
     public void Player_IgnoresAdditionalDamageDuringInvulnerabilityWindow()
     {
