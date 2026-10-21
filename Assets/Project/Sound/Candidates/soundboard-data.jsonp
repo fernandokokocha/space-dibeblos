@@ -1,0 +1,464 @@
+window.SOUNDBOARD_DATA = [
+  {
+    "id": "xp_pickup",
+    "title": "XP gem pickup",
+    "description": "Plays whenever the player collects a normal XP gem.",
+    "choices": [
+      {
+        "id": "xp_pickup_current",
+        "title": "Current \u2014 Casual Gem",
+        "intent": "The clip wired to GemsXP in the Game scene",
+        "path": "../../../CasualGameSounds/DM-CGS-27.wav",
+        "current": true
+      },
+      {
+        "id": "xp_pickup_01_coin_peep",
+        "title": "Coin Peep",
+        "intent": "Tiny bright two-step chirp",
+        "path": "xp_pickup_01_coin_peep.wav",
+        "current": false
+      },
+      {
+        "id": "xp_pickup_02_gem_bloop",
+        "title": "Gem Bloop",
+        "intent": "Round watery upward bloop",
+        "path": "xp_pickup_02_gem_bloop.wav",
+        "current": false
+      },
+      {
+        "id": "xp_pickup_03_star_tinkle",
+        "title": "Star Tinkle",
+        "intent": "High sparkly collectible ping",
+        "path": "xp_pickup_03_star_tinkle.wav",
+        "current": false
+      },
+      {
+        "id": "xp_pickup_04_tiny_cash_register",
+        "title": "Tiny Cash Register",
+        "intent": "A brisk, cheeky reward clack",
+        "path": "xp_pickup_04_tiny_cash_register.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "upgrade_pickup",
+    "title": "Upgrade gem pickup",
+    "description": "Plays when the player collects a permanent upgrade gem.",
+    "choices": [
+      {
+        "id": "upgrade_pickup_current",
+        "title": "Current \u2014 powerUp.wav",
+        "intent": "The clip wired to GemsUpgrade in the Game scene",
+        "path": "../powerUp.wav",
+        "current": true
+      },
+      {
+        "id": "upgrade_pickup_01_power_stairs",
+        "title": "Power Stairs",
+        "intent": "Confident four-note power climb",
+        "path": "upgrade_pickup_01_power_stairs.wav",
+        "current": false
+      },
+      {
+        "id": "upgrade_pickup_02_magic_fizz",
+        "title": "Magic Fizz",
+        "intent": "Shimmering unstable magic reward",
+        "path": "upgrade_pickup_02_magic_fizz.wav",
+        "current": false
+      },
+      {
+        "id": "upgrade_pickup_03_big_shiny_thing",
+        "title": "Big Shiny Thing",
+        "intent": "Goofy fanfare with a chunky finish",
+        "path": "upgrade_pickup_03_big_shiny_thing.wav",
+        "current": false
+      },
+      {
+        "id": "upgrade_pickup_04_arcade_crown",
+        "title": "Arcade Crown",
+        "intent": "Fast triumphant chiptune flourish",
+        "path": "upgrade_pickup_04_arcade_crown.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "enemy_death",
+    "title": "Enemy death",
+    "description": "Plays from the shared Mobs container when an enemy dies.",
+    "choices": [
+      {
+        "id": "enemy_death_current",
+        "title": "Current \u2014 Casual Pop",
+        "intent": "The clip wired to the Mobs container in the Game scene",
+        "path": "../../../CasualGameSounds/DM-CGS-45.wav",
+        "current": true
+      },
+      {
+        "id": "enemy_death_01_deflated_goon",
+        "title": "Deflated Goon",
+        "intent": "Fast descending cartoon collapse",
+        "path": "enemy_death_01_deflated_goon.wav",
+        "current": false
+      },
+      {
+        "id": "enemy_death_02_pixel_puff",
+        "title": "Pixel Puff",
+        "intent": "Short dusty disappearance",
+        "path": "enemy_death_02_pixel_puff.wav",
+        "current": false
+      },
+      {
+        "id": "enemy_death_03_sad_robot",
+        "title": "Sad Robot",
+        "intent": "Longer warbling electronic defeat",
+        "path": "enemy_death_03_sad_robot.wav",
+        "current": false
+      },
+      {
+        "id": "enemy_death_04_squashed_pickle",
+        "title": "Squashed Pickle",
+        "intent": "Wet comic splat with a low tail",
+        "path": "enemy_death_04_squashed_pickle.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "player_hurt",
+    "title": "Player hurt",
+    "description": "Plays when a mob or boss projectile successfully damages the player.",
+    "choices": [
+      {
+        "id": "player_hurt_current",
+        "title": "Current \u2014 damage.wav",
+        "intent": "The damage clip shared by mobs and the boss",
+        "path": "../damage.wav",
+        "current": true
+      },
+      {
+        "id": "player_hurt_01_cardboard_thwack",
+        "title": "Cardboard Thwack",
+        "intent": "Dry readable light hit",
+        "path": "player_hurt_01_cardboard_thwack.wav",
+        "current": false
+      },
+      {
+        "id": "player_hurt_02_laser_smack",
+        "title": "Laser Smack",
+        "intent": "Sharper electronic damage cue",
+        "path": "player_hurt_02_laser_smack.wav",
+        "current": false
+      },
+      {
+        "id": "player_hurt_03_tin_pan_bonk",
+        "title": "Tin Pan Bonk",
+        "intent": "Comic hollow heavy hit",
+        "path": "player_hurt_03_tin_pan_bonk.wav",
+        "current": false
+      },
+      {
+        "id": "player_hurt_04_error_crunch",
+        "title": "Error Crunch",
+        "intent": "Harsh digital warning without a voice",
+        "path": "player_hurt_04_error_crunch.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "dodge",
+    "title": "Dodge",
+    "description": "Plays with the on-screen Dodge! message when an attack misses.",
+    "choices": [
+      {
+        "id": "dodge_current",
+        "title": "Current \u2014 dodge.wav",
+        "intent": "The clip wired to MessageManager",
+        "path": "../dodge.wav",
+        "current": true
+      },
+      {
+        "id": "dodge_01_zip_left",
+        "title": "Zip Left",
+        "intent": "Very short upward evasive zip",
+        "path": "dodge_01_zip_left.wav",
+        "current": false
+      },
+      {
+        "id": "dodge_02_rubber_whoop",
+        "title": "Rubber Whoop",
+        "intent": "Cartoon bend away from danger",
+        "path": "dodge_02_rubber_whoop.wav",
+        "current": false
+      },
+      {
+        "id": "dodge_03_pixel_swish",
+        "title": "Pixel Swish",
+        "intent": "Airy arcade sidestep",
+        "path": "dodge_03_pixel_swish.wav",
+        "current": false
+      },
+      {
+        "id": "dodge_04_nope",
+        "title": "Nope!",
+        "intent": "Two-note cheeky escape cue",
+        "path": "dodge_04_nope.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "level_up",
+    "title": "Level up",
+    "description": "Plays when the level-up perk screen opens.",
+    "choices": [
+      {
+        "id": "level_up_current",
+        "title": "Current \u2014 levelup.wav",
+        "intent": "The clip wired to Canvas LevelUp",
+        "path": "../levelup.wav",
+        "current": true
+      },
+      {
+        "id": "level_up_01_little_legend",
+        "title": "Little Legend",
+        "intent": "Bright ascending victory ladder",
+        "path": "level_up_01_little_legend.wav",
+        "current": false
+      },
+      {
+        "id": "level_up_02_perk_machine",
+        "title": "Perk Machine",
+        "intent": "Mechanical arcade payout",
+        "path": "level_up_02_perk_machine.wav",
+        "current": false
+      },
+      {
+        "id": "level_up_03_cosmic_diploma",
+        "title": "Cosmic Diploma",
+        "intent": "Wide shimmering promotion ceremony",
+        "path": "level_up_03_cosmic_diploma.wav",
+        "current": false
+      },
+      {
+        "id": "level_up_04_gremlin_fanfare",
+        "title": "Gremlin Fanfare",
+        "intent": "Crooked but celebratory mini-fanfare",
+        "path": "level_up_04_gremlin_fanfare.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "menu_click",
+    "title": "Menu click",
+    "description": "Plays for menu panels, hero selection, starting, and quitting.",
+    "choices": [
+      {
+        "id": "menu_click_current",
+        "title": "Current \u2014 click.wav",
+        "intent": "The clip used by MenuManager",
+        "path": "../click.wav",
+        "current": true
+      },
+      {
+        "id": "menu_click_01_neat_tick",
+        "title": "Neat Tick",
+        "intent": "Dry compact button press",
+        "path": "menu_click_01_neat_tick.wav",
+        "current": false
+      },
+      {
+        "id": "menu_click_02_confirm_plip",
+        "title": "Confirm Plip",
+        "intent": "Friendly positive selection",
+        "path": "menu_click_02_confirm_plip.wav",
+        "current": false
+      },
+      {
+        "id": "menu_click_03_chunky_switch",
+        "title": "Chunky Switch",
+        "intent": "Low tactile old-console click",
+        "path": "menu_click_03_chunky_switch.wav",
+        "current": false
+      },
+      {
+        "id": "menu_click_04_bubble_button",
+        "title": "Bubble Button",
+        "intent": "Soft toy-like interface bloop",
+        "path": "menu_click_04_bubble_button.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "normal_attack",
+    "title": "Welder & Virus attack",
+    "description": "Plays for the shared normal weapon used by Welder and Virus.",
+    "choices": [
+      {
+        "id": "normal_attack_current",
+        "title": "Current \u2014 shoot.wav",
+        "intent": "The clip wired to Weapon.prefab",
+        "path": "../shoot.wav",
+        "current": true
+      },
+      {
+        "id": "normal_attack_01_nailgun",
+        "title": "Nailgun Snap",
+        "intent": "Fast dry projectile snap",
+        "path": "normal_attack_01_nailgun.wav",
+        "current": false
+      },
+      {
+        "id": "normal_attack_02_plasma_pip",
+        "title": "Plasma Pip",
+        "intent": "Clean compact sci-fi shot",
+        "path": "normal_attack_02_plasma_pip.wav",
+        "current": false
+      },
+      {
+        "id": "normal_attack_03_spitball",
+        "title": "Spitball",
+        "intent": "Goofy wet little projectile",
+        "path": "normal_attack_03_spitball.wav",
+        "current": false
+      },
+      {
+        "id": "normal_attack_04_arcade_pew",
+        "title": "Arcade Pew",
+        "intent": "Classic descending square zap",
+        "path": "normal_attack_04_arcade_pew.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "dibeblos_attack",
+    "title": "Dibeblos attack",
+    "description": "Plays whenever Dibeblos fires his weapon.",
+    "choices": [
+      {
+        "id": "dibeblos_attack_current",
+        "title": "Current \u2014 shoot2.wav",
+        "intent": "The clip wired to Weapon Dibeblos.prefab",
+        "path": "../shoot2.wav",
+        "current": true
+      },
+      {
+        "id": "dibeblos_attack_01_heavy_pew",
+        "title": "Heavy Pew",
+        "intent": "A thicker cousin of the normal shot",
+        "path": "dibeblos_attack_01_heavy_pew.wav",
+        "current": false
+      },
+      {
+        "id": "dibeblos_attack_02_space_cork",
+        "title": "Space Cork",
+        "intent": "Bouncy compressed pop",
+        "path": "dibeblos_attack_02_space_cork.wav",
+        "current": false
+      },
+      {
+        "id": "dibeblos_attack_03_angry_toaster",
+        "title": "Angry Toaster",
+        "intent": "Crunchy sputtering bolt",
+        "path": "dibeblos_attack_03_angry_toaster.wav",
+        "current": false
+      },
+      {
+        "id": "dibeblos_attack_04_blue_comet",
+        "title": "Blue Comet",
+        "intent": "Smooth energetic laser drop",
+        "path": "dibeblos_attack_04_blue_comet.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "druid_attack",
+    "title": "Druid attack",
+    "description": "Plays the dog bark each time Druid attacks.",
+    "choices": [
+      {
+        "id": "druid_attack_current",
+        "title": "Current \u2014 Dog Bark",
+        "intent": "The MP3 wired to Weapon Druid.prefab",
+        "path": "../dog-bark-179915.mp3",
+        "current": true
+      },
+      {
+        "id": "druid_attack_01_pixel_woof",
+        "title": "Pixel Woof",
+        "intent": "Two-part synthetic dog bark",
+        "path": "druid_attack_01_pixel_woof.wav",
+        "current": false
+      },
+      {
+        "id": "druid_attack_02_tiny_hound",
+        "title": "Tiny Hound",
+        "intent": "High yappy two-note bark",
+        "path": "druid_attack_02_tiny_hound.wav",
+        "current": false
+      },
+      {
+        "id": "druid_attack_03_big_dog_energy",
+        "title": "Big Dog Energy",
+        "intent": "Low chunky electronic woof",
+        "path": "druid_attack_03_big_dog_energy.wav",
+        "current": false
+      },
+      {
+        "id": "druid_attack_04_leaf_snap",
+        "title": "Leaf Snap",
+        "intent": "Abstract leafy magic projectile",
+        "path": "druid_attack_04_leaf_snap.wav",
+        "current": false
+      }
+    ]
+  },
+  {
+    "id": "boss_attack",
+    "title": "Boss attack",
+    "description": "Plays when the boss fires its radial projectile burst.",
+    "choices": [
+      {
+        "id": "boss_attack_current",
+        "title": "Current \u2014 boss shoot.wav",
+        "intent": "The clip wired to MobBoss's Shoot audio",
+        "path": "../boss shoot.wav",
+        "current": true
+      },
+      {
+        "id": "boss_attack_01_doom_bell",
+        "title": "Doom Bell",
+        "intent": "Low warning tone into a burst",
+        "path": "boss_attack_01_doom_bell.wav",
+        "current": false
+      },
+      {
+        "id": "boss_attack_02_orbital_blast",
+        "title": "Orbital Blast",
+        "intent": "Wide rising charge and hard fall",
+        "path": "boss_attack_02_orbital_blast.wav",
+        "current": false
+      },
+      {
+        "id": "boss_attack_03_eighteen_bad_ideas",
+        "title": "Eighteen Bad Ideas",
+        "intent": "Sputtering alarm for the projectile fan",
+        "path": "boss_attack_03_eighteen_bad_ideas.wav",
+        "current": false
+      },
+      {
+        "id": "boss_attack_04_cosmic_gong",
+        "title": "Cosmic Gong",
+        "intent": "Heavy resonant boss punctuation",
+        "path": "boss_attack_04_cosmic_gong.wav",
+        "current": false
+      }
+    ]
+  }
+];

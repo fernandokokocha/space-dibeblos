@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically render the adjacent sfxr-style definitions as 8-bit WAVs."""
+"""Render sfxr-style definitions and the local soundboard manifest."""
 
 import json
 import math
@@ -38,17 +38,15 @@ def envelope(t, preset):
 def render(preset, sample_rate):
     count = int(preset["duration"] * sample_rate)
     rng = random.Random(preset["seed"])
-    phase = 0.0
-    held = 0.0
+    phase = held = 0.0
     output = bytearray()
     arp = preset["arp_steps"]
-    arp_rate = preset["arp_rate"]
 
     for index in range(count):
         t = index / sample_rate
         progress = t / preset["duration"]
         base_hz = preset["start_hz"] * ((preset["end_hz"] / preset["start_hz"]) ** progress)
-        step = arp[min(int(t / arp_rate), len(arp) - 1)]
+        step = arp[min(int(t / preset["arp_rate"]), len(arp) - 1)]
         frequency = base_hz * (2.0 ** (step / 12.0))
         frequency *= 1.0 + preset["vibrato_depth"] * math.sin(math.tau * preset["vibrato_hz"] * t)
         phase += frequency / sample_rate
@@ -66,14 +64,26 @@ def render(preset, sample_rate):
 def main():
     definitions = json.loads((ROOT / "sfxr-definitions.json").read_text())
     sample_rate = definitions["sample_rate"]
-    for preset in definitions["presets"]:
-        path = ROOT / f'{preset["id"]}.wav'
-        with wave.open(str(path), "wb") as wav:
-            wav.setnchannels(1)
-            wav.setsampwidth(1)
-            wav.setframerate(sample_rate)
-            wav.writeframes(render(preset, sample_rate))
-        print(path.name)
+    defaults = definitions["defaults"]
+    soundboard = []
+
+    for category in definitions["categories"]:
+        current = dict(category["current"], current=True)
+        choices = [current]
+        for candidate in category["candidates"]:
+            preset = defaults | candidate
+            path = ROOT / f'{preset["id"]}.wav'
+            with wave.open(str(path), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(1)
+                wav.setframerate(sample_rate)
+                wav.writeframes(render(preset, sample_rate))
+            choices.append({"id": preset["id"], "title": preset["title"], "intent": preset["intent"], "path": path.name, "current": False})
+            print(path.name)
+        soundboard.append({"id": category["id"], "title": category["title"], "description": category["description"], "choices": choices})
+
+    manifest = "window.SOUNDBOARD_DATA = " + json.dumps(soundboard, indent=2) + ";\n"
+    (ROOT / "soundboard-data.jsonp").write_text(manifest)
 
 
 if __name__ == "__main__":

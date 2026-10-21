@@ -1,31 +1,118 @@
 {
-  "format": "space-dibeblos-sfxr-v1",
+  "format": "space-dibeblos-sfxr-v2",
   "sample_rate": 44100,
   "bit_depth": 8,
-  "presets": [
-    {"id":"pickup_01_coin_peep","family":"Pickups","title":"Coin Peep","intent":"Tiny bright two-step chirp","wave":"square","start_hz":720,"end_hz":1040,"duration":0.16,"attack":0.005,"sustain":0.09,"decay":0.065,"duty":0.35,"vibrato_depth":0.01,"vibrato_hz":18,"arp_steps":[0,7],"arp_rate":0.075,"noise":0.01,"crush":2,"volume":0.72,"seed":101},
-    {"id":"pickup_02_gem_bloop","family":"Pickups","title":"Gem Bloop","intent":"Round watery upward bloop","wave":"sine","start_hz":430,"end_hz":850,"duration":0.22,"attack":0.005,"sustain":0.12,"decay":0.095,"duty":0.5,"vibrato_depth":0.025,"vibrato_hz":13,"arp_steps":[0,4,9],"arp_rate":0.065,"noise":0.0,"crush":3,"volume":0.82,"seed":102},
-    {"id":"pickup_03_star_tinkle","family":"Pickups","title":"Star Tinkle","intent":"High sparkly collectible ping","wave":"triangle","start_hz":940,"end_hz":1420,"duration":0.25,"attack":0.003,"sustain":0.12,"decay":0.127,"duty":0.5,"vibrato_depth":0.012,"vibrato_hz":24,"arp_steps":[0,7,12],"arp_rate":0.07,"noise":0.015,"crush":2,"volume":0.67,"seed":103},
-
-    {"id":"upgrade_01_power_stairs","family":"Upgrade pickups","title":"Power Stairs","intent":"Confident four-note power climb","wave":"square","start_hz":330,"end_hz":520,"duration":0.58,"attack":0.008,"sustain":0.42,"decay":0.152,"duty":0.42,"vibrato_depth":0.018,"vibrato_hz":8,"arp_steps":[0,4,7,12],"arp_rate":0.13,"noise":0.008,"crush":2,"volume":0.74,"seed":201},
-    {"id":"upgrade_02_magic_fizz","family":"Upgrade pickups","title":"Magic Fizz","intent":"Shimmering unstable magic reward","wave":"sine","start_hz":360,"end_hz":1180,"duration":0.72,"attack":0.02,"sustain":0.48,"decay":0.22,"duty":0.5,"vibrato_depth":0.055,"vibrato_hz":15,"arp_steps":[0,7,12,16],"arp_rate":0.15,"noise":0.04,"crush":3,"volume":0.8,"seed":202},
-    {"id":"upgrade_03_big_shiny_thing","family":"Upgrade pickups","title":"Big Shiny Thing","intent":"Goofy fanfare with a chunky finish","wave":"triangle","start_hz":260,"end_hz":710,"duration":0.82,"attack":0.01,"sustain":0.58,"decay":0.23,"duty":0.5,"vibrato_depth":0.02,"vibrato_hz":7,"arp_steps":[0,4,7,12,7],"arp_rate":0.145,"noise":0.025,"crush":2,"volume":0.88,"seed":203},
-
-    {"id":"hit_01_cardboard_thwack","family":"Hits","title":"Cardboard Thwack","intent":"Dry readable light hit","wave":"noise","start_hz":210,"end_hz":95,"duration":0.12,"attack":0.001,"sustain":0.035,"decay":0.084,"duty":0.5,"vibrato_depth":0.0,"vibrato_hz":0,"arp_steps":[0],"arp_rate":1,"noise":0.82,"crush":4,"volume":0.8,"seed":301},
-    {"id":"hit_02_laser_smack","family":"Hits","title":"Laser Smack","intent":"Sharper electronic damage cue","wave":"saw","start_hz":540,"end_hz":125,"duration":0.17,"attack":0.001,"sustain":0.05,"decay":0.119,"duty":0.5,"vibrato_depth":0.025,"vibrato_hz":30,"arp_steps":[0,-5],"arp_rate":0.07,"noise":0.22,"crush":3,"volume":0.72,"seed":302},
-    {"id":"hit_03_tin_pan_bonk","family":"Hits","title":"Tin Pan Bonk","intent":"Comic hollow heavy hit","wave":"square","start_hz":185,"end_hz":78,"duration":0.28,"attack":0.002,"sustain":0.11,"decay":0.168,"duty":0.24,"vibrato_depth":0.045,"vibrato_hz":18,"arp_steps":[0,-7,-12],"arp_rate":0.075,"noise":0.16,"crush":3,"volume":0.87,"seed":303},
-
-    {"id":"death_01_deflated_goon","family":"Deaths","title":"Deflated Goon","intent":"Fast descending cartoon collapse","wave":"saw","start_hz":420,"end_hz":62,"duration":0.55,"attack":0.005,"sustain":0.25,"decay":0.295,"duty":0.5,"vibrato_depth":0.08,"vibrato_hz":12,"arp_steps":[0,-3,-7,-12],"arp_rate":0.115,"noise":0.12,"crush":3,"volume":0.78,"seed":401},
-    {"id":"death_02_pixel_puff","family":"Deaths","title":"Pixel Puff","intent":"Short dusty disappearance","wave":"noise","start_hz":300,"end_hz":55,"duration":0.42,"attack":0.002,"sustain":0.12,"decay":0.298,"duty":0.5,"vibrato_depth":0.0,"vibrato_hz":0,"arp_steps":[0],"arp_rate":1,"noise":0.95,"crush":5,"volume":0.7,"seed":402},
-    {"id":"death_03_sad_robot","family":"Deaths","title":"Sad Robot","intent":"Longer warbling electronic defeat","wave":"square","start_hz":310,"end_hz":48,"duration":0.78,"attack":0.008,"sustain":0.39,"decay":0.382,"duty":0.38,"vibrato_depth":0.095,"vibrato_hz":9,"arp_steps":[0,-2,-5,-9,-12],"arp_rate":0.135,"noise":0.07,"crush":4,"volume":0.74,"seed":403},
-
-    {"id":"elite_01_red_alert","family":"Elite arrival","title":"Red Alert-ish","intent":"Urgent pulsing warning without sounding lethal","wave":"square","start_hz":185,"end_hz":225,"duration":0.95,"attack":0.01,"sustain":0.72,"decay":0.22,"duty":0.47,"vibrato_depth":0.035,"vibrato_hz":6,"arp_steps":[0,7,0,7,0,12],"arp_rate":0.14,"noise":0.025,"crush":3,"volume":0.75,"seed":501},
-    {"id":"elite_02_wobbly_portal","family":"Elite arrival","title":"Wobbly Portal","intent":"Alien arrival rising through static","wave":"saw","start_hz":92,"end_hz":680,"duration":1.05,"attack":0.05,"sustain":0.72,"decay":0.28,"duty":0.5,"vibrato_depth":0.12,"vibrato_hz":11,"arp_steps":[0,3,7,10],"arp_rate":0.22,"noise":0.16,"crush":4,"volume":0.77,"seed":502},
-    {"id":"elite_03_trouble_trumpet","family":"Elite arrival","title":"Trouble Trumpet","intent":"Ridiculous chunky mini-fanfare","wave":"triangle","start_hz":145,"end_hz":260,"duration":1.12,"attack":0.012,"sustain":0.82,"decay":0.288,"duty":0.5,"vibrato_depth":0.028,"vibrato_hz":7,"arp_steps":[0,0,5,5,10,7,12],"arp_rate":0.145,"noise":0.045,"crush":3,"volume":0.9,"seed":503},
-
-    {"id":"ui_01_hover_tick","family":"UI actions","title":"Hover Tick","intent":"Quiet navigation step","wave":"square","start_hz":620,"end_hz":660,"duration":0.055,"attack":0.001,"sustain":0.018,"decay":0.036,"duty":0.28,"vibrato_depth":0.0,"vibrato_hz":0,"arp_steps":[0],"arp_rate":1,"noise":0.015,"crush":3,"volume":0.45,"seed":601},
-    {"id":"ui_02_confirm_plip","family":"UI actions","title":"Confirm Plip","intent":"Friendly positive selection","wave":"sine","start_hz":520,"end_hz":940,"duration":0.16,"attack":0.002,"sustain":0.085,"decay":0.073,"duty":0.5,"vibrato_depth":0.012,"vibrato_hz":18,"arp_steps":[0,7],"arp_rate":0.075,"noise":0.0,"crush":2,"volume":0.66,"seed":602},
-    {"id":"ui_03_back_blup","family":"UI actions","title":"Back Blup","intent":"Soft descending cancel cue","wave":"triangle","start_hz":610,"end_hz":290,"duration":0.19,"attack":0.002,"sustain":0.075,"decay":0.113,"duty":0.5,"vibrato_depth":0.018,"vibrato_hz":14,"arp_steps":[0,-5],"arp_rate":0.085,"noise":0.012,"crush":3,"volume":0.61,"seed":603}
+  "defaults": {"wave":"square","start_hz":440,"end_hz":440,"duration":0.2,"attack":0.002,"sustain":0.09,"decay":0.108,"duty":0.5,"vibrato_depth":0.0,"vibrato_hz":0,"arp_steps":[0],"arp_rate":1,"noise":0.0,"crush":3,"volume":0.72},
+  "categories": [
+    {
+      "id":"xp_pickup","title":"XP gem pickup","description":"Plays whenever the player collects a normal XP gem.",
+      "current":{"id":"xp_pickup_current","title":"Current — Casual Gem","intent":"The clip wired to GemsXP in the Game scene","path":"../../../CasualGameSounds/DM-CGS-27.wav"},
+      "candidates":[
+        {"id":"xp_pickup_01_coin_peep","title":"Coin Peep","intent":"Tiny bright two-step chirp","wave":"square","start_hz":720,"end_hz":1040,"duration":0.16,"sustain":0.09,"decay":0.068,"duty":0.35,"vibrato_depth":0.01,"vibrato_hz":18,"arp_steps":[0,7],"arp_rate":0.075,"noise":0.01,"crush":2,"seed":101},
+        {"id":"xp_pickup_02_gem_bloop","title":"Gem Bloop","intent":"Round watery upward bloop","wave":"sine","start_hz":430,"end_hz":850,"duration":0.22,"sustain":0.12,"decay":0.098,"vibrato_depth":0.025,"vibrato_hz":13,"arp_steps":[0,4,9],"arp_rate":0.065,"crush":3,"volume":0.8,"seed":102},
+        {"id":"xp_pickup_03_star_tinkle","title":"Star Tinkle","intent":"High sparkly collectible ping","wave":"triangle","start_hz":940,"end_hz":1420,"duration":0.25,"sustain":0.12,"decay":0.128,"vibrato_depth":0.012,"vibrato_hz":24,"arp_steps":[0,7,12],"arp_rate":0.07,"noise":0.015,"crush":2,"volume":0.67,"seed":103},
+        {"id":"xp_pickup_04_tiny_cash_register","title":"Tiny Cash Register","intent":"A brisk, cheeky reward clack","wave":"square","start_hz":510,"end_hz":1250,"duration":0.19,"sustain":0.095,"decay":0.093,"duty":0.22,"arp_steps":[0,12,19],"arp_rate":0.055,"noise":0.06,"crush":4,"volume":0.7,"seed":104}
+      ]
+    },
+    {
+      "id":"upgrade_pickup","title":"Upgrade gem pickup","description":"Plays when the player collects a permanent upgrade gem.",
+      "current":{"id":"upgrade_pickup_current","title":"Current — powerUp.wav","intent":"The clip wired to GemsUpgrade in the Game scene","path":"../powerUp.wav"},
+      "candidates":[
+        {"id":"upgrade_pickup_01_power_stairs","title":"Power Stairs","intent":"Confident four-note power climb","start_hz":330,"end_hz":520,"duration":0.58,"attack":0.008,"sustain":0.42,"decay":0.152,"duty":0.42,"vibrato_depth":0.018,"vibrato_hz":8,"arp_steps":[0,4,7,12],"arp_rate":0.13,"noise":0.008,"crush":2,"volume":0.74,"seed":201},
+        {"id":"upgrade_pickup_02_magic_fizz","title":"Magic Fizz","intent":"Shimmering unstable magic reward","wave":"sine","start_hz":360,"end_hz":1180,"duration":0.72,"attack":0.02,"sustain":0.48,"decay":0.22,"vibrato_depth":0.055,"vibrato_hz":15,"arp_steps":[0,7,12,16],"arp_rate":0.15,"noise":0.04,"crush":3,"volume":0.8,"seed":202},
+        {"id":"upgrade_pickup_03_big_shiny_thing","title":"Big Shiny Thing","intent":"Goofy fanfare with a chunky finish","wave":"triangle","start_hz":260,"end_hz":710,"duration":0.82,"attack":0.01,"sustain":0.58,"decay":0.23,"vibrato_depth":0.02,"vibrato_hz":7,"arp_steps":[0,4,7,12,7],"arp_rate":0.145,"noise":0.025,"crush":2,"volume":0.88,"seed":203},
+        {"id":"upgrade_pickup_04_arcade_crown","title":"Arcade Crown","intent":"Fast triumphant chiptune flourish","wave":"square","start_hz":410,"end_hz":760,"duration":0.64,"attack":0.004,"sustain":0.48,"decay":0.156,"duty":0.3,"arp_steps":[0,4,7,11,14],"arp_rate":0.11,"noise":0.01,"crush":2,"volume":0.76,"seed":204}
+      ]
+    },
+    {
+      "id":"enemy_death","title":"Enemy death","description":"Plays from the shared Mobs container when an enemy dies.",
+      "current":{"id":"enemy_death_current","title":"Current — Casual Pop","intent":"The clip wired to the Mobs container in the Game scene","path":"../../../CasualGameSounds/DM-CGS-45.wav"},
+      "candidates":[
+        {"id":"enemy_death_01_deflated_goon","title":"Deflated Goon","intent":"Fast descending cartoon collapse","wave":"saw","start_hz":420,"end_hz":62,"duration":0.55,"attack":0.005,"sustain":0.25,"decay":0.295,"vibrato_depth":0.08,"vibrato_hz":12,"arp_steps":[0,-3,-7,-12],"arp_rate":0.115,"noise":0.12,"crush":3,"volume":0.78,"seed":401},
+        {"id":"enemy_death_02_pixel_puff","title":"Pixel Puff","intent":"Short dusty disappearance","wave":"noise","start_hz":300,"end_hz":55,"duration":0.42,"sustain":0.12,"decay":0.298,"noise":0.95,"crush":5,"volume":0.7,"seed":402},
+        {"id":"enemy_death_03_sad_robot","title":"Sad Robot","intent":"Longer warbling electronic defeat","start_hz":310,"end_hz":48,"duration":0.78,"attack":0.008,"sustain":0.39,"decay":0.382,"duty":0.38,"vibrato_depth":0.095,"vibrato_hz":9,"arp_steps":[0,-2,-5,-9,-12],"arp_rate":0.135,"noise":0.07,"crush":4,"volume":0.74,"seed":403},
+        {"id":"enemy_death_04_squashed_pickle","title":"Squashed Pickle","intent":"Wet comic splat with a low tail","wave":"triangle","start_hz":240,"end_hz":48,"duration":0.38,"sustain":0.11,"decay":0.268,"vibrato_depth":0.07,"vibrato_hz":17,"arp_steps":[0,-7,-12],"arp_rate":0.085,"noise":0.38,"crush":5,"volume":0.82,"seed":404}
+      ]
+    },
+    {
+      "id":"player_hurt","title":"Player hurt","description":"Plays when a mob or boss projectile successfully damages the player.",
+      "current":{"id":"player_hurt_current","title":"Current — damage.wav","intent":"The damage clip shared by mobs and the boss","path":"../damage.wav"},
+      "candidates":[
+        {"id":"player_hurt_01_cardboard_thwack","title":"Cardboard Thwack","intent":"Dry readable light hit","wave":"noise","start_hz":210,"end_hz":95,"duration":0.12,"attack":0.001,"sustain":0.035,"decay":0.084,"noise":0.82,"crush":4,"volume":0.8,"seed":301},
+        {"id":"player_hurt_02_laser_smack","title":"Laser Smack","intent":"Sharper electronic damage cue","wave":"saw","start_hz":540,"end_hz":125,"duration":0.17,"attack":0.001,"sustain":0.05,"decay":0.119,"vibrato_depth":0.025,"vibrato_hz":30,"arp_steps":[0,-5],"arp_rate":0.07,"noise":0.22,"crush":3,"seed":302},
+        {"id":"player_hurt_03_tin_pan_bonk","title":"Tin Pan Bonk","intent":"Comic hollow heavy hit","start_hz":185,"end_hz":78,"duration":0.28,"sustain":0.11,"decay":0.168,"duty":0.24,"vibrato_depth":0.045,"vibrato_hz":18,"arp_steps":[0,-7,-12],"arp_rate":0.075,"noise":0.16,"crush":3,"volume":0.87,"seed":303},
+        {"id":"player_hurt_04_error_crunch","title":"Error Crunch","intent":"Harsh digital warning without a voice","wave":"saw","start_hz":360,"end_hz":80,"duration":0.24,"sustain":0.08,"decay":0.158,"vibrato_depth":0.09,"vibrato_hz":22,"arp_steps":[0,-1,-8],"arp_rate":0.065,"noise":0.3,"crush":6,"volume":0.76,"seed":304}
+      ]
+    },
+    {
+      "id":"dodge","title":"Dodge","description":"Plays with the on-screen Dodge! message when an attack misses.",
+      "current":{"id":"dodge_current","title":"Current — dodge.wav","intent":"The clip wired to MessageManager","path":"../dodge.wav"},
+      "candidates":[
+        {"id":"dodge_01_zip_left","title":"Zip Left","intent":"Very short upward evasive zip","wave":"noise","start_hz":260,"end_hz":1300,"duration":0.18,"sustain":0.065,"decay":0.113,"noise":0.58,"crush":3,"volume":0.62,"seed":701},
+        {"id":"dodge_02_rubber_whoop","title":"Rubber Whoop","intent":"Cartoon bend away from danger","wave":"sine","start_hz":390,"end_hz":920,"duration":0.29,"attack":0.006,"sustain":0.15,"decay":0.134,"vibrato_depth":0.11,"vibrato_hz":13,"arp_steps":[0,3,8],"arp_rate":0.085,"crush":3,"volume":0.7,"seed":702},
+        {"id":"dodge_03_pixel_swish","title":"Pixel Swish","intent":"Airy arcade sidestep","wave":"saw","start_hz":880,"end_hz":240,"duration":0.2,"sustain":0.07,"decay":0.128,"vibrato_depth":0.025,"vibrato_hz":25,"noise":0.42,"crush":4,"volume":0.58,"seed":703},
+        {"id":"dodge_04_nope","title":"Nope!","intent":"Two-note cheeky escape cue","wave":"triangle","start_hz":500,"end_hz":690,"duration":0.24,"sustain":0.14,"decay":0.098,"vibrato_depth":0.035,"vibrato_hz":10,"arp_steps":[0,9],"arp_rate":0.11,"noise":0.03,"crush":3,"volume":0.72,"seed":704}
+      ]
+    },
+    {
+      "id":"level_up","title":"Level up","description":"Plays when the level-up perk screen opens.",
+      "current":{"id":"level_up_current","title":"Current — levelup.wav","intent":"The clip wired to Canvas LevelUp","path":"../levelup.wav"},
+      "candidates":[
+        {"id":"level_up_01_little_legend","title":"Little Legend","intent":"Bright ascending victory ladder","wave":"triangle","start_hz":300,"end_hz":820,"duration":0.76,"attack":0.008,"sustain":0.56,"decay":0.192,"vibrato_depth":0.018,"vibrato_hz":8,"arp_steps":[0,4,7,12,16],"arp_rate":0.13,"noise":0.01,"crush":2,"volume":0.84,"seed":801},
+        {"id":"level_up_02_perk_machine","title":"Perk Machine","intent":"Mechanical arcade payout","start_hz":240,"end_hz":690,"duration":0.68,"attack":0.004,"sustain":0.5,"decay":0.176,"duty":0.28,"vibrato_depth":0.02,"vibrato_hz":11,"arp_steps":[0,3,7,10,15],"arp_rate":0.115,"noise":0.08,"crush":4,"volume":0.78,"seed":802},
+        {"id":"level_up_03_cosmic_diploma","title":"Cosmic Diploma","intent":"Wide shimmering promotion ceremony","wave":"sine","start_hz":280,"end_hz":980,"duration":1.02,"attack":0.035,"sustain":0.72,"decay":0.265,"vibrato_depth":0.06,"vibrato_hz":10,"arp_steps":[0,7,12,16,19],"arp_rate":0.18,"noise":0.025,"crush":2,"volume":0.86,"seed":803},
+        {"id":"level_up_04_gremlin_fanfare","title":"Gremlin Fanfare","intent":"Crooked but celebratory mini-fanfare","wave":"saw","start_hz":220,"end_hz":610,"duration":0.88,"attack":0.01,"sustain":0.65,"decay":0.22,"vibrato_depth":0.045,"vibrato_hz":7,"arp_steps":[0,5,9,7,12,17],"arp_rate":0.13,"noise":0.05,"crush":3,"volume":0.75,"seed":804}
+      ]
+    },
+    {
+      "id":"menu_click","title":"Menu click","description":"Plays for menu panels, hero selection, starting, and quitting.",
+      "current":{"id":"menu_click_current","title":"Current — click.wav","intent":"The clip used by MenuManager","path":"../click.wav"},
+      "candidates":[
+        {"id":"menu_click_01_neat_tick","title":"Neat Tick","intent":"Dry compact button press","start_hz":620,"end_hz":660,"duration":0.06,"attack":0.001,"sustain":0.02,"decay":0.039,"duty":0.28,"noise":0.02,"crush":3,"volume":0.48,"seed":601},
+        {"id":"menu_click_02_confirm_plip","title":"Confirm Plip","intent":"Friendly positive selection","wave":"sine","start_hz":520,"end_hz":940,"duration":0.16,"sustain":0.085,"decay":0.073,"vibrato_depth":0.012,"vibrato_hz":18,"arp_steps":[0,7],"arp_rate":0.075,"crush":2,"volume":0.66,"seed":602},
+        {"id":"menu_click_03_chunky_switch","title":"Chunky Switch","intent":"Low tactile old-console click","wave":"triangle","start_hz":310,"end_hz":190,"duration":0.12,"sustain":0.04,"decay":0.078,"arp_steps":[0,-5],"arp_rate":0.055,"noise":0.12,"crush":5,"volume":0.68,"seed":603},
+        {"id":"menu_click_04_bubble_button","title":"Bubble Button","intent":"Soft toy-like interface bloop","wave":"sine","start_hz":450,"end_hz":610,"duration":0.14,"sustain":0.075,"decay":0.063,"vibrato_depth":0.03,"vibrato_hz":14,"noise":0.01,"crush":3,"volume":0.64,"seed":604}
+      ]
+    },
+    {
+      "id":"normal_attack","title":"Welder & Virus attack","description":"Plays for the shared normal weapon used by Welder and Virus.",
+      "current":{"id":"normal_attack_current","title":"Current — shoot.wav","intent":"The clip wired to Weapon.prefab","path":"../shoot.wav"},
+      "candidates":[
+        {"id":"normal_attack_01_nailgun","title":"Nailgun Snap","intent":"Fast dry projectile snap","wave":"noise","start_hz":430,"end_hz":150,"duration":0.1,"attack":0.001,"sustain":0.025,"decay":0.074,"noise":0.55,"crush":4,"volume":0.72,"seed":901},
+        {"id":"normal_attack_02_plasma_pip","title":"Plasma Pip","intent":"Clean compact sci-fi shot","start_hz":760,"end_hz":190,"duration":0.14,"attack":0.001,"sustain":0.045,"decay":0.094,"duty":0.3,"vibrato_depth":0.018,"vibrato_hz":28,"noise":0.05,"crush":2,"volume":0.65,"seed":902},
+        {"id":"normal_attack_03_spitball","title":"Spitball","intent":"Goofy wet little projectile","wave":"sine","start_hz":340,"end_hz":120,"duration":0.18,"sustain":0.075,"decay":0.103,"vibrato_depth":0.065,"vibrato_hz":16,"noise":0.16,"crush":4,"volume":0.76,"seed":903},
+        {"id":"normal_attack_04_arcade_pew","title":"Arcade Pew","intent":"Classic descending square zap","start_hz":920,"end_hz":170,"duration":0.2,"attack":0.001,"sustain":0.085,"decay":0.114,"duty":0.38,"vibrato_depth":0.025,"vibrato_hz":22,"crush":3,"volume":0.7,"seed":904}
+      ]
+    },
+    {
+      "id":"dibeblos_attack","title":"Dibeblos attack","description":"Plays whenever Dibeblos fires his weapon.",
+      "current":{"id":"dibeblos_attack_current","title":"Current — shoot2.wav","intent":"The clip wired to Weapon Dibeblos.prefab","path":"../shoot2.wav"},
+      "candidates":[
+        {"id":"dibeblos_attack_01_heavy_pew","title":"Heavy Pew","intent":"A thicker cousin of the normal shot","wave":"saw","start_hz":520,"end_hz":90,"duration":0.24,"sustain":0.09,"decay":0.148,"vibrato_depth":0.025,"vibrato_hz":20,"noise":0.12,"crush":4,"volume":0.84,"seed":1001},
+        {"id":"dibeblos_attack_02_space_cork","title":"Space Cork","intent":"Bouncy compressed pop","wave":"triangle","start_hz":440,"end_hz":180,"duration":0.2,"sustain":0.07,"decay":0.128,"vibrato_depth":0.08,"vibrato_hz":15,"arp_steps":[0,-5],"arp_rate":0.085,"noise":0.11,"crush":3,"volume":0.82,"seed":1002},
+        {"id":"dibeblos_attack_03_angry_toaster","title":"Angry Toaster","intent":"Crunchy sputtering bolt","start_hz":610,"end_hz":105,"duration":0.3,"sustain":0.13,"decay":0.168,"duty":0.2,"vibrato_depth":0.11,"vibrato_hz":24,"noise":0.22,"crush":6,"volume":0.8,"seed":1003},
+        {"id":"dibeblos_attack_04_blue_comet","title":"Blue Comet","intent":"Smooth energetic laser drop","wave":"sine","start_hz":1050,"end_hz":130,"duration":0.28,"sustain":0.12,"decay":0.158,"vibrato_depth":0.03,"vibrato_hz":18,"noise":0.04,"crush":2,"volume":0.77,"seed":1004}
+      ]
+    },
+    {
+      "id":"druid_attack","title":"Druid attack","description":"Plays the dog bark each time Druid attacks.",
+      "current":{"id":"druid_attack_current","title":"Current — Dog Bark","intent":"The MP3 wired to Weapon Druid.prefab","path":"../dog-bark-179915.mp3"},
+      "candidates":[
+        {"id":"druid_attack_01_pixel_woof","title":"Pixel Woof","intent":"Two-part synthetic dog bark","wave":"noise","start_hz":290,"end_hz":115,"duration":0.26,"attack":0.001,"sustain":0.1,"decay":0.159,"vibrato_depth":0.12,"vibrato_hz":15,"arp_steps":[0,5,-7],"arp_rate":0.075,"noise":0.62,"crush":4,"volume":0.85,"seed":1101},
+        {"id":"druid_attack_02_tiny_hound","title":"Tiny Hound","intent":"High yappy two-note bark","wave":"square","start_hz":620,"end_hz":260,"duration":0.22,"sustain":0.09,"decay":0.128,"duty":0.26,"vibrato_depth":0.08,"vibrato_hz":21,"arp_steps":[0,7,-5],"arp_rate":0.065,"noise":0.25,"crush":4,"volume":0.78,"seed":1102},
+        {"id":"druid_attack_03_big_dog_energy","title":"Big Dog Energy","intent":"Low chunky electronic woof","wave":"triangle","start_hz":210,"end_hz":72,"duration":0.34,"sustain":0.14,"decay":0.198,"vibrato_depth":0.1,"vibrato_hz":11,"arp_steps":[0,3,-9],"arp_rate":0.1,"noise":0.32,"crush":5,"volume":0.9,"seed":1103},
+        {"id":"druid_attack_04_leaf_snap","title":"Leaf Snap","intent":"Abstract leafy magic projectile","wave":"noise","start_hz":850,"end_hz":180,"duration":0.2,"sustain":0.065,"decay":0.133,"vibrato_depth":0.03,"vibrato_hz":24,"noise":0.72,"crush":3,"volume":0.68,"seed":1104}
+      ]
+    },
+    {
+      "id":"boss_attack","title":"Boss attack","description":"Plays when the boss fires its radial projectile burst.",
+      "current":{"id":"boss_attack_current","title":"Current — boss shoot.wav","intent":"The clip wired to MobBoss's Shoot audio","path":"../boss shoot.wav"},
+      "candidates":[
+        {"id":"boss_attack_01_doom_bell","title":"Doom Bell","intent":"Low warning tone into a burst","wave":"triangle","start_hz":150,"end_hz":62,"duration":0.62,"attack":0.012,"sustain":0.38,"decay":0.228,"vibrato_depth":0.045,"vibrato_hz":8,"arp_steps":[0,-5,-12],"arp_rate":0.16,"noise":0.18,"crush":4,"volume":0.92,"seed":1201},
+        {"id":"boss_attack_02_orbital_blast","title":"Orbital Blast","intent":"Wide rising charge and hard fall","wave":"saw","start_hz":190,"end_hz":780,"duration":0.7,"attack":0.025,"sustain":0.46,"decay":0.215,"vibrato_depth":0.07,"vibrato_hz":12,"arp_steps":[0,5,12,-12],"arp_rate":0.16,"noise":0.24,"crush":4,"volume":0.88,"seed":1202},
+        {"id":"boss_attack_03_eighteen_bad_ideas","title":"Eighteen Bad Ideas","intent":"Sputtering alarm for the projectile fan","start_hz":260,"end_hz":95,"duration":0.76,"attack":0.006,"sustain":0.53,"decay":0.224,"duty":0.22,"vibrato_depth":0.13,"vibrato_hz":17,"arp_steps":[0,7,0,7,-5,-12],"arp_rate":0.11,"noise":0.19,"crush":5,"volume":0.86,"seed":1203},
+        {"id":"boss_attack_04_cosmic_gong","title":"Cosmic Gong","intent":"Heavy resonant boss punctuation","wave":"sine","start_hz":230,"end_hz":58,"duration":0.9,"attack":0.008,"sustain":0.46,"decay":0.432,"vibrato_depth":0.08,"vibrato_hz":7,"arp_steps":[0,-1,-7,-12],"arp_rate":0.19,"noise":0.1,"crush":3,"volume":0.95,"seed":1204}
+      ]
+    }
   ]
 }
-

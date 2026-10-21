@@ -5,54 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Space Dibeblos — SFX Candidates</title>
   <style>
-    :root { color-scheme: dark; --ink:#fff4cc; --dim:#b9aa8e; --panel:#251d3d; --line:#5f4b7a; --yes:#68d391; --no:#ff6b7a; --gold:#ffd166; }
+    :root { color-scheme:dark; --ink:#fff4cc; --dim:#b9aa8e; --panel:#251d3d; --line:#5f4b7a; --yes:#68d391; --no:#ff6b7a; --gold:#ffd166; }
     * { box-sizing:border-box } body { margin:0; background:#110d20; color:var(--ink); font:16px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace; }
-    header { padding:38px max(22px,calc((100% - 1120px)/2)); background:linear-gradient(135deg,#35204d,#172b48); border-bottom:4px solid var(--gold); }
-    h1 { margin:0 0 8px; font-size:clamp(28px,5vw,48px); text-shadow:3px 3px #d14d72; } header p { max-width:760px; color:#e7d8bc; }
+    header { padding:38px max(22px,calc((100% - 1240px)/2)); background:linear-gradient(135deg,#35204d,#172b48); border-bottom:4px solid var(--gold); }
+    h1 { margin:0 0 8px; font-size:clamp(28px,5vw,48px); text-shadow:3px 3px #d14d72; } header p { max-width:850px; color:#e7d8bc; }
     .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:18px; } .count { margin-left:auto; color:var(--gold); }
-    main { width:min(1120px,calc(100% - 32px)); margin:30px auto 80px; } h2 { margin-top:36px; color:var(--gold); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }
+    main { width:min(1240px,calc(100% - 32px)); margin:30px auto 80px; } h2 { margin:42px 0 2px; color:var(--gold); }
+    .category-note { margin:0 0 14px; color:var(--dim); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:14px; }
     article { padding:18px; background:var(--panel); border:2px solid var(--line); box-shadow:5px 5px 0 #090711; }
-    article.approve { border-color:var(--yes); } article.reject { border-color:var(--no); }
-    h3 { margin:0 0 3px; font-size:17px; } .intent { min-height:46px; margin:0 0 14px; color:var(--dim); font-size:13px; }
-    button { border:2px solid #8e7fab; padding:9px 12px; background:#34294d; color:var(--ink); font:inherit; cursor:pointer; }
+    article.is-current { background:#302743; } article.approve { border-color:var(--yes); } article.reject { border-color:var(--no); }
+    h3 { margin:0 0 3px; font-size:17px; } .intent { min-height:58px; margin:0 0 14px; color:var(--dim); font-size:13px; }
+    .badge { display:inline-block; margin-bottom:9px; padding:2px 6px; background:var(--gold); color:#251d3d; font-size:11px; font-weight:bold; }
+    button { border:2px solid #8e7fab; padding:9px 10px; background:#34294d; color:var(--ink); font:inherit; cursor:pointer; }
     button:hover,button:focus-visible { border-color:var(--gold); transform:translateY(-1px); } .play { width:100%; margin-bottom:10px; font-weight:bold; }
     .decisions { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .yes.active { background:#185b39; border-color:var(--yes); } .no.active { background:#6b2030; border-color:var(--no); }
-    footer { margin-top:34px; color:var(--dim); font-size:13px; } code { color:var(--gold); }
   </style>
 </head>
 <body>
 <header>
   <h1>SPACE DIBEBLOS SFX LAB</h1>
-  <p>18 crunchy noises enter. Only the least sensible survive. Play each candidate, then approve or reject it. Your choices stay in this browser.</p>
+  <p>Eleven sounds the game actually uses. Five flavors each. The currently wired clip always appears first, so it has to defend its job against four noisy challengers.</p>
   <div class="toolbar"><button id="stop">■ Stop</button><button id="copy">Copy decisions as JSON</button><button id="reset">Reset decisions</button><span class="count" id="count"></span></div>
 </header>
-<main id="board"><p>Loading definitions…</p></main>
+<main id="board"><p>Loading sounds…</p></main>
+<script src="soundboard-data.jsonp"></script>
 <script>
-const storeKey='space-dibeblos-sfx-decisions-v1'; let current;
+const storeKey='space-dibeblos-sfx-decisions-v2'; let current;
 const saved=JSON.parse(localStorage.getItem(storeKey)||'{}');
-const presets=[
-['pickup_01_coin_peep','Pickups','Coin Peep','Tiny bright two-step chirp'],['pickup_02_gem_bloop','Pickups','Gem Bloop','Round watery upward bloop'],['pickup_03_star_tinkle','Pickups','Star Tinkle','High sparkly collectible ping'],
-['upgrade_01_power_stairs','Upgrade pickups','Power Stairs','Confident four-note power climb'],['upgrade_02_magic_fizz','Upgrade pickups','Magic Fizz','Shimmering unstable magic reward'],['upgrade_03_big_shiny_thing','Upgrade pickups','Big Shiny Thing','Goofy fanfare with a chunky finish'],
-['hit_01_cardboard_thwack','Hits','Cardboard Thwack','Dry readable light hit'],['hit_02_laser_smack','Hits','Laser Smack','Sharper electronic damage cue'],['hit_03_tin_pan_bonk','Hits','Tin Pan Bonk','Comic hollow heavy hit'],
-['death_01_deflated_goon','Deaths','Deflated Goon','Fast descending cartoon collapse'],['death_02_pixel_puff','Deaths','Pixel Puff','Short dusty disappearance'],['death_03_sad_robot','Deaths','Sad Robot','Longer warbling electronic defeat'],
-['elite_01_red_alert','Elite arrival','Red Alert-ish','Urgent pulsing warning without sounding lethal'],['elite_02_wobbly_portal','Elite arrival','Wobbly Portal','Alien arrival rising through static'],['elite_03_trouble_trumpet','Elite arrival','Trouble Trumpet','Ridiculous chunky mini-fanfare'],
-['ui_01_hover_tick','UI actions','Hover Tick','Quiet navigation step'],['ui_02_confirm_plip','UI actions','Confirm Plip','Friendly positive selection'],['ui_03_back_blup','UI actions','Back Blup','Soft descending cancel cue']
-].map(([id,family,title,intent])=>({id,family,title,intent}));
-render(presets);
-function render(presets){
-  const families=[...new Set(presets.map(p=>p.family))]; const board=document.querySelector('#board'); board.innerHTML='';
-  families.forEach(family=>{ const section=document.createElement('section'); section.innerHTML=`<h2>${family}</h2><div class="grid"></div>`; const grid=section.querySelector('.grid');
-    presets.filter(p=>p.family===family).forEach(p=>{ const card=document.createElement('article'); card.dataset.id=p.id; card.innerHTML=`<h3>${p.title}</h3><p class="intent">${p.intent}</p><button class="play">▶ Play</button><div class="decisions"><button class="yes">✓ Approve</button><button class="no">× Reject</button></div>`;
-      card.querySelector('.play').onclick=()=>play(p.id,card); card.querySelector('.yes').onclick=()=>decide(p.id,'approve'); card.querySelector('.no').onclick=()=>decide(p.id,'reject'); grid.append(card); updateCard(card); }); board.append(section); }); updateCount(presets.length);
+const categories=window.SOUNDBOARD_DATA||[];
+const soundIds=new Set(categories.flatMap(category=>category.choices.map(choice=>choice.id)));
+render(categories);
+function render(categories){
+  const board=document.querySelector('#board'); board.innerHTML='';
+  categories.forEach(category=>{ const section=document.createElement('section'); section.innerHTML=`<h2>${category.title}</h2><p class="category-note">${category.description}</p><div class="grid"></div>`; const grid=section.querySelector('.grid');
+    category.choices.forEach(choice=>{ const card=document.createElement('article'); card.dataset.id=choice.id; card.classList.toggle('is-current',choice.current); card.innerHTML=`${choice.current?'<span class="badge">CURRENT IN GAME</span>':''}<h3>${choice.title}</h3><p class="intent">${choice.intent}</p><button class="play">▶ Play</button><div class="decisions"><button class="yes">✓ Approve</button><button class="no">× Reject</button></div>`;
+      card.querySelector('.play').onclick=()=>play(choice.path,card); card.querySelector('.yes').onclick=()=>decide(choice.id,'approve'); card.querySelector('.no').onclick=()=>decide(choice.id,'reject'); grid.append(card); updateCard(card); }); board.append(section); }); updateCount(soundIds.size);
 }
-function play(id,card){ if(current){current.pause();current.currentTime=0;} current=new Audio(`./${id}.wav`); const button=card.querySelector('.play'); button.textContent='♪ Playing…'; current.onended=()=>button.textContent='▶ Play'; current.play().catch(()=>button.textContent='▶ Play'); }
-function decide(id,value){ if(saved[id]===value) delete saved[id]; else saved[id]=value; localStorage.setItem(storeKey,JSON.stringify(saved)); document.querySelectorAll('article').forEach(updateCard); updateCount(document.querySelectorAll('article').length); }
-function updateCard(card){ const value=saved[card.dataset.id]; card.className=value||''; card.querySelector('.yes').classList.toggle('active',value==='approve'); card.querySelector('.no').classList.toggle('active',value==='reject'); }
-function updateCount(total){ const values=Object.values(saved); document.querySelector('#count').textContent=`${values.length}/${total} decided · ${values.filter(v=>v==='approve').length} approved`; }
+function play(path,card){ if(current){current.pause();current.currentTime=0;} current=new Audio(path); const button=card.querySelector('.play'); button.textContent='♪ Playing…'; current.onended=()=>button.textContent='▶ Play'; current.play().catch(()=>button.textContent='▶ Play'); }
+function decide(id,value){ if(saved[id]===value) delete saved[id]; else saved[id]=value; localStorage.setItem(storeKey,JSON.stringify(saved)); document.querySelectorAll('article').forEach(updateCard); updateCount(soundIds.size); }
+function updateCard(card){ const value=saved[card.dataset.id]; card.classList.toggle('approve',value==='approve'); card.classList.toggle('reject',value==='reject'); card.querySelector('.yes').classList.toggle('active',value==='approve'); card.querySelector('.no').classList.toggle('active',value==='reject'); }
+function updateCount(total){ const values=[...soundIds].map(id=>saved[id]).filter(Boolean); document.querySelector('#count').textContent=`${values.length}/${total} decided · ${values.filter(v=>v==='approve').length} approved`; }
 document.querySelector('#stop').onclick=()=>{if(current){current.pause();current.currentTime=0;}};
-document.querySelector('#copy').onclick=async()=>{ await navigator.clipboard.writeText(JSON.stringify(saved,null,2)); const b=document.querySelector('#copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy decisions as JSON',1000); };
-document.querySelector('#reset').onclick=()=>{ if(confirm('Forget all sound decisions?')){ Object.keys(saved).forEach(k=>delete saved[k]); localStorage.removeItem(storeKey); document.querySelectorAll('article').forEach(updateCard); updateCount(document.querySelectorAll('article').length); }};
+document.querySelector('#copy').onclick=async()=>{ const text=JSON.stringify(saved,null,2); const b=document.querySelector('#copy'); try { await navigator.clipboard.writeText(text); b.textContent='Copied!'; } catch { const blob=new Blob([text],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='space-dibeblos-sfx-decisions.json'; a.click(); b.textContent='Downloaded!'; } setTimeout(()=>b.textContent='Copy decisions as JSON',1000); };
+document.querySelector('#reset').onclick=()=>{ if(confirm('Forget all sound decisions?')){ Object.keys(saved).forEach(k=>delete saved[k]); localStorage.removeItem(storeKey); document.querySelectorAll('article').forEach(updateCard); updateCount(soundIds.size); }};
 </script>
 </body>
 </html>
