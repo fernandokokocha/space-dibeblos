@@ -9,7 +9,7 @@ public class EnemyDefinitionTests
         EnemyDefinition definition = ScriptableObject.CreateInstance<EnemyDefinition>();
         definition.displayName = "Gravity Goon";
         definition.movementSpeed = 1.2f;
-        definition.maxHealth = 8f;
+        definition.maxHealth = 20f;
         definition.contactDamage = 2f;
         definition.contactCooldown = 0.75f;
         definition.xpDropChance = 1f;
@@ -31,8 +31,8 @@ public class EnemyDefinitionTests
         Assert.That(mob.speed, Is.EqualTo(1.2f));
         Assert.That(mob.pGemXP, Is.EqualTo(1f));
         Assert.That(mob.pGemUpgrade, Is.EqualTo(0.02f));
-        Assert.That(health.maxHP, Is.EqualTo(8f));
-        Assert.That(health.currentHP, Is.EqualTo(8f));
+        Assert.That(health.maxHP, Is.EqualTo(20f));
+        Assert.That(health.currentHP, Is.EqualTo(20f));
         Assert.That(contact.damage, Is.EqualTo(2f));
         Assert.That(contact.damageCooldown, Is.EqualTo(0.75f));
 
@@ -43,8 +43,8 @@ public class EnemyDefinitionTests
     [Test]
     public void HitsToKill_RoundsUpForHeroMatchupChecks()
     {
-        Assert.That(EnemyDefinition.HitsToKill(8f, 1f), Is.EqualTo(8));
-        Assert.That(EnemyDefinition.HitsToKill(8f, 3f), Is.EqualTo(3));
+        Assert.That(EnemyDefinition.HitsToKill(20f, 1f), Is.EqualTo(20));
+        Assert.That(EnemyDefinition.HitsToKill(20f, 3f), Is.EqualTo(7));
     }
 
     [Test]

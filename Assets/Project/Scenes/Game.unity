@@ -483,6 +483,7 @@ Transform:
   m_Children:
   - {fileID: 18001481}
   - {fileID: 451466478}
+  - {fileID: 1451466478}
   - {fileID: 1014388405}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -593,7 +594,7 @@ GameObject:
   - component: {fileID: 451466478}
   - component: {fileID: 451466479}
   m_Layer: 3
-  m_Name: BruteController
+  m_Name: Mob2Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -637,6 +638,61 @@ MonoBehaviour:
   startingMaxMobs: 2
   maxMaxMobs: 20
   batchIncrease: 0.12
+--- !u!1 &1451466477
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1451466478}
+  - component: {fileID: 1451466479}
+  m_Layer: 3
+  m_Name: BruteController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1451466478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1451466477}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 311958190}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1451466479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1451466477}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be858b1b07c314090a9fc29cc9495d55, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mobPrefab: {fileID: 5034770347957700993, guid: 7c66605acd5b4c499b492627bac98cb4, type: 3}
+  mobsContainer: {fileID: 311958190}
+  gemsXPContainer: {fileID: 2129378563}
+  gemsUpgradeContainer: {fileID: 1812755006}
+  player: {fileID: 1359870432555104442}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  dibeblosCamera: {fileID: 519420033}
+  offset: 180
+  startingMaxMobs: 1
+  maxMaxMobs: 4
+  batchIncrease: 0.25
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
