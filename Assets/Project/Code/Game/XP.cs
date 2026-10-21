@@ -42,6 +42,7 @@ public class XP : MonoBehaviour
     public void AddUpgrade(int quantity)
     {
         gameSetup.upgrades += quantity;
+        ProgressPersistence.SaveProgression(gameSetup);
         OnUpgradesChanged?.Invoke();
     }
     private void CalculateLevelUp()

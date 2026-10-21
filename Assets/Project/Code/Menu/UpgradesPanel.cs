@@ -87,7 +87,7 @@ public class UpgradesPanel : MonoBehaviour
     {
         gameSetup.maxProjectiles++;
         gameSetup.upgradesPicked++;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void DecrementProjectiles()
     {
@@ -97,66 +97,72 @@ public class UpgradesPanel : MonoBehaviour
         {
             DecrementProjectilesWEffect();
         }
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void IncrementProjectilesWEffect()
     {
         gameSetup.maxProjectilesLifesteal++;
         gameSetup.upgradesPicked++;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void DecrementProjectilesWEffect()
     {
         gameSetup.maxProjectilesLifesteal--;
         gameSetup.upgradesPicked--;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void IncrementLuck()
     {
         gameSetup.luck++;
         gameSetup.upgradesPicked++;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void DecrementLuck()
     {
         gameSetup.luck--;
         gameSetup.upgradesPicked--;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void IncrementPullRange()
     {
         gameSetup.pullRange++;
         gameSetup.upgradesPicked++;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void DecrementPullRange()
     {
         gameSetup.pullRange--;
         gameSetup.upgradesPicked--;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void IncrementXPGain()
     {
         gameSetup.xpGain++;
         gameSetup.upgradesPicked++;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void DecrementXPGain()
     {
         gameSetup.xpGain--;
         gameSetup.upgradesPicked--;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void IncrementRerolls()
     {
         gameSetup.rerolls++;
         gameSetup.upgradesPicked++;
-        UpdatePanel();
+        SaveAndUpdatePanel();
     }
     public void DecrementRerolls()
     {
         gameSetup.rerolls--;
         gameSetup.upgradesPicked--;
+        SaveAndUpdatePanel();
+    }
+
+    private void SaveAndUpdatePanel()
+    {
+        ProgressPersistence.SaveProgression(gameSetup);
         UpdatePanel();
     }
 }

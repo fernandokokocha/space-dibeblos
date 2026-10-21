@@ -1948,6 +1948,7 @@ MonoBehaviour:
   pickHeroPrefab: {fileID: 5326953859115289248, guid: 7d564175a07c03e4b879c776807e706e, type: 3}
   historyPrefab: {fileID: 5326953859115289248, guid: eca9ee442011d4c40bc83300c3396696, type: 3}
   gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  gameHistory: {fileID: 11400000, guid: 78c02b778c74767479d1d9181ccb7909, type: 2}
 --- !u!4 &1814703104
 Transform:
   m_ObjectHideFlags: 0

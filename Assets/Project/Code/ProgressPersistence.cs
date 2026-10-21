@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class ProgressPersistence
+{
+    public const string PlayerPrefsKey = "space-dibeblos.save";
+    public const int MaxRunHistory = 50;
+
+    private const int CurrentVersion = 1;
+
+    [Serializable]
+    private class SaveData
+    {
+        public int version;
+        public ProgressionData progression;
+        public List<RunData> runs;
+    }
+
+    [Serializable]
+    private class ProgressionData
+    {
+        public int upgrades;
+        public int upgradesPicked;
+        public int maxProjectiles;
+        public int maxProjectilesLifesteal;
+        public int luck;
+        public int pullRange;
+        public float xpGain;
+        public int rerolls;
+    }
+
+    [Serializable]
+    private class RunData
+    {
+        public string ended;
+        public string klass;
+        public int level;
+        public int secondsSurvived;
+        public int upgradesGathered;
+        public bool success;
+    }
+
+    public static bool Load(GameSetup gameSetup, GameHistory history)
+    {
+        if (!TryRead(out SaveData data))
+        {
+            Reset(gameSetup, history);
+            return false;
+        }
+
+        ApplyProgression(data.progression, gameSetup);
+        history.runs.Clear();
+
+        int firstRun = Math.Max(0, data.runs.Count - MaxRunHistory);
+        for (int i = firstRun; i < data.runs.Count; i++)
+        {
+            RunData savedRun = data.runs[i];
+            if (savedRun == null || !DateTime.TryParse(
+                    savedRun.ended,
+                    null,
+                    System.Globalization.DateTimeStyles.RoundtripKind,
+                    out DateTime ended))
+            {
+                continue;
+            }
+
+            history.runs.Add(new Run(
+                ended,
+                savedRun.klass ?? "N/A",
+                savedRun.level,
+                savedRun.secondsSurvived,
+                savedRun.upgradesGathered,
+                savedRun.success));
+        }
+
+        return true;
+    }
+
+    public static void Save(GameSetup gameSetup, GameHistory history)
+    {
+        SaveData data = CreateSaveData(gameSetup);
+        int firstRun = Math.Max(0, history.runs.Count - MaxRunHistory);
+        for (int i = firstRun; i < history.runs.Count; i++)
+        {
+            data.runs.Add(ToData(history.runs[i]));
+        }
+
+        Write(data);
+    }
+
+    public static void SaveProgression(GameSetup gameSetup)
+    {
+        SaveData data;
+        if (!TryRead(out data))
+        {
+            data = CreateSaveData(gameSetup);
+        }
+        else
+        {
+            data.progression = ToData(gameSetup);
+        }
+
+        Write(data);
+    }
+
+    private static bool TryRead(out SaveData data)
+    {
+        data = null;
+        string json = PlayerPrefs.GetString(PlayerPrefsKey, string.Empty);
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return false;
+        }
+
+        try
+        {
+            data = JsonUtility.FromJson<SaveData>(json);
+            return data != null &&
+                   data.version == CurrentVersion &&
+                   data.progression != null &&
+                   data.runs != null;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"Could not read saved progress; clean defaults will be used. {exception.Message}");
+            data = null;
+            return false;
+        }
+    }
+
+    private static SaveData CreateSaveData(GameSetup gameSetup)
+    {
+        return new SaveData
+        {
+            version = CurrentVersion,
+            progression = ToData(gameSetup),
+            runs = new List<RunData>()
+        };
+    }
+
+    private static ProgressionData ToData(GameSetup gameSetup)
+    {
+        return new ProgressionData
+        {
+            upgrades = gameSetup.upgrades,
+            upgradesPicked = gameSetup.upgradesPicked,
+            maxProjectiles = gameSetup.maxProjectiles,
+            maxProjectilesLifesteal = gameSetup.maxProjectilesLifesteal,
+            luck = gameSetup.luck,
+            pullRange = gameSetup.pullRange,
+            xpGain = gameSetup.xpGain,
+            rerolls = gameSetup.rerolls
+        };
+    }
+
+    private static RunData ToData(Run run)
+    {
+        return new RunData
+        {
+            ended = run.ended.ToString("O"),
+            klass = run.klass,
+            level = run.level,
+            secondsSurvived = run.secondsSurvived,
+            upgradesGathered = run.upgradesGathered,
+            success = run.success
+        };
+    }
+
+    private static void ApplyProgression(ProgressionData data, GameSetup gameSetup)
+    {
+        gameSetup.upgrades = Math.Max(0, data.upgrades);
+        gameSetup.upgradesPicked = Math.Max(0, Math.Min(data.upgradesPicked, gameSetup.upgrades));
+        gameSetup.maxProjectiles = Math.Max(3, data.maxProjectiles);
+        gameSetup.maxProjectilesLifesteal = Math.Max(1, Math.Min(data.maxProjectilesLifesteal, gameSetup.maxProjectiles));
+        gameSetup.luck = Math.Max(0, data.luck);
+        gameSetup.pullRange = Math.Max(6, data.pullRange);
+        gameSetup.xpGain = Math.Max(100, data.xpGain);
+        gameSetup.rerolls = Math.Max(0, data.rerolls);
+    }
+
+    private static void Reset(GameSetup gameSetup, GameHistory history)
+    {
+        gameSetup.ResetProgression();
+        history.runs.Clear();
+    }
+
+    private static void Write(SaveData data)
+    {
+        data.version = CurrentVersion;
+        data.runs = data.runs ?? new List<RunData>();
+        if (data.runs.Count > MaxRunHistory)
+        {
+            data.runs.RemoveRange(0, data.runs.Count - MaxRunHistory);
+        }
+
+        PlayerPrefs.SetString(PlayerPrefsKey, JsonUtility.ToJson(data));
+        PlayerPrefs.Save();
+    }
+}

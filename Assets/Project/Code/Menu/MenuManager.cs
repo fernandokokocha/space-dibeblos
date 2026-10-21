@@ -9,6 +9,7 @@ public class MenuManager : MonoBehaviour
     public GameObject historyPrefab;
 
     [SerializeField] private GameSetup gameSetup;
+    [SerializeField] private GameHistory gameHistory;
     private PickHero pickHero;
     private History history;
     private bool gameSetupOpen = false;
@@ -17,6 +18,7 @@ public class MenuManager : MonoBehaviour
     {
         gameSetupOpen = false;
         historyOpen = false;
+        ProgressPersistence.Load(gameSetup, gameHistory);
         gameSetup.Clear();
     }
 

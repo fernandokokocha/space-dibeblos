@@ -15,7 +15,7 @@ public class GameSetup : ScriptableObject
     public int maxProjectilesLifesteal = 1;
     public int luck = 0;
     public int pullRange = 6;
-    public float xpGain = 1;
+    public float xpGain = 100;
     public int rerolls = 0;
 
     public void Clear()
@@ -26,6 +26,18 @@ public class GameSetup : ScriptableObject
         bonusRange = 0;
         bonusArmor = 0;
         bonusDodge = 0;
+    }
+
+    public void ResetProgression()
+    {
+        upgrades = 0;
+        upgradesPicked = 0;
+        maxProjectiles = 3;
+        maxProjectilesLifesteal = 1;
+        luck = 0;
+        pullRange = 6;
+        xpGain = 100;
+        rerolls = 0;
     }
     public void Setup()
     {

@@ -26,12 +26,14 @@ public class GameManager : MonoBehaviour
     {
         Run run = new Run(DateTime.Now, gameSetup.klass, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, false);
         history.runs.Add(run);
+        ProgressPersistence.Save(gameSetup, history);
         SceneManager.LoadScene("Menu");
     }
     public void WinGame()
     {
         Run run = new Run(DateTime.Now, gameSetup.klass, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, true);
         history.runs.Add(run);
+        ProgressPersistence.Save(gameSetup, history);
         SceneManager.LoadScene("Menu");
     }
 
