@@ -66,6 +66,15 @@ public class MobVisualFeedback : MonoBehaviour
             1f - t);
     }
 
+    public static void HideRenderers(Transform root)
+    {
+        if (!root)
+            return;
+
+        foreach (SpriteRenderer renderer in root.GetComponentsInChildren<SpriteRenderer>())
+            renderer.enabled = false;
+    }
+
     private void Awake()
     {
         sourceRenderer = GetComponent<SpriteRenderer>();
@@ -134,6 +143,10 @@ public class MobVisualFeedback : MonoBehaviour
 
         dying = true;
         visualRenderer.color = flashColor;
+
+        if (health)
+            HideRenderers(health.transform);
+
         foreach (Collider2D mobCollider in GetComponentsInChildren<Collider2D>())
             mobCollider.enabled = false;
 

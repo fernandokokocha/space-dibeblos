@@ -4,6 +4,21 @@ using UnityEngine;
 public class MobVisualFeedbackTests
 {
     [Test]
+    public void Death_HidesHealthBarBeforeVisualAnimation()
+    {
+        GameObject healthObject = new GameObject("Health");
+        GameObject healthBar = new GameObject("Health Bar");
+        healthBar.transform.SetParent(healthObject.transform);
+        SpriteRenderer healthBarRenderer = healthBar.AddComponent<SpriteRenderer>();
+
+        MobVisualFeedback.HideRenderers(healthObject.transform);
+
+        Assert.That(healthBarRenderer.enabled, Is.False);
+
+        Object.DestroyImmediate(healthObject);
+    }
+
+    [Test]
     public void MovementPose_BobsAndSquashesWithoutChangingPhysicsTransform()
     {
         MobVisualFeedback.VisualPose pose = MobVisualFeedback.EvaluateMovement(
