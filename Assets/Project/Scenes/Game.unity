@@ -674,7 +674,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.08627451, g: 0.078431375, b: 0.20392157, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1176,12 +1176,12 @@ GameObject:
   - component: {fileID: 968110762}
   - component: {fileID: 968110761}
   m_Layer: 0
-  m_Name: Tilemap
+  m_Name: Retired Tilemap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &968110760
 Transform:
   m_ObjectHideFlags: 0
@@ -1395,7 +1395,7 @@ GameObject:
   - component: {fileID: 1066513921}
   - component: {fileID: 1066513922}
   m_Layer: 0
-  m_Name: TilesManager
+  m_Name: Alien Meadow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1425,25 +1425,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 1066513920}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 744ff7ec1339843f9a4ca56dfaeed57f, type: 3}
+  m_Script: {fileID: 11500000, guid: f11d4c85bd1a4a7da7b00b371145e777, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   playerMovement: {fileID: 3065879937648433497}
-  tilemap: {fileID: 968110762}
-  tiles:
-  - {fileID: 11400000, guid: 62beafcf031db4f99ae289282bd4f9c0, type: 2}
-  - {fileID: 11400000, guid: 388125ac78d09413a9a56f91d6bccc4c, type: 2}
-  - {fileID: 11400000, guid: 7c54fff53a2764c0ba08d19d110fc37b, type: 2}
-  - {fileID: 11400000, guid: f0e3ac256367b41a49ec07fa06abd0f7, type: 2}
-  - {fileID: 11400000, guid: 42446bc71a26a4b518604b7985aaf660, type: 2}
-  - {fileID: 11400000, guid: 569976aaad82c4ad7bdb4198c9cc843d, type: 2}
-  - {fileID: 11400000, guid: 1c78bc7e71ad8431a908cfe542f8441a, type: 2}
-  - {fileID: 11400000, guid: ae7a8cf9bb73b4a0ca9a5a2f1332de9a, type: 2}
-  - {fileID: 11400000, guid: f986c28f2581f48fdb2537184557f949, type: 2}
-  - {fileID: 11400000, guid: 537e2a81b659d4667b649d377eec712f, type: 2}
-  - {fileID: 11400000, guid: 2e6c9aa4cf7a64efe9e12e072d9d8efe, type: 2}
+  chunkSize: 2.56
   rangeX: 10
-  rangeY: 10
+  rangeY: 8
+  lightPatch: {fileID: 0}
+  darkPatch: {fileID: 0}
+  crater: {fileID: 0}
+  rock: {fileID: 0}
+  mushroom: {fileID: 0}
+  grass: {fileID: 0}
+  pebbles: {fileID: 0}
 --- !u!1 &1287484497
 GameObject:
   m_ObjectHideFlags: 0
