@@ -1432,6 +1432,8 @@ MonoBehaviour:
   chunkSize: 2.56
   rangeX: 10
   rangeY: 8
+  lightPatch: {fileID: 0}
+  darkPatch: {fileID: 0}
   propSprites:
   - {fileID: 8200000000000000001, guid: ee1efecdb0124f84a411c85e92f762d7, type: 3}
   - {fileID: 8200000000000000002, guid: ee1efecdb0124f84a411c85e92f762d7, type: 3}

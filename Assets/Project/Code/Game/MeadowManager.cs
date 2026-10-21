@@ -7,6 +7,8 @@ public class MeadowManager : MonoBehaviour
     public float chunkSize = 2.56f;
     public int rangeX = 10;
     public int rangeY = 8;
+    public Sprite lightPatch;
+    public Sprite darkPatch;
     public Sprite[] propSprites;
     public float[] propScales;
 
@@ -14,6 +16,7 @@ public class MeadowManager : MonoBehaviour
 
     private void Start()
     {
+        MeadowPlaceholderSprites.FillMissing(this);
         playerMovement.OnTileChange += EnsureChunks;
         EnsureChunks(0, 0);
     }
@@ -67,12 +70,17 @@ public class MeadowManager : MonoBehaviour
         renderer.sprite = sprite;
         renderer.flipX = placement.flipX;
         renderer.sortingLayerName = "Background";
-        renderer.sortingOrder = -10;
+        renderer.sortingOrder = placement.decoration < MeadowDecoration.CraterA ? -11 : -10;
     }
 
     private Sprite GetSprite(MeadowDecoration decoration)
     {
-        int index = (int)decoration;
+        if (decoration == MeadowDecoration.LightPatch)
+            return lightPatch;
+        if (decoration == MeadowDecoration.DarkPatch)
+            return darkPatch;
+
+        int index = (int)decoration - (int)MeadowDecoration.CraterA;
         return propSprites != null && index >= 0 && index < propSprites.Length
             ? propSprites[index]
             : null;
@@ -80,7 +88,7 @@ public class MeadowManager : MonoBehaviour
 
     private float GetPropScale(MeadowDecoration decoration)
     {
-        int index = (int)decoration;
+        int index = (int)decoration - (int)MeadowDecoration.CraterA;
         return propScales != null && index >= 0 && index < propScales.Length
             ? propScales[index]
             : 1f;

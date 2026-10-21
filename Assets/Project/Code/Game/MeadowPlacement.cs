@@ -4,6 +4,8 @@ using UnityEngine;
 
 public enum MeadowDecoration
 {
+    LightPatch,
+    DarkPatch,
     CraterA,
     CraterB,
     CraterC,
@@ -43,17 +45,34 @@ public static class MeadowPlacementGenerator
         var random = new System.Random(SeedFor(chunkX, chunkY));
         var placements = new List<MeadowPlacement>();
 
-        // Most chunks are empty so movement and pickups remain easy to read.
-        if (random.NextDouble() > 0.32)
-            return placements;
+        // Preserve the original broad, low-contrast ground islands exactly.
+        if (random.NextDouble() <= 0.32)
+        {
+            MeadowDecoration patch = random.NextDouble() < 0.52
+                ? MeadowDecoration.LightPatch
+                : MeadowDecoration.DarkPatch;
+            placements.Add(new MeadowPlacement(
+                patch,
+                RandomPosition(random, chunkSize, 0.9f),
+                NextFloat(random, 0f, 360f),
+                NextFloat(random, 1.25f, 1.9f),
+                random.Next(2) == 0));
+        }
 
-        MeadowDecoration prop = (MeadowDecoration)random.Next(0, 10);
-        placements.Add(new MeadowPlacement(
-            prop,
-            RandomPosition(random, chunkSize, 0.9f),
-            0f,
-            NextFloat(random, 0.9f, 1.1f),
-            false));
+        // Props use their own random stream so adding them cannot alter the
+        // established background layout from 02b.
+        var propRandom = new System.Random(SeedFor(chunkX, chunkY) ^ 0x6e624eb7);
+        if (propRandom.NextDouble() <= 0.28)
+        {
+            MeadowDecoration prop = (MeadowDecoration)(
+                (int)MeadowDecoration.CraterA + propRandom.Next(0, 10));
+            placements.Add(new MeadowPlacement(
+                prop,
+                RandomPosition(propRandom, chunkSize, 0.9f),
+                0f,
+                NextFloat(propRandom, 0.9f, 1.1f),
+                false));
+        }
 
         return placements;
     }

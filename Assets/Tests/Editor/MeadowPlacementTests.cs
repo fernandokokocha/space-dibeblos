@@ -45,6 +45,9 @@ public class MeadowPlacementTests
                 IReadOnlyList<MeadowPlacement> placements = MeadowPlacementGenerator.Generate(x, y, 2.56f);
                 foreach (MeadowPlacement placement in placements)
                 {
+                    if (placement.decoration < MeadowDecoration.CraterA)
+                        continue;
+
                     seen.Add(placement.decoration);
                     Assert.That(placement.rotation, Is.Zero);
                     Assert.That(placement.flipX, Is.False);
@@ -65,5 +68,28 @@ public class MeadowPlacementTests
             MeadowDecoration.GrassA,
             MeadowDecoration.GrassB
         }));
+    }
+
+    [Test]
+    public void Generate_KeepsBackgroundPatchesAlongsideAuthoredProps()
+    {
+        bool foundPatch = false;
+        bool foundProp = false;
+
+        for (int x = -20; x <= 20; x++)
+        {
+            for (int y = -20; y <= 20; y++)
+            {
+                foreach (MeadowPlacement placement in MeadowPlacementGenerator.Generate(x, y, 2.56f))
+                {
+                    foundPatch |= placement.decoration == MeadowDecoration.LightPatch
+                        || placement.decoration == MeadowDecoration.DarkPatch;
+                    foundProp |= placement.decoration >= MeadowDecoration.CraterA;
+                }
+            }
+        }
+
+        Assert.That(foundPatch, Is.True);
+        Assert.That(foundProp, Is.True);
     }
 }
