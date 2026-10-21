@@ -4,10 +4,10 @@ Runtime copies of the reviewed clips live in `Assets/Project/Resources/Sounds/Ap
 folder per sound event. The original current sounds and every audition candidate remain in their
 original locations so the candidate dashboard keeps working.
 
-The runtime copies are leveled toward a -10 dB average target with a -1.5 dB peak limiter, then
-played at a consistent 0.75 AudioSource volume. This puts effects a little above the loudest
-background music while keeping sharp transient sounds from clipping. Run
-`python3 normalize_approved.py` from this folder to rebuild them from the originals.
+The runtime copies are leveled toward a -10 dB average target with a -1.5 dB peak limiter. Playback
+starts at 0.5 volume for an isolated effect, then divides the volume between overlapping new voices
+so rapid pickups and busy combat leave room for the music. Run `python3 normalize_approved.py` from
+this folder to rebuild the runtime clips from the originals.
 
 | Event | Approved clips |
 | --- | --- |

@@ -35,6 +35,15 @@ public class SoundEffectPlayerTests
         Assert.AreEqual(expected, SoundEffectPlayer.ChooseIndex(count, lastIndex, randomIndex));
     }
 
+    [TestCase(0, 0.5f)]
+    [TestCase(1, 0.25f)]
+    [TestCase(3, 0.125f)]
+    [TestCase(-1, 0.5f)]
+    public void CalculateVoiceVolume_LeavesHeadroomAsSoundsOverlap(int activeVoiceCount, float expected)
+    {
+        Assert.AreEqual(expected, SoundEffectPlayer.CalculateVoiceVolume(activeVoiceCount), 0.0001f);
+    }
+
     [TestCase(SoundEffect.XpPickup, 4)]
     [TestCase(SoundEffect.UpgradePickup, 1)]
     [TestCase(SoundEffect.EnemyDeath, 4)]
