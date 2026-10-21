@@ -53,7 +53,7 @@ public class LevelUp : MonoBehaviour
     {
         Assert.IsTrue(gameManager.paused, "LevelUp.Show: Expected game to be paused but it is not.");
 
-        GetComponent<AudioSource>().Play();
+        SoundEffectPlayer.PlayOneShot(GetComponent<AudioSource>(), SoundEffect.LevelUp);
         PreparePerks();
         canvas.enabled = true;
     }

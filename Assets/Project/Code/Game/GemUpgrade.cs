@@ -22,7 +22,7 @@ public class GemUpgrade : MonoBehaviour
         {
             XP xp = collider.gameObject.GetComponent<XP>();
             xp.AddUpgrade(1);
-            transform.parent.GetComponent<AudioSource>().Play();
+            SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), SoundEffect.UpgradePickup);
             Destroy(gameObject);
         }
     }

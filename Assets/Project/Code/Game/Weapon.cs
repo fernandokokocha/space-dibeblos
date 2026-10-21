@@ -8,6 +8,7 @@ public class Weapon : MonoBehaviour
     private Transform player;
     private GameManager gameManager;
     private AudioSource audio;
+    private SoundEffect attackSound;
     private Stats stats;
 
     public float speed = 50.0f;
@@ -18,6 +19,9 @@ public class Weapon : MonoBehaviour
     public void Start()
     {
         audio = transform.GetChild(0).GetComponent<AudioSource>();
+        attackSound = name.Contains("Dibeblos") ? SoundEffect.DibeblosAttack
+            : name.Contains("Druid") ? SoundEffect.DruidAttack
+            : SoundEffect.NormalAttack;
 
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
         stats = player.GetComponent<Stats>();
@@ -56,7 +60,7 @@ public class Weapon : MonoBehaviour
     }
     private void SpawnBullets(Vector3 targetPosition)
     {
-        audio.Play();
+        SoundEffectPlayer.PlayOneShot(audio, attackSound);
 
         Vector3 baseVelocity = (targetPosition - player.position).normalized;
 

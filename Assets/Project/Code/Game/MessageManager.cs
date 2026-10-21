@@ -20,7 +20,7 @@ public class MessageManager : MonoBehaviour
     {
         var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity, mainCanvas.transform);
         message.GetComponent<Message>().Show($"Dodge!");
-        GetComponent<AudioSource>().Play();
+        SoundEffectPlayer.PlayOneShot(GetComponent<AudioSource>(), SoundEffect.Dodge);
     }
     public void SpawnCritMessage(Vector3 p)
     {

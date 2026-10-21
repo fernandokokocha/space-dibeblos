@@ -24,14 +24,14 @@ public class MenuManager : MonoBehaviour
 
     public void OnPlayClick()
     {
-        audio.Play();
+        SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
         gameSetupOpen = !gameSetupOpen;
         if (historyOpen) historyOpen = false;
         UpdateWindows();
     }
     public void OnHistoryClick()
     {
-        audio.Play();
+        SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
         historyOpen = !historyOpen;
         if (gameSetupOpen) gameSetupOpen = false;
         UpdateWindows();
@@ -71,15 +71,15 @@ public class MenuManager : MonoBehaviour
     }
     public IEnumerator DeferPlay()
     {
-        audio.Play();
-        yield return new WaitForSeconds(audio.clip.length);
+        float duration = SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
+        yield return new WaitForSeconds(duration);
         SceneManager.LoadScene("Game");
         yield return null;
     }
     public IEnumerator DeferQuit()
     {
-        audio.Play();
-        yield return new WaitForSeconds(audio.clip.length);
+        float duration = SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
+        yield return new WaitForSeconds(duration);
         Application.Quit();
         yield return null;
     }

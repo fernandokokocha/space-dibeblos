@@ -38,7 +38,7 @@ public class WeaponBoss : MonoBehaviour
     }
     private void SpawnBullets(Vector3 targetPosition)
     {
-        shootAudio.Play();
+        SoundEffectPlayer.PlayOneShot(shootAudio, SoundEffect.BossAttack);
 
         Vector3 baseVelocity = (targetPosition - transform.position).normalized;
 

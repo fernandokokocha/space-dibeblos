@@ -74,7 +74,7 @@ public class Mob : MonoBehaviour
     }
     private void PlayDeathSound()
     {
-        transform.parent.GetComponent<AudioSource>().Play();
+        SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), SoundEffect.EnemyDeath);
     }
     private bool IsWayOffCamera()
     {

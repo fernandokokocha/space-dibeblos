@@ -42,7 +42,7 @@ public class DealDamage : MonoBehaviour
             Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
             if (playerHealth.DealDamage(-1.0f))
             {
-                audio.Play();
+                SoundEffectPlayer.PlayOneShot(audio, SoundEffect.PlayerHurt);
             }
             currentCooldown = damageCooldown;
         }
