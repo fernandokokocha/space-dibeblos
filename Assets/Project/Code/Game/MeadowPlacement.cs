@@ -35,8 +35,8 @@ public static class MeadowPlacementGenerator
         var random = new System.Random(SeedFor(chunkX, chunkY));
         var placements = new List<MeadowPlacement>();
 
-        // Most chunks are intentionally empty. Occasional broad, translucent marks
-        // make movement readable without turning the ground into a prop field.
+        // Most chunks are empty. Broad, low-contrast color islands overlap across
+        // chunk edges to form an organic ground pattern rather than a tile grid.
         if (random.NextDouble() > 0.32)
             return placements;
 
@@ -45,9 +45,9 @@ public static class MeadowPlacementGenerator
             : MeadowDecoration.DarkPatch;
         placements.Add(new MeadowPlacement(
             patch,
-            RandomPosition(random, chunkSize, 0.72f),
+            RandomPosition(random, chunkSize, 0.9f),
             NextFloat(random, 0f, 360f),
-            NextFloat(random, 1.05f, 1.55f),
+            NextFloat(random, 1.25f, 1.9f),
             random.Next(2) == 0));
 
         return placements;

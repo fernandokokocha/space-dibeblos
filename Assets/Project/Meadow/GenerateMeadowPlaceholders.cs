@@ -36,7 +36,7 @@ public static class GenerateMeadowPlaceholders
         meadow.lightPatch = Load("Meadow Patch Light");
         meadow.darkPatch = Load("Meadow Patch Dark");
 
-        Camera.main.backgroundColor = new Color32(22, 20, 52, 255);
+        Camera.main.backgroundColor = new Color32(24, 24, 60, 255);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
@@ -71,21 +71,31 @@ public static class GenerateMeadowPlaceholders
 
     private static Color32 DrawLightPatch(int x, int y, int size)
     {
-        return SoftOval(x, y, size, new Color32(76, 72, 126, 82), 0.83f, 0.59f, 0.16f);
+        return OrganicPatch(x, y, size, new Color32(34, 34, 78, 255), 0.9f, 0.7f, 0.2f, 1.7f);
     }
 
     private static Color32 DrawDarkPatch(int x, int y, int size)
     {
-        return SoftOval(x, y, size, new Color32(8, 10, 35, 90), 0.72f, 0.88f, -0.22f);
+        return OrganicPatch(x, y, size, new Color32(13, 14, 43, 255), 0.72f, 0.92f, 1.3f, -0.4f);
     }
 
-    private static Color32 SoftOval(int x, int y, int size, Color32 color, float radiusX, float radiusY, float skew)
+    private static Color32 OrganicPatch(
+        int x,
+        int y,
+        int size,
+        Color32 color,
+        float radiusX,
+        float radiusY,
+        float phaseThree,
+        float phaseFive)
     {
         float nx = (x + 0.5f) / size * 2f - 1f;
         float ny = (y + 0.5f) / size * 2f - 1f;
-        nx += ny * skew;
+        float angle = Mathf.Atan2(ny / radiusY, nx / radiusX);
         float distance = Mathf.Sqrt(nx * nx / (radiusX * radiusX) + ny * ny / (radiusY * radiusY));
-        float alpha = 1f - Mathf.SmoothStep(0.58f, 1f, distance);
+        float edge = 0.88f + Mathf.Sin(angle * 3f + phaseThree) * 0.07f
+            + Mathf.Sin(angle * 5f + phaseFive) * 0.045f;
+        float alpha = 1f - Mathf.SmoothStep(edge - 0.012f, edge + 0.012f, distance);
         color.a = (byte)(color.a * Mathf.Clamp01(alpha));
         return color;
     }

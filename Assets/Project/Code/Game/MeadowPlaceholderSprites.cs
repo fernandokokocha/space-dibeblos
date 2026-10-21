@@ -4,8 +4,8 @@ public static class MeadowPlaceholderSprites
 {
     public static void FillMissing(MeadowManager meadow)
     {
-        if (meadow.lightPatch == null) meadow.lightPatch = MakePatch(new Color32(76, 72, 126, 82), false);
-        if (meadow.darkPatch == null) meadow.darkPatch = MakePatch(new Color32(8, 10, 35, 90), true);
+        if (meadow.lightPatch == null) meadow.lightPatch = MakePatch(new Color32(34, 34, 78, 255), false);
+        if (meadow.darkPatch == null) meadow.darkPatch = MakePatch(new Color32(13, 14, 43, 255), true);
     }
 
     private static Sprite MakePatch(Color32 color, bool tall)
@@ -18,11 +18,15 @@ public static class MeadowPlaceholderSprites
             for (int x = 0; x < size; x++)
             {
                 Vector2 p = Point(x, y, size);
-                float rx = tall ? 0.72f : 0.88f;
-                float ry = tall ? 0.9f : 0.62f;
+                float rx = tall ? 0.72f : 0.9f;
+                float ry = tall ? 0.92f : 0.7f;
+                float angle = Mathf.Atan2(p.y / ry, p.x / rx);
                 float distance = Mathf.Sqrt(p.x * p.x / (rx * rx) + p.y * p.y / (ry * ry));
+                float edge = 0.88f
+                    + Mathf.Sin(angle * 3f + (tall ? 1.3f : 0.2f)) * 0.07f
+                    + Mathf.Sin(angle * 5f + (tall ? -0.4f : 1.7f)) * 0.045f;
                 Color32 pixel = color;
-                pixel.a = (byte)(color.a * (1f - Mathf.SmoothStep(0.56f, 1f, distance)));
+                pixel.a = (byte)(color.a * (1f - Mathf.SmoothStep(edge - 0.025f, edge + 0.025f, distance)));
                 pixels[y * size + x] = pixel;
             }
         }
