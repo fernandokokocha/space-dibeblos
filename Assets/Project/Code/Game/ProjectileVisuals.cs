@@ -2,6 +2,7 @@ using UnityEngine;
 
 public static class ProjectileVisuals
 {
+    public const string BodyName = "Projectile Body";
     public const string LifestealMarkerName = "Lifesteal Core";
     public const string CriticalMarkerName = "Critical Halo";
 
@@ -15,28 +16,41 @@ public static class ProjectileVisuals
 
     public static void Apply(GameObject projectile, bool isPrimary, bool hasLifesteal, bool hasPiercing, bool isCritical)
     {
-        SpriteRenderer body = projectile.GetComponent<SpriteRenderer>();
-        if (body)
-        {
-            body.color = isPrimary ? PrimaryColor : SecondaryColor;
-        }
-
-        float roleScale = isPrimary ? PrimaryScale : SecondaryScale;
-        projectile.transform.localScale = Vector3.Scale(
-            projectile.transform.localScale,
-            new Vector3(roleScale, roleScale, 1f));
+        SpriteRenderer body = CreateVisualBody(projectile, isPrimary);
 
         if (hasLifesteal && body)
         {
-            AddMarker(projectile.transform, body, LifestealMarkerName, LifestealColor, 0.46f, 1);
+            AddMarker(body.transform, body, LifestealMarkerName, LifestealColor, 0.46f, 1);
         }
 
         if (isCritical && body)
         {
-            AddMarker(projectile.transform, body, CriticalMarkerName, CriticalColor, 1.55f, -1);
+            AddMarker(body.transform, body, CriticalMarkerName, CriticalColor, 1.55f, -1);
         }
 
         ConfigurePiercingTrail(projectile.GetComponent<TrailRenderer>(), hasPiercing);
+    }
+
+    private static SpriteRenderer CreateVisualBody(GameObject projectile, bool isPrimary)
+    {
+        SpriteRenderer source = projectile.GetComponent<SpriteRenderer>();
+        if (!source) return null;
+
+        GameObject bodyObject = new GameObject(BodyName);
+        bodyObject.transform.SetParent(projectile.transform, false);
+        float roleScale = isPrimary ? PrimaryScale : SecondaryScale;
+        bodyObject.transform.localScale = new Vector3(roleScale, roleScale, 1f);
+
+        SpriteRenderer body = bodyObject.AddComponent<SpriteRenderer>();
+        body.sprite = source.sprite;
+        body.sharedMaterial = source.sharedMaterial;
+        body.flipX = source.flipX;
+        body.flipY = source.flipY;
+        body.sortingLayerID = source.sortingLayerID;
+        body.sortingOrder = source.sortingOrder;
+        body.color = isPrimary ? PrimaryColor : SecondaryColor;
+        source.enabled = false;
+        return body;
     }
 
     private static void AddMarker(Transform parent, SpriteRenderer body, string markerName, Color color, float scale, int orderOffset)

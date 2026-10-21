@@ -28,7 +28,7 @@ public class Bullet : MonoBehaviour
         TTL = stats.range / speed;
         lifesteal = withEffect ? stats.lifesteal : 0;
 
-        this.hasPiercing = withEffect && hasPiercing;
+        this.hasPiercing = hasPiercing;
         this.piercingsLeft = this.hasPiercing ? 2 : 0;
 
         CalcDamage(stats.damage);
