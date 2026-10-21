@@ -1,0 +1,221 @@
+using UnityEngine;
+
+[DisallowMultipleComponent]
+[RequireComponent(typeof(SpriteRenderer))]
+public class MobVisualFeedback : MonoBehaviour
+{
+    public struct VisualPose
+    {
+        public Vector3 localPosition;
+        public Vector3 localScale;
+        public float rotationDegrees;
+        public float alpha;
+
+        public VisualPose(Vector3 position, Vector3 scale, float rotation, float poseAlpha)
+        {
+            localPosition = position;
+            localScale = scale;
+            rotationDegrees = rotation;
+            alpha = poseAlpha;
+        }
+    }
+
+    [Header("Movement")]
+    [Min(0f)] public float bobAmount = 0.06f;
+    [Min(0f)] public float squashAmount = 0.05f;
+    [Min(0.1f)] public float movementFrequency = 7f;
+
+    [Header("Feedback")]
+    [Min(0.01f)] public float hitFlashDuration = 0.1f;
+    [Min(0.01f)] public float deathDuration = 0.32f;
+    public bool elite;
+
+    private SpriteRenderer sourceRenderer;
+    private SpriteRenderer visualRenderer;
+    private SpriteRenderer eliteHalo;
+    private Health health;
+    private Color baseColor;
+    private Color flashColor;
+    private float phaseOffset;
+    private float flashRemaining;
+    private float deathElapsed;
+    private float deathDirection;
+    private float previousHP;
+    private bool dying;
+
+    public static VisualPose EvaluateMovement(float phase, float bob, float squash)
+    {
+        float wave = Mathf.Sin(phase);
+        float bounce = Mathf.Abs(wave);
+        return new VisualPose(
+            new Vector3(0f, bounce * bob, 0f),
+            new Vector3(1f + bounce * squash, 1f - bounce * squash, 1f),
+            0f,
+            1f);
+    }
+
+    public static VisualPose EvaluateDeath(float progress, float direction)
+    {
+        float t = Mathf.Clamp01(progress);
+        float eased = 1f - (1f - t) * (1f - t);
+        float scale = Mathf.Lerp(1f, 0.1f, t);
+        return new VisualPose(
+            new Vector3(0f, 0.24f * eased, 0f),
+            new Vector3(scale, scale, 1f),
+            28f * t * Mathf.Sign(direction),
+            1f - t);
+    }
+
+    private void Awake()
+    {
+        sourceRenderer = GetComponent<SpriteRenderer>();
+        CreateVisualRenderer();
+
+        health = GetComponentInChildren<Health>();
+        if (health)
+        {
+            previousHP = health.currentHP;
+            health.deathDelay = Mathf.Max(health.deathDelay, deathDuration);
+            health.OnHPChanged += HandleHPChanged;
+            health.OnDeath += HandleDeath;
+        }
+
+        phaseOffset = Mathf.Abs(GetInstanceID() % 1000) * 0.013f;
+        deathDirection = (GetInstanceID() & 1) == 0 ? 1f : -1f;
+    }
+
+    private void CreateVisualRenderer()
+    {
+        GameObject visual = new GameObject("Mob Visual");
+        visual.transform.SetParent(transform, false);
+        visualRenderer = visual.AddComponent<SpriteRenderer>();
+        CopyRenderer(sourceRenderer, visualRenderer);
+        baseColor = sourceRenderer.color;
+        flashColor = baseColor.grayscale > 0.8f ? new Color(1f, 0.25f, 0.35f, baseColor.a) : Color.white;
+        sourceRenderer.enabled = false;
+
+        if (!elite)
+            return;
+
+        GameObject halo = new GameObject("Elite Halo");
+        halo.transform.SetParent(transform, false);
+        eliteHalo = halo.AddComponent<SpriteRenderer>();
+        CopyRenderer(sourceRenderer, eliteHalo);
+        eliteHalo.color = new Color(0.15f, 0.85f, 1f, 0.28f);
+        eliteHalo.sortingOrder = visualRenderer.sortingOrder - 1;
+    }
+
+    private static void CopyRenderer(SpriteRenderer source, SpriteRenderer destination)
+    {
+        destination.sprite = source.sprite;
+        destination.sharedMaterial = source.sharedMaterial;
+        destination.color = source.color;
+        destination.flipX = source.flipX;
+        destination.flipY = source.flipY;
+        destination.drawMode = source.drawMode;
+        destination.size = source.size;
+        destination.maskInteraction = source.maskInteraction;
+        destination.spriteSortPoint = source.spriteSortPoint;
+        destination.sortingLayerID = source.sortingLayerID;
+        destination.sortingOrder = source.sortingOrder;
+    }
+
+    private void HandleHPChanged(float currentHP)
+    {
+        if (!dying && currentHP < previousHP)
+            flashRemaining = hitFlashDuration;
+        previousHP = currentHP;
+    }
+
+    private void HandleDeath()
+    {
+        if (dying)
+            return;
+
+        dying = true;
+        visualRenderer.color = flashColor;
+        foreach (Collider2D mobCollider in GetComponentsInChildren<Collider2D>())
+            mobCollider.enabled = false;
+
+        Rigidbody2D body = GetComponent<Rigidbody2D>();
+        if (body)
+            body.simulated = false;
+
+        foreach (MonoBehaviour behaviour in GetComponentsInChildren<MonoBehaviour>())
+        {
+            if (behaviour != this)
+                behaviour.enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        if (!visualRenderer)
+            return;
+
+        visualRenderer.flipX = sourceRenderer.flipX;
+
+        if (dying)
+        {
+            deathElapsed += Time.deltaTime;
+            ApplyPose(EvaluateDeath(deathElapsed / deathDuration, deathDirection));
+            return;
+        }
+
+        ApplyPose(EvaluateMovement(Time.time * movementFrequency + phaseOffset, bobAmount, squashAmount));
+        UpdateHitFlash();
+        UpdateEliteHalo();
+    }
+
+    private void ApplyPose(VisualPose pose)
+    {
+        visualRenderer.transform.localPosition = pose.localPosition;
+        visualRenderer.transform.localScale = pose.localScale;
+        visualRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, pose.rotationDegrees);
+        Color color = visualRenderer.color;
+        color.a = baseColor.a * pose.alpha;
+        visualRenderer.color = color;
+
+        if (eliteHalo)
+        {
+            eliteHalo.transform.localPosition = pose.localPosition;
+            eliteHalo.transform.localScale = pose.localScale * 1.12f;
+            eliteHalo.transform.localRotation = visualRenderer.transform.localRotation;
+            Color haloColor = eliteHalo.color;
+            haloColor.a = 0.28f * pose.alpha;
+            eliteHalo.color = haloColor;
+        }
+    }
+
+    private void UpdateHitFlash()
+    {
+        if (flashRemaining <= 0f)
+        {
+            visualRenderer.color = baseColor;
+            return;
+        }
+
+        flashRemaining = Mathf.Max(0f, flashRemaining - Time.deltaTime);
+        float strength = flashRemaining / hitFlashDuration;
+        visualRenderer.color = Color.Lerp(baseColor, flashColor, strength);
+    }
+
+    private void UpdateEliteHalo()
+    {
+        if (!eliteHalo)
+            return;
+
+        float pulse = 1.12f + Mathf.Sin(Time.time * 5f + phaseOffset) * 0.06f;
+        eliteHalo.transform.localScale = new Vector3(pulse, pulse, 1f);
+        eliteHalo.flipX = visualRenderer.flipX;
+    }
+
+    private void OnDestroy()
+    {
+        if (!health)
+            return;
+
+        health.OnHPChanged -= HandleHPChanged;
+        health.OnDeath -= HandleDeath;
+    }
+}

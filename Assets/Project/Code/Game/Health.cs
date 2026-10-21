@@ -7,9 +7,12 @@ public class Health : MonoBehaviour
     public float currentHP;
     public Stats stats;
     public MessageManager messageManager;
+    [Min(0f)] public float deathDelay;
 
     public event Action<float> OnHPChanged;
     public event Action OnDeath;
+
+    private bool isDead;
 
     public void SetMaxHP(float hp)
     {
@@ -27,7 +30,7 @@ public class Health : MonoBehaviour
 
     public bool DealDamage(float diff)
     {
-        if (diff == 0.0f)
+        if (diff == 0.0f || isDead)
             return false;
 
         // dodge can work only on player and Stats and MessageManager are attached only to player
@@ -51,8 +54,9 @@ public class Health : MonoBehaviour
 
         if (currentHP <= 0.0f)
         {
+            isDead = true;
             OnDeath?.Invoke();
-            Destroy(transform.parent.gameObject);
+            Destroy(transform.parent.gameObject, deathDelay);
         }
 
         return true;
