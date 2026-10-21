@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Dibeblos — Four-enemy sprite pack</title>
+  <style>
+    :root { color-scheme: dark; --ink:#f8f3ef; --muted:#aba9b7; --panel:#202234; --line:#383b54; --red:#ff5364; --gold:#ffd166; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.45 ui-rounded, system-ui, sans-serif; color:var(--ink); background:#12131d; }
+    header { padding:38px clamp(20px,5vw,72px) 28px; background:radial-gradient(circle at 85% -20%,#743140 0,transparent 42%),#171824; border-bottom:1px solid var(--line); }
+    h1 { margin:0 0 8px; font-size:clamp(30px,4vw,54px); letter-spacing:-.035em; }
+    h2 { margin:0; font-size:24px; }
+    p { color:var(--muted); max-width:78ch; }
+    .tag { display:inline-block; margin-bottom:10px; color:var(--gold); font-weight:800; letter-spacing:.12em; text-transform:uppercase; font-size:11px; }
+    .toolbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; padding:14px clamp(20px,5vw,72px); background:#171824ee; backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+    label { color:var(--muted); font-size:13px; font-weight:700; }
+    select,input { accent-color:var(--red); margin-left:8px; }
+    main { padding:30px clamp(20px,5vw,72px) 60px; }
+    .legend { display:grid; grid-template-columns:repeat(5,1fr); max-width:1100px; gap:0; text-align:center; margin-top:12px; color:#d9d8e1; font-size:12px; font-weight:800; letter-spacing:.06em; }
+    .scale { width:min(1100px,100%); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:block; }
+    .section-head { display:flex; justify-content:space-between; gap:20px; align-items:end; margin:42px 0 15px; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(240px,1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 12px 30px #08091255; }
+    .stage { min-height:280px; display:grid; place-items:center; background-color:#d9d3c5; background-image:linear-gradient(45deg,#c8c1b2 25%,transparent 25%),linear-gradient(-45deg,#c8c1b2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#c8c1b2 75%),linear-gradient(-45deg,transparent 75%,#c8c1b2 75%); background-size:24px 24px; background-position:0 0,0 12px,12px -12px,-12px 0; }
+    canvas { width:256px; height:256px; image-rendering:auto; }
+    .copy { padding:16px; }
+    .titleline { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .letter { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--red); color:white; font-weight:900; }
+    .name { font-size:19px; font-weight:850; }
+    .desc { min-height:44px; margin:8px 0 13px; color:var(--muted); font-size:13px; }
+    .links { display:flex; gap:8px; flex-wrap:wrap; }
+    a { color:#fff; text-decoration:none; border:1px solid #4a4e6d; background:#2a2d43; border-radius:8px; padding:6px 9px; font-size:12px; font-weight:750; }
+    a:hover { border-color:var(--red); }
+    .strip { width:100%; height:auto; display:block; margin-top:14px; padding:5px; border-radius:7px; background:#151622; }
+    footer { color:var(--muted); border-top:1px solid var(--line); padding:24px clamp(20px,5vw,72px); }
+    @media(max-width:850px) { .grid { grid-template-columns:1fr; } .legend { font-size:9px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="tag">Enemy casting call · 12 suspects</span>
+    <h1>Pick your red little problems.</h1>
+    <p>Three directions for each mob. Every card shows the six-frame role animation at its intended relative size; the strip below it is the exact transparent 1536×256 sprite sheet.</p>
+  </header>
+  <div class="toolbar">
+    <label>Playback <input id="speed" type="range" min="2" max="16" value="8"> <span id="fps">8 fps</span></label>
+    <label>Backdrop
+      <select id="backdrop"><option value="checker">Transparency grid</option><option value="meadow">Meadow green</option><option value="night">Night navy</option><option value="light">Warm paper</option></select>
+    </label>
+    <label><input id="pause" type="checkbox"> Pause on frame <span id="frameNo">1</span></label>
+  </div>
+  <main>
+    <section>
+      <div class="section-head"><div><span class="tag">Scale check</span><h2>Readable before impressive</h2></div><p>Left to right: current mob, Swarmer, Spitter, Charger, Brute.</p></div>
+      <img class="scale" src="scale-comparison.png" alt="Scale comparison of the current mob and four new enemy roles">
+      <div class="legend"><span>Current mob</span><span>Swarmer</span><span>Spitter</span><span>Charger</span><span>Brute</span></div>
+    </section>
+    <div id="catalog"></div>
+  </main>
+  <footer>Review pack only — no prefabs, controllers, scenes, or gameplay code were changed. GIF and lossless animated WebP previews are linked on every card.</footer>
+  <script>
+    const data = {
+      brute: { title:'Brute', note:'Heavy six-beat lumber with a deep squash.', options:[['Confused Bean','Huge arms, tiny feet, one lonely tooth.'],['Fridge Ogre','Bandaged belly and the energy of a tired bouncer.'],['Sumo Crab','Claws first, cracked shell cap second.']] },
+      swarmer: { title:'Swarmer', note:'Fast panic-scurrying loop with jittery weight shifts.', options:[['Panic Mite','All legs, all eyes, no plan.'],['Wind-up Tick','A clockwork cyclops running late.'],['Screaming Pepper','Vegetable terror at unreasonable speed.']] },
+      spitter: { title:'Spitter', note:'Inflate, aim, recoil, recover.', options:[['Toad Slug','Cheeks loaded; social skills unloaded.'],['Puffer Lizard','A walking throat sac with opinions.'],['Bagpipe Snail','One brass pipe, zero indoor voice.']] },
+      charger: { title:'Charger', note:'A forward lean that telegraphs the burst.', options:[['Dumpling Ram','Angry pastry, structural horn.'],['Teapot Bison','Kettle body, wheels, weaponized spout.'],['Bowling Boar','A bumper snout beneath one racing eyebrow.']] }
+    };
+    const catalog=document.querySelector('#catalog');
+    Object.entries(data).forEach(([mob,group])=>{
+      const section=document.createElement('section');
+      section.innerHTML=`<div class="section-head"><div><span class="tag">${mob}</span><h2>${group.title}</h2></div><p>${group.note}</p></div><div class="grid"></div>`;
+      group.options.forEach((option,index)=>{
+        const letter='abc'[index], id=`${mob}-${letter}`;
+        section.querySelector('.grid').insertAdjacentHTML('beforeend',`<article class="card"><div class="stage"><canvas width="256" height="256" data-strip="strips/${id}-strip.png"></canvas></div><div class="copy"><div class="titleline"><span class="name">${option[0]}</span><span class="letter">${letter.toUpperCase()}</span></div><div class="desc">${option[1]}</div><div class="links"><a href="previews/${id}.gif">GIF preview</a><a href="previews/${id}.webp">WebP preview</a><a href="strips/${id}-strip.png">PNG strip</a><a href="sources/${id}.png">Source</a></div><img class="strip" src="strips/${id}-strip.png" alt="Six frame strip for ${group.title} option ${letter.toUpperCase()}"></div></article>`);
+      });
+      catalog.append(section);
+    });
+    const canvases=[...document.querySelectorAll('canvas')].map(canvas=>{const img=new Image();img.src=canvas.dataset.strip;return {canvas,img,ctx:canvas.getContext('2d')};});
+    let frame=0,last=0,acc=0;
+    function tick(now){
+      const fps=+document.querySelector('#speed').value, paused=document.querySelector('#pause').checked;
+      acc+=now-last; last=now;
+      if(!paused && acc>1000/fps){frame=(frame+1)%6;acc=0;}
+      document.querySelector('#frameNo').textContent=frame+1;
+      canvases.forEach(({canvas,img,ctx})=>{if(img.complete){ctx.clearRect(0,0,256,256);ctx.drawImage(img,frame*256,0,256,256,0,0,256,256);}});
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    document.querySelector('#speed').addEventListener('input',e=>document.querySelector('#fps').textContent=`${e.target.value} fps`);
+    document.querySelector('#backdrop').addEventListener('change',e=>{
+      const styles={checker:'',meadow:'#416845',night:'#11182d',light:'#e8dcc8'};
+      document.querySelectorAll('.stage').forEach(stage=>{stage.style.backgroundImage=e.target.value==='checker'?'':'none';stage.style.backgroundColor=styles[e.target.value];});
+    });
+  </script>
+</body>
+</html>
