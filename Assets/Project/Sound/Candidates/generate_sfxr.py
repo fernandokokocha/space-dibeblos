@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Deterministically render the adjacent sfxr-style definitions as 8-bit WAVs."""
+
+import json
+import math
+import random
+import wave
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def oscillator(kind, phase, duty, rng):
+    cycle = phase % 1.0
+    if kind == "square":
+        return 1.0 if cycle < duty else -1.0
+    if kind == "saw":
+        return 1.0 - 2.0 * cycle
+    if kind == "triangle":
+        return 1.0 - 4.0 * abs(cycle - 0.5)
+    if kind == "noise":
+        return rng.uniform(-1.0, 1.0)
+    return math.sin(phase * math.tau)
+
+
+def envelope(t, preset):
+    attack = preset["attack"]
+    sustain = preset["sustain"]
+    if attack and t < attack:
+        return t / attack
+    if t < attack + sustain:
+        return 1.0
+    decay = max(preset["decay"], 0.0001)
+    return max(0.0, 1.0 - (t - attack - sustain) / decay)
+
+
+def render(preset, sample_rate):
+    count = int(preset["duration"] * sample_rate)
+    rng = random.Random(preset["seed"])
+    phase = 0.0
+    held = 0.0
+    output = bytearray()
+    arp = preset["arp_steps"]
+    arp_rate = preset["arp_rate"]
+
+    for index in range(count):
+        t = index / sample_rate
+        progress = t / preset["duration"]
+        base_hz = preset["start_hz"] * ((preset["end_hz"] / preset["start_hz"]) ** progress)
+        step = arp[min(int(t / arp_rate), len(arp) - 1)]
+        frequency = base_hz * (2.0 ** (step / 12.0))
+        frequency *= 1.0 + preset["vibrato_depth"] * math.sin(math.tau * preset["vibrato_hz"] * t)
+        phase += frequency / sample_rate
+
+        if index % preset["crush"] == 0:
+            tone = oscillator(preset["wave"], phase, preset["duty"], rng)
+            hiss = rng.uniform(-1.0, 1.0)
+            held = tone * (1.0 - preset["noise"]) + hiss * preset["noise"]
+
+        sample = held * envelope(t, preset) * preset["volume"]
+        output.append(max(0, min(255, round(128 + sample * 112))))
+    return output
+
+
+def main():
+    definitions = json.loads((ROOT / "sfxr-definitions.json").read_text())
+    sample_rate = definitions["sample_rate"]
+    for preset in definitions["presets"]:
+        path = ROOT / f'{preset["id"]}.wav'
+        with wave.open(str(path), "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(1)
+            wav.setframerate(sample_rate)
+            wav.writeframes(render(preset, sample_rate))
+        print(path.name)
+
+
+if __name__ == "__main__":
+    main()
+
