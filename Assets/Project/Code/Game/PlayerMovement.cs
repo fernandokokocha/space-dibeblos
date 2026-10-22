@@ -18,6 +18,7 @@ public class PlayerMovement : MonoBehaviour
     public GameObject dibeblosWeaponPrefab;
 
     public GameObject statsPanelPrefab;
+    public RunDirector runDirector;
 
     private Appearance appearance;
     private Stats stats;
@@ -134,7 +135,7 @@ public class PlayerMovement : MonoBehaviour
         {
             gameManager.PauseGame();
             statsPanel = Instantiate(statsPanelPrefab, transform.position, Quaternion.identity).GetComponent<StatsPanel>();
-            statsPanel.Show(stats, GetComponent<XP>(), health, gameSetup);
+            statsPanel.Show(stats, GetComponent<XP>(), health, gameSetup, runDirector);
         }
         else
         {

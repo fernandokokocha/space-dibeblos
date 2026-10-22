@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+public class RunDirector : MonoBehaviour
+{
+    [Serializable]
+    public class EnemyWeight
+    {
+        public GameObject prefab;
+        [Min(1)] public int weight = 1;
+        [Min(1)] public int groupSize = 1;
+        [Min(0f)] public float groupSpread;
+    }
+
+    [Serializable]
+    public class Phase
+    {
+        public string title;
+        [TextArea] public string description;
+        [Min(0f)] public float startTime;
+        [Min(0f)] public float endTime = 120f;
+        [Min(0)] public int populationTarget = 10;
+        [Min(0.1f)] public float spawnInterval = 1f;
+        public EnemyWeight[] enemies;
+    }
+
+    [Serializable]
+    public class ScheduledEvent
+    {
+        public string label;
+        [Min(0f)] public float time;
+        public GameObject prefab;
+        [Min(1)] public int count = 1;
+        public bool isBoss;
+    }
+
+    public Transform mobsContainer;
+    public Transform gemsXPContainer;
+    public Transform gemsUpgradeContainer;
+    public Transform player;
+    public GameSetup gameSetup;
+    public DibeblosCamera dibeblosCamera;
+    public GameManager gameManager;
+    public Timer timer;
+    public AudioSource mainAudioSource;
+    public Canvas ui;
+    public GameObject healthBarBossPrefab;
+    public Phase[] phases;
+    public ScheduledEvent[] events;
+
+    private readonly HashSet<Mob> livingMobs = new HashSet<Mob>();
+    private bool[] firedEvents;
+    private float spawnCooldown;
+    private int index;
+
+    public string PlanText => BuildPlanText(phases, events, timer ? timer.playTime : 0f);
+
+    private void Start()
+    {
+        firedEvents = new bool[events == null ? 0 : events.Length];
+        spawnCooldown = 0f;
+    }
+
+    private void Update()
+    {
+        float elapsed = timer ? timer.playTime : Time.timeSinceLevelLoad;
+        FireDueEvents(elapsed);
+
+        int phaseIndex = PhaseAt(phases, elapsed);
+        if (phaseIndex < 0)
+            return;
+
+        spawnCooldown -= Time.deltaTime;
+        if (spawnCooldown > 0f)
+            return;
+
+        Phase phase = phases[phaseIndex];
+        spawnCooldown = Mathf.Max(0.1f, phase.spawnInterval);
+        SpawnTowardTarget(phase);
+    }
+
+    private void SpawnTowardTarget(Phase phase)
+    {
+        if (phase.enemies == null || phase.enemies.Length == 0)
+            return;
+
+        int[] weights = new int[phase.enemies.Length];
+        int totalWeight = 0;
+        for (int i = 0; i < phase.enemies.Length; i++)
+        {
+            weights[i] = Mathf.Max(0, phase.enemies[i].weight);
+            totalWeight += weights[i];
+        }
+        if (totalWeight <= 0)
+            return;
+
+        EnemyWeight choice = phase.enemies[WeightedIndex(weights, UnityEngine.Random.Range(0, totalWeight))];
+        int count = SpawnCount(livingMobs.Count, phase.populationTarget, choice.groupSize);
+        Vector3 origin = dibeblosCamera.GetOffCameraPoint();
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 position = origin + (Vector3)MobController.CalculateGroupOffset(i, count, choice.groupSpread);
+            SpawnMob(choice.prefab, position, false);
+        }
+    }
+
+    private void FireDueEvents(float elapsed)
+    {
+        if (events == null)
+            return;
+
+        if (firedEvents == null || firedEvents.Length != events.Length)
+            firedEvents = new bool[events.Length];
+
+        for (int i = 0; i < events.Length; i++)
+        {
+            if (firedEvents[i] || elapsed < events[i].time)
+                continue;
+
+            firedEvents[i] = true;
+            ScheduledEvent scheduled = events[i];
+            int count = Mathf.Max(1, scheduled.count);
+            for (int member = 0; member < count; member++)
+            {
+                Mob mob = SpawnMob(scheduled.prefab, dibeblosCamera.GetOffCameraPoint(), !scheduled.isBoss);
+                if (scheduled.isBoss && mob)
+                    SetupBoss(mob);
+            }
+        }
+    }
+
+    private Mob SpawnMob(GameObject prefab, Vector3 position, bool guaranteedUpgrade)
+    {
+        if (!prefab)
+            return null;
+
+        GameObject instance = Instantiate(prefab, position, Quaternion.identity, mobsContainer);
+        Mob mob = instance.GetComponent<Mob>();
+        if (!mob)
+        {
+            Destroy(instance);
+            return null;
+        }
+
+        instance.name = mob.definition ? $"{mob.definition.displayName} {index++}" : $"Mob {index++}";
+        mob.player = player;
+        mob.gemsXPContainer = gemsXPContainer;
+        mob.gemsUpgradeContainer = gemsUpgradeContainer;
+        mob.dibeblosCamera = dibeblosCamera;
+        mob.alwaysSpawnUpgrade = guaranteedUpgrade && gameSetup && gameSetup.upgrades == 0;
+        livingMobs.Add(mob);
+        mob.SetOnDeath(() => livingMobs.Remove(mob));
+        return mob;
+    }
+
+    private void SetupBoss(Mob boss)
+    {
+        if (mainAudioSource)
+            mainAudioSource.Stop();
+        boss.SetOnDeath(gameManager.WinGame);
+
+        GameObject bar = Instantiate(healthBarBossPrefab, Vector3.zero, Quaternion.identity, ui.transform);
+        bar.GetComponent<HealthBarBoss>().Setup(boss.myHealth);
+        RectTransform rect = bar.GetComponent<RectTransform>();
+        rect.anchoredPosition = new Vector2(0, -70);
+        rect.localPosition = new Vector3(rect.localPosition.x, rect.localPosition.y, 0);
+        rect.localScale = new Vector3(40, 40, 1);
+
+        HealthBar smallBar = boss.myHealth.GetComponent<HealthBar>();
+        if (smallBar)
+            smallBar.enabled = false;
+        if (boss.myHealth.transform.childCount > 1)
+        {
+            Destroy(boss.myHealth.transform.GetChild(0).gameObject);
+            Destroy(boss.myHealth.transform.GetChild(1).gameObject);
+        }
+    }
+
+    public static int PhaseAt(Phase[] schedule, float elapsed)
+    {
+        if (schedule == null)
+            return -1;
+        for (int i = 0; i < schedule.Length; i++)
+            if (elapsed >= schedule[i].startTime && elapsed < schedule[i].endTime)
+                return i;
+        return -1;
+    }
+
+    public static int WeightedIndex(int[] weights, int roll)
+    {
+        if (weights == null || weights.Length == 0)
+            return -1;
+        int cursor = Mathf.Max(0, roll);
+        for (int i = 0; i < weights.Length; i++)
+        {
+            cursor -= Mathf.Max(0, weights[i]);
+            if (cursor < 0)
+                return i;
+        }
+        return weights.Length - 1;
+    }
+
+    public static int SpawnCount(int living, int target, int groupSize)
+    {
+        return Mathf.Min(Mathf.Max(0, target - Mathf.Max(0, living)), Mathf.Max(1, groupSize));
+    }
+
+    public static string BuildPlanText(Phase[] schedule, ScheduledEvent[] scheduledEvents, float elapsed)
+    {
+        StringBuilder text = new StringBuilder();
+        text.Append("<b>FLIGHT PLAN</b>  //  NOW ").Append(Clock(elapsed)).AppendLine();
+        int current = PhaseAt(schedule, elapsed);
+        if (schedule != null)
+        {
+            for (int i = 0; i < schedule.Length; i++)
+            {
+                string line = $"{Clock(schedule[i].startTime)}-{Clock(schedule[i].endTime)}  {schedule[i].title}  [{schedule[i].populationTarget}]";
+                text.AppendLine(i == current ? $"<color=#FFE66D>{line}</color>" : line);
+                if (!string.IsNullOrWhiteSpace(schedule[i].description))
+                    text.Append("  ").AppendLine(schedule[i].description);
+            }
+        }
+
+        text.Append("ELITES");
+        if (scheduledEvents != null)
+        {
+            for (int i = 0; i < scheduledEvents.Length; i++)
+                text.Append(' ').Append(Clock(scheduledEvents[i].time)).Append(' ').Append(scheduledEvents[i].label);
+        }
+        return text.ToString();
+    }
+
+    private static string Clock(float seconds)
+    {
+        int whole = Mathf.Max(0, Mathf.FloorToInt(seconds));
+        return $"{whole / 60:00}:{whole % 60:00}";
+    }
+}

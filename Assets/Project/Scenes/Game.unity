@@ -134,12 +134,12 @@ GameObject:
   - component: {fileID: 18001481}
   - component: {fileID: 18001482}
   m_Layer: 3
-  m_Name: Mob1Controller
+  m_Name: Retired Mob1Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &18001481
 Transform:
   m_ObjectHideFlags: 0
@@ -464,6 +464,7 @@ GameObject:
   m_Component:
   - component: {fileID: 311958190}
   - component: {fileID: 311958191}
+  - component: {fileID: 311958192}
   m_Layer: 3
   m_Name: Mobs
   m_TagString: Untagged
@@ -492,6 +493,159 @@ Transform:
   - {fileID: 1717171718}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &311958192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 311958189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4bd4e0d4fbf4cd9aaff97051f71fabc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mobsContainer: {fileID: 311958190}
+  gemsXPContainer: {fileID: 2129378563}
+  gemsUpgradeContainer: {fileID: 1812755006}
+  player: {fileID: 1359870432555104442}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  dibeblosCamera: {fileID: 519420033}
+  gameManager: {fileID: 769422521}
+  timer: {fileID: 1484967592}
+  mainAudioSource: {fileID: 122328929}
+  ui: {fileID: 551704264}
+  healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
+  phases:
+  - title: Dock Rats
+    description: Drifters teach the rules; a few Moon Mites test your shoes.
+    startTime: 0
+    endTime: 120
+    populationTarget: 14
+    spawnInterval: 1
+    enemies:
+    - prefab: {fileID: 5034770347957700993, guid: 99528c8facb1b444ab1ce44fd8d03925, type: 3}
+      weight: 9
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: e3333333333333333333333333333333, type: 3}
+      weight: 1
+      groupSize: 4
+      groupSpread: 1.1
+  - title: Mite Shower
+    description: Fast little Moon Mites arrive in clumps with Drifter chaperones.
+    startTime: 120
+    endTime: 240
+    populationTarget: 24
+    spawnInterval: 0.85
+    enemies:
+    - prefab: {fileID: 5034770347957700993, guid: e3333333333333333333333333333333, type: 3}
+      weight: 6
+      groupSize: 5
+      groupSpread: 1.25
+    - prefab: {fileID: 5034770347957700993, guid: 99528c8facb1b444ab1ce44fd8d03925, type: 3}
+      weight: 3
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: a5555555555555555555555555555555, type: 3}
+      weight: 1
+      groupSize: 1
+      groupSpread: 0
+  - title: Plumbing Emergency
+    description: Leakwalkers make ranged lanes while the quick Mob2 crew closes them.
+    startTime: 240
+    endTime: 360
+    populationTarget: 34
+    spawnInterval: 0.7
+    enemies:
+    - prefab: {fileID: 5034770347957700993, guid: a5555555555555555555555555555555, type: 3}
+      weight: 5
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: d5fb06dfcba47457ab98f8a03dbffbeb, type: 3}
+      weight: 3
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: e3333333333333333333333333333333, type: 3}
+      weight: 2
+      groupSize: 4
+      groupSpread: 1.1
+  - title: Gravity Union
+    description: Gravity Goons clock in; ranged pests stop you from simply jogging away.
+    startTime: 360
+    endTime: 480
+    populationTarget: 46
+    spawnInterval: 0.6
+    enemies:
+    - prefab: {fileID: 5034770347957700993, guid: 7c66605acd5b4c499b492627bac98cb4, type: 3}
+      weight: 4
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: a5555555555555555555555555555555, type: 3}
+      weight: 3
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: 99528c8facb1b444ab1ce44fd8d03925, type: 3}
+      weight: 2
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: e3333333333333333333333333333333, type: 3}
+      weight: 1
+      groupSize: 4
+      groupSpread: 1.1
+  - title: Everybody Panic Nicely
+    description: The whole cupboard falls out before the boss makes its entrance.
+    startTime: 480
+    endTime: 600
+    populationTarget: 58
+    spawnInterval: 0.45
+    enemies:
+    - prefab: {fileID: 5034770347957700993, guid: 99528c8facb1b444ab1ce44fd8d03925, type: 3}
+      weight: 2
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: e3333333333333333333333333333333, type: 3}
+      weight: 2
+      groupSize: 5
+      groupSpread: 1.25
+    - prefab: {fileID: 5034770347957700993, guid: a5555555555555555555555555555555, type: 3}
+      weight: 2
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: 7c66605acd5b4c499b492627bac98cb4, type: 3}
+      weight: 2
+      groupSize: 1
+      groupSpread: 0
+    - prefab: {fileID: 5034770347957700993, guid: d5fb06dfcba47457ab98f8a03dbffbeb, type: 3}
+      weight: 2
+      groupSize: 1
+      groupSpread: 0
+  events:
+  - label: Meteor Ram
+    time: 120
+    prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+    count: 1
+    isBoss: 0
+  - label: Meteor Ram pair
+    time: 240
+    prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+    count: 2
+    isBoss: 0
+  - label: Meteor Ram
+    time: 360
+    prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+    count: 2
+    isBoss: 0
+  - label: Meteor Ram committee
+    time: 480
+    prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
+    count: 3
+    isBoss: 0
+  - label: THE BOSS
+    time: 600
+    prefab: {fileID: 5034770347957700993, guid: b72a6b5baaae19246bd647352c13256b, type: 3}
+    count: 1
+    isBoss: 1
 --- !u!82 &311958191
 AudioSource:
   m_ObjectHideFlags: 0
@@ -599,12 +753,12 @@ GameObject:
   - component: {fileID: 451466478}
   - component: {fileID: 451466479}
   m_Layer: 3
-  m_Name: Mob2Controller
+  m_Name: Retired Mob2Controller
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &451466478
 Transform:
   m_ObjectHideFlags: 0
@@ -657,12 +811,12 @@ GameObject:
   - component: {fileID: 1451466478}
   - component: {fileID: 1451466479}
   m_Layer: 3
-  m_Name: BruteController
+  m_Name: Retired BruteController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1451466478
 Transform:
   m_ObjectHideFlags: 0
@@ -1399,12 +1553,12 @@ GameObject:
   - component: {fileID: 1014388405}
   - component: {fileID: 1014388406}
   m_Layer: 3
-  m_Name: MobEliteController
+  m_Name: Retired MobEliteController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1014388405
 Transform:
   m_ObjectHideFlags: 0
@@ -2358,6 +2512,7 @@ MonoBehaviour:
   druidWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   dibeblosWeaponPrefab: {fileID: 8738854372465796552, guid: 60f7a54b96e2be74997e66bcd89e4821, type: 3}
   statsPanelPrefab: {fileID: 4719580974270667528, guid: a3da032228d998e4ba5f2ab209511342, type: 3}
+  runDirector: {fileID: 311958192}
 --- !u!50 &4179656292385905565
 Rigidbody2D:
   serializedVersion: 4
@@ -2534,12 +2689,12 @@ GameObject:
   - component: {fileID: 451466481}
   - component: {fileID: 451466482}
   m_Layer: 3
-  m_Name: SwarmerController
+  m_Name: Retired SwarmerController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &451466481
 Transform:
   m_ObjectHideFlags: 0
@@ -2592,12 +2747,12 @@ GameObject:
   - component: {fileID: 1717171718}
   - component: {fileID: 1717171719}
   m_Layer: 3
-  m_Name: SpitterController
+  m_Name: Retired SpitterController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1717171718
 Transform:
   m_ObjectHideFlags: 0

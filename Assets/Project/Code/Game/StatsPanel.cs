@@ -13,10 +13,10 @@ public class StatsPanel : MonoBehaviour
         canvas.worldCamera = Camera.main;
         canvas.gameObject.SetActive(false);
     }
-    public void Show(Stats stats, XP xp, Health health, GameSetup gameSetup)
+    public void Show(Stats stats, XP xp, Health health, GameSetup gameSetup, RunDirector runDirector)
     {
         UpdateStats(stats, xp, health);
-        UpdateUpgrades(stats, gameSetup);
+        UpdateUpgrades(stats, gameSetup, runDirector);
         canvas.gameObject.SetActive(true);
     }
     public void Hide()
@@ -46,16 +46,20 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatPercent(stats.critChance, stats.baseCritChance)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.critMultiplier, stats.baseCritMultiplier)}\r\n";
     }
-    private void UpdateUpgrades(Stats stats, GameSetup gameSetup)
+    private void UpdateUpgrades(Stats stats, GameSetup gameSetup, RunDirector runDirector)
     {
-        topTextUpgrades.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
+        topTextUpgrades.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades}) + Flight Plan";
+        topTextUpgrades.fontSize = 22f;
 
         bottomTextUpgrades.text = $"Max. projectiles: {gameSetup.maxProjectiles}\r\n";
         bottomTextUpgrades.text += $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}\r\n";
         bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck}%\r\n";
         bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
         bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
-        bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls} (left: {stats.rerollsLeft})\r\n";
+        bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls} (left: {stats.rerollsLeft})\r\n\r\n";
+        bottomTextUpgrades.text += runDirector ? runDirector.PlanText : "Flight plan misplaced. Very space.";
+        bottomTextUpgrades.fontSize = 15f;
+        bottomTextUpgrades.lineSpacing = 2f;
     }
     private string AddStatFloat(float value, float baseValue)
     {
