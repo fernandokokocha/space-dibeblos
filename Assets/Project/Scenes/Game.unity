@@ -489,6 +489,7 @@ Transform:
   - {fileID: 451466478}
   - {fileID: 1451466478}
   - {fileID: 1014388405}
+  - {fileID: 1717171718}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!82 &311958191
@@ -2580,6 +2581,64 @@ MonoBehaviour:
   groupSize: 5
   spawnInterval: 14
   groupSpread: 1.25
+--- !u!1 &1717171717
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1717171718}
+  - component: {fileID: 1717171719}
+  m_Layer: 3
+  m_Name: SpitterController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1717171718
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1717171717}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 311958190}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1717171719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1717171717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be858b1b07c314090a9fc29cc9495d55, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mobPrefab: {fileID: 5034770347957700993, guid: a5555555555555555555555555555555, type: 3}
+  mobsContainer: {fileID: 311958190}
+  gemsXPContainer: {fileID: 2129378563}
+  gemsUpgradeContainer: {fileID: 1812755006}
+  player: {fileID: 1359870432555104442}
+  gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
+  dibeblosCamera: {fileID: 519420033}
+  offset: 120
+  startingMaxMobs: 2
+  maxMaxMobs: 6
+  batchIncrease: 0.12
+  groupSize: 1
+  spawnInterval: 4
+  groupSpread: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

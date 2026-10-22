@@ -1,0 +1,50 @@
+using System.Collections;
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody2D))]
+public class SpitterProjectile : MonoBehaviour
+{
+    private Transform target;
+    private AudioSource damageAudio;
+    private float damage;
+    private bool spent;
+
+    public void Setup(
+        Transform target,
+        Vector2 direction,
+        float speed,
+        float range,
+        float damage,
+        AudioSource damageAudio)
+    {
+        this.target = target;
+        this.damage = Mathf.Max(0f, damage);
+        this.damageAudio = damageAudio;
+        GetComponent<Rigidbody2D>().velocity = direction.normalized * Mathf.Max(0f, speed);
+        StartCoroutine(DestroyAfter(CalculateLifetime(range, speed)));
+    }
+
+    public static float CalculateLifetime(float range, float speed)
+    {
+        return speed > 0f ? Mathf.Max(0f, range) / speed : 0f;
+    }
+
+    private void OnTriggerEnter2D(Collider2D collider)
+    {
+        if (spent || !collider.CompareTag("Player"))
+            return;
+
+        spent = true;
+        Transform victim = target ? target : collider.transform;
+        Health health = victim.GetComponentInChildren<Health>();
+        if (health && health.DealDamage(-damage))
+            SoundEffectPlayer.PlayOneShot(damageAudio, SoundEffect.PlayerHurt);
+        Destroy(gameObject);
+    }
+
+    private IEnumerator DestroyAfter(float lifetime)
+    {
+        yield return new WaitForSeconds(lifetime);
+        Destroy(gameObject);
+    }
+}
