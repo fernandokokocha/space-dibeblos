@@ -21,12 +21,12 @@ public class MobReadabilityTests
 
     private static readonly float[] ExpectedScales =
     {
-        1.171429f, 3f, 0.542857f, 1.285714f, 1.642857f, 2.142857f
+        1.171429f, 1.5f, 0.542857f, 1.285714f, 1.642857f, 2.142857f
     };
 
     private static readonly float[] ExpectedHealthBarHeights =
     {
-        0.741f, 0.567333f, 3.026316f, 0.914f, 0.509f, 0.6305f
+        0.741f, 0.774667f, 3.026316f, 0.914f, 0.509f, 0.6305f
     };
 
     [Test]
@@ -41,16 +41,26 @@ public class MobReadabilityTests
     }
 
     [Test]
-    public void MobSizes_CommunicateTheAuthoredRoleOrder()
+    public void MobSizes_RespectTheSelectedHalfSizeBlobOrder()
     {
-        float previousWidth = 0f;
-        for (int i = 0; i < PrefabPaths.Length; i++)
+        string[] sizeOrder =
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[i]);
+            "Assets/Project/Prefabs/Mob1.prefab",
+            "Assets/Project/Prefabs/MobSwarmer.prefab",
+            "Assets/Project/Prefabs/Mob2.prefab",
+            "Assets/Project/Prefabs/MobSpitter.prefab",
+            "Assets/Project/Prefabs/MobElite.prefab",
+            "Assets/Project/Prefabs/MobBrute.prefab"
+        };
+
+        float previousWidth = 0f;
+        for (int i = 0; i < sizeOrder.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(sizeOrder[i]);
             CapsuleCollider2D contact = prefab.GetComponentInChildren<DealDamage>()
                 .GetComponent<CapsuleCollider2D>();
             float width = contact.size.x * Mathf.Abs(contact.transform.lossyScale.x);
-            Assert.That(width, Is.GreaterThan(previousWidth), PrefabPaths[i]);
+            Assert.That(width, Is.GreaterThan(previousWidth), sizeOrder[i]);
             previousWidth = width;
         }
     }
@@ -81,6 +91,24 @@ public class MobReadabilityTests
             Assert.That(health.transform.localPosition.y,
                 Is.EqualTo(ExpectedHealthBarHeights[i]).Within(0.001f), PrefabPaths[i]);
         }
+    }
+
+    [Test]
+    public void AppliedPaletteChoices_ArePickleBlobAndCobaltCharger()
+    {
+        GameObject blob = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/Mob1.prefab");
+        GameObject charger = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/MobElite.prefab");
+
+        MobVisualFeedback blobVisuals = blob.GetComponent<MobVisualFeedback>();
+        MobVisualFeedback chargerVisuals = charger.GetComponent<MobVisualFeedback>();
+        Assert.That(blobVisuals.paletteShader, Is.Not.Null);
+        Assert.That(chargerVisuals.paletteShader, Is.SameAs(blobVisuals.paletteShader));
+        Assert.That(blobVisuals.hueShiftDegrees, Is.EqualTo(82f));
+        Assert.That(blobVisuals.paletteSaturation, Is.EqualTo(1.25f));
+        Assert.That(chargerVisuals.hueShiftDegrees, Is.EqualTo(176f));
+        Assert.That(chargerVisuals.paletteSaturation, Is.EqualTo(1.2f));
     }
 
     [Test]

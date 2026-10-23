@@ -209,7 +209,7 @@ SpriteRenderer:
   m_SortingLayer: -4
   m_SortingOrder: 1
   m_Sprite: {fileID: 100000001, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
-  m_Color: {r: 1, g: 0.9, b: 0.75, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -245,6 +245,9 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   deathDuration: 0.4
   elite: 0
+  paletteShader: {fileID: 4800000, guid: 5fcde61559694f52822502042df34c84, type: 3}
+  hueShiftDegrees: 176
+  paletteSaturation: 1.2
 --- !u!114 &-6930534746922978046
 MonoBehaviour:
   m_ObjectHideFlags: 0

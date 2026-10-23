@@ -32,6 +32,11 @@ public class MobVisualFeedback : MonoBehaviour
     [Min(0.01f)] public float deathDuration = 0.32f;
     public bool elite;
 
+    [Header("Palette")]
+    public Shader paletteShader;
+    [Range(-180f, 180f)] public float hueShiftDegrees;
+    [Range(0f, 2f)] public float paletteSaturation = 1f;
+
     private SpriteRenderer sourceRenderer;
     private SpriteRenderer visualRenderer;
     private SpriteRenderer eliteHalo;
@@ -45,6 +50,7 @@ public class MobVisualFeedback : MonoBehaviour
     private float previousHP;
     private bool dying;
     private ChargerState chargerState = ChargerState.Approach;
+    private Material paletteMaterial;
 
     public static VisualPose EvaluateMovement(float phase, float bob, float squash)
     {
@@ -115,6 +121,7 @@ public class MobVisualFeedback : MonoBehaviour
         visual.transform.SetParent(transform, false);
         visualRenderer = visual.AddComponent<SpriteRenderer>();
         CopyRenderer(sourceRenderer, visualRenderer);
+        ApplyPaletteMaterial();
         baseColor = sourceRenderer.color;
         flashColor = baseColor.grayscale > 0.8f ? new Color(1f, 0.25f, 0.35f, baseColor.a) : Color.white;
         sourceRenderer.enabled = false;
@@ -128,6 +135,21 @@ public class MobVisualFeedback : MonoBehaviour
         CopyRenderer(sourceRenderer, eliteHalo);
         eliteHalo.color = new Color(0.15f, 0.85f, 1f, 0.28f);
         eliteHalo.sortingOrder = visualRenderer.sortingOrder - 1;
+    }
+
+    private void ApplyPaletteMaterial()
+    {
+        if (Mathf.Approximately(hueShiftDegrees, 0f) && Mathf.Approximately(paletteSaturation, 1f))
+            return;
+
+        Shader shader = paletteShader ? paletteShader : Shader.Find("SpaceDibeblos/HueShiftSprite");
+        if (!shader)
+            return;
+
+        paletteMaterial = new Material(shader);
+        paletteMaterial.SetFloat("_HueShift", hueShiftDegrees);
+        paletteMaterial.SetFloat("_Saturation", paletteSaturation);
+        visualRenderer.sharedMaterial = paletteMaterial;
     }
 
     private static void CopyRenderer(SpriteRenderer source, SpriteRenderer destination)
@@ -278,6 +300,9 @@ public class MobVisualFeedback : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (paletteMaterial)
+            Destroy(paletteMaterial);
+
         if (!health)
             return;
 

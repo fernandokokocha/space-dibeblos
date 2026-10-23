@@ -1,8 +1,8 @@
 # Mob readability preview
 
 Open `viewer.html` directly in a browser. It uses the actual meadow colors, meadow prop sheet,
-and current game sprites. Option B is applied in the game; A and C are swap candidates. Click any
-candidate to replace that mob throughout the crowded preview at the bottom.
+and current game sprites. The applied lineup is Blob A, Charger C, and B for the other four mobs.
+Click any candidate to replace that mob throughout the crowded preview at the bottom.
 
 The scale is shared across every comparison and the crowded 16:9 mock screen. A, B, and C change
 palette only: all three keep the selected in-game size for that mob. Full-health mobs have no bar;
