@@ -230,13 +230,13 @@ public class ChargerController : MonoBehaviour
         warningLane = CreateLine("Locked Charge Lane", 2);
         warningLane.startWidth = 0.42f;
         warningLane.endWidth = 0.24f;
-        warningLane.startColor = new Color(1f, 0.85f, 0.15f, 0.72f);
-        warningLane.endColor = new Color(1f, 0.2f, 0.08f, 0.42f);
+        warningLane.startColor = new Color(0.2f, 0.95f, 1f, 0.82f);
+        warningLane.endColor = new Color(0.7f, 0.45f, 1f, 0.52f);
 
         targetRing = CreateLine("Charge Target", 25);
         targetRing.loop = false;
         targetRing.startWidth = targetRing.endWidth = 0.12f;
-        targetRing.startColor = targetRing.endColor = new Color(1f, 0.9f, 0.2f, 0.95f);
+        targetRing.startColor = targetRing.endColor = new Color(0.3f, 1f, 1f, 1f);
 
         chargeTrail = gameObject.AddComponent<TrailRenderer>();
         chargeTrail.material = telegraphMaterial;
@@ -276,8 +276,8 @@ public class ChargerController : MonoBehaviour
         gradient.SetKeys(
             new[]
             {
-                new GradientColorKey(new Color(1f, 0.9f, 0.2f), 0f),
-                new GradientColorKey(new Color(1f, 0.2f, 0.08f), 0.55f),
+                new GradientColorKey(new Color(0.25f, 1f, 1f), 0f),
+                new GradientColorKey(new Color(0.35f, 0.55f, 1f), 0.55f),
                 new GradientColorKey(new Color(0.5f, 0.15f, 0.85f), 1f)
             },
             new[]

@@ -66,7 +66,7 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_UsedByComposite: 0
   m_Offset: {x: 0.004608631, y: 0.013220251}
-  m_Size: {x: 0.70833206, y: 0.7303573}
+  m_Size: {x: 0.55, y: 0.64}
   m_Direction: 0
 --- !u!114 &3830922585589839328
 MonoBehaviour:
@@ -241,7 +241,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -10.763946, y: -2.0893161, z: -0.00822871}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalScale: {x: 2.1, y: 2.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2691430787136116140}
@@ -412,7 +412,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.51286745, y: 0.53508997}
+  m_Size: {x: 0.55, y: 0.64}
   m_EdgeRadius: 0
 --- !u!1001 &6723838537149074426
 PrefabInstance:
@@ -444,11 +444,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.2
+      value: 0.152381
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.2
+      value: 0.152381
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.x
@@ -456,7 +456,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.551
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.z

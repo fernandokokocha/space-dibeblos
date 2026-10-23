@@ -10,7 +10,14 @@ public class HealthBar : MonoBehaviour
     {
         health = GetComponent<Health>();
         health.OnHPChanged += ResizeCurrent;
+        ResizeCurrent(health.currentHP);
     }
+
+    public static bool ShouldShow(float currentHP, float maxHP)
+    {
+        return maxHP > 0f && currentHP < maxHP;
+    }
+
     void ResizeCurrent(float currentHP)
     {
         float percentage = Mathf.Clamp01(currentHP / health.maxHP);
@@ -29,5 +36,15 @@ public class HealthBar : MonoBehaviour
             maxHPtransform.localScale.y,
             maxHPtransform.localScale.z
         );
+
+        bool visible = ShouldShow(currentHP, health.maxHP);
+        foreach (SpriteRenderer renderer in GetComponentsInChildren<SpriteRenderer>(true))
+            renderer.enabled = visible;
+    }
+
+    void OnDestroy()
+    {
+        if (health)
+            health.OnHPChanged -= ResizeCurrent;
     }
 }

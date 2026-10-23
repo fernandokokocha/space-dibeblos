@@ -159,7 +159,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -10.763946, y: -2.0893161, z: -0.00822871}
-  m_LocalScale: {x: 1.25, y: 1.25, z: 1}
+  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2691430787136116140}
@@ -209,7 +209,7 @@ SpriteRenderer:
   m_SortingLayer: -4
   m_SortingOrder: 1
   m_Sprite: {fileID: 100000001, guid: 9210ea676959449abe558de5ab58a53c, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 0.9, b: 0.75, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -380,7 +380,7 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_UsedByComposite: 0
   m_Offset: {x: 0, y: -0.1}
-  m_Size: {x: 1.8, y: 1.15}
+  m_Size: {x: 1.55, y: 1.2}
   m_Direction: 0
 --- !u!114 &6698382802546870476
 MonoBehaviour:
@@ -426,11 +426,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.32
+      value: 0.278261
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.32
+      value: 0.278261
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.x
@@ -438,7 +438,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.25
+      value: 1.26087
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.z

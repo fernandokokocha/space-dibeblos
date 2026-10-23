@@ -1,0 +1,70 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+public class MobReadabilityTests
+{
+    private static readonly string[] PrefabPaths =
+    {
+        "Assets/Project/Prefabs/MobSwarmer.prefab",
+        "Assets/Project/Prefabs/Mob1.prefab",
+        "Assets/Project/Prefabs/Mob2.prefab",
+        "Assets/Project/Prefabs/MobSpitter.prefab",
+        "Assets/Project/Prefabs/MobElite.prefab",
+        "Assets/Project/Prefabs/MobBrute.prefab"
+    };
+
+    private static readonly string[] ExpectedNames =
+    {
+        "Swarmer", "Blob", "Rogue", "Leakwalker", "Charger", "Brute"
+    };
+
+    [Test]
+    public void RegularMobDisplayNames_AreThePlayerFacingNames()
+    {
+        for (int i = 0; i < PrefabPaths.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[i]);
+            Assert.That(prefab.GetComponent<Mob>().definition.displayName,
+                Is.EqualTo(ExpectedNames[i]), PrefabPaths[i]);
+        }
+    }
+
+    [Test]
+    public void MobSizes_CommunicateTheAuthoredRoleOrder()
+    {
+        float previousWidth = 0f;
+        for (int i = 0; i < PrefabPaths.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[i]);
+            CapsuleCollider2D contact = prefab.GetComponentInChildren<DealDamage>()
+                .GetComponent<CapsuleCollider2D>();
+            float width = contact.size.x * Mathf.Abs(contact.transform.lossyScale.x);
+            Assert.That(width, Is.GreaterThan(previousWidth), PrefabPaths[i]);
+            previousWidth = width;
+        }
+    }
+
+    [Test]
+    public void RegularMobHealthBars_AreSlimAndUseNoDangerRed()
+    {
+        GameObject healthPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Health.prefab");
+        Transform maximum = healthPrefab.transform.Find("MaxHealth");
+        Transform current = healthPrefab.transform.Find("CurrentHealth");
+
+        Assert.That(maximum.localScale.x, Is.EqualTo(3.2f).Within(0.001f));
+        Assert.That(maximum.localScale.y, Is.EqualTo(0.36f).Within(0.001f));
+        Color fill = current.GetComponent<SpriteRenderer>().color;
+        Assert.That(fill.g, Is.GreaterThan(fill.r));
+        Assert.That(fill.g, Is.GreaterThan(fill.b));
+    }
+
+    [TestCase(10f, 10f, false)]
+    [TestCase(9.99f, 10f, true)]
+    [TestCase(0f, 10f, true)]
+    public void HealthBarVisibility_OnlyShowsAfterHealthIsMissing(float current, float maximum, bool expected)
+    {
+        Assert.That(HealthBar.ShouldShow(current, maximum), Is.EqualTo(expected));
+    }
+}

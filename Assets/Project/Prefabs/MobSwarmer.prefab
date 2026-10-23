@@ -65,8 +65,8 @@ CapsuleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0.17, y: -0.25}
-  m_Size: {x: 0.75, y: 0.62}
+  m_Offset: {x: 0, y: -0.08}
+  m_Size: {x: 1.15, y: 0.82}
   m_Direction: 0
 --- !u!114 &3830922585589839328
 MonoBehaviour:
@@ -242,7 +242,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -10.763946, y: -2.0893161, z: -0.00822871}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
+  m_LocalScale: {x: 0.82, y: 0.82, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2691430787136116140}
@@ -292,7 +292,7 @@ SpriteRenderer:
   m_SortingLayer: -4
   m_SortingOrder: 0
   m_Sprite: {fileID: 100000001, guid: e1111111111111111111111111111111, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 0.9, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -423,7 +423,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.92, y: 0.72}
+  m_Size: {x: 1.15, y: 0.82}
   m_EdgeRadius: 0
 --- !u!1001 &6723838537149074426
 PrefabInstance:
@@ -455,11 +455,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 0.390244
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 0.390244
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.x
@@ -467,7 +467,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.05
+      value: 1.158537
       objectReference: {fileID: 0}
     - target: {fileID: 8653171409454243414, guid: f85f5d8d5e086414b85a4fe9d97fa1ec, type: 3}
       propertyPath: m_LocalPosition.z

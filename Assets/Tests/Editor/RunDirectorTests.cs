@@ -50,7 +50,7 @@ public class RunDirectorTests
         };
         RunDirector.ScheduledEvent[] events =
         {
-            new RunDirector.ScheduledEvent { label = "Meteor Ram", time = 120f },
+            new RunDirector.ScheduledEvent { label = "Charger", time = 120f },
             new RunDirector.ScheduledEvent { label = "THE BOSS", time = 600f, isBoss = true }
         };
 
@@ -59,7 +59,7 @@ public class RunDirectorTests
         StringAssert.Contains("NOW 02:10", plan);
         StringAssert.Contains("00:00-02:00  Dock Rats  [14]", plan);
         StringAssert.Contains("<color=#FFE66D>02:00-04:00  Mite Shower  [24]</color>", plan);
-        StringAssert.Contains("ELITES 02:00 Meteor Ram", plan);
+        StringAssert.Contains("ELITES 02:00 Charger", plan);
         StringAssert.Contains("10:00 THE BOSS", plan);
     }
 }

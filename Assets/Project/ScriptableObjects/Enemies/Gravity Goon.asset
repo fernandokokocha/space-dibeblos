@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3478fb469b38405abf10c1ce5e63ba65, type: 3}
   m_Name: Gravity Goon
   m_EditorClassIdentifier:
-  displayName: Gravity Goon
+  displayName: Brute
   maxHealth: 20
   movementSpeed: 1.2
   contactDamage: 2

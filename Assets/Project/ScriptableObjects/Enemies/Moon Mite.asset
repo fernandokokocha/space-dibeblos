@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3478fb469b38405abf10c1ce5e63ba65, type: 3}
   m_Name: Moon Mite
   m_EditorClassIdentifier:
-  displayName: Moon Mite
+  displayName: Swarmer
   maxHealth: 0.75
   movementSpeed: 4.6
   contactDamage: 0.35

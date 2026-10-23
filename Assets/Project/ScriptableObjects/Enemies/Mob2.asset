@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3478fb469b38405abf10c1ce5e63ba65, type: 3}
   m_Name: Mob2
   m_EditorClassIdentifier:
-  displayName: Mob2
+  displayName: Rogue
   maxHealth: 2
   movementSpeed: 4
   contactDamage: 1

@@ -8,7 +8,7 @@ public class EnemyDefinitionTests
     public void ApplyTo_ConfiguresCombatMovementAndRewardsTogether()
     {
         EnemyDefinition definition = ScriptableObject.CreateInstance<EnemyDefinition>();
-        definition.displayName = "Gravity Goon";
+        definition.displayName = "Brute";
         definition.movementSpeed = 1.2f;
         definition.maxHealth = 20f;
         definition.contactDamage = 2f;
@@ -129,7 +129,7 @@ public class EnemyDefinitionTests
             "Assets/Project/Prefabs/MobSwarmer.prefab");
 
         Assert.That(prefab, Is.Not.Null);
-        Assert.That(prefab.GetComponent<Mob>().definition.displayName, Is.EqualTo("Moon Mite"));
+        Assert.That(prefab.GetComponent<Mob>().definition.displayName, Is.EqualTo("Swarmer"));
 
         MobVisualFeedback visuals = prefab.GetComponent<MobVisualFeedback>();
         Assert.That(visuals.walkFrames, Has.Length.EqualTo(6));

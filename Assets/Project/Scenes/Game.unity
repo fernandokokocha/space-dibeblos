@@ -518,7 +518,7 @@ MonoBehaviour:
   healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
   phases:
   - title: Dock Rats
-    description: Drifters teach the rules; a few Moon Mites test your shoes.
+    description: Blobs teach the rules; a few Swarmers test your shoes.
     startTime: 0
     endTime: 120
     populationTarget: 14
@@ -533,7 +533,7 @@ MonoBehaviour:
       groupSize: 4
       groupSpread: 1.1
   - title: Mite Shower
-    description: Fast little Moon Mites arrive in clumps with Drifter chaperones.
+    description: Fast little Swarmers arrive in clumps with Blob chaperones.
     startTime: 120
     endTime: 240
     populationTarget: 24
@@ -552,7 +552,7 @@ MonoBehaviour:
       groupSize: 1
       groupSpread: 0
   - title: Plumbing Emergency
-    description: Leakwalkers make ranged lanes while the quick Mob2 crew closes them.
+    description: Leakwalkers make ranged lanes while the quick Rogue crew closes them.
     startTime: 240
     endTime: 360
     populationTarget: 34
@@ -571,7 +571,7 @@ MonoBehaviour:
       groupSize: 4
       groupSpread: 1.1
   - title: Gravity Union
-    description: Gravity Goons clock in; ranged pests stop you from simply jogging away.
+    description: Brutes clock in; ranged pests stop you from simply jogging away.
     startTime: 360
     endTime: 480
     populationTarget: 46
@@ -621,22 +621,22 @@ MonoBehaviour:
       groupSize: 1
       groupSpread: 0
   events:
-  - label: Meteor Ram
+  - label: Charger
     time: 120
     prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
     count: 1
     isBoss: 0
-  - label: Meteor Ram pair
+  - label: Charger pair
     time: 240
     prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
     count: 2
     isBoss: 0
-  - label: Meteor Ram
+  - label: Charger
     time: 360
     prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
     count: 2
     isBoss: 0
-  - label: Meteor Ram committee
+  - label: Charger committee
     time: 480
     prefab: {fileID: 5034770347957700993, guid: 48d6b7be59a64b24399ceaf144a98706, type: 3}
     count: 3

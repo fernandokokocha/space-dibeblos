@@ -225,12 +225,12 @@ public class SpitterController : MonoBehaviour
         aimLine = CreateLine("Spit Warning", 2);
         aimLine.startWidth = 0.14f;
         aimLine.endWidth = 0.06f;
-        aimLine.startColor = new Color(0.75f, 1f, 0.08f, 0.9f);
-        aimLine.endColor = new Color(0.1f, 0.95f, 0.82f, 0.45f);
+        aimLine.startColor = new Color(1f, 0.22f, 0.82f, 0.95f);
+        aimLine.endColor = new Color(0.55f, 0.9f, 1f, 0.55f);
 
         targetRing = CreateLine("Spit Landing Marker", 25);
         targetRing.startWidth = targetRing.endWidth = 0.1f;
-        targetRing.startColor = targetRing.endColor = new Color(0.75f, 1f, 0.08f, 0.95f);
+        targetRing.startColor = targetRing.endColor = new Color(1f, 0.3f, 0.86f, 1f);
     }
 
     private LineRenderer CreateLine(string objectName, int positionCount)
