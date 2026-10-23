@@ -1,7 +1,33 @@
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
 
 public class RunDirectorTests
 {
+    [TestCase(589f, 1f)]
+    [TestCase(590f, 1f)]
+    [TestCase(592.5f, 0.5f)]
+    [TestCase(595f, 0f)]
+    [TestCase(600f, 0f)]
+    public void MainMusicVolume_FadesToSilenceBeforeBoss(float elapsed, float expected)
+    {
+        Assert.That(RunDirector.MainMusicVolume(elapsed, 590f, 595f),
+            Is.EqualTo(expected).Within(0.001f));
+    }
+
+    [Test]
+    public void Solbebid_AttacksDealTwoDamage()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/MobBoss.prefab");
+        EnemyDefinition definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+            "Assets/Project/ScriptableObjects/Enemies/Boss.asset");
+
+        Assert.That(prefab.GetComponentInChildren<WeaponBoss>().damage, Is.EqualTo(2f));
+        Assert.That(definition.contactDamage, Is.EqualTo(2f));
+        Assert.That(definition.displayName, Is.EqualTo("Solbebid"));
+    }
+
     [Test]
     public void FirstUpgradeGuarantee_TwoEligibleChargerDeathsGuaranteeExactlyOneGem()
     {

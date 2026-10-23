@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3478fb469b38405abf10c1ce5e63ba65, type: 3}
   m_Name: Boss
   m_EditorClassIdentifier:
-  displayName: Boss
+  displayName: Solbebid
   maxHealth: 100
   movementSpeed: 1
-  contactDamage: 1
+  contactDamage: 2
   contactCooldown: 0.1
   xpDropChance: 0
   xpGemCount: 1

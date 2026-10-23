@@ -57,6 +57,8 @@ public class RunDirector : MonoBehaviour
     public GameManager gameManager;
     public Timer timer;
     public AudioSource mainAudioSource;
+    [Min(0f)] public float bossMusicFadeStart = 590f;
+    [Min(0f)] public float bossMusicFadeEnd = 595f;
     public Canvas ui;
     public GameObject healthBarBossPrefab;
     public Phase[] phases;
@@ -76,7 +78,8 @@ public class RunDirector : MonoBehaviour
 
     private void Update()
     {
-        float elapsed = timer ? timer.playTime : Time.timeSinceLevelLoad;
+        float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
+        UpdateMainMusic(elapsed);
         FireDueEvents(elapsed);
 
         int phaseIndex = PhaseAt(phases, elapsed);
@@ -172,10 +175,18 @@ public class RunDirector : MonoBehaviour
         return gameSetup && firstUpgradeGuarantee.TryClaim(gameSetup.upgrades);
     }
 
+    private void UpdateMainMusic(float elapsed)
+    {
+        if (!mainAudioSource)
+            return;
+
+        mainAudioSource.volume = MainMusicVolume(elapsed, bossMusicFadeStart, bossMusicFadeEnd);
+        if (elapsed >= bossMusicFadeEnd && mainAudioSource.isPlaying)
+            mainAudioSource.Stop();
+    }
+
     private void SetupBoss(Mob boss)
     {
-        if (mainAudioSource)
-            mainAudioSource.Stop();
         boss.SetOnDeath(gameManager.WinGame);
 
         GameObject bar = Instantiate(healthBarBossPrefab, Vector3.zero, Quaternion.identity, ui.transform);
@@ -203,6 +214,14 @@ public class RunDirector : MonoBehaviour
             if (elapsed >= schedule[i].startTime && elapsed < schedule[i].endTime)
                 return i;
         return -1;
+    }
+
+    public static float MainMusicVolume(float elapsed, float fadeStart, float fadeEnd)
+    {
+        if (fadeEnd <= fadeStart)
+            return elapsed < fadeStart ? 1f : 0f;
+
+        return 1f - Mathf.InverseLerp(fadeStart, fadeEnd, elapsed);
     }
 
     public static int WeightedIndex(int[] weights, int roll)

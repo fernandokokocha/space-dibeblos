@@ -450,6 +450,8 @@ MonoBehaviour:
   gameManager: {fileID: 769422521}
   timer: {fileID: 1484967592}
   mainAudioSource: {fileID: 122328929}
+  bossMusicFadeStart: 590
+  bossMusicFadeEnd: 595
   ui: {fileID: 551704264}
   healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
   phases:
