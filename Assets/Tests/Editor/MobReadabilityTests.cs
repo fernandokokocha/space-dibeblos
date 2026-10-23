@@ -46,7 +46,7 @@ public class MobReadabilityTests
     }
 
     [Test]
-    public void RegularMobHealthBars_AreSlimAndUseNoDangerRed()
+    public void RegularMobHealthBars_AreSlimAndStayRed()
     {
         GameObject healthPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Health.prefab");
@@ -56,8 +56,9 @@ public class MobReadabilityTests
         Assert.That(maximum.localScale.x, Is.EqualTo(3.2f).Within(0.001f));
         Assert.That(maximum.localScale.y, Is.EqualTo(0.36f).Within(0.001f));
         Color fill = current.GetComponent<SpriteRenderer>().color;
-        Assert.That(fill.g, Is.GreaterThan(fill.r));
-        Assert.That(fill.g, Is.GreaterThan(fill.b));
+        Assert.That(fill.r, Is.EqualTo(1f).Within(0.001f));
+        Assert.That(fill.g, Is.Zero.Within(0.001f));
+        Assert.That(fill.b, Is.Zero.Within(0.001f));
     }
 
     [TestCase(10f, 10f, false)]

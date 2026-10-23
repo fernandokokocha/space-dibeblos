@@ -4,7 +4,7 @@ Open `viewer.html` directly in a browser. It uses the actual meadow colors, mead
 and current game sprites. Option B is applied in the game; A and C are swap candidates.
 
 The scale is shared across every comparison and the crowded 16:9 mock screen. Full-health mobs
-have no bar; damaged mobs use the selected slim mint bar.
+have no bar; damaged mobs use the selected slim red bar.
 
 Edit `palettes.json`, then regenerate the browser data with:
 
