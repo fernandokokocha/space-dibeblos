@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild runtime-approved sounds at a consistent perceived volume."""
 
+import math
 import re
 import shutil
 import subprocess
@@ -14,29 +15,45 @@ TARGET_MEAN_DB = -10.0
 PEAK_CEILING_DB = -1.5
 
 SOUNDS = {
-    "Assets/CasualGameSounds/DM-CGS-45.wav": "XpPickup/casual_gem.wav",
-    "Assets/Project/Sound/Candidates/xp_pickup_02_gem_bloop.wav": "XpPickup/gem_bloop.wav",
-    "Assets/Project/Sound/Candidates/xp_pickup_03_star_tinkle.wav": "XpPickup/star_tinkle.wav",
-    "Assets/Project/Sound/Candidates/xp_pickup_04_tiny_cash_register.wav": "XpPickup/tiny_cash_register.wav",
-    "Assets/Project/Sound/powerUp.wav": "UpgradePickup/power_up.wav",
-    "Assets/Project/Sound/Candidates/enemy_death_01_deflated_goon.wav": "EnemyDeath/deflated_goon.wav",
-    "Assets/Project/Sound/Candidates/enemy_death_02_pixel_puff.wav": "EnemyDeath/pixel_puff.wav",
-    "Assets/Project/Sound/Candidates/enemy_death_03_sad_robot.wav": "EnemyDeath/sad_robot.wav",
-    "Assets/Project/Sound/Candidates/enemy_death_04_squashed_pickle.wav": "EnemyDeath/squashed_pickle.wav",
-    "Assets/Project/Sound/Candidates/player_hurt_01_cardboard_thwack.wav": "PlayerHurt/cardboard_thwack.wav",
-    "Assets/Project/Sound/Candidates/player_hurt_02_laser_smack.wav": "PlayerHurt/laser_smack.wav",
-    "Assets/Project/Sound/Candidates/player_hurt_03_tin_pan_bonk.wav": "PlayerHurt/tin_pan_bonk.wav",
-    "Assets/Project/Sound/Candidates/player_hurt_04_error_crunch.wav": "PlayerHurt/error_crunch.wav",
-    "Assets/Project/Sound/Candidates/dodge_04_nope.wav": "Dodge/nope.wav",
-    "Assets/Project/Sound/Candidates/level_up_01_barcelona_square.wav": "LevelUp/barcelona_square.wav",
-    "Assets/Project/Sound/Candidates/level_up_02_barcelona_triangle.wav": "LevelUp/barcelona_triangle.wav",
-    "Assets/Project/Sound/Candidates/level_up_03_barcelona_sparkle.wav": "LevelUp/barcelona_sparkle.wav",
-    "Assets/Project/Sound/Candidates/level_up_04_barcelona_crunch.wav": "LevelUp/barcelona_crunch.wav",
-    "Assets/Project/Sound/click.wav": "MenuClick/click.wav",
-    "Assets/Project/Sound/shoot.wav": "NormalAttack/shoot.wav",
-    "Assets/Project/Sound/Candidates/dibeblos_attack_04_blue_comet.wav": "DibeblosAttack/blue_comet.wav",
-    "Assets/Project/Sound/dog-bark-179915.mp3": "DruidAttack/dog_bark.mp3",
-    "Assets/Project/Sound/Candidates/boss_attack_04_cosmic_gong.wav": "BossAttack/cosmic_gong.wav",
+    "Assets/CasualGameSounds/DM-CGS-45.wav": ("XpPickup/casual_gem.wav", 0.7),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down3.wav": ("XpPickup/casual_gem_down3.wav", 0.7),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down2.wav": ("XpPickup/casual_gem_down2.wav", 0.7),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down1.wav": ("XpPickup/casual_gem_down1.wav", 0.7),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.75),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up2.wav": ("XpPickup/casual_gem_up2.wav", 0.7),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up3.wav": ("XpPickup/casual_gem_up3.wav", 0.7),
+    "Assets/Project/Sound/powerUp.wav": ("UpgradePickup/power_up.wav", 1.0),
+    "Assets/Project/Sound/Candidates/player_hurt_02_laser_smack.wav": ("PlayerHurt/laser_smack.wav", 1.0),
+    "Assets/Project/Sound/Candidates/dodge_04_nope.wav": ("Dodge/nope.wav", 1.0),
+    "Assets/Project/Sound/Candidates/level_up_01_barcelona_square.wav": ("LevelUp/barcelona_square.wav", 1.0),
+    "Assets/Project/Sound/Candidates/level_up_02_barcelona_triangle.wav": ("LevelUp/barcelona_triangle.wav", 2.0),
+    "Assets/Project/Sound/Candidates/level_up_03_barcelona_sparkle.wav": ("LevelUp/barcelona_sparkle.wav", 1.0),
+    "Assets/Project/Sound/Candidates/level_up_04_barcelona_crunch.wav": ("LevelUp/barcelona_crunch.wav", 1.0),
+    "Assets/Project/Sound/click.wav": ("MenuClick/click.wav", 1.0),
+    "Assets/Project/Sound/shoot.wav": ("NormalAttack/shoot.wav", 1.0),
+    "Assets/Project/Sound/Candidates/dibeblos_attack_04_blue_comet.wav": ("DibeblosAttack/blue_comet.wav", 1.0),
+    "Assets/Project/Sound/dog-bark-179915.mp3": ("DruidAttack/dog_bark.mp3", 1.0),
+    "Design/SoundPolish/sounds/boss_attack_doom_ring_a.wav": ("BossAttack/doom_ring_a.wav", 1.0),
+    "Design/SoundPolish/sounds/boss_attack_doom_ring_b.wav": ("BossAttack/doom_ring_b.wav", 1.0),
+    "Design/SoundPolish/sounds/boss_attack_doom_ring_c.wav": ("BossAttack/doom_ring_c.wav", 1.0),
+    "Design/SoundPolish/sounds/death_blob_jelly_bloop_a.wav": ("BlobDeath/jelly_bloop_a.wav", 1.0),
+    "Design/SoundPolish/sounds/death_blob_jelly_bloop_b.wav": ("BlobDeath/jelly_bloop_b.wav", 1.0),
+    "Design/SoundPolish/sounds/death_blob_jelly_bloop_c.wav": ("BlobDeath/jelly_bloop_c.wav", 1.0),
+    "Design/SoundPolish/sounds/death_rogue_spaceman_ugh_a.wav": ("RogueDeath/spaceman_ugh_a.wav", 1.0),
+    "Design/SoundPolish/sounds/death_rogue_spaceman_ugh_b.wav": ("RogueDeath/spaceman_ugh_b.wav", 1.0),
+    "Design/SoundPolish/sounds/death_rogue_spaceman_ugh_c.wav": ("RogueDeath/spaceman_ugh_c.wav", 1.0),
+    "Design/SoundPolish/sounds/death_swarmer_bug_scatter_a.wav": ("SwarmerDeath/bug_scatter_a.wav", 1.0),
+    "Design/SoundPolish/sounds/death_swarmer_bug_scatter_b.wav": ("SwarmerDeath/bug_scatter_b.wav", 1.0),
+    "Design/SoundPolish/sounds/death_swarmer_bug_scatter_c.wav": ("SwarmerDeath/bug_scatter_c.wav", 1.0),
+    "Design/SoundPolish/sounds/death_leakwalker_gurgle_pop_a.wav": ("LeakwalkerDeath/gurgle_pop_a.wav", 1.0),
+    "Design/SoundPolish/sounds/death_leakwalker_gurgle_pop_b.wav": ("LeakwalkerDeath/gurgle_pop_b.wav", 1.0),
+    "Design/SoundPolish/sounds/death_leakwalker_gurgle_pop_c.wav": ("LeakwalkerDeath/gurgle_pop_c.wav", 1.0),
+    "Design/SoundPolish/sounds/death_brute_heavy_thud_a.wav": ("BruteDeath/heavy_thud_a.wav", 1.0),
+    "Design/SoundPolish/sounds/death_brute_heavy_thud_b.wav": ("BruteDeath/heavy_thud_b.wav", 1.0),
+    "Design/SoundPolish/sounds/death_brute_heavy_thud_c.wav": ("BruteDeath/heavy_thud_c.wav", 1.0),
+    "Design/SoundPolish/sounds/death_charger_meteor_crack_a.wav": ("ChargerDeath/meteor_crack_a.wav", 1.0),
+    "Design/SoundPolish/sounds/death_charger_meteor_crack_b.wav": ("ChargerDeath/meteor_crack_b.wav", 1.0),
+    "Design/SoundPolish/sounds/death_charger_meteor_crack_c.wav": ("ChargerDeath/meteor_crack_c.wav", 1.0),
 }
 
 
@@ -55,9 +72,9 @@ def detect_volume(path):
     return float(mean_match.group(1)), float(peak_match.group(1))
 
 
-def normalize(source, destination):
+def normalize(source, destination, volume):
     mean_db, _ = detect_volume(source)
-    gain_db = TARGET_MEAN_DB - mean_db
+    gain_db = TARGET_MEAN_DB - mean_db + 20 * math.log10(volume)
     destination.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as temporary_directory:
@@ -76,5 +93,5 @@ def normalize(source, destination):
     print(f"{destination.relative_to(PROJECT_ROOT)}: {gain_db:+.1f} dB")
 
 
-for source_name, destination_name in SOUNDS.items():
-    normalize(PROJECT_ROOT / source_name, APPROVED_ROOT / destination_name)
+for source_name, (destination_name, volume) in SOUNDS.items():
+    normalize(PROJECT_ROOT / source_name, APPROVED_ROOT / destination_name, volume)

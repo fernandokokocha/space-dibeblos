@@ -147,4 +147,19 @@ public class EnemyDefinitionTests
         Assert.That(visuals.walkFrames, Has.None.Null);
         Assert.That(visuals.walkFramesPerSecond, Is.GreaterThanOrEqualTo(9f));
     }
+
+    [TestCase("Drifter", SoundEffect.BlobDeath)]
+    [TestCase("Mob2", SoundEffect.RogueDeath)]
+    [TestCase("Moon Mite", SoundEffect.SwarmerDeath)]
+    [TestCase("Leakwalker", SoundEffect.LeakwalkerDeath)]
+    [TestCase("Gravity Goon", SoundEffect.BruteDeath)]
+    [TestCase("Elite", SoundEffect.ChargerDeath)]
+    [TestCase("Boss", SoundEffect.BruteDeath)]
+    public void EachMobDiesWithItsOwnSound(string asset, SoundEffect expected)
+    {
+        EnemyDefinition definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+            $"Assets/Project/ScriptableObjects/Enemies/{asset}.asset");
+
+        Assert.AreEqual(expected, definition.deathSound);
+    }
 }

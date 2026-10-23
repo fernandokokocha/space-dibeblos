@@ -44,21 +44,48 @@ public class SoundEffectPlayerTests
         Assert.AreEqual(expected, SoundEffectPlayer.CalculateVoiceVolume(activeVoiceCount), 0.0001f);
     }
 
-    [TestCase(SoundEffect.XpPickup, 4)]
-    [TestCase(SoundEffect.UpgradePickup, 1)]
-    [TestCase(SoundEffect.EnemyDeath, 4)]
-    [TestCase(SoundEffect.PlayerHurt, 4)]
-    [TestCase(SoundEffect.Dodge, 1)]
-    [TestCase(SoundEffect.LevelUp, 4)]
-    [TestCase(SoundEffect.MenuClick, 1)]
-    [TestCase(SoundEffect.NormalAttack, 1)]
-    [TestCase(SoundEffect.DibeblosAttack, 1)]
-    [TestCase(SoundEffect.DruidAttack, 1)]
-    [TestCase(SoundEffect.BossAttack, 1)]
-    public void ApprovedResourceFoldersContainOnlyTheChosenClips(SoundEffect effect, int expectedCount)
+    static readonly System.Collections.Generic.Dictionary<SoundEffect, string[]> ApprovedClips = new()
     {
-        AudioClip[] clips = Resources.LoadAll<AudioClip>("Sounds/Approved/" + effect);
+        [SoundEffect.XpPickup] = new[] { "casual_gem", "casual_gem_down1", "casual_gem_down2", "casual_gem_down3", "casual_gem_up1", "casual_gem_up2", "casual_gem_up3" },
+        [SoundEffect.UpgradePickup] = new[] { "power_up" },
+        [SoundEffect.PlayerHurt] = new[] { "laser_smack" },
+        [SoundEffect.Dodge] = new[] { "nope" },
+        [SoundEffect.LevelUp] = new[] { "barcelona_crunch", "barcelona_sparkle", "barcelona_square", "barcelona_triangle" },
+        [SoundEffect.MenuClick] = new[] { "click" },
+        [SoundEffect.NormalAttack] = new[] { "shoot" },
+        [SoundEffect.DibeblosAttack] = new[] { "blue_comet" },
+        [SoundEffect.DruidAttack] = new[] { "dog_bark" },
+        [SoundEffect.BossAttack] = new[] { "doom_ring_a", "doom_ring_b", "doom_ring_c" },
+        [SoundEffect.BlobDeath] = new[] { "jelly_bloop_a", "jelly_bloop_b", "jelly_bloop_c" },
+        [SoundEffect.RogueDeath] = new[] { "spaceman_ugh_a", "spaceman_ugh_b", "spaceman_ugh_c" },
+        [SoundEffect.SwarmerDeath] = new[] { "bug_scatter_a", "bug_scatter_b", "bug_scatter_c" },
+        [SoundEffect.LeakwalkerDeath] = new[] { "gurgle_pop_a", "gurgle_pop_b", "gurgle_pop_c" },
+        [SoundEffect.BruteDeath] = new[] { "heavy_thud_a", "heavy_thud_b", "heavy_thud_c" },
+        [SoundEffect.ChargerDeath] = new[] { "meteor_crack_a", "meteor_crack_b", "meteor_crack_c" },
+    };
 
-        Assert.AreEqual(expectedCount, clips.Length, effect.ToString());
+    [Test]
+    public void EverySoundEffectShufflesExactlyItsApprovedClipsFromItsOwnFolder()
+    {
+        foreach (SoundEffect effect in System.Enum.GetValues(typeof(SoundEffect)))
+        {
+            string[] clips = System.Array.ConvertAll(Resources.LoadAll<AudioClip>("Sounds/Approved/" + effect), clip => clip.name);
+            System.Array.Sort(clips);
+            string[] expected = (string[])ApprovedClips[effect].Clone();
+            System.Array.Sort(expected);
+
+            CollectionAssert.AreEqual(expected, clips, effect.ToString());
+        }
+    }
+
+    [Test]
+    public void ApprovedSoundsHaveOneFolderPerSoundEffectAndNothingElse()
+    {
+        string root = "Assets/Project/Resources/Sounds/Approved";
+        string[] folders = System.Array.ConvertAll(System.IO.Directory.GetDirectories(root), System.IO.Path.GetFileName);
+        string[] subfolders = System.IO.Directory.GetDirectories(root, "*", System.IO.SearchOption.AllDirectories);
+
+        CollectionAssert.AreEquivalent(System.Enum.GetNames(typeof(SoundEffect)), folders);
+        Assert.AreEqual(folders.Length, subfolders.Length, "no nested folders");
     }
 }

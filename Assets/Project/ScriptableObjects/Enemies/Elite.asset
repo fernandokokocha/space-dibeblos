@@ -21,3 +21,4 @@ MonoBehaviour:
   xpGemCount: 1
   upgradeDropChance: 0.5
   upgradeReplacesXp: 1
+  deathSound: 15

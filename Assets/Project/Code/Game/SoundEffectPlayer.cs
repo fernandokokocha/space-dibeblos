@@ -5,7 +5,6 @@ public enum SoundEffect
 {
     XpPickup,
     UpgradePickup,
-    EnemyDeath,
     PlayerHurt,
     Dodge,
     LevelUp,
@@ -13,7 +12,13 @@ public enum SoundEffect
     NormalAttack,
     DibeblosAttack,
     DruidAttack,
-    BossAttack
+    BossAttack,
+    BlobDeath,
+    RogueDeath,
+    SwarmerDeath,
+    LeakwalkerDeath,
+    BruteDeath,
+    ChargerDeath
 }
 
 public static class SoundEffectPlayer

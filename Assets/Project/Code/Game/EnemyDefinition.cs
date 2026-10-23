@@ -17,6 +17,9 @@ public class EnemyDefinition : ScriptableObject
     [Range(0f, 1f)] public float upgradeDropChance;
     public bool upgradeReplacesXp = true;
 
+    [Header("Sound")]
+    public SoundEffect deathSound;
+
     public void ApplyTo(Mob mob, Health health, DealDamage contactDamageDealer)
     {
         mob.speed = movementSpeed;
