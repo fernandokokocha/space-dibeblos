@@ -454,7 +454,6 @@ MonoBehaviour:
   healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
   phases:
   - title: Dock Rats
-    description: Blob 9x1  |  Swarmer 1x3
     startTime: 0
     endTime: 120
     populationTarget: 14
@@ -469,7 +468,6 @@ MonoBehaviour:
       groupSize: 3
       groupSpread: 1.1
   - title: Swarmer Shower
-    description: Blob 4x1  |  Swarmer 3x4  |  Rogue 3x1
     startTime: 120
     endTime: 240
     populationTarget: 20
@@ -488,7 +486,6 @@ MonoBehaviour:
       groupSize: 1
       groupSpread: 0
   - title: Plumbing Emergency
-    description: Blob 3x1  |  Rogue 4x1  |  Leakwalker 1x1  |  Swarmer 2x4
     startTime: 240
     endTime: 360
     populationTarget: 26
@@ -511,7 +508,6 @@ MonoBehaviour:
       groupSize: 4
       groupSpread: 1.1
   - title: Gravity Union
-    description: Blob 3x1  |  Rogue 4x1  |  Leakwalker 1x1  |  Brute 1x1  |  Swarmer 2x4
     startTime: 360
     endTime: 480
     populationTarget: 32
@@ -538,7 +534,6 @@ MonoBehaviour:
       groupSize: 4
       groupSpread: 1.1
   - title: Everybody Panic Nicely
-    description: Rogue 5x1  |  Blob 2x1  |  Leakwalker 1x1  |  Brute 2x1  |  Swarmer 2x5
     startTime: 480
     endTime: 600
     populationTarget: 42
@@ -2122,7 +2117,6 @@ MonoBehaviour:
   druidWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   dibeblosWeaponPrefab: {fileID: 8738854372465796552, guid: 60f7a54b96e2be74997e66bcd89e4821, type: 3}
   statsPanelPrefab: {fileID: 4719580974270667528, guid: a3da032228d998e4ba5f2ab209511342, type: 3}
-  runDirector: {fileID: 311958192}
 --- !u!50 &4179656292385905565
 Rigidbody2D:
   serializedVersion: 4

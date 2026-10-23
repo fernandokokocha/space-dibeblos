@@ -63,9 +63,13 @@ public class Stats : MonoBehaviour
     {
         klass = gameSetup.klass;
 
-        baseHP += gameSetup.bonusHP;
+        baseHP += gameSetup.bonusHP + gameSetup.upgradeHP;
 
-        movementSpeed += gameSetup.bonusMS;
+        baseMovementSpeed += gameSetup.bonusMS + gameSetup.upgradeMovementSpeed;
+        movementSpeed = baseMovementSpeed;
+
+        baseHpRegenPerMinute += gameSetup.upgradeHpRegen;
+        hpRegenPerMinute = baseHpRegenPerMinute;
 
         armor += gameSetup.bonusArmor;
         damageReduction = Rules.ArmorToDamageReduction(armor);

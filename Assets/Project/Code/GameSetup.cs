@@ -17,6 +17,9 @@ public class GameSetup : ScriptableObject
     public int pullRange = 6;
     public float xpGain = 100;
     public int rerolls = 0;
+    public int upgradeHP = 0;
+    public float upgradeMovementSpeed = 0;
+    public float upgradeHpRegen = 0;
 
     public void Clear()
     {
@@ -38,6 +41,9 @@ public class GameSetup : ScriptableObject
         pullRange = 6;
         xpGain = 100;
         rerolls = 0;
+        upgradeHP = 0;
+        upgradeMovementSpeed = 0;
+        upgradeHpRegen = 0;
     }
     public void Setup()
     {

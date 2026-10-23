@@ -1,7 +1,9 @@
 {
     "name": "SpaceDibeblos.EditModeTests",
     "references": [
-        "SpaceDibeblos.Game"
+        "SpaceDibeblos.Game",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

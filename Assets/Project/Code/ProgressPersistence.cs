@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 1;
+    private const int CurrentVersion = 2;
 
     [Serializable]
     private class SaveData
@@ -28,6 +28,9 @@ public static class ProgressPersistence
         public int pullRange;
         public float xpGain;
         public int rerolls;
+        public int upgradeHP;
+        public float upgradeMovementSpeed;
+        public float upgradeHpRegen;
     }
 
     [Serializable]
@@ -49,6 +52,9 @@ public static class ProgressPersistence
             return false;
         }
 
+        bool migrated = data.version < CurrentVersion;
+        if (migrated)
+            MigrateToVersion2(data.progression);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
 
@@ -72,6 +78,12 @@ public static class ProgressPersistence
                 savedRun.secondsSurvived,
                 savedRun.upgradesGathered,
                 savedRun.success));
+        }
+
+        if (migrated)
+        {
+            data.progression = ToData(gameSetup);
+            Write(data);
         }
 
         return true;
@@ -117,7 +129,7 @@ public static class ProgressPersistence
         {
             data = JsonUtility.FromJson<SaveData>(json);
             return data != null &&
-                   data.version == CurrentVersion &&
+                   data.version >= 1 && data.version <= CurrentVersion &&
                    data.progression != null &&
                    data.runs != null;
         }
@@ -150,7 +162,10 @@ public static class ProgressPersistence
             luck = gameSetup.luck,
             pullRange = gameSetup.pullRange,
             xpGain = gameSetup.xpGain,
-            rerolls = gameSetup.rerolls
+            rerolls = gameSetup.rerolls,
+            upgradeHP = gameSetup.upgradeHP,
+            upgradeMovementSpeed = gameSetup.upgradeMovementSpeed,
+            upgradeHpRegen = gameSetup.upgradeHpRegen
         };
     }
 
@@ -171,12 +186,23 @@ public static class ProgressPersistence
     {
         gameSetup.upgrades = Math.Max(0, data.upgrades);
         gameSetup.upgradesPicked = Math.Max(0, Math.Min(data.upgradesPicked, gameSetup.upgrades));
-        gameSetup.maxProjectiles = Math.Max(3, data.maxProjectiles);
-        gameSetup.maxProjectilesLifesteal = Math.Max(1, Math.Min(data.maxProjectilesLifesteal, gameSetup.maxProjectiles));
-        gameSetup.luck = Math.Max(0, data.luck);
-        gameSetup.pullRange = Math.Max(6, data.pullRange);
-        gameSetup.xpGain = Math.Max(100, data.xpGain);
-        gameSetup.rerolls = Math.Max(0, data.rerolls);
+        gameSetup.maxProjectiles = Math.Max(3, Math.Min(data.maxProjectiles, 12));
+        gameSetup.maxProjectilesLifesteal = Math.Max(1, Math.Min(data.maxProjectilesLifesteal, 12));
+        gameSetup.luck = Math.Max(0, Math.Min(data.luck, 30));
+        gameSetup.pullRange = Math.Max(6, Math.Min(data.pullRange, 25));
+        gameSetup.xpGain = Math.Max(100, Math.Min(data.xpGain, 150));
+        gameSetup.rerolls = Math.Max(0, Math.Min(data.rerolls, 10));
+        gameSetup.upgradeHP = Math.Max(0, Math.Min(data.upgradeHP, 3));
+        gameSetup.upgradeMovementSpeed = Math.Max(0, Math.Min(data.upgradeMovementSpeed, 1.5f));
+        gameSetup.upgradeHpRegen = Math.Max(0, Math.Min(data.upgradeHpRegen, 3f));
+    }
+
+    private static void MigrateToVersion2(ProgressionData data)
+    {
+        int refund = Math.Max(0, data.luck) + Math.Max(0, (int)data.xpGain - 100);
+        data.upgradesPicked = Math.Max(0, data.upgradesPicked - refund);
+        data.luck = 0;
+        data.xpGain = 100;
     }
 
     private static void Reset(GameSetup gameSetup, GameHistory history)

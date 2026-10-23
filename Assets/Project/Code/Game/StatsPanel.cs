@@ -14,10 +14,10 @@ public class StatsPanel : MonoBehaviour
         canvas.worldCamera = Camera.main;
         canvas.gameObject.SetActive(false);
     }
-    public void Show(Stats stats, XP xp, Health health, GameSetup gameSetup, RunDirector runDirector)
+    public void Show(Stats stats, XP xp, Health health, GameSetup gameSetup)
     {
         UpdateStats(stats, xp, health);
-        UpdateUpgrades(stats, gameSetup, runDirector);
+        UpdateUpgrades(gameSetup);
         canvas.gameObject.SetActive(true);
     }
     public void Hide()
@@ -48,20 +48,22 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatPercent(stats.critChance, stats.baseCritChance)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.critMultiplier, stats.baseCritMultiplier)}\r\n";
     }
-    private void UpdateUpgrades(Stats stats, GameSetup gameSetup, RunDirector runDirector)
+    private void UpdateUpgrades(GameSetup gameSetup)
     {
-        topTextUpgrades.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades}) + Flight Plan";
-        topTextUpgrades.fontSize = 22f;
+        topTextUpgrades.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
+        topTextUpgrades.fontSize = 28f;
 
         bottomTextUpgrades.text = $"Max. projectiles: {gameSetup.maxProjectiles}\r\n";
         bottomTextUpgrades.text += $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}\r\n";
         bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck}%\r\n";
         bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
         bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
-        bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls} (left: {stats.rerollsLeft})\r\n\r\n";
-        bottomTextUpgrades.text += runDirector ? runDirector.PlanText : "Flight plan misplaced. Very space.";
-        bottomTextUpgrades.fontSize = 15f;
-        bottomTextUpgrades.lineSpacing = 2f;
+        bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls}\r\n";
+        bottomTextUpgrades.text += $"Max HP: +{gameSetup.upgradeHP}\r\n";
+        bottomTextUpgrades.text += $"Movement speed: +{gameSetup.upgradeMovementSpeed.ToString("0.0", CultureInfo.InvariantCulture)}\r\n";
+        bottomTextUpgrades.text += $"HP regen: {gameSetup.upgradeHpRegen.ToString("0.#", CultureInfo.InvariantCulture)}/min";
+        bottomTextUpgrades.fontSize = 20f;
+        bottomTextUpgrades.lineSpacing = 0f;
     }
     private string AddStatFloat(float value, float baseValue)
     {

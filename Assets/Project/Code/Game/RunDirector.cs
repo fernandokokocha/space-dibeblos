@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class RunDirector : MonoBehaviour
@@ -32,7 +31,6 @@ public class RunDirector : MonoBehaviour
     public class Phase
     {
         public string title;
-        [TextArea] public string description;
         [Min(0f)] public float startTime;
         [Min(0f)] public float endTime = 120f;
         [Min(0)] public int populationTarget = 10;
@@ -69,8 +67,6 @@ public class RunDirector : MonoBehaviour
     private float spawnCooldown;
     private int index;
     private readonly FirstUpgradeGuarantee firstUpgradeGuarantee = new FirstUpgradeGuarantee();
-
-    public string PlanText => BuildPlanText(phases, events, timer ? timer.playTime : 0f);
 
     private void Start()
     {
@@ -228,34 +224,4 @@ public class RunDirector : MonoBehaviour
         return Mathf.Min(Mathf.Max(0, target - Mathf.Max(0, living)), Mathf.Max(1, groupSize));
     }
 
-    public static string BuildPlanText(Phase[] schedule, ScheduledEvent[] scheduledEvents, float elapsed)
-    {
-        StringBuilder text = new StringBuilder();
-        text.Append("<b>FLIGHT PLAN</b>  //  NOW ").Append(Clock(elapsed)).AppendLine();
-        int current = PhaseAt(schedule, elapsed);
-        if (schedule != null)
-        {
-            for (int i = 0; i < schedule.Length; i++)
-            {
-                string line = $"{Clock(schedule[i].startTime)}-{Clock(schedule[i].endTime)}  {schedule[i].title}  [{schedule[i].populationTarget}]";
-                text.AppendLine(i == current ? $"<color=#FFE66D>{line}</color>" : line);
-                if (!string.IsNullOrWhiteSpace(schedule[i].description))
-                    text.Append("  ").AppendLine(schedule[i].description);
-            }
-        }
-
-        text.Append("ELITES");
-        if (scheduledEvents != null)
-        {
-            for (int i = 0; i < scheduledEvents.Length; i++)
-                text.Append(' ').Append(Clock(scheduledEvents[i].time)).Append(' ').Append(scheduledEvents[i].label);
-        }
-        return text.ToString();
-    }
-
-    private static string Clock(float seconds)
-    {
-        int whole = Mathf.Max(0, Mathf.FloorToInt(seconds));
-        return $"{whole / 60:00}:{whole % 60:00}";
-    }
 }
