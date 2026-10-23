@@ -21,7 +21,6 @@ public static class ProgressPersistence
     private class ProgressionData
     {
         public int upgrades;
-        public int upgradesPicked;
         public int maxProjectiles;
         public int maxProjectilesLifesteal;
         public int luck;
@@ -52,8 +51,7 @@ public static class ProgressPersistence
             return false;
         }
 
-        bool migrated = data.version < CurrentVersion;
-        if (migrated)
+        if (data.version < CurrentVersion)
             MigrateToVersion2(data.progression);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
@@ -80,11 +78,8 @@ public static class ProgressPersistence
                 savedRun.success));
         }
 
-        if (migrated)
-        {
-            data.progression = ToData(gameSetup);
-            Write(data);
-        }
+        data.progression = ToData(gameSetup);
+        Write(data);
 
         return true;
     }
@@ -156,7 +151,6 @@ public static class ProgressPersistence
         return new ProgressionData
         {
             upgrades = gameSetup.upgrades,
-            upgradesPicked = gameSetup.upgradesPicked,
             maxProjectiles = gameSetup.maxProjectiles,
             maxProjectilesLifesteal = gameSetup.maxProjectilesLifesteal,
             luck = gameSetup.luck,
@@ -185,24 +179,45 @@ public static class ProgressPersistence
     private static void ApplyProgression(ProgressionData data, GameSetup gameSetup)
     {
         gameSetup.upgrades = Math.Max(0, data.upgrades);
-        gameSetup.upgradesPicked = Math.Max(0, Math.Min(data.upgradesPicked, gameSetup.upgrades));
-        gameSetup.maxProjectiles = Math.Max(3, Math.Min(data.maxProjectiles, 12));
-        gameSetup.maxProjectilesLifesteal = Math.Max(1, Math.Min(data.maxProjectilesLifesteal, 12));
-        gameSetup.luck = Math.Max(0, Math.Min(data.luck, 30));
-        gameSetup.pullRange = Math.Max(6, Math.Min(data.pullRange, 25));
-        gameSetup.xpGain = Math.Max(100, Math.Min(data.xpGain, 150));
-        gameSetup.rerolls = Math.Max(0, Math.Min(data.rerolls, 10));
-        gameSetup.upgradeHP = Math.Max(0, Math.Min(data.upgradeHP, 3));
-        gameSetup.upgradeMovementSpeed = Math.Max(0, Math.Min(data.upgradeMovementSpeed, 1.5f));
-        gameSetup.upgradeHpRegen = Math.Max(0, Math.Min(data.upgradeHpRegen, 3f));
+        gameSetup.maxProjectiles = Snap(data.maxProjectiles, GameSetup.MaxProjectilesBase,
+            GameSetup.MaxProjectilesStep, GameSetup.MaxProjectilesCap);
+        gameSetup.maxProjectilesLifesteal = Snap(data.maxProjectilesLifesteal,
+            GameSetup.ProjectilesWithEffectBase, GameSetup.ProjectilesWithEffectStep,
+            GameSetup.ProjectilesWithEffectCap);
+        gameSetup.luck = Snap(data.luck, GameSetup.LuckBase, GameSetup.LuckStep, GameSetup.LuckCap);
+        gameSetup.pullRange = Snap(data.pullRange, GameSetup.PullRangeBase,
+            GameSetup.PullRangeStep, GameSetup.PullRangeCap);
+        gameSetup.xpGain = Snap(data.xpGain, GameSetup.XpGainBase,
+            GameSetup.XpGainStep, GameSetup.XpGainCap);
+        gameSetup.rerolls = Snap(data.rerolls, GameSetup.RerollsBase,
+            GameSetup.RerollsStep, GameSetup.RerollsCap);
+        gameSetup.upgradeHP = Snap(data.upgradeHP, GameSetup.UpgradeHpBase,
+            GameSetup.UpgradeHpStep, GameSetup.UpgradeHpCap);
+        gameSetup.upgradeMovementSpeed = Snap(data.upgradeMovementSpeed,
+            GameSetup.MovementSpeedBase, GameSetup.MovementSpeedStep, GameSetup.MovementSpeedCap);
+        gameSetup.upgradeHpRegen = Snap(data.upgradeHpRegen,
+            GameSetup.HpRegenBase, GameSetup.HpRegenStep, GameSetup.HpRegenCap);
+
+        if (gameSetup.SpentPoints() > gameSetup.upgrades)
+            gameSetup.ResetUpgradeValues();
+    }
+
+    private static int Snap(int value, int baseValue, int step, int cap)
+    {
+        int clamped = Mathf.Clamp(value, baseValue, cap);
+        return baseValue + Mathf.RoundToInt((clamped - baseValue) / (float)step) * step;
+    }
+
+    private static float Snap(float value, float baseValue, float step, float cap)
+    {
+        float clamped = Mathf.Clamp(value, baseValue, cap);
+        return baseValue + Mathf.RoundToInt((clamped - baseValue) / step) * step;
     }
 
     private static void MigrateToVersion2(ProgressionData data)
     {
-        int refund = Math.Max(0, data.luck) + Math.Max(0, (int)data.xpGain - 100);
-        data.upgradesPicked = Math.Max(0, data.upgradesPicked - refund);
-        data.luck = 0;
-        data.xpGain = 100;
+        data.luck = GameSetup.LuckBase;
+        data.xpGain = GameSetup.XpGainBase;
     }
 
     private static void Reset(GameSetup gameSetup, GameHistory history)

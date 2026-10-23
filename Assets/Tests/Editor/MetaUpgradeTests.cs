@@ -7,6 +7,33 @@ using UnityEngine.UI;
 public class MetaUpgradeTests
 {
     [Test]
+    public void SpentPoints_DerivesEachUpgradeAndTheirSumFromValues()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+
+        setup.maxProjectiles = 6;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(3));
+        setup.maxProjectilesLifesteal = 3;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(5));
+        setup.luck = 9;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(8));
+        setup.pullRange = 14;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(16));
+        setup.xpGain = 120;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(18));
+        setup.rerolls = 2;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(20));
+        setup.upgradeHP = 3;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(23));
+        setup.upgradeMovementSpeed = 1.5f;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(26));
+        setup.upgradeHpRegen = 2;
+        Assert.That(setup.SpentPoints(), Is.EqualTo(28));
+
+        Object.DestroyImmediate(setup);
+    }
+
+    [Test]
     public void StatsSetup_StacksMetaUpgradesOnHeroBonuses()
     {
         GameObject owner = new GameObject("stats test");
@@ -73,6 +100,11 @@ public class MetaUpgradeTests
         Assert.That(setup.upgradeMovementSpeed, Is.EqualTo(.5f));
         Assert.That(setup.upgradeHpRegen, Is.EqualTo(1));
 
+        int spent = setup.SpentPoints();
+        panel.IncrementRerolls();
+        panel.DecrementRerolls();
+        Assert.That(setup.SpentPoints(), Is.EqualTo(spent));
+
         setup.luck = 30;
         setup.xpGain = 150;
         setup.upgradeHP = 3;
@@ -85,12 +117,9 @@ public class MetaUpgradeTests
         Assert.That(panel.movementSpeedPlus.interactable, Is.False);
         Assert.That(panel.hpRegenPlus.interactable, Is.False);
 
-        setup.upgradesPicked = setup.upgrades;
-        setup.luck = 0;
-        setup.xpGain = 100;
-        setup.upgradeHP = 0;
-        setup.upgradeMovementSpeed = 0;
-        setup.upgradeHpRegen = 0;
+        setup.ResetProgression();
+        setup.upgrades = 2;
+        setup.maxProjectiles = 5;
         Refresh(panel);
         Assert.That(panel.buttonLuckPlus.interactable, Is.False);
         Assert.That(panel.xpGainPlus.interactable, Is.False);

@@ -19,7 +19,6 @@ MonoBehaviour:
   bonusArmor: 0
   bonusDodge: 0
   upgrades: 0
-  upgradesPicked: 0
   maxProjectiles: 3
   maxProjectilesLifesteal: 1
   luck: 0

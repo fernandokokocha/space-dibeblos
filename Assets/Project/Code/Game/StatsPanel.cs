@@ -50,7 +50,7 @@ public class StatsPanel : MonoBehaviour
     }
     private void UpdateUpgrades(GameSetup gameSetup)
     {
-        topTextUpgrades.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
+        topTextUpgrades.text = $"Upgrades ({gameSetup.SpentPoints()}/{gameSetup.upgrades})";
         topTextUpgrades.fontSize = 28f;
 
         bottomTextUpgrades.text = $"Max. projectiles: {gameSetup.maxProjectiles}\r\n";

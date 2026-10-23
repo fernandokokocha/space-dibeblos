@@ -27,13 +27,12 @@ public class ProgressPersistenceTests
     public void SaveAndLoad_RestoresProgressionAndRunHistory()
     {
         DateTime ended = new DateTime(2026, 10, 20, 18, 30, 45, DateTimeKind.Utc);
-        gameSetup.upgrades = 12;
-        gameSetup.upgradesPicked = 7;
+        gameSetup.upgrades = 40;
         gameSetup.maxProjectiles = 6;
         gameSetup.maxProjectilesLifesteal = 3;
         gameSetup.luck = 9;
         gameSetup.pullRange = 14;
-        gameSetup.xpGain = 125;
+        gameSetup.xpGain = 120;
         gameSetup.rerolls = 2;
         gameSetup.upgradeHP = 3;
         gameSetup.upgradeMovementSpeed = 1.5f;
@@ -47,13 +46,12 @@ public class ProgressPersistenceTests
         bool loaded = ProgressPersistence.Load(gameSetup, history);
 
         Assert.That(loaded, Is.True);
-        Assert.That(gameSetup.upgrades, Is.EqualTo(12));
-        Assert.That(gameSetup.upgradesPicked, Is.EqualTo(7));
+        Assert.That(gameSetup.upgrades, Is.EqualTo(40));
         Assert.That(gameSetup.maxProjectiles, Is.EqualTo(6));
         Assert.That(gameSetup.maxProjectilesLifesteal, Is.EqualTo(3));
         Assert.That(gameSetup.luck, Is.EqualTo(9));
         Assert.That(gameSetup.pullRange, Is.EqualTo(14));
-        Assert.That(gameSetup.xpGain, Is.EqualTo(125));
+        Assert.That(gameSetup.xpGain, Is.EqualTo(120));
         Assert.That(gameSetup.rerolls, Is.EqualTo(2));
         Assert.That(gameSetup.upgradeHP, Is.EqualTo(3));
         Assert.That(gameSetup.upgradeMovementSpeed, Is.EqualTo(1.5f));
@@ -68,7 +66,25 @@ public class ProgressPersistenceTests
     }
 
     [Test]
-    public void Load_VersionOneSave_RefundsOldLuckAndXpExactlyOnce()
+    public void Load_SnapsEveryValueToItsGridAndRange()
+    {
+        string brokenSave = "{\"version\":2,\"progression\":{\"upgrades\":100,\"upgradesPicked\":1," +
+            "\"maxProjectiles\":20,\"maxProjectilesLifesteal\":1,\"luck\":10,\"pullRange\":6," +
+            "\"xpGain\":125,\"rerolls\":0},\"runs\":[]}";
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, brokenSave);
+
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(12));
+        Assert.That(gameSetup.luck, Is.EqualTo(9));
+        Assert.That(gameSetup.xpGain, Is.EqualTo(120));
+
+        string cleanedSave = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
+        Assert.That(cleanedSave, Does.Not.Contain("upgradesPicked"));
+        Assert.That(cleanedSave, Does.Contain("\"xpGain\":120"));
+    }
+
+    [Test]
+    public void Load_VersionOneSaveStillRefundsOldLuckAndXpWithoutUsingLegacyCounter()
     {
         string oldSave = "{\"version\":1,\"progression\":{\"upgrades\":50,\"upgradesPicked\":50," +
             "\"maxProjectiles\":3,\"maxProjectilesLifesteal\":1,\"luck\":7,\"pullRange\":6," +
@@ -76,24 +92,41 @@ public class ProgressPersistenceTests
         PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, oldSave);
 
         Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
-        Assert.That(gameSetup.luck, Is.Zero);
-        Assert.That(gameSetup.xpGain, Is.EqualTo(100));
+
         Assert.That(gameSetup.upgrades, Is.EqualTo(50));
-        Assert.That(gameSetup.upgradesPicked, Is.EqualTo(6));
-
-        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
         Assert.That(gameSetup.luck, Is.Zero);
         Assert.That(gameSetup.xpGain, Is.EqualTo(100));
-        Assert.That(gameSetup.upgradesPicked, Is.EqualTo(6));
+        Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey), Does.Not.Contain("upgradesPicked"));
+    }
 
-        gameSetup.luck = 3;
-        gameSetup.xpGain = 110;
-        gameSetup.upgradesPicked = 8;
-        ProgressPersistence.SaveProgression(gameSetup);
+    [Test]
+    public void Load_OverSpentSaveRefundsValuesButKeepsOwnedUpgrades()
+    {
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, SaveWithValues(12, 6, 3, 9, 14, 120, 2, 3, 1.5f, 2));
+
         Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
-        Assert.That(gameSetup.luck, Is.EqualTo(3));
-        Assert.That(gameSetup.xpGain, Is.EqualTo(110));
-        Assert.That(gameSetup.upgradesPicked, Is.EqualTo(8));
+
+        Assert.That(gameSetup.upgrades, Is.EqualTo(12));
+        Assert.That(gameSetup.SpentPoints(), Is.Zero);
+        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(3));
+        Assert.That(gameSetup.maxProjectilesLifesteal, Is.EqualTo(1));
+        Assert.That(gameSetup.luck, Is.Zero);
+        Assert.That(gameSetup.pullRange, Is.EqualTo(6));
+        Assert.That(gameSetup.xpGain, Is.EqualTo(100));
+    }
+
+    [Test]
+    public void Load_ValidSaveKeepsUpgradeValuesUnchanged()
+    {
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, SaveWithValues(12, 6, 1, 9, 6, 100, 0, 1, 0, 0));
+
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+
+        Assert.That(gameSetup.upgrades, Is.EqualTo(12));
+        Assert.That(gameSetup.SpentPoints(), Is.EqualTo(7));
+        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(6));
+        Assert.That(gameSetup.luck, Is.EqualTo(9));
+        Assert.That(gameSetup.upgradeHP, Is.EqualTo(1));
     }
 
     [TestCase(null)]
@@ -103,7 +136,6 @@ public class ProgressPersistenceTests
     public void Load_WhenSaveIsMissingOrInvalid_UsesCleanDefaults(string json)
     {
         gameSetup.upgrades = 99;
-        gameSetup.upgradesPicked = 88;
         gameSetup.maxProjectiles = 10;
         history.runs.Add(new Run(DateTime.Now, "Virus", 3, 10, 1, false));
         if (json != null)
@@ -115,7 +147,6 @@ public class ProgressPersistenceTests
 
         Assert.That(loaded, Is.False);
         Assert.That(gameSetup.upgrades, Is.Zero);
-        Assert.That(gameSetup.upgradesPicked, Is.Zero);
         Assert.That(gameSetup.maxProjectiles, Is.EqualTo(3));
         Assert.That(gameSetup.maxProjectilesLifesteal, Is.EqualTo(1));
         Assert.That(gameSetup.luck, Is.Zero);
@@ -140,5 +171,16 @@ public class ProgressPersistenceTests
         Assert.That(history.runs, Has.Count.EqualTo(ProgressPersistence.MaxRunHistory));
         Assert.That(history.runs[0].level, Is.EqualTo(5));
         Assert.That(history.runs[history.runs.Count - 1].level, Is.EqualTo(ProgressPersistence.MaxRunHistory + 4));
+    }
+
+    private static string SaveWithValues(int upgrades, int projectiles, int projectilesWithEffect,
+        int luck, int pullRange, float xpGain, int rerolls, int maxHp, float movementSpeed, float hpRegen)
+    {
+        return $"{{\"version\":2,\"progression\":{{\"upgrades\":{upgrades}," +
+            $"\"maxProjectiles\":{projectiles},\"maxProjectilesLifesteal\":{projectilesWithEffect}," +
+            $"\"luck\":{luck},\"pullRange\":{pullRange},\"xpGain\":{xpGain.ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
+            $"\"rerolls\":{rerolls},\"upgradeHP\":{maxHp}," +
+            $"\"upgradeMovementSpeed\":{movementSpeed.ToString(System.Globalization.CultureInfo.InvariantCulture)}," +
+            $"\"upgradeHpRegen\":{hpRegen.ToString(System.Globalization.CultureInfo.InvariantCulture)}}},\"runs\":[]}}";
     }
 }

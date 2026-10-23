@@ -3,6 +3,34 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Dibeblos/GameSetupData")]
 public class GameSetup : ScriptableObject
 {
+    public const int MaxProjectilesBase = 3;
+    public const int MaxProjectilesStep = 1;
+    public const int MaxProjectilesCap = 12;
+    public const int ProjectilesWithEffectBase = 1;
+    public const int ProjectilesWithEffectStep = 1;
+    public const int ProjectilesWithEffectCap = 12;
+    public const int LuckBase = 0;
+    public const int LuckStep = 3;
+    public const int LuckCap = 30;
+    public const int PullRangeBase = 6;
+    public const int PullRangeStep = 1;
+    public const int PullRangeCap = 25;
+    public const int XpGainBase = 100;
+    public const int XpGainStep = 10;
+    public const int XpGainCap = 150;
+    public const int RerollsBase = 0;
+    public const int RerollsStep = 1;
+    public const int RerollsCap = 10;
+    public const int UpgradeHpBase = 0;
+    public const int UpgradeHpStep = 1;
+    public const int UpgradeHpCap = 3;
+    public const float MovementSpeedBase = 0f;
+    public const float MovementSpeedStep = .5f;
+    public const float MovementSpeedCap = 1.5f;
+    public const float HpRegenBase = 0f;
+    public const float HpRegenStep = 1f;
+    public const float HpRegenCap = 3f;
+
     public string klass;
     public int bonusHP = 0;
     public float bonusMS = 0;
@@ -10,16 +38,15 @@ public class GameSetup : ScriptableObject
     public int bonusArmor = 0;
     public float bonusDodge = 0;
     public int upgrades = 0;
-    public int upgradesPicked = 0;
-    public int maxProjectiles = 3;
-    public int maxProjectilesLifesteal = 1;
-    public int luck = 0;
-    public int pullRange = 6;
-    public float xpGain = 100;
-    public int rerolls = 0;
-    public int upgradeHP = 0;
-    public float upgradeMovementSpeed = 0;
-    public float upgradeHpRegen = 0;
+    public int maxProjectiles = MaxProjectilesBase;
+    public int maxProjectilesLifesteal = ProjectilesWithEffectBase;
+    public int luck = LuckBase;
+    public int pullRange = PullRangeBase;
+    public float xpGain = XpGainBase;
+    public int rerolls = RerollsBase;
+    public int upgradeHP = UpgradeHpBase;
+    public float upgradeMovementSpeed = MovementSpeedBase;
+    public float upgradeHpRegen = HpRegenBase;
 
     public void Clear()
     {
@@ -34,16 +61,38 @@ public class GameSetup : ScriptableObject
     public void ResetProgression()
     {
         upgrades = 0;
-        upgradesPicked = 0;
-        maxProjectiles = 3;
-        maxProjectilesLifesteal = 1;
-        luck = 0;
-        pullRange = 6;
-        xpGain = 100;
-        rerolls = 0;
-        upgradeHP = 0;
-        upgradeMovementSpeed = 0;
-        upgradeHpRegen = 0;
+        ResetUpgradeValues();
+    }
+
+    public void ResetUpgradeValues()
+    {
+        maxProjectiles = MaxProjectilesBase;
+        maxProjectilesLifesteal = ProjectilesWithEffectBase;
+        luck = LuckBase;
+        pullRange = PullRangeBase;
+        xpGain = XpGainBase;
+        rerolls = RerollsBase;
+        upgradeHP = UpgradeHpBase;
+        upgradeMovementSpeed = MovementSpeedBase;
+        upgradeHpRegen = HpRegenBase;
+    }
+
+    public int SpentPoints()
+    {
+        return Points(maxProjectiles, MaxProjectilesBase, MaxProjectilesStep) +
+            Points(maxProjectilesLifesteal, ProjectilesWithEffectBase, ProjectilesWithEffectStep) +
+            Points(luck, LuckBase, LuckStep) +
+            Points(pullRange, PullRangeBase, PullRangeStep) +
+            Points(xpGain, XpGainBase, XpGainStep) +
+            Points(rerolls, RerollsBase, RerollsStep) +
+            Points(upgradeHP, UpgradeHpBase, UpgradeHpStep) +
+            Points(upgradeMovementSpeed, MovementSpeedBase, MovementSpeedStep) +
+            Points(upgradeHpRegen, HpRegenBase, HpRegenStep);
+    }
+
+    private static int Points(float value, float baseValue, float step)
+    {
+        return Mathf.Max(0, Mathf.RoundToInt((value - baseValue) / step));
     }
     public void Setup()
     {

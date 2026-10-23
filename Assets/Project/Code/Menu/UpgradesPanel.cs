@@ -44,29 +44,6 @@ public class UpgradesPanel : MonoBehaviour
     public Button hpRegenMinus;
     public Button hpRegenPlus;
 
-    private int projectilesMin = 3;
-    private int projectilesMax = 12;
-
-    private int projectilesWEffectMin = 1;
-    private int projectilesWEffectMax = 12;
-
-    private int luckMin = 0;
-    private int luckMax = 30;
-
-    private int pullRangeMin = 6;
-    private int pullRangeMax = 25;
-
-    private int xpGainMin = 100;
-    private int xpGainMax = 150;
-
-    private int rerollsMin = 0;
-    private int rerollsMax = 10;
-
-    private const int LuckStep = 3;
-    private const int XPGainStep = 10;
-    private const int StrongUpgradeMax = 3;
-    private const float MovementSpeedStep = 0.5f;
-
     private void Awake()
     {
         EnsureNewRows();
@@ -74,7 +51,7 @@ public class UpgradesPanel : MonoBehaviour
     }
     void UpdatePanel()
     {
-        topText.text = $"Upgrades ({gameSetup.upgradesPicked}/{gameSetup.upgrades})";
+        topText.text = $"Upgrades ({gameSetup.SpentPoints()}/{gameSetup.upgrades})";
         projectilesText.text = $"Max. projectiles: {gameSetup.maxProjectiles}";
         projectilesWEffectText.text = $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}";
         luckText.text = $"Luck (rarity): {gameSetup.luck}%";
@@ -85,43 +62,41 @@ public class UpgradesPanel : MonoBehaviour
         movementSpeedText.text = $"Movement speed: +{gameSetup.upgradeMovementSpeed.ToString("0.0", CultureInfo.InvariantCulture)}";
         hpRegenText.text = $"HP regen: {gameSetup.upgradeHpRegen.ToString("0.#", CultureInfo.InvariantCulture)}/min";
 
-        bool limit = gameSetup.upgradesPicked >= gameSetup.upgrades;
+        bool limit = gameSetup.SpentPoints() >= gameSetup.upgrades;
 
-        buttonProjPlus.interactable = !limit && (gameSetup.maxProjectiles < projectilesMax);
-        buttonProjMinus.interactable = (gameSetup.maxProjectiles > projectilesMin);
+        buttonProjPlus.interactable = !limit && (gameSetup.maxProjectiles < GameSetup.MaxProjectilesCap);
+        buttonProjMinus.interactable = (gameSetup.maxProjectiles > GameSetup.MaxProjectilesBase);
 
-        buttonProjLifestealPlus.interactable = !limit && (gameSetup.maxProjectilesLifesteal < projectilesWEffectMax);
-        buttonProjLifestealMinus.interactable = (gameSetup.maxProjectilesLifesteal > projectilesWEffectMin);
+        buttonProjLifestealPlus.interactable = !limit && (gameSetup.maxProjectilesLifesteal < GameSetup.ProjectilesWithEffectCap);
+        buttonProjLifestealMinus.interactable = (gameSetup.maxProjectilesLifesteal > GameSetup.ProjectilesWithEffectBase);
 
-        buttonLuckPlus.interactable = !limit && (gameSetup.luck < luckMax);
-        buttonLuckMinus.interactable = (gameSetup.luck > luckMin);
+        buttonLuckPlus.interactable = !limit && (gameSetup.luck < GameSetup.LuckCap);
+        buttonLuckMinus.interactable = (gameSetup.luck > GameSetup.LuckBase);
 
-        pullRangePlus.interactable = !limit && (gameSetup.pullRange < pullRangeMax);
-        pullRangeMinus.interactable = (gameSetup.pullRange > pullRangeMin);
+        pullRangePlus.interactable = !limit && (gameSetup.pullRange < GameSetup.PullRangeCap);
+        pullRangeMinus.interactable = (gameSetup.pullRange > GameSetup.PullRangeBase);
 
-        xpGainPlus.interactable = !limit && (gameSetup.xpGain < xpGainMax);
-        xpGainMinus.interactable = (gameSetup.xpGain > xpGainMin);
+        xpGainPlus.interactable = !limit && (gameSetup.xpGain < GameSetup.XpGainCap);
+        xpGainMinus.interactable = (gameSetup.xpGain > GameSetup.XpGainBase);
 
-        rerollsPlus.interactable = !limit && (gameSetup.rerolls < rerollsMax);
-        rerollsMinus.interactable = (gameSetup.rerolls > rerollsMin);
+        rerollsPlus.interactable = !limit && (gameSetup.rerolls < GameSetup.RerollsCap);
+        rerollsMinus.interactable = (gameSetup.rerolls > GameSetup.RerollsBase);
 
-        maxHPPlus.interactable = !limit && gameSetup.upgradeHP < StrongUpgradeMax;
-        maxHPMinus.interactable = gameSetup.upgradeHP > 0;
-        movementSpeedPlus.interactable = !limit && gameSetup.upgradeMovementSpeed < StrongUpgradeMax * MovementSpeedStep;
-        movementSpeedMinus.interactable = gameSetup.upgradeMovementSpeed > 0;
-        hpRegenPlus.interactable = !limit && gameSetup.upgradeHpRegen < StrongUpgradeMax;
-        hpRegenMinus.interactable = gameSetup.upgradeHpRegen > 0;
+        maxHPPlus.interactable = !limit && gameSetup.upgradeHP < GameSetup.UpgradeHpCap;
+        maxHPMinus.interactable = gameSetup.upgradeHP > GameSetup.UpgradeHpBase;
+        movementSpeedPlus.interactable = !limit && gameSetup.upgradeMovementSpeed < GameSetup.MovementSpeedCap;
+        movementSpeedMinus.interactable = gameSetup.upgradeMovementSpeed > GameSetup.MovementSpeedBase;
+        hpRegenPlus.interactable = !limit && gameSetup.upgradeHpRegen < GameSetup.HpRegenCap;
+        hpRegenMinus.interactable = gameSetup.upgradeHpRegen > GameSetup.HpRegenBase;
     }
     public void IncrementProjectiles()
     {
-        gameSetup.maxProjectiles++;
-        gameSetup.upgradesPicked++;
+        gameSetup.maxProjectiles += GameSetup.MaxProjectilesStep;
         SaveAndUpdatePanel();
     }
     public void DecrementProjectiles()
     {
-        gameSetup.maxProjectiles--;
-        gameSetup.upgradesPicked--;
+        gameSetup.maxProjectiles -= GameSetup.MaxProjectilesStep;
         while (gameSetup.maxProjectilesLifesteal > gameSetup.maxProjectiles)
         {
             DecrementProjectilesWEffect();
@@ -130,104 +105,88 @@ public class UpgradesPanel : MonoBehaviour
     }
     public void IncrementProjectilesWEffect()
     {
-        gameSetup.maxProjectilesLifesteal++;
-        gameSetup.upgradesPicked++;
+        gameSetup.maxProjectilesLifesteal += GameSetup.ProjectilesWithEffectStep;
         SaveAndUpdatePanel();
     }
     public void DecrementProjectilesWEffect()
     {
-        gameSetup.maxProjectilesLifesteal--;
-        gameSetup.upgradesPicked--;
+        gameSetup.maxProjectilesLifesteal -= GameSetup.ProjectilesWithEffectStep;
         SaveAndUpdatePanel();
     }
     public void IncrementLuck()
     {
-        gameSetup.luck += LuckStep;
-        gameSetup.upgradesPicked++;
+        gameSetup.luck += GameSetup.LuckStep;
         SaveAndUpdatePanel();
     }
     public void DecrementLuck()
     {
-        gameSetup.luck -= LuckStep;
-        gameSetup.upgradesPicked--;
+        gameSetup.luck -= GameSetup.LuckStep;
         SaveAndUpdatePanel();
     }
     public void IncrementPullRange()
     {
-        gameSetup.pullRange++;
-        gameSetup.upgradesPicked++;
+        gameSetup.pullRange += GameSetup.PullRangeStep;
         SaveAndUpdatePanel();
     }
     public void DecrementPullRange()
     {
-        gameSetup.pullRange--;
-        gameSetup.upgradesPicked--;
+        gameSetup.pullRange -= GameSetup.PullRangeStep;
         SaveAndUpdatePanel();
     }
     public void IncrementXPGain()
     {
-        gameSetup.xpGain += XPGainStep;
-        gameSetup.upgradesPicked++;
+        gameSetup.xpGain += GameSetup.XpGainStep;
         SaveAndUpdatePanel();
     }
     public void DecrementXPGain()
     {
-        gameSetup.xpGain -= XPGainStep;
-        gameSetup.upgradesPicked--;
+        gameSetup.xpGain -= GameSetup.XpGainStep;
         SaveAndUpdatePanel();
     }
     public void IncrementRerolls()
     {
-        gameSetup.rerolls++;
-        gameSetup.upgradesPicked++;
+        gameSetup.rerolls += GameSetup.RerollsStep;
         SaveAndUpdatePanel();
     }
     public void DecrementRerolls()
     {
-        gameSetup.rerolls--;
-        gameSetup.upgradesPicked--;
+        gameSetup.rerolls -= GameSetup.RerollsStep;
         SaveAndUpdatePanel();
     }
 
     public void IncrementMaxHP()
     {
-        gameSetup.upgradeHP++;
-        gameSetup.upgradesPicked++;
+        gameSetup.upgradeHP += GameSetup.UpgradeHpStep;
         SaveAndUpdatePanel();
     }
 
     public void DecrementMaxHP()
     {
-        gameSetup.upgradeHP--;
-        gameSetup.upgradesPicked--;
+        gameSetup.upgradeHP -= GameSetup.UpgradeHpStep;
         SaveAndUpdatePanel();
     }
 
     public void IncrementMovementSpeed()
     {
-        gameSetup.upgradeMovementSpeed += MovementSpeedStep;
-        gameSetup.upgradesPicked++;
+        gameSetup.upgradeMovementSpeed += GameSetup.MovementSpeedStep;
         SaveAndUpdatePanel();
     }
 
     public void DecrementMovementSpeed()
     {
-        gameSetup.upgradeMovementSpeed -= MovementSpeedStep;
-        gameSetup.upgradesPicked--;
+        gameSetup.upgradeMovementSpeed -= GameSetup.MovementSpeedStep;
         SaveAndUpdatePanel();
     }
 
     public void IncrementHPRegen()
     {
-        gameSetup.upgradeHpRegen++;
-        gameSetup.upgradesPicked++;
+        gameSetup.upgradeHpRegen += GameSetup.HpRegenStep;
         SaveAndUpdatePanel();
     }
 
     public void DecrementHPRegen()
     {
-        gameSetup.upgradeHpRegen--;
-        gameSetup.upgradesPicked--;
+        gameSetup.upgradeHpRegen -= GameSetup.HpRegenStep;
         SaveAndUpdatePanel();
     }
 
