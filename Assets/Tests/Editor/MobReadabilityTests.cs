@@ -19,6 +19,11 @@ public class MobReadabilityTests
         "Swarmer", "Blob", "Rogue", "Leakwalker", "Charger", "Brute"
     };
 
+    private static readonly float[] ExpectedScales =
+    {
+        1.171429f, 3f, 0.542857f, 1.285714f, 1.642857f, 2.142857f
+    };
+
     [Test]
     public void RegularMobDisplayNames_AreThePlayerFacingNames()
     {
@@ -42,6 +47,22 @@ public class MobReadabilityTests
             float width = contact.size.x * Mathf.Abs(contact.transform.lossyScale.x);
             Assert.That(width, Is.GreaterThan(previousWidth), PrefabPaths[i]);
             previousWidth = width;
+        }
+    }
+
+    [Test]
+    public void MobBodies_AreGrownWithoutGrowingTheirHealthBars()
+    {
+        for (int i = 0; i < PrefabPaths.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[i]);
+            Assert.That(prefab.transform.localScale.x,
+                Is.EqualTo(ExpectedScales[i]).Within(0.001f), PrefabPaths[i]);
+
+            Health health = prefab.GetComponentInChildren<Health>();
+            float healthBarWorldScale = prefab.transform.localScale.x * health.transform.localScale.x;
+            Assert.That(healthBarWorldScale,
+                Is.EqualTo(0.32f).Within(0.001f), PrefabPaths[i]);
         }
     }
 
