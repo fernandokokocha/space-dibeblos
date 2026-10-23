@@ -353,7 +353,6 @@ MonoBehaviour:
   upgradeReplacesXp: 1
   gemXPPrefab: {fileID: 3666170258739564550, guid: fef2e7e90ac02ae46aa5143bfd5086fb, type: 3}
   gemUpgradePrefab: {fileID: 3666170258739564550, guid: 01978425bc7d9f546bdd292f8f3b7e7a, type: 3}
-  alwaysSpawnUpgrade: 0
 --- !u!114 &7000000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0

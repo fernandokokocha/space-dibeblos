@@ -3,6 +3,26 @@ using NUnit.Framework;
 public class RunDirectorTests
 {
     [Test]
+    public void FirstUpgradeGuarantee_TwoEligibleChargerDeathsGuaranteeExactlyOneGem()
+    {
+        RunDirector.FirstUpgradeGuarantee guarantee = new RunDirector.FirstUpgradeGuarantee();
+
+        bool firstDrop = guarantee.TryClaim(0);
+        bool secondDrop = guarantee.TryClaim(0);
+
+        Assert.That(new[] { firstDrop, secondDrop }, Has.Exactly(1).True);
+    }
+
+    [Test]
+    public void FirstUpgradeGuarantee_PlayerWhoOwnsUpgradesGetsNoGuarantee()
+    {
+        RunDirector.FirstUpgradeGuarantee guarantee = new RunDirector.FirstUpgradeGuarantee();
+
+        Assert.That(guarantee.TryClaim(1), Is.False);
+        Assert.That(guarantee.TryClaim(7), Is.False);
+    }
+
+    [Test]
     public void PhaseAt_UsesAuthoredTimeWindows()
     {
         RunDirector.Phase[] phases =

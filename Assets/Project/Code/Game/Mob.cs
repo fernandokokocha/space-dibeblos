@@ -18,7 +18,7 @@ public class Mob : MonoBehaviour
     public bool upgradeReplacesXp = true;
     public GameObject gemXPPrefab;
     public GameObject gemUpgradePrefab;
-    public bool alwaysSpawnUpgrade = false;
+    [NonSerialized] public Func<bool> guaranteeUpgradeOnDeath;
     [System.NonSerialized] public Health myHealth;
 
     private SpriteRenderer sr;
@@ -88,9 +88,9 @@ public class Mob : MonoBehaviour
     }
     private void MaybeSpawnGems()
     {
+        bool guaranteedUpgrade = guaranteeUpgradeOnDeath != null && guaranteeUpgradeOnDeath();
         float r = UnityEngine.Random.Range(0f, 1f);
-        if (alwaysSpawnUpgrade) r = 0.0f;
-        if (r < pGemUpgrade)
+        if (guaranteedUpgrade || r < pGemUpgrade)
         {
             Quaternion rotation = gemUpgradePrefab.transform.rotation;
             Instantiate(gemUpgradePrefab, transform.position, rotation, gemsUpgradeContainer);

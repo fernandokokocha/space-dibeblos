@@ -67,8 +67,19 @@ public class EnemyDefinitionTests
 
         Assert.That(brute.xpDropChance, Is.EqualTo(1f));
         Assert.That(brute.xpGemCount, Is.EqualTo(3));
-        Assert.That(brute.upgradeDropChance, Is.EqualTo(0.15f));
+        Assert.That(brute.maxHealth, Is.EqualTo(6f));
+        Assert.That(brute.upgradeDropChance, Is.EqualTo(0.10f));
         Assert.That(brute.upgradeReplacesXp, Is.False);
+    }
+
+    [Test]
+    public void Charger_UsesRetunedUpgradeDropChanceWithoutChangingHealth()
+    {
+        EnemyDefinition charger = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(
+            "Assets/Project/ScriptableObjects/Enemies/Elite.asset");
+
+        Assert.That(charger.maxHealth, Is.EqualTo(14f));
+        Assert.That(charger.upgradeDropChance, Is.EqualTo(0.5f));
     }
 
     [Test]

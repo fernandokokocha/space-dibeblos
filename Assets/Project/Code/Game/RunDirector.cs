@@ -5,6 +5,20 @@ using UnityEngine;
 
 public class RunDirector : MonoBehaviour
 {
+    public sealed class FirstUpgradeGuarantee
+    {
+        private bool claimed;
+
+        public bool TryClaim(int ownedUpgrades)
+        {
+            if (claimed || ownedUpgrades > 0)
+                return false;
+
+            claimed = true;
+            return true;
+        }
+    }
+
     [Serializable]
     public class EnemyWeight
     {
@@ -54,6 +68,7 @@ public class RunDirector : MonoBehaviour
     private bool[] firedEvents;
     private float spawnCooldown;
     private int index;
+    private readonly FirstUpgradeGuarantee firstUpgradeGuarantee = new FirstUpgradeGuarantee();
 
     public string PlanText => BuildPlanText(phases, events, timer ? timer.playTime : 0f);
 
@@ -149,10 +164,16 @@ public class RunDirector : MonoBehaviour
         mob.gemsXPContainer = gemsXPContainer;
         mob.gemsUpgradeContainer = gemsUpgradeContainer;
         mob.dibeblosCamera = dibeblosCamera;
-        mob.alwaysSpawnUpgrade = guaranteedUpgrade && gameSetup && gameSetup.upgrades == 0;
+        if (guaranteedUpgrade)
+            mob.guaranteeUpgradeOnDeath = ClaimFirstUpgradeOnDeath;
         livingMobs.Add(mob);
         mob.SetOnDeath(() => livingMobs.Remove(mob));
         return mob;
+    }
+
+    private bool ClaimFirstUpgradeOnDeath()
+    {
+        return gameSetup && firstUpgradeGuarantee.TryClaim(gameSetup.upgrades);
     }
 
     private void SetupBoss(Mob boss)
