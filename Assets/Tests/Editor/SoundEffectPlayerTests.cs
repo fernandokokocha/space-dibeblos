@@ -46,7 +46,7 @@ public class SoundEffectPlayerTests
 
     static readonly System.Collections.Generic.Dictionary<SoundEffect, string[]> ApprovedClips = new()
     {
-        [SoundEffect.XpPickup] = new[] { "casual_gem", "casual_gem_down1", "casual_gem_down2", "casual_gem_up1", "casual_gem_up2", "casual_gem_up3" },
+        [SoundEffect.XpPickup] = new[] { "casual_gem" },
         [SoundEffect.UpgradePickup] = new[] { "power_up" },
         [SoundEffect.PlayerHurt] = new[] { "laser_smack" },
         [SoundEffect.Dodge] = new[] { "nope" },

@@ -14,7 +14,7 @@ and recorded in `Design/SoundPolish/sound-approval.json`.
 
 | Event folder | Approved clips |
 | --- | --- |
-| XpPickup | Casual Gem and five copies at −2…+3 semitones, all at 0.7 volume |
+| XpPickup | Casual Gem, at 0.7 volume |
 | UpgradePickup | powerUp.wav |
 | PlayerHurt | Laser Smack |
 | Dodge | Nope! |

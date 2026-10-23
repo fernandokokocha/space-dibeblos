@@ -16,11 +16,6 @@ PEAK_CEILING_DB = -1.5
 
 SOUNDS = {
     "Assets/CasualGameSounds/DM-CGS-45.wav": ("XpPickup/casual_gem.wav", 0.7, {"mono": True}),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down2.wav": ("XpPickup/casual_gem_down2.wav", 0.7, {"level": False}),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down1.wav": ("XpPickup/casual_gem_down1.wav", 0.7, {"level": False}),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.7, {"level": False}),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up2.wav": ("XpPickup/casual_gem_up2.wav", 0.7, {"level": False}),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up3.wav": ("XpPickup/casual_gem_up3.wav", 0.7, {"level": False}),
     "Assets/Project/Sound/powerUp.wav": ("UpgradePickup/power_up.wav", 1.0),
     "Assets/Project/Sound/Candidates/player_hurt_02_laser_smack.wav": ("PlayerHurt/laser_smack.wav", 1.0),
     "Assets/Project/Sound/Candidates/dodge_04_nope.wav": ("Dodge/nope.wav", 1.0),

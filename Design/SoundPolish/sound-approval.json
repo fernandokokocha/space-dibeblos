@@ -10,36 +10,6 @@
           "title": "Casual Gem",
           "path": "../../Assets/Project/Resources/Sounds/Approved/XpPickup/casual_gem.wav",
           "volume": 0.7
-        },
-        {
-          "id": "xp_pickup_casual_gem_down2",
-          "title": "Casual Gem -2 semitones",
-          "path": "sounds/xp_pickup_casual_gem_down2.wav",
-          "volume": 0.7
-        },
-        {
-          "id": "xp_pickup_casual_gem_down1",
-          "title": "Casual Gem -1 semitones",
-          "path": "sounds/xp_pickup_casual_gem_down1.wav",
-          "volume": 0.7
-        },
-        {
-          "id": "xp_pickup_casual_gem_up1",
-          "title": "Casual Gem +1 semitones",
-          "path": "sounds/xp_pickup_casual_gem_up1.wav",
-          "volume": 0.7
-        },
-        {
-          "id": "xp_pickup_casual_gem_up2",
-          "title": "Casual Gem +2 semitones",
-          "path": "sounds/xp_pickup_casual_gem_up2.wav",
-          "volume": 0.7
-        },
-        {
-          "id": "xp_pickup_casual_gem_up3",
-          "title": "Casual Gem +3 semitones",
-          "path": "sounds/xp_pickup_casual_gem_up3.wav",
-          "volume": 0.7
         }
       ]
     },
