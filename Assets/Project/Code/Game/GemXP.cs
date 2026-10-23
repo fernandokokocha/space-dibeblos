@@ -22,7 +22,7 @@ public class GemXP : MonoBehaviour
         {
             XP xp = collider.gameObject.GetComponent<XP>();
             xp.Add(1);
-            SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), SoundEffect.XpPickup);
+            transform.parent.GetComponent<GemPickupAudio>().Play();
             Destroy(gameObject);
         }
     }

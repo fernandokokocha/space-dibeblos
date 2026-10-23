@@ -29,12 +29,12 @@ public static class SoundEffectPlayer
     private static readonly Dictionary<SoundEffect, AudioClip[]> ClipsByEffect = new Dictionary<SoundEffect, AudioClip[]>();
     private static readonly Dictionary<SoundEffect, int> LastIndexByEffect = new Dictionary<SoundEffect, int>();
 
-    public static float PlayOneShot(AudioSource source, SoundEffect effect)
+    public static float PlayOneShot(AudioSource source, SoundEffect effect, float pitch = 1f)
     {
         if (!source)
             return 0.0f;
 
-        return Play(source, effect);
+        return Play(source, effect, pitch);
     }
 
     public static int ChooseIndex(int clipCount, int lastIndex, int randomIndex)
@@ -49,7 +49,7 @@ public static class SoundEffectPlayer
         return chosenIndex >= lastIndex ? chosenIndex + 1 : chosenIndex;
     }
 
-    private static float Play(AudioSource source, SoundEffect effect)
+    private static float Play(AudioSource source, SoundEffect effect, float pitch)
     {
         AudioClip[] clips = GetApprovedClips(effect);
         if (clips.Length == 0)
@@ -64,6 +64,7 @@ public static class SoundEffectPlayer
         LastIndexByEffect[effect] = clipIndex;
 
         source.volume = 1.0f;
+        source.pitch = pitch;
         source.PlayOneShot(clips[clipIndex], BaseEffectVolume);
         return clips[clipIndex].length;
     }
