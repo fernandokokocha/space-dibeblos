@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Gravity Goon
   m_EditorClassIdentifier:
   displayName: Brute
-  maxHealth: 6
+  maxHealth: 20
   movementSpeed: 1.2
   contactDamage: 2
   contactCooldown: 0.75

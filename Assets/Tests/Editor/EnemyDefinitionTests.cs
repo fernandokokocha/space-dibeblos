@@ -67,7 +67,7 @@ public class EnemyDefinitionTests
 
         Assert.That(brute.xpDropChance, Is.EqualTo(1f));
         Assert.That(brute.xpGemCount, Is.EqualTo(3));
-        Assert.That(brute.maxHealth, Is.EqualTo(6f));
+        Assert.That(brute.maxHealth, Is.EqualTo(20f));
         Assert.That(brute.upgradeDropChance, Is.EqualTo(0.10f));
         Assert.That(brute.upgradeReplacesXp, Is.False);
     }
