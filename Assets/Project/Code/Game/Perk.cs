@@ -147,6 +147,16 @@ public class ArmorPerk : NormalPerk
         stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
     }
 }
+public class HPRegenPerk : NormalPerk
+{
+    public HPRegenPerk(float weight) : base("+X HP per minute", 1, weight, new Color32(255, 140, 170, 255), Apply)
+    {
+    }
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.hpRegenPerMinute += perk.baseBonus * perk.GetRarityMultiplier();
+    }
+}
 public class ProjectilesPerk : IPerk
 {
     public string name { get; set; }

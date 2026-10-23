@@ -18,6 +18,11 @@ public class Health : MonoBehaviour
     private bool isDead;
     private float invulnerableUntil;
 
+    void Update()
+    {
+        ApplyRegeneration(Time.deltaTime);
+    }
+
     public void SetMaxHP(float hp)
     {
         maxHP = currentHP = hp;
@@ -30,6 +35,14 @@ public class Health : MonoBehaviour
         OnHPChanged?.Invoke(currentHP);
 
         return true;
+    }
+
+    public void ApplyRegeneration(float elapsedSeconds)
+    {
+        if (isDead || !stats || elapsedSeconds <= 0f || stats.hpRegenPerMinute <= 0f)
+            return;
+
+        Heal(stats.hpRegenPerMinute / 60f * elapsedSeconds);
     }
 
     public bool DealDamage(float diff)

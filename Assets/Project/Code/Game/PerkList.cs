@@ -15,6 +15,7 @@ public class PerkList
             new CritMultiplierPerk(1.0f),
             new ProjectilesDamagePerk(1.0f),
             new ArmorPerk(1.0f),
+            new HPRegenPerk(1.0f),
             new ProjectilesPerk(1.0f, stats),
             new DodgePerk(1.0f, stats)
         };

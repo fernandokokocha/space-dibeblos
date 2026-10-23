@@ -37,6 +37,9 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int baseHP = 3;
 
+    [System.NonSerialized] public float baseHpRegenPerMinute = 0f;
+    [System.NonSerialized] public float hpRegenPerMinute = 0f;
+
     [System.NonSerialized] public float basePullGemsRange = 6;
     [System.NonSerialized] public float pullGemsRange = 6;
 

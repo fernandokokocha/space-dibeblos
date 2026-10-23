@@ -1,3 +1,4 @@
+using System.Globalization;
 using UnityEngine;
 using TMPro;
 
@@ -29,7 +30,8 @@ public class StatsPanel : MonoBehaviour
         topTextRun.text = $"{stats.klass} lvl {xp.level}";
 
         rightTextRun.text = $"{xp.xp}/{xp.maxXPInLevel}\r\n";
-        rightTextRun.text += $"{health.currentHP}/{health.maxHP}\r\n";
+        rightTextRun.text += $"{health.currentHP.ToString("0.0", CultureInfo.InvariantCulture)}/{health.maxHP.ToString("0.#", CultureInfo.InvariantCulture)}\r\n";
+        rightTextRun.text += $"{AddStatPerMinute(stats.hpRegenPerMinute, stats.baseHpRegenPerMinute)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.movementSpeed, stats.baseMovementSpeed)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.armor, stats.baseArmor)} (-{(stats.damageReduction * 100).ToString("n0")}% dmg taken)\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.dodge, stats.baseDodge)}\r\n";
@@ -91,6 +93,15 @@ public class StatsPanel : MonoBehaviour
         if (pValue > pBase) result += $" (<color=green>+{(pValue - pBase).ToString("n0")}%</color>)";
         else if (pValue < pBase) result += $" (<color=red>{(pValue - pBase).ToString("n0")}%</color>)";
         else if (pValue < pBase) result += $" (<color=red>{(pValue - pBase).ToString("n0")}%</color>)";
+        return result;
+    }
+    private string AddStatPerMinute(float value, float baseValue)
+    {
+        int iValue = (int)value;
+        int iBase = (int)baseValue;
+        string result = $"{iValue}/min";
+        if (iValue > iBase) result += $" (<color=green>+{iValue - iBase}</color>)";
+        else if (iValue < iBase) result += $" (<color=red>{iValue - iBase}</color>)";
         return result;
     }
 }
