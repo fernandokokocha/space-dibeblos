@@ -5,8 +5,8 @@ and current game sprites. The applied lineup is Blob A, Charger C, and B for the
 Click any candidate to replace that mob throughout the crowded preview at the bottom.
 
 The scale is shared across every comparison and the crowded 16:9 mock screen. A, B, and C change
-palette only: all three keep the selected in-game size for that mob. Full-health mobs have no bar;
-damaged mobs use the selected slim bright-red bar tucked against the visible art. Dibeblos remains
+palette only: all three keep the selected in-game size for that mob. Living mobs use the selected
+slim bright-red bar tucked against the visible art. Dibeblos remains
 at the unchanged main-branch 3.6 × 3.0 world-unit size as a fixed comparison in the crowd.
 
 Edit `palettes.json`, then regenerate the browser data with:

@@ -94,7 +94,7 @@ public class MobReadabilityTests
     }
 
     [Test]
-    public void AppliedPaletteChoices_ArePickleBlobAndCobaltCharger()
+    public void AppliedPaletteChoices_AreAmberBlobAndCobaltCharger()
     {
         GameObject blob = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/Mob1.prefab");
@@ -105,8 +105,8 @@ public class MobReadabilityTests
         MobVisualFeedback chargerVisuals = charger.GetComponent<MobVisualFeedback>();
         Assert.That(blobVisuals.paletteShader, Is.Not.Null);
         Assert.That(chargerVisuals.paletteShader, Is.SameAs(blobVisuals.paletteShader));
-        Assert.That(blobVisuals.hueShiftDegrees, Is.EqualTo(82f));
-        Assert.That(blobVisuals.paletteSaturation, Is.EqualTo(1.25f));
+        Assert.That(blobVisuals.hueShiftDegrees, Is.EqualTo(42f));
+        Assert.That(blobVisuals.paletteSaturation, Is.EqualTo(1.15f));
         Assert.That(chargerVisuals.hueShiftDegrees, Is.EqualTo(176f));
         Assert.That(chargerVisuals.paletteSaturation, Is.EqualTo(1.2f));
     }
@@ -127,10 +127,10 @@ public class MobReadabilityTests
         Assert.That(fill.b, Is.Zero.Within(0.001f));
     }
 
-    [TestCase(10f, 10f, false)]
+    [TestCase(10f, 10f, true)]
     [TestCase(9.99f, 10f, true)]
-    [TestCase(0f, 10f, true)]
-    public void HealthBarVisibility_OnlyShowsAfterHealthIsMissing(float current, float maximum, bool expected)
+    [TestCase(0f, 10f, false)]
+    public void HealthBarVisibility_ShowsForEveryLivingMob(float current, float maximum, bool expected)
     {
         Assert.That(HealthBar.ShouldShow(current, maximum), Is.EqualTo(expected));
     }

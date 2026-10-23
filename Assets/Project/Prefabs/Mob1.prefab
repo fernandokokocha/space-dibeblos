@@ -320,8 +320,8 @@ MonoBehaviour:
   deathDuration: 0.32
   elite: 0
   paletteShader: {fileID: 4800000, guid: 5fcde61559694f52822502042df34c84, type: 3}
-  hueShiftDegrees: 82
-  paletteSaturation: 1.25
+  hueShiftDegrees: 42
+  paletteSaturation: 1.15
 --- !u!114 &-6930534746922978046
 MonoBehaviour:
   m_ObjectHideFlags: 0

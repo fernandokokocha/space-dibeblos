@@ -15,7 +15,7 @@ public class HealthBar : MonoBehaviour
 
     public static bool ShouldShow(float currentHP, float maxHP)
     {
-        return maxHP > 0f && currentHP < maxHP;
+        return maxHP > 0f && currentHP > 0f;
     }
 
     void ResizeCurrent(float currentHP)
