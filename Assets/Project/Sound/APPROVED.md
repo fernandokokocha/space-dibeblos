@@ -17,7 +17,7 @@ and recorded in `Design/SoundPolish/sound-approval.json`.
 | UpgradePickup | powerUp.wav |
 | PlayerHurt | Laser Smack |
 | Dodge | Nope! |
-| LevelUp | Barcelona Square |
+| LevelUp | all four Barcelona variants (Triangle at 2× volume) |
 | MenuClick | click.wav |
 | NormalAttack (Welder & Virus) | shoot.wav |
 | DibeblosAttack | Blue Comet |

@@ -30,6 +30,24 @@
           "title": "Barcelona Square",
           "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_square.wav",
           "volume": 1
+        },
+        {
+          "id": "lvl_barcelona_triangle",
+          "title": "Barcelona Triangle",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_triangle.wav",
+          "volume": 2
+        },
+        {
+          "id": "lvl_barcelona_sparkle",
+          "title": "Barcelona Sparkle",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_sparkle.wav",
+          "volume": 1
+        },
+        {
+          "id": "lvl_barcelona_crunch",
+          "title": "Barcelona Crunch",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_crunch.wav",
+          "volume": 1
         }
       ]
     },

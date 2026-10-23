@@ -41,7 +41,7 @@ public class SoundEffectPlayerTests
         [SoundEffect.UpgradePickup] = new[] { "power_up" },
         [SoundEffect.PlayerHurt] = new[] { "laser_smack" },
         [SoundEffect.Dodge] = new[] { "nope" },
-        [SoundEffect.LevelUp] = new[] { "barcelona_square" },
+        [SoundEffect.LevelUp] = new[] { "barcelona_crunch", "barcelona_sparkle", "barcelona_square", "barcelona_triangle" },
         [SoundEffect.MenuClick] = new[] { "click" },
         [SoundEffect.NormalAttack] = new[] { "shoot" },
         [SoundEffect.DibeblosAttack] = new[] { "blue_comet" },
