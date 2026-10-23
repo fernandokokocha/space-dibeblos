@@ -19,7 +19,7 @@ SOUNDS = {
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_down3.wav": ("XpPickup/casual_gem_down3.wav", 0.7, False),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_down2.wav": ("XpPickup/casual_gem_down2.wav", 0.7, False),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_down1.wav": ("XpPickup/casual_gem_down1.wav", 0.7, False),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.75, False),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.7, False),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_up2.wav": ("XpPickup/casual_gem_up2.wav", 0.7, False),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_up3.wav": ("XpPickup/casual_gem_up3.wav", 0.7, False),
     "Assets/Project/Sound/powerUp.wav": ("UpgradePickup/power_up.wav", 1.0),
