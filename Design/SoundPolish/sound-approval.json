@@ -1,0 +1,285 @@
+{
+  "format": "space-dibeblos-sound-approval-v1",
+  "exported": "2026-10-23T16:36:47.913Z",
+  "musicVolume": 1,
+  "groups": {
+    "XpPickup": {
+      "approved": [
+        {
+          "id": "xp_casual_gem",
+          "title": "Casual Gem",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/XpPickup/casual_gem.wav",
+          "volume": 0.7
+        },
+        {
+          "id": "xp_pickup_casual_gem_down3",
+          "title": "Casual Gem -3 semitones",
+          "path": "sounds/xp_pickup_casual_gem_down3.wav",
+          "volume": 0.7
+        },
+        {
+          "id": "xp_pickup_casual_gem_down2",
+          "title": "Casual Gem -2 semitones",
+          "path": "sounds/xp_pickup_casual_gem_down2.wav",
+          "volume": 0.7
+        },
+        {
+          "id": "xp_pickup_casual_gem_down1",
+          "title": "Casual Gem -1 semitones",
+          "path": "sounds/xp_pickup_casual_gem_down1.wav",
+          "volume": 0.7
+        },
+        {
+          "id": "xp_pickup_casual_gem_up1",
+          "title": "Casual Gem +1 semitones",
+          "path": "sounds/xp_pickup_casual_gem_up1.wav",
+          "volume": 0.75
+        },
+        {
+          "id": "xp_pickup_casual_gem_up2",
+          "title": "Casual Gem +2 semitones",
+          "path": "sounds/xp_pickup_casual_gem_up2.wav",
+          "volume": 0.7
+        },
+        {
+          "id": "xp_pickup_casual_gem_up3",
+          "title": "Casual Gem +3 semitones",
+          "path": "sounds/xp_pickup_casual_gem_up3.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    "PlayerHurt": {
+      "approved": [
+        {
+          "id": "hurt_laser_smack",
+          "title": "Laser Smack",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/PlayerHurt/laser_smack.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "LevelUp": {
+      "approved": [
+        {
+          "id": "lvl_barcelona_square",
+          "title": "Barcelona Square",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_square.wav",
+          "volume": 1
+        },
+        {
+          "id": "lvl_barcelona_triangle",
+          "title": "Barcelona Triangle",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_triangle.wav",
+          "volume": 2
+        },
+        {
+          "id": "lvl_barcelona_sparkle",
+          "title": "Barcelona Sparkle",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_sparkle.wav",
+          "volume": 1
+        },
+        {
+          "id": "lvl_barcelona_crunch",
+          "title": "Barcelona Crunch",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_crunch.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "MenuClick": {
+      "approved": [
+        {
+          "id": "click_click",
+          "title": "Click",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/MenuClick/click.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "NormalAttack": {
+      "approved": [
+        {
+          "id": "attack_shoot",
+          "title": "Shoot",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/NormalAttack/shoot.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "DibeblosAttack": {
+      "approved": [
+        {
+          "id": "dibeblos_blue_comet",
+          "title": "Blue Comet",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/DibeblosAttack/blue_comet.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "DruidAttack": {
+      "approved": [
+        {
+          "id": "druid_dog_bark",
+          "title": "Dog Bark (recording)",
+          "path": "../../Assets/Project/Resources/Sounds/Approved/DruidAttack/dog_bark.mp3",
+          "volume": 1
+        }
+      ]
+    },
+    "BossAttack": {
+      "approved": [
+        {
+          "id": "boss_attack_doom_ring_a",
+          "title": "Doom Ring A",
+          "path": "sounds/boss_attack_doom_ring_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "boss_attack_doom_ring_b",
+          "title": "Doom Ring B (higher)",
+          "path": "sounds/boss_attack_doom_ring_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "boss_attack_doom_ring_c",
+          "title": "Doom Ring C (lower)",
+          "path": "sounds/boss_attack_doom_ring_c.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "BlobDeath": {
+      "approved": [
+        {
+          "id": "death_blob_jelly_bloop_a",
+          "title": "Jelly Bloop A",
+          "path": "sounds/death_blob_jelly_bloop_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_blob_jelly_bloop_b",
+          "title": "Jelly Bloop B (smaller)",
+          "path": "sounds/death_blob_jelly_bloop_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_blob_jelly_bloop_c",
+          "title": "Jelly Bloop C (bigger)",
+          "path": "sounds/death_blob_jelly_bloop_c.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "RogueDeath": {
+      "approved": [
+        {
+          "id": "death_rogue_spaceman_ugh_a",
+          "title": "Spaceman Ugh A",
+          "path": "sounds/death_rogue_spaceman_ugh_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_rogue_spaceman_ugh_b",
+          "title": "Spaceman Ugh B (higher voice)",
+          "path": "sounds/death_rogue_spaceman_ugh_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_rogue_spaceman_ugh_c",
+          "title": "Spaceman Ugh C (deeper voice)",
+          "path": "sounds/death_rogue_spaceman_ugh_c.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "SwarmerDeath": {
+      "approved": [
+        {
+          "id": "death_swarmer_bug_scatter_a",
+          "title": "Bug Scatter A",
+          "path": "sounds/death_swarmer_bug_scatter_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_swarmer_bug_scatter_b",
+          "title": "Bug Scatter B (higher)",
+          "path": "sounds/death_swarmer_bug_scatter_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_swarmer_bug_scatter_c",
+          "title": "Bug Scatter C (lower)",
+          "path": "sounds/death_swarmer_bug_scatter_c.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "LeakwalkerDeath": {
+      "approved": [
+        {
+          "id": "death_leakwalker_gurgle_pop_a",
+          "title": "Gurgle Pop A",
+          "path": "sounds/death_leakwalker_gurgle_pop_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_leakwalker_gurgle_pop_b",
+          "title": "Gurgle Pop B (higher)",
+          "path": "sounds/death_leakwalker_gurgle_pop_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_leakwalker_gurgle_pop_c",
+          "title": "Gurgle Pop C (lower)",
+          "path": "sounds/death_leakwalker_gurgle_pop_c.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "BruteDeath": {
+      "approved": [
+        {
+          "id": "death_brute_heavy_thud_a",
+          "title": "Heavy Thud A",
+          "path": "sounds/death_brute_heavy_thud_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_brute_heavy_thud_b",
+          "title": "Heavy Thud B (higher)",
+          "path": "sounds/death_brute_heavy_thud_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_brute_heavy_thud_c",
+          "title": "Heavy Thud C (lower)",
+          "path": "sounds/death_brute_heavy_thud_c.wav",
+          "volume": 1
+        }
+      ]
+    },
+    "ChargerDeath": {
+      "approved": [
+        {
+          "id": "death_charger_meteor_crack_a",
+          "title": "Meteor Crack A",
+          "path": "sounds/death_charger_meteor_crack_a.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_charger_meteor_crack_b",
+          "title": "Meteor Crack B (higher)",
+          "path": "sounds/death_charger_meteor_crack_b.wav",
+          "volume": 1
+        },
+        {
+          "id": "death_charger_meteor_crack_c",
+          "title": "Meteor Crack C (lower)",
+          "path": "sounds/death_charger_meteor_crack_c.wav",
+          "volume": 1
+        }
+      ]
+    }
+  }
+}

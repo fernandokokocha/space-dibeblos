@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dibeblos Soundboard</title>
+<style>
+  :root {
+    --bg: #0d0b1f; --panel: #17142f; --line: #2c2752; --text: #ece9ff; --muted: #9a93c9;
+    --accent: #7cf7d4; --approve: #57e389; --reject: #ff6b7f; --new: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+  header { position: sticky; top: 0; z-index: 2; background: #0d0b1fee; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  h1 { font-size: 18px; margin: 0; color: var(--accent); letter-spacing: 1px; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  input[type=range] { accent-color: var(--accent); width: 130px; }
+  .music { display: flex; gap: 10px; align-items: center; }
+  .summary { color: var(--muted); margin-left: auto; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 16px; padding: 12px 14px; }
+  section h2 { font-size: 16px; margin: 0; }
+  .head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+  .event { color: var(--muted); font-size: 12px; }
+  .desc { color: var(--muted); margin: 4px 0 10px; }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--line); }
+  .row.approved .name { color: var(--approve); }
+  .row.rejected .name { color: var(--reject); text-decoration: line-through; opacity: .7; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; }
+  .tag.new { color: var(--new); border-color: var(--new); }
+  .vol { display: flex; align-items: center; gap: 6px; }
+  .vol output { width: 44px; text-align: right; color: var(--muted); }
+  .decide button.on.approve { background: var(--approve); color: #062; border-color: var(--approve); }
+  .decide button.on.reject { background: var(--reject); color: #400; border-color: var(--reject); }
+  .play { width: 38px; }
+  .export { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  textarea { width: 100%; min-height: 220px; background: #08071a; color: var(--text); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 10px; margin-top: 10px; }
+  @media (max-width: 640px) {
+    .row { grid-template-columns: auto 1fr; }
+    .vol, .decide { grid-column: 2; }
+    input[type=range] { width: 110px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>DIBEBLOS SOUNDBOARD</h1>
+  <div class="music">
+    <button id="musicToggle">▶ Music</button>
+    <label class="vol">music <input id="musicVol" type="range" min="0" max="100" value="100"><output id="musicVolOut">100%</output></label>
+  </div>
+  <span class="summary" id="summary"></span>
+</header>
+<main>
+  <div id="groups"></div>
+  <section>
+    <h2>Export</h2>
+    <p class="desc">Approved sounds per group, with their volume (1.0 = as loud as the game plays effects today). Decisions are also remembered in this browser.</p>
+    <div class="export">
+      <button id="exportBtn">Export approved list</button>
+      <button id="copyBtn">Copy JSON</button>
+      <button id="resetBtn">Clear all decisions</button>
+    </div>
+    <textarea id="out" readonly placeholder="Click Export to see the JSON here."></textarea>
+  </section>
+</main>
+<script src="soundboard-data.js"></script>
+<script>
+const EFFECT_BASE_VOLUME = 0.5;
+const STORE_KEY = "dibeblos-soundboard-v1";
+const data = window.SOUNDBOARD;
+let state = load();
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { sounds: {}, music: 100 }; }
+  catch (e) { return { sounds: {}, music: 100 }; }
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function soundState(id) {
+  return state.sounds[id] || (state.sounds[id] = { decision: null, volume: 100 });
+}
+const url = path => encodeURI(path);
+
+const music = new Audio(url(data.music));
+music.loop = true;
+const musicToggle = document.getElementById("musicToggle");
+const musicVol = document.getElementById("musicVol");
+const musicVolOut = document.getElementById("musicVolOut");
+musicVol.value = state.music;
+function applyMusicVolume() {
+  music.volume = musicVol.value / 100;
+  musicVolOut.textContent = musicVol.value + "%";
+}
+applyMusicVolume();
+musicToggle.onclick = () => {
+  if (music.paused) { music.play(); musicToggle.textContent = "❚❚ Music"; }
+  else { music.pause(); musicToggle.textContent = "▶ Music"; }
+};
+musicVol.oninput = () => { state.music = +musicVol.value; applyMusicVolume(); save(); };
+
+function playSound(choice) {
+  const audio = new Audio(url(choice.path));
+  audio.volume = Math.min(1, EFFECT_BASE_VOLUME * soundState(choice.id).volume / 100);
+  audio.play();
+}
+
+function render() {
+  const root = document.getElementById("groups");
+  root.innerHTML = "";
+  for (const group of data.groups) {
+    const section = document.createElement("section");
+    section.innerHTML = `<div class="head"><h2>${group.title}</h2><span class="event">${group.event}</span><span class="count"></span></div><p class="desc">${group.description}</p>`;
+    const playAll = document.createElement("button");
+    playAll.textContent = "▶ Play all in turn";
+    playAll.onclick = () => group.choices.forEach((c, i) => setTimeout(() => playSound(c), i * 700));
+    section.querySelector(".head").append(playAll);
+    for (const choice of group.choices) section.append(renderRow(group, choice, section));
+    updateCount(group, section);
+    root.append(section);
+  }
+  updateSummary();
+}
+
+function renderRow(group, choice, section) {
+  const s = soundState(choice.id);
+  const row = document.createElement("div");
+  row.className = "row";
+  row.innerHTML = `
+    <button class="play" title="Play">▶</button>
+    <span class="name">${choice.title}<span class="tag ${choice.kind}">${choice.kind === "new" ? "new" : "in game now"}</span></span>
+    <label class="vol">vol <input type="range" min="0" max="200" step="5" value="${s.volume}"><output>${s.volume}%</output></label>
+    <span class="decide"><button class="approve">✓ Approve</button> <button class="reject">✗ Reject</button></span>`;
+  const paint = () => {
+    row.classList.toggle("approved", s.decision === "approve");
+    row.classList.toggle("rejected", s.decision === "reject");
+    row.querySelector(".approve").classList.toggle("on", s.decision === "approve");
+    row.querySelector(".reject").classList.toggle("on", s.decision === "reject");
+  };
+  row.querySelector(".play").onclick = () => playSound(choice);
+  const slider = row.querySelector("input");
+  slider.oninput = () => { s.volume = +slider.value; row.querySelector("output").textContent = s.volume + "%"; save(); };
+  slider.onchange = () => playSound(choice);
+  for (const kind of ["approve", "reject"]) {
+    row.querySelector("." + kind).onclick = () => {
+      s.decision = s.decision === kind ? null : kind;
+      paint(); save(); updateCount(group, section); updateSummary();
+    };
+  }
+  paint();
+  return row;
+}
+
+function counts(group) {
+  const c = { approve: 0, reject: 0, open: 0 };
+  for (const choice of group.choices) {
+    const d = soundState(choice.id).decision;
+    c[d || "open"]++;
+  }
+  return c;
+}
+function updateCount(group, section) {
+  const c = counts(group);
+  section.querySelector(".count").textContent = `${c.approve} approved · ${c.reject} rejected · ${c.open} open`;
+}
+function updateSummary() {
+  const withApproved = data.groups.filter(g => counts(g).approve > 0).length;
+  document.getElementById("summary").textContent = `${withApproved}/${data.groups.length} groups have an approved sound`;
+}
+
+function exportJson() {
+  const groups = {};
+  for (const group of data.groups) {
+    const approved = group.choices.filter(c => soundState(c.id).decision === "approve");
+    groups[group.event] = {
+      group: group.id,
+      approved: approved.map(c => ({ id: c.id, title: c.title, path: c.path, kind: c.kind, volume: soundState(c.id).volume / 100 })),
+      rejected: group.choices.filter(c => soundState(c.id).decision === "reject").map(c => c.id),
+    };
+  }
+  return JSON.stringify({ format: "space-dibeblos-sound-approval-v1", exported: new Date().toISOString(), musicVolume: state.music / 100, groups }, null, 2);
+}
+document.getElementById("exportBtn").onclick = () => {
+  const json = exportJson();
+  document.getElementById("out").value = json;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  link.download = "sound-approval.json";
+  link.click();
+};
+document.getElementById("copyBtn").onclick = () => {
+  const out = document.getElementById("out");
+  out.value = exportJson();
+  out.select();
+  navigator.clipboard?.writeText(out.value);
+};
+document.getElementById("resetBtn").onclick = () => {
+  state = { sounds: {}, music: 100 };
+  save(); musicVol.value = 100; applyMusicVolume(); render();
+};
+
+render();
+</script>
+</body>
+</html>
