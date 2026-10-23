@@ -16,12 +16,12 @@ PEAK_CEILING_DB = -1.5
 
 SOUNDS = {
     "Assets/CasualGameSounds/DM-CGS-45.wav": ("XpPickup/casual_gem.wav", 0.7),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down3.wav": ("XpPickup/casual_gem_down3.wav", 0.7),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down2.wav": ("XpPickup/casual_gem_down2.wav", 0.7),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down1.wav": ("XpPickup/casual_gem_down1.wav", 0.7),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.75),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up2.wav": ("XpPickup/casual_gem_up2.wav", 0.7),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up3.wav": ("XpPickup/casual_gem_up3.wav", 0.7),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down3.wav": ("XpPickup/casual_gem_down3.wav", 0.7, False),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down2.wav": ("XpPickup/casual_gem_down2.wav", 0.7, False),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down1.wav": ("XpPickup/casual_gem_down1.wav", 0.7, False),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.75, False),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up2.wav": ("XpPickup/casual_gem_up2.wav", 0.7, False),
+    "Design/SoundPolish/sounds/xp_pickup_casual_gem_up3.wav": ("XpPickup/casual_gem_up3.wav", 0.7, False),
     "Assets/Project/Sound/powerUp.wav": ("UpgradePickup/power_up.wav", 1.0),
     "Assets/Project/Sound/Candidates/player_hurt_02_laser_smack.wav": ("PlayerHurt/laser_smack.wav", 1.0),
     "Assets/Project/Sound/Candidates/dodge_04_nope.wav": ("Dodge/nope.wav", 1.0),
@@ -72,15 +72,17 @@ def detect_volume(path):
     return float(mean_match.group(1)), float(peak_match.group(1))
 
 
-def normalize(source, destination, volume):
-    mean_db, _ = detect_volume(source)
-    gain_db = TARGET_MEAN_DB - mean_db + 20 * math.log10(volume)
+def normalize(source, destination, volume, level=True):
+    gain_db = TARGET_MEAN_DB - detect_volume(source)[0] if level else 0.0
+    volume_db = 20 * math.log10(volume)
     destination.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as temporary_directory:
         temporary_path = Path(temporary_directory) / destination.name
         peak_limit = 10 ** (PEAK_CEILING_DB / 20)
-        audio_filter = f"volume={gain_db}dB,alimiter=limit={peak_limit}:level=false"
+        before_limiter = gain_db + max(volume_db, 0.0)
+        after_limiter = min(volume_db, 0.0)
+        audio_filter = f"volume={before_limiter}dB,alimiter=limit={peak_limit}:level=false,volume={after_limiter}dB"
         command = ["ffmpeg", "-y", "-nostats", "-i", str(source), "-af", audio_filter]
         if destination.suffix == ".wav":
             command.extend(["-c:a", "pcm_s16le"])
@@ -90,8 +92,8 @@ def normalize(source, destination, volume):
         subprocess.run(command, capture_output=True, check=True)
         shutil.copyfile(temporary_path, destination)
 
-    print(f"{destination.relative_to(PROJECT_ROOT)}: {gain_db:+.1f} dB")
+    print(f"{destination.relative_to(PROJECT_ROOT)}: {gain_db + volume_db:+.1f} dB")
 
 
-for source_name, (destination_name, volume) in SOUNDS.items():
-    normalize(PROJECT_ROOT / source_name, APPROVED_ROOT / destination_name, volume)
+for source_name, (destination_name, volume, *level) in SOUNDS.items():
+    normalize(PROJECT_ROOT / source_name, APPROVED_ROOT / destination_name, volume, *level)
