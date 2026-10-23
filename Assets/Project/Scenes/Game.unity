@@ -468,7 +468,7 @@ MonoBehaviour:
       weight: 1
       groupSize: 3
       groupSpread: 1.1
-  - title: Mite Shower
+  - title: Swarmer Shower
     description: Blob 4x1  |  Swarmer 3x4  |  Rogue 3x1
     startTime: 120
     endTime: 240
