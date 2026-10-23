@@ -6,6 +6,13 @@ using UnityEditor.Build.Reporting;
 
 public static class WebGLBuild
 {
+    [MenuItem("Dibeblos/Build WebGL and Publish")]
+    public static void BuildAndOpenPublisher()
+    {
+        Build();
+        EditorApplication.ExecuteMenuItem("Publish/WebGL Project");
+    }
+
     public static void Build()
     {
         string outputPath = GetCommandLineArgument("-buildOutput");
