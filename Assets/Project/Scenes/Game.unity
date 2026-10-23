@@ -538,6 +538,7 @@ MonoBehaviour:
   - title: Everybody Panic Nicely
     startTime: 480
     endTime: 600
+    continuesAfterEnd: 1
     populationTarget: 42
     spawnInterval: 0.6
     enemies:

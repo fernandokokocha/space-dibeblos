@@ -66,6 +66,36 @@ public class RunDirectorTests
     }
 
     [Test]
+    public void PhaseAt_ContinuesFinalPhaseDuringBossFight()
+    {
+        RunDirector.Phase[] phases =
+        {
+            new RunDirector.Phase { startTime = 0f, endTime = 600f, continuesAfterEnd = true }
+        };
+
+        Assert.That(RunDirector.PhaseAt(phases, 600f), Is.EqualTo(0));
+        Assert.That(RunDirector.PhaseAt(phases, 3600f), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void EnemyProjectiles_UseDistinctOrangeDangerColor()
+    {
+        Color dangerOrange = new Color(1f, 0.25f, 0f, 1f);
+        string[] projectilePaths =
+        {
+            "Assets/Project/Prefabs/Bullet Boss.prefab",
+            "Assets/Project/Prefabs/Spitter Projectile.prefab"
+        };
+
+        foreach (string path in projectilePaths)
+        {
+            GameObject projectile = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.That(projectile.GetComponent<SpriteRenderer>().color,
+                Is.EqualTo(dangerOrange), path);
+        }
+    }
+
+    [Test]
     public void WeightedPick_UsesTheWholeAuthoredWeightTable()
     {
         int[] weights = { 2, 3, 5 };

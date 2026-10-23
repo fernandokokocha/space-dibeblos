@@ -33,6 +33,7 @@ public class RunDirector : MonoBehaviour
         public string title;
         [Min(0f)] public float startTime;
         [Min(0f)] public float endTime = 120f;
+        public bool continuesAfterEnd;
         [Min(0)] public int populationTarget = 10;
         [Min(0.1f)] public float spawnInterval = 1f;
         public EnemyWeight[] enemies;
@@ -211,7 +212,8 @@ public class RunDirector : MonoBehaviour
         if (schedule == null)
             return -1;
         for (int i = 0; i < schedule.Length; i++)
-            if (elapsed >= schedule[i].startTime && elapsed < schedule[i].endTime)
+            if (elapsed >= schedule[i].startTime &&
+                (schedule[i].continuesAfterEnd || elapsed < schedule[i].endTime))
                 return i;
         return -1;
     }
