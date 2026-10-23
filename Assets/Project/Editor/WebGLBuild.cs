@@ -6,7 +6,7 @@ using UnityEditor.Build.Reporting;
 
 public static class WebGLBuild
 {
-    [MenuItem("Dibeblos/Build WebGL and Publish")]
+    [MenuItem("Space Dibeblos/Build WebGL and Publish")]
     public static void BuildAndOpenPublisher()
     {
         Build();

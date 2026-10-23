@@ -63,23 +63,34 @@ public class Weapon : MonoBehaviour
         SoundEffectPlayer.PlayOneShot(audio, attackSound);
 
         Vector3 baseVelocity = (targetPosition - player.position).normalized;
+        int mainIndex = MainProjectileIndex(stats.projectiles);
 
         for (int i = 0; i < stats.projectiles; i++)
         {
             var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             Bullet bullet = newBullet.GetComponent<Bullet>();
-            bool isMainProjectile = (i == ((stats.projectiles - 1) / 2));
             bool withEffect = i < stats.maxProjectilesLifesteal;
-            bullet.Setup(stats, speed, isMainProjectile, withEffect, hasPiercing, messageManager);
+            bullet.Setup(stats, speed, i == mainIndex, withEffect, hasPiercing, messageManager);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-            float angleDiff = 20.0f;
-            float angle = (angleDiff * i) - (angleDiff / 2.0f * (stats.projectiles - 1));
+            float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
             rb.velocity = Quaternion.Euler(0, 0, angle) * baseVelocity * speed;
         }
 
         currentCooldown = stats.cooldown;
+    }
+
+    private const float SpreadStepDegrees = 20.0f;
+
+    public static int MainProjectileIndex(int count)
+    {
+        return (count - 1) / 2;
+    }
+
+    public static float SpreadAngle(int index, int count, float step)
+    {
+        return step * (index - MainProjectileIndex(count));
     }
     private Transform GetClosestMob(float maxRange)
     {
