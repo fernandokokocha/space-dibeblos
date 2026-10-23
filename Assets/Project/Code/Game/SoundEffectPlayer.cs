@@ -26,8 +26,6 @@ public static class SoundEffectPlayer
     private const string ApprovedSoundsRoot = "Sounds/Approved/";
     private const float BaseEffectVolume = 0.5f;
     private const float MaximumMixWindow = 1.0f;
-    private const float MinimumPitch = 0.96f;
-    private const float MaximumPitch = 1.04f;
 
     private static readonly Dictionary<SoundEffect, AudioClip[]> ClipsByEffect = new Dictionary<SoundEffect, AudioClip[]>();
     private static readonly Dictionary<SoundEffect, int> LastIndexByEffect = new Dictionary<SoundEffect, int>();
@@ -72,8 +70,7 @@ public static class SoundEffectPlayer
         int clipIndex = ChooseIndex(clips.Length, lastIndex, randomIndex);
         LastIndexByEffect[effect] = clipIndex;
 
-        source.pitch = Random.Range(MinimumPitch, MaximumPitch);
-        float duration = clips[clipIndex].length / Mathf.Abs(source.pitch);
+        float duration = clips[clipIndex].length;
         float now = Time.unscaledTime;
         ActiveSoundEndTimes.RemoveAll(endTime => endTime <= now);
 
