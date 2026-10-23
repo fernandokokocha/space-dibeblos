@@ -14,11 +14,11 @@ and recorded in `Design/SoundPolish/sound-approval.json`.
 
 | Event folder | Approved clips |
 | --- | --- |
-| XpPickup | Casual Gem and six copies at −3…+3 semitones, all at 0.7 volume |
+| XpPickup | Casual Gem and five copies at −2…+3 semitones, all at 0.7 volume |
 | UpgradePickup | powerUp.wav |
 | PlayerHurt | Laser Smack |
 | Dodge | Nope! |
-| LevelUp | all four Barcelona variants (Triangle at 2× volume) |
+| LevelUp | Barcelona Square |
 | MenuClick | click.wav |
 | NormalAttack (Welder & Virus) | shoot.wav |
 | DibeblosAttack | Blue Comet |

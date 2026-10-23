@@ -12,12 +12,6 @@
           "volume": 0.7
         },
         {
-          "id": "xp_pickup_casual_gem_down3",
-          "title": "Casual Gem -3 semitones",
-          "path": "sounds/xp_pickup_casual_gem_down3.wav",
-          "volume": 0.7
-        },
-        {
           "id": "xp_pickup_casual_gem_down2",
           "title": "Casual Gem -2 semitones",
           "path": "sounds/xp_pickup_casual_gem_down2.wav",
@@ -65,24 +59,6 @@
           "id": "lvl_barcelona_square",
           "title": "Barcelona Square",
           "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_square.wav",
-          "volume": 1
-        },
-        {
-          "id": "lvl_barcelona_triangle",
-          "title": "Barcelona Triangle",
-          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_triangle.wav",
-          "volume": 2
-        },
-        {
-          "id": "lvl_barcelona_sparkle",
-          "title": "Barcelona Sparkle",
-          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_sparkle.wav",
-          "volume": 1
-        },
-        {
-          "id": "lvl_barcelona_crunch",
-          "title": "Barcelona Crunch",
-          "path": "../../Assets/Project/Resources/Sounds/Approved/LevelUp/barcelona_crunch.wav",
           "volume": 1
         }
       ]

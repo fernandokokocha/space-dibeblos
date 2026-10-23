@@ -46,11 +46,11 @@ public class SoundEffectPlayerTests
 
     static readonly System.Collections.Generic.Dictionary<SoundEffect, string[]> ApprovedClips = new()
     {
-        [SoundEffect.XpPickup] = new[] { "casual_gem", "casual_gem_down1", "casual_gem_down2", "casual_gem_down3", "casual_gem_up1", "casual_gem_up2", "casual_gem_up3" },
+        [SoundEffect.XpPickup] = new[] { "casual_gem", "casual_gem_down1", "casual_gem_down2", "casual_gem_up1", "casual_gem_up2", "casual_gem_up3" },
         [SoundEffect.UpgradePickup] = new[] { "power_up" },
         [SoundEffect.PlayerHurt] = new[] { "laser_smack" },
         [SoundEffect.Dodge] = new[] { "nope" },
-        [SoundEffect.LevelUp] = new[] { "barcelona_crunch", "barcelona_sparkle", "barcelona_square", "barcelona_triangle" },
+        [SoundEffect.LevelUp] = new[] { "barcelona_square" },
         [SoundEffect.MenuClick] = new[] { "click" },
         [SoundEffect.NormalAttack] = new[] { "shoot" },
         [SoundEffect.DibeblosAttack] = new[] { "blue_comet" },

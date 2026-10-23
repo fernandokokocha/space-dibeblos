@@ -16,7 +16,6 @@ PEAK_CEILING_DB = -1.5
 
 SOUNDS = {
     "Assets/CasualGameSounds/DM-CGS-45.wav": ("XpPickup/casual_gem.wav", 0.7, {"mono": True}),
-    "Design/SoundPolish/sounds/xp_pickup_casual_gem_down3.wav": ("XpPickup/casual_gem_down3.wav", 0.7, {"level": False}),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_down2.wav": ("XpPickup/casual_gem_down2.wav", 0.7, {"level": False}),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_down1.wav": ("XpPickup/casual_gem_down1.wav", 0.7, {"level": False}),
     "Design/SoundPolish/sounds/xp_pickup_casual_gem_up1.wav": ("XpPickup/casual_gem_up1.wav", 0.7, {"level": False}),
@@ -26,9 +25,6 @@ SOUNDS = {
     "Assets/Project/Sound/Candidates/player_hurt_02_laser_smack.wav": ("PlayerHurt/laser_smack.wav", 1.0),
     "Assets/Project/Sound/Candidates/dodge_04_nope.wav": ("Dodge/nope.wav", 1.0),
     "Assets/Project/Sound/Candidates/level_up_01_barcelona_square.wav": ("LevelUp/barcelona_square.wav", 1.0),
-    "Assets/Project/Sound/Candidates/level_up_02_barcelona_triangle.wav": ("LevelUp/barcelona_triangle.wav", 2.0),
-    "Assets/Project/Sound/Candidates/level_up_03_barcelona_sparkle.wav": ("LevelUp/barcelona_sparkle.wav", 1.0),
-    "Assets/Project/Sound/Candidates/level_up_04_barcelona_crunch.wav": ("LevelUp/barcelona_crunch.wav", 1.0),
     "Assets/Project/Sound/click.wav": ("MenuClick/click.wav", 1.0),
     "Assets/Project/Sound/shoot.wav": ("NormalAttack/shoot.wav", 1.0),
     "Assets/Project/Sound/Candidates/dibeblos_attack_04_blue_comet.wav": ("DibeblosAttack/blue_comet.wav", 1.0),
