@@ -37,7 +37,7 @@ public class ProgressPersistenceTests
         gameSetup.upgradeHP = 3;
         gameSetup.upgradeMovementSpeed = 1.5f;
         gameSetup.upgradeHpRegen = 2;
-        history.runs.Add(new Run(ended, "Dibeblos", 17, 321, 4, true));
+        history.runs.Add(new Run(ended, "Dibeblos", Loadout.Laser, 17, 321, 4, true));
 
         ProgressPersistence.Save(gameSetup, history);
         gameSetup.ResetProgression();
@@ -59,6 +59,7 @@ public class ProgressPersistenceTests
         Assert.That(history.runs, Has.Count.EqualTo(1));
         Assert.That(history.runs[0].ended, Is.EqualTo(ended));
         Assert.That(history.runs[0].klass, Is.EqualTo("Dibeblos"));
+        Assert.That(history.runs[0].item, Is.EqualTo(Loadout.Laser));
         Assert.That(history.runs[0].level, Is.EqualTo(17));
         Assert.That(history.runs[0].secondsSurvived, Is.EqualTo(321));
         Assert.That(history.runs[0].upgradesGathered, Is.EqualTo(4));

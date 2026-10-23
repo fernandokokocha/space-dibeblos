@@ -42,7 +42,7 @@ public class MenuManager : MonoBehaviour
         if (gameSetupOpen)
         {
             pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
-            pickHero.OnHeroPicked += StartGame;
+            pickHero.OnLoadoutConfirmed += StartGame;
         }
         else
         {
@@ -64,9 +64,10 @@ public class MenuManager : MonoBehaviour
     {
         StartCoroutine(DeferQuit());
     }
-    public void StartGame(string klass)
+    public void StartGame(string klass, string weapon)
     {
         gameSetup.klass = klass;
+        gameSetup.weapon = weapon;
         StartCoroutine(DeferPlay());
     }
     public IEnumerator DeferPlay()

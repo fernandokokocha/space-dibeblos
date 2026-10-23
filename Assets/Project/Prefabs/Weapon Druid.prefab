@@ -139,7 +139,7 @@ GameObject:
   - component: {fileID: 399082519739138253}
   - component: {fileID: 4447959442221756113}
   m_Layer: 0
-  m_Name: Weapon Druid
+  m_Name: Dog Launcher
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -174,4 +174,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bulletPrefab: {fileID: 3666170258739564550, guid: 393666a97d0f4824e9f3f3788bfa99e7, type: 3}
+  itemName: Dog Launcher
   speed: 10
+  hasPiercing: 0
+  range: 6
+  cooldown: 1
+  attackSound: 8

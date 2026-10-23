@@ -6,15 +6,22 @@ public class Run
 {
     public DateTime ended;
     public string klass;
+    public string item;
     public int level;
     public int secondsSurvived;
     public int upgradesGathered;
     public bool success;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
+        : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
+    {
+    }
+
+    public Run(DateTime ended, string klass, string item, int level, int secondsSurvived, int upgradesGathered, bool success)
     {
         this.ended = ended;
         this.klass = klass;
+        this.item = item;
         this.level = level;
         this.secondsSurvived = secondsSurvived;
         this.upgradesGathered = upgradesGathered;

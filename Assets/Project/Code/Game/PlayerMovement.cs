@@ -84,14 +84,12 @@ public class PlayerMovement : MonoBehaviour
         hitFeedback.Setup(health, appInstance.GetComponent<SpriteRenderer>());
 
         GameObject weaponPrefab;
-        switch (gameSetup.klass)
+        switch (gameSetup.weapon)
         {
-            case "Dibeblos":
+            case Loadout.Laser:
                 weaponPrefab = dibeblosWeaponPrefab; break;
-            case "Druid":
+            case Loadout.DogLauncher:
                 weaponPrefab = druidWeaponPrefab; break;
-            case "Welder":
-                weaponPrefab = normalWeaponPrefab; break;
             default:
                 weaponPrefab = normalWeaponPrefab; break;
         }

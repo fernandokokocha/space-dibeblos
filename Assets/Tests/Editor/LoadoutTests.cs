@@ -1,0 +1,73 @@
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+public class LoadoutTests
+{
+    [TestCase("Dibeblos", Loadout.PeaShooter, true)]
+    [TestCase("Druid", Loadout.PeaShooter, true)]
+    [TestCase("Welder", Loadout.DogLauncher, true)]
+    [TestCase("Virus", Loadout.DogLauncher, true)]
+    [TestCase("Dibeblos", Loadout.Laser, true)]
+    [TestCase("Druid", Loadout.Laser, false)]
+    [TestCase("Welder", Loadout.Laser, false)]
+    [TestCase("Virus", Loadout.Laser, false)]
+    public void WeaponAvailability_MatchesHeroRestriction(string hero, string weapon, bool expected)
+    {
+        Assert.That(Loadout.CanEquip(hero, weapon), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Dibeblos_NoLongerGetsHeroRangeBonus()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.klass = "Dibeblos";
+            setup.Setup();
+            Assert.That(setup.bonusRange, Is.Zero);
+        }
+        finally
+        {
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [TestCase(8f, 1f)]
+    [TestCase(6f, 1.25f)]
+    [TestCase(14f, .7f)]
+    public void Weapon_AppliesItsOwnRangeAndCooldown(float range, float cooldown)
+    {
+        GameObject player = new GameObject("Player");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            Weapon.ApplyWeaponStats(stats, range, cooldown);
+            Assert.That(stats.baseRange, Is.EqualTo(range));
+            Assert.That(stats.range, Is.EqualTo(range));
+            Assert.That(stats.cooldown, Is.EqualTo(cooldown));
+            Assert.That(stats.attackSpeed, Is.EqualTo(1f / cooldown));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [TestCase("Assets/Project/Prefabs/Weapon.prefab", Loadout.PeaShooter, 8f, 50f, false, SoundEffect.NormalAttack)]
+    [TestCase("Assets/Project/Prefabs/Weapon Druid.prefab", Loadout.DogLauncher, 6f, 10f, false, SoundEffect.DruidAttack)]
+    [TestCase("Assets/Project/Prefabs/Weapon Dibeblos.prefab", Loadout.Laser, 14f, 50f, true, SoundEffect.DibeblosAttack)]
+    public void WeaponPrefab_OwnsItsProjectileAndCombatProfile(string path, string item,
+        float range, float speed, bool piercing, SoundEffect sound)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        Weapon weapon = prefab.GetComponent<Weapon>();
+
+        Assert.That(weapon.itemName, Is.EqualTo(item));
+        Assert.That(weapon.bulletPrefab, Is.Not.Null);
+        Assert.That(weapon.range, Is.EqualTo(range));
+        Assert.That(weapon.speed, Is.EqualTo(speed));
+        Assert.That(weapon.hasPiercing, Is.EqualTo(piercing));
+        Assert.That(weapon.attackSound, Is.EqualTo(sound));
+    }
+}

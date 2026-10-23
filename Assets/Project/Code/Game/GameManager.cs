@@ -24,14 +24,14 @@ public class GameManager : MonoBehaviour
     }
     public void GameOver()
     {
-        Run run = new Run(DateTime.Now, gameSetup.klass, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, false);
+        Run run = new Run(DateTime.Now, gameSetup.klass, gameSetup.weapon, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, false);
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
         SceneManager.LoadScene("Menu");
     }
     public void WinGame()
     {
-        Run run = new Run(DateTime.Now, gameSetup.klass, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, true);
+        Run run = new Run(DateTime.Now, gameSetup.klass, gameSetup.weapon, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, true);
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
         SceneManager.LoadScene("Menu");

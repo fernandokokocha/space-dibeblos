@@ -32,6 +32,7 @@ public class GameSetup : ScriptableObject
     public const float HpRegenCap = 3f;
 
     public string klass;
+    public string weapon;
     public int bonusHP = 0;
     public float bonusMS = 0;
     public float bonusRange = 0;
@@ -51,6 +52,7 @@ public class GameSetup : ScriptableObject
     public void Clear()
     {
         klass = "N/A";
+        weapon = null;
         bonusHP = 0;
         bonusMS = 0;
         bonusRange = 0;
@@ -98,9 +100,6 @@ public class GameSetup : ScriptableObject
     {
         switch (klass)
         {
-            case "Dibeblos":
-                bonusRange = 6;
-                break;
             case "Druid":
                 bonusMS = 3;
                 break;

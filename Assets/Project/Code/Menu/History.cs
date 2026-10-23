@@ -21,7 +21,7 @@ public class History : MonoBehaviour
                 Run run = games.runs[index];
                 GameObject row = Instantiate(row1.gameObject, Vector3.zero, Quaternion.identity, content.transform);
                 row.GetComponent<Image>().color = run.success ? win : lose;
-                row.transform.GetChild(0).GetComponent<TMP_Text>().text = $"#{index + 1} | {run.ended} | {run.klass} lvl {run.level} | {run.PlayTime()}";
+                row.transform.GetChild(0).GetComponent<TMP_Text>().text = $"#{index + 1} | {run.ended} | {run.klass} + {run.item} | lvl {run.level} | {run.PlayTime()}";
             }
 
             Destroy(row1.gameObject);

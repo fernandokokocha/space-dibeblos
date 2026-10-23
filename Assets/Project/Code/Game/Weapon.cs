@@ -8,23 +8,23 @@ public class Weapon : MonoBehaviour
     private Transform player;
     private GameManager gameManager;
     private AudioSource audio;
-    private SoundEffect attackSound;
     private Stats stats;
 
+    public string itemName = Loadout.PeaShooter;
     public float speed = 50.0f;
     public bool hasPiercing;
+    public float range = 8.0f;
+    public float cooldown = 1.0f;
+    public SoundEffect attackSound = SoundEffect.NormalAttack;
     private float currentCooldown = 0;
     private bool autoattack = false;
     private bool paused = false;
     public void Start()
     {
         audio = transform.GetChild(0).GetComponent<AudioSource>();
-        attackSound = name.Contains("Dibeblos") ? SoundEffect.DibeblosAttack
-            : name.Contains("Druid") ? SoundEffect.DruidAttack
-            : SoundEffect.NormalAttack;
-
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
         stats = player.GetComponent<Stats>();
+        ApplyWeaponStats(stats, range, cooldown);
         gameManager.OnTogglePause += TogglePaused;
     }
     public void Update()
@@ -57,6 +57,15 @@ public class Weapon : MonoBehaviour
         this.player = player;
         this.gameManager = gameManager;
         this.messageManager = messageManager;
+    }
+    public static void ApplyWeaponStats(Stats stats, float weaponRange, float weaponCooldown)
+    {
+        stats.baseRange = weaponRange;
+        stats.range = weaponRange;
+        stats.baseCooldown = weaponCooldown;
+        stats.cooldown = weaponCooldown;
+        stats.baseAttackSpeed = 1f / weaponCooldown;
+        stats.attackSpeed = stats.baseAttackSpeed;
     }
     private void SpawnBullets(Vector3 targetPosition)
     {
