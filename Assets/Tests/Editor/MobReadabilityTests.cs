@@ -24,6 +24,11 @@ public class MobReadabilityTests
         1.171429f, 3f, 0.542857f, 1.285714f, 1.642857f, 2.142857f
     };
 
+    private static readonly float[] ExpectedHealthBarHeights =
+    {
+        0.741f, 0.567333f, 3.026316f, 0.914f, 0.509f, 0.6305f
+    };
+
     [Test]
     public void RegularMobDisplayNames_AreThePlayerFacingNames()
     {
@@ -63,6 +68,18 @@ public class MobReadabilityTests
             float healthBarWorldScale = prefab.transform.localScale.x * health.transform.localScale.x;
             Assert.That(healthBarWorldScale,
                 Is.EqualTo(0.32f).Within(0.001f), PrefabPaths[i]);
+        }
+    }
+
+    [Test]
+    public void HealthBars_SitAtARogueSizedGapAboveVisibleArt()
+    {
+        for (int i = 0; i < PrefabPaths.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPaths[i]);
+            Health health = prefab.GetComponentInChildren<Health>();
+            Assert.That(health.transform.localPosition.y,
+                Is.EqualTo(ExpectedHealthBarHeights[i]).Within(0.001f), PrefabPaths[i]);
         }
     }
 
