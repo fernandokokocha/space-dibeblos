@@ -4,9 +4,8 @@ Runtime copies of the reviewed clips live in `Assets/Project/Resources/Sounds/Ap
 folder per sound event. The original current sounds and every audition candidate remain in their
 original locations so the candidate dashboard keeps working.
 
-The runtime copies are leveled toward a -10 dB average target with a -1.5 dB peak limiter. Playback
-starts at 0.5 volume for an isolated effect, then divides the volume between overlapping new voices
-so rapid pickups and busy combat leave room for the music. Each folder is one sound event (named like its `SoundEffect` value): the game shuffles between
+The runtime copies are leveled toward a -10 dB average target with a -1.5 dB peak limiter. Every effect
+plays at 0.5 volume, as recorded: no ducking when sounds overlap and no random pitch. Each folder is one sound event (named like its `SoundEffect` value): the game shuffles between
 every clip in it, and nothing else lives there. A clip can carry its own volume on top of the
 leveling (the third value in `normalize_approved.py`). Run `python3 normalize_approved.py` to rebuild
 the runtime clips from the originals; the choices were made on `Design/SoundPolish/soundboard.html`

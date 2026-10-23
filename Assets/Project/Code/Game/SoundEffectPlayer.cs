@@ -25,11 +25,9 @@ public static class SoundEffectPlayer
 {
     private const string ApprovedSoundsRoot = "Sounds/Approved/";
     private const float BaseEffectVolume = 0.5f;
-    private const float MaximumMixWindow = 1.0f;
 
     private static readonly Dictionary<SoundEffect, AudioClip[]> ClipsByEffect = new Dictionary<SoundEffect, AudioClip[]>();
     private static readonly Dictionary<SoundEffect, int> LastIndexByEffect = new Dictionary<SoundEffect, int>();
-    private static readonly List<float> ActiveSoundEndTimes = new List<float>();
 
     public static float PlayOneShot(AudioSource source, SoundEffect effect)
     {
@@ -51,11 +49,6 @@ public static class SoundEffectPlayer
         return chosenIndex >= lastIndex ? chosenIndex + 1 : chosenIndex;
     }
 
-    public static float CalculateVoiceVolume(int activeVoiceCount)
-    {
-        return BaseEffectVolume / (Mathf.Max(0, activeVoiceCount) + 1);
-    }
-
     private static float Play(AudioSource source, SoundEffect effect)
     {
         AudioClip[] clips = GetApprovedClips(effect);
@@ -70,14 +63,9 @@ public static class SoundEffectPlayer
         int clipIndex = ChooseIndex(clips.Length, lastIndex, randomIndex);
         LastIndexByEffect[effect] = clipIndex;
 
-        float duration = clips[clipIndex].length;
-        float now = Time.unscaledTime;
-        ActiveSoundEndTimes.RemoveAll(endTime => endTime <= now);
-
         source.volume = 1.0f;
-        source.PlayOneShot(clips[clipIndex], CalculateVoiceVolume(ActiveSoundEndTimes.Count));
-        ActiveSoundEndTimes.Add(now + Mathf.Min(duration, MaximumMixWindow));
-        return duration;
+        source.PlayOneShot(clips[clipIndex], BaseEffectVolume);
+        return clips[clipIndex].length;
     }
 
     private static AudioClip[] GetApprovedClips(SoundEffect effect)
