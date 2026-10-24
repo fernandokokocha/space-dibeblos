@@ -24,6 +24,8 @@ to match. That identity matters more than polish or convention.
   `Menu/` for hero picking, upgrades and history.
 - `Assets/Project/Scenes/` — `Menu` (first in the build) and `Game`.
 - `Assets/Tests/Editor/` — EditMode tests (`SpaceDibeblos.EditModeTests`).
+- `Design/BalanceCalc/` — balance calculator: expected damage per weapon over a run, worked out
+  from the game's own assets. Its README explains the model and keeps past findings.
 - Everything else under `Assets/` is third-party asset packs. Don't edit them; their demo scenes
   and scripts are not part of the game.
 
@@ -57,3 +59,6 @@ A failed build: look in the log for `error CS`, `Compilation failed` and the fir
   never change an existing GUID.
 - Keep generators (scripts, sfxr definitions) next to the art and sound they produce, so the
   result can be regenerated.
+- A card that changes weapon, perk, mob or wave numbers: run `ruby Design/BalanceCalc/calc.rb`
+  before and after, and put the comparison in the report. A new weapon goes into its
+  `weapons.rb`; changed perk values go into `calc.rb` too, since it doesn't read them from the game.
