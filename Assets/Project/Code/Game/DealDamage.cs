@@ -41,7 +41,8 @@ public class DealDamage : MonoBehaviour
         if (currentCooldown <= 0)
         {
             Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
-            if (playerHealth.DealDamage(-damage))
+            Health source = transform.parent ? transform.parent.GetComponentInChildren<Health>() : null;
+            if (playerHealth.DealDamage(-damage, source))
             {
                 SoundEffectPlayer.PlayOneShot(audio, SoundEffect.PlayerHurt);
             }

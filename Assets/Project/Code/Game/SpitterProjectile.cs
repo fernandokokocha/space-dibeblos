@@ -8,6 +8,7 @@ public class SpitterProjectile : MonoBehaviour
     private AudioSource damageAudio;
     private float damage;
     private bool spent;
+    private Health source;
 
     public void Setup(
         Transform target,
@@ -15,11 +16,13 @@ public class SpitterProjectile : MonoBehaviour
         float speed,
         float range,
         float damage,
-        AudioSource damageAudio)
+        AudioSource damageAudio,
+        Health source = null)
     {
         this.target = target;
         this.damage = Mathf.Max(0f, damage);
         this.damageAudio = damageAudio;
+        this.source = source;
         GetComponent<Rigidbody2D>().velocity = direction.normalized * Mathf.Max(0f, speed);
         StartCoroutine(DestroyAfter(CalculateLifetime(range, speed)));
     }
@@ -37,7 +40,7 @@ public class SpitterProjectile : MonoBehaviour
         spent = true;
         Transform victim = target ? target : collider.transform;
         Health health = victim.GetComponentInChildren<Health>();
-        if (health && health.DealDamage(-damage))
+        if (health && health.DealDamage(-damage, source))
             SoundEffectPlayer.PlayOneShot(damageAudio, SoundEffect.PlayerHurt);
         Destroy(gameObject);
     }

@@ -24,7 +24,8 @@ public class Bullet : MonoBehaviour
     private Transform fetchTarget;
     private readonly HashSet<Transform> bittenMobs = new HashSet<Transform>();
     private float lifetimeRemaining;
-    public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing, MessageManager messageManager, string weaponName = Loadout.Beam)
+    public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing,
+        MessageManager messageManager, string weaponName = Loadout.Beam, float damageMultiplier = 1f)
     {
         this.isMainProjectile = isMainProjectile;
         this.withEffect = withEffect;
@@ -37,7 +38,7 @@ public class Bullet : MonoBehaviour
         this.hasPiercing = hasPiercing;
         this.piercingsLeft = this.hasPiercing ? 2 : 0;
 
-        CalcDamage(stats.damage);
+        CalcDamage(stats.damage * damageMultiplier);
         ProjectileVisuals.Apply(gameObject, weaponName, isMainProjectile);
 
         player = GameObject.FindWithTag("Player").transform;

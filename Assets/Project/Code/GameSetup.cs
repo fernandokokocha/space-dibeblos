@@ -33,6 +33,7 @@ public class GameSetup : ScriptableObject
 
     public string klass;
     public string weapon;
+    public string passiveItem;
     public int bonusHP = 0;
     public float bonusMS = 0;
     public float bonusRange = 0;
@@ -53,6 +54,7 @@ public class GameSetup : ScriptableObject
     {
         klass = "N/A";
         weapon = null;
+        passiveItem = null;
         bonusHP = 0;
         bonusMS = 0;
         bonusRange = 0;

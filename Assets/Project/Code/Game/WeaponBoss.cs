@@ -47,7 +47,8 @@ public class WeaponBoss : MonoBehaviour
             var newBullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             BulletBoss bulletBoss = newBullet.GetComponent<BulletBoss>();
-            bulletBoss.Setup(speed, range, damage, damageAudio);
+            Health source = transform.parent ? transform.parent.GetComponentInChildren<Health>() : null;
+            bulletBoss.Setup(speed, range, damage, damageAudio, source);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
             float angleDiff = 20.0f;

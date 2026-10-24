@@ -59,6 +59,11 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int rerollsLeft = 0;
 
+    [System.NonSerialized] public float incomingDamageMultiplier = 1f;
+    [System.NonSerialized] public float thorns = 0f;
+    [System.NonSerialized] public bool magicMirror;
+    [System.NonSerialized] public bool plotArmorAvailable;
+
     public void Setup(GameSetup gameSetup)
     {
         klass = gameSetup.klass;
@@ -85,5 +90,31 @@ public class Stats : MonoBehaviour
         luck = gameSetup.luck;
 
         rerollsLeft = gameSetup.rerolls;
+
+        switch (gameSetup.passiveItem)
+        {
+            case Loadout.ArmorPlate:
+                armor += 25;
+                damageReduction = Rules.ArmorToDamageReduction(armor);
+                break;
+            case Loadout.Thorns:
+                thorns = .5f;
+                break;
+            case Loadout.MagicMirror:
+                magicMirror = true;
+                break;
+            case Loadout.PlotArmor:
+                plotArmorAvailable = true;
+                break;
+            case Loadout.GreedyWig:
+                baseHP = Mathf.Max(1, baseHP - 1);
+                xpGain = 1.3f;
+                break;
+            case Loadout.GlassCannon:
+                baseDamage *= 2f;
+                damage *= 2f;
+                incomingDamageMultiplier = 2f;
+                break;
+        }
     }
 }

@@ -118,7 +118,7 @@ public class LoadoutTests
             RectTransform content = viewport.Find("Rows").GetComponent<RectTransform>();
             Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
             Assert.That(content.rect.height, Is.GreaterThan(viewport.rect.height));
-            Assert.That(content.childCount, Is.EqualTo(18));
+            Assert.That(content.childCount, Is.EqualTo(20));
             Assert.That(content.GetChild(0).name, Is.EqualTo("HERO"));
             Assert.That(content.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y, Is.EqualTo(0));
             Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(), text => text.text == "HP"), Is.True);

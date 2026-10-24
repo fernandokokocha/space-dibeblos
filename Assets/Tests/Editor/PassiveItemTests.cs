@@ -1,0 +1,124 @@
+using NUnit.Framework;
+using UnityEngine;
+
+public class PassiveItemTests
+{
+    [Test]
+    public void AllSixPassiveItems_AreAvailableFromTheStart()
+    {
+        CollectionAssert.AreEquivalent(new[]
+        {
+            Loadout.ArmorPlate, Loadout.Thorns, Loadout.MagicMirror,
+            Loadout.PlotArmor, Loadout.GreedyWig, Loadout.GlassCannon
+        }, Loadout.PassiveItems);
+    }
+
+    [TestCase(Loadout.ArmorPlate)]
+    [TestCase(Loadout.Thorns)]
+    [TestCase(Loadout.MagicMirror)]
+    [TestCase(Loadout.PlotArmor)]
+    [TestCase(Loadout.GreedyWig)]
+    [TestCase(Loadout.GlassCannon)]
+    public void PassiveItem_HasAnImportedIconAndExactDescription(string item)
+    {
+        Assert.That(Resources.Load<Sprite>(Loadout.PassiveIcon(item)), Is.Not.Null);
+        Assert.That(Loadout.PassiveDescription(item), Is.Not.Empty);
+        Assert.That(Loadout.PassiveDescription(item), Does.Match("[0-9]"));
+    }
+
+    [TestCase(Loadout.ArmorPlate, 25, 3, 1f, 1f, false, 0f, false)]
+    [TestCase(Loadout.Thorns, 0, 3, 1f, 1f, false, .5f, false)]
+    [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, 0f, false)]
+    [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, 0f, true)]
+    [TestCase(Loadout.GreedyWig, 0, 2, 1f, 1.3f, false, 0f, false)]
+    [TestCase(Loadout.GlassCannon, 0, 3, 2f, 1f, false, 0f, false)]
+    public void PassiveItem_AppliesSharedRunStats(string item, int armor, int hp,
+        float damage, float xp, bool mirror, float thorns, bool plotArmor)
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Player");
+        try
+        {
+            setup.passiveItem = item;
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+
+            Assert.That(stats.armor, Is.EqualTo(armor));
+            Assert.That(stats.baseHP, Is.EqualTo(hp));
+            Assert.That(stats.damage, Is.EqualTo(damage));
+            Assert.That(stats.xpGain, Is.EqualTo(xp));
+            Assert.That(stats.magicMirror, Is.EqualTo(mirror));
+            Assert.That(stats.thorns, Is.EqualTo(thorns));
+            Assert.That(stats.plotArmorAvailable, Is.EqualTo(plotArmor));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
+    public void PlotArmor_SavesExactlyOneLethalHit()
+    {
+        GameObject player = PlayerWithHealth(out Health health, out Stats stats);
+        try
+        {
+            stats.plotArmorAvailable = true;
+            health.SetMaxHP(3f);
+            health.playerInvulnerabilityDuration = 0f;
+
+            Assert.That(health.DealDamage(-99f), Is.True);
+            Assert.That(health.currentHP, Is.EqualTo(1f));
+            Assert.That(stats.plotArmorAvailable, Is.False);
+
+            Assert.That(health.DealDamage(-99f), Is.True);
+            Assert.That(health.currentHP, Is.Zero);
+        }
+        finally { Object.DestroyImmediate(player); }
+    }
+
+    [Test]
+    public void Thorns_ReflectsFinalDamageTaken_AndGlassCannonDoublesIncomingDamage()
+    {
+        GameObject player = PlayerWithHealth(out Health playerHealth, out Stats stats);
+        GameObject enemy = new GameObject("Enemy");
+        Health enemyHealth = enemy.AddComponent<Health>();
+        try
+        {
+            stats.damageReduction = .5f;
+            stats.incomingDamageMultiplier = 2f;
+            stats.thorns = .5f;
+            playerHealth.SetMaxHP(10f);
+            enemyHealth.SetMaxHP(10f);
+
+            playerHealth.DealDamage(-4f, enemyHealth);
+
+            Assert.That(playerHealth.currentHP, Is.EqualTo(6f));
+            Assert.That(enemyHealth.currentHP, Is.EqualTo(8f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(enemy);
+        }
+    }
+
+    [Test]
+    public void MagicMirror_CopyDealsHalfDamage()
+    {
+        Assert.That(Weapon.MirrorDamageMultiplier, Is.EqualTo(.5f));
+        Assert.That(LaserShot.DamageForHit(10f, 0, true, .2f, Weapon.MirrorDamageMultiplier), Is.EqualTo(5f));
+    }
+
+    private static GameObject PlayerWithHealth(out Health health, out Stats stats)
+    {
+        GameObject player = new GameObject("Player");
+        GameObject healthObject = new GameObject("Health");
+        healthObject.transform.SetParent(player.transform);
+        stats = player.AddComponent<Stats>();
+        health = healthObject.AddComponent<Health>();
+        health.stats = stats;
+        return player;
+    }
+}

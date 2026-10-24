@@ -65,10 +65,11 @@ public class MenuManager : MonoBehaviour
     {
         StartCoroutine(DeferQuit());
     }
-    public void StartGame(string klass, string weapon)
+    public void StartGame(string klass, string weapon, string passiveItem)
     {
         gameSetup.klass = klass;
         gameSetup.weapon = weapon;
+        gameSetup.passiveItem = passiveItem;
         StartCoroutine(DeferPlay());
     }
     public IEnumerator DeferPlay()

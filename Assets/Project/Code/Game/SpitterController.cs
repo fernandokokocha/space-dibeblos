@@ -201,7 +201,8 @@ public class SpitterController : MonoBehaviour
             projectileSpeed,
             projectileRange,
             projectileDamage,
-            damageAudio);
+            damageAudio,
+            GetComponentInChildren<Health>());
     }
 
     private void UpdateTelegraph(Vector2 start, Vector2 direction, Vector2 lockedTarget)

@@ -9,10 +9,12 @@ public class BulletBoss : MonoBehaviour
 
     private Transform player;
     private AudioSource damageAudio;
-    public void Setup(float speed, float range, float damage, AudioSource damageAudio)
+    private Health source;
+    public void Setup(float speed, float range, float damage, AudioSource damageAudio, Health source = null)
     {
         this.damageAudio = damageAudio;
         this.damage = damage;
+        this.source = source;
         TTL = range / speed;
         player = GameObject.FindWithTag("Player").transform;
         StartCoroutine(DestroyAfter(TTL));
@@ -26,7 +28,7 @@ public class BulletBoss : MonoBehaviour
 
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
-            if (playerHealth.DealDamage(-damage))
+            if (playerHealth.DealDamage(-damage, source))
             {
                 SoundEffectPlayer.PlayOneShot(damageAudio, SoundEffect.PlayerHurt);
             }

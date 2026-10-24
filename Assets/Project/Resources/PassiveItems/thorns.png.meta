@@ -1,0 +1,24 @@
+fileFormatVersion: 2
+guid: 92bc74b3aa8b4b5b9f6ce2c1b2238710
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  mipmaps:
+    enableMipMap: 0
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  spriteMode: 1
+  spritePixelsToUnits: 100
+  alphaIsTransparency: 1
+  textureType: 8
+  spriteSheet:
+    sprites: []
+    spriteID: 5e97eb03825dee720800000000000000
+  userData:
+  assetBundleName:
+  assetBundleVariant:

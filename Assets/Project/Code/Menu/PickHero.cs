@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
 {
-    public event Action<string, string> OnLoadoutConfirmed;
+    public event Action<string, string, string> OnLoadoutConfirmed;
 
     public GameObject beamProjectilePrefab;
     public GameObject dogProjectilePrefab;
@@ -23,11 +23,13 @@ public class PickHero : MonoBehaviour
     private readonly Color heroColor = new Color32(92, 218, 255, 255);
     private readonly Color weaponColor = new Color32(255, 194, 74, 255);
     private readonly Color upgradeColor = new Color32(107, 232, 144, 255);
+    private readonly Color passiveColor = new Color32(199, 126, 255, 255);
     private readonly Dictionary<string, DockRow> dockRows = new Dictionary<string, DockRow>();
     private readonly Dictionary<string, string> previousDockValues = new Dictionary<string, string>();
 
     private string hero;
     private string weapon;
+    private string passiveItem;
     private string previewHero;
     private string previewWeapon;
     private int step;
@@ -37,6 +39,7 @@ public class PickHero : MonoBehaviour
     private GameObject heroPanel;
     private GameObject weaponPanel;
     private GameObject upgradesPanelObject;
+    private GameObject passivePanel;
     private GameObject statsDock;
     private UpgradesPanel upgradesPanel;
     private TMP_Text stepIndicator;
@@ -45,6 +48,7 @@ public class PickHero : MonoBehaviour
     private Button rightButton;
     private Button[] heroButtons;
     private Button[] weaponButtons;
+    private Button[] passiveButtons;
     private float dockCursor;
 
     private sealed class DockRow
@@ -97,7 +101,7 @@ public class PickHero : MonoBehaviour
 
     public void ConfirmLoadout()
     {
-        if (Loadout.CanEquip(hero, weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon);
+        if (Loadout.CanEquip(hero, weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon, passiveItem);
     }
 
     public void PreviousStep()
@@ -119,6 +123,10 @@ public class PickHero : MonoBehaviour
             if (!Loadout.CanEquip(hero, weapon)) return;
             step = 2;
         }
+        else if (step == 2)
+        {
+            step = 3;
+        }
         else
         {
             ConfirmLoadout();
@@ -137,10 +145,57 @@ public class PickHero : MonoBehaviour
         upgradesPanel.Changed += RefreshDock;
         ConfigureHeroPanel();
         CreateWeaponPanel();
+        CreatePassivePanel();
         ConfigureUpgradesPanel();
         CreateChrome();
         CreateStatsDock();
         RefreshUi();
+    }
+
+    public void SelectPassive(string item)
+    {
+        InitializeUi();
+        passiveItem = passiveItem == item ? null : item;
+        RefreshUi();
+    }
+
+    private void CreatePassivePanel()
+    {
+        passivePanel = Rect("Passive item step", transform, new Vector2(-142, -8), new Vector2(500, 455));
+        passivePanel.AddComponent<Image>().color = new Color32(18, 22, 40, 255);
+        Text("SLOT 2  —  OPTIONAL     SLOT 3  —  LOCKED", passivePanel.transform,
+            new Vector2(0, 204), new Vector2(470, 34), 18, Color.white);
+        Text("Click the selected item again to leave the slot empty", passivePanel.transform,
+            new Vector2(0, 179), new Vector2(470, 22), 12, new Color32(160, 170, 195, 255));
+
+        passiveButtons = new Button[Loadout.PassiveItems.Length];
+        for (int i = 0; i < Loadout.PassiveItems.Length; i++)
+        {
+            string item = Loadout.PassiveItems[i];
+            Vector2 position = new Vector2(i % 2 == 0 ? -117 : 117, 118 - (i / 2) * 118);
+            Button button = CreateButton(string.Empty, passivePanel.transform, position,
+                new Vector2(220, 108), Color.white, Color.black);
+            button.name = "Button " + item;
+            button.onClick.AddListener(() => SelectPassive(item));
+
+            GameObject iconObject = Rect("Icon", button.transform, new Vector2(-72, 0), new Vector2(76, 76));
+            Image icon = iconObject.AddComponent<Image>();
+            icon.sprite = Resources.Load<Sprite>(Loadout.PassiveIcon(item));
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+
+            TMP_Text name = Text(item.ToUpperInvariant(), button.transform, new Vector2(35, 24),
+                new Vector2(132, 30), 14, Color.black);
+            name.alignment = TextAlignmentOptions.MidlineLeft;
+            name.enableAutoSizing = true;
+            name.fontSizeMin = 10;
+            name.fontSizeMax = 14;
+            TMP_Text description = Text(Loadout.PassiveDescription(item), button.transform,
+                new Vector2(35, -17), new Vector2(132, 48), 12, new Color32(42, 45, 58, 255));
+            description.alignment = TextAlignmentOptions.MidlineLeft;
+            description.enableWordWrapping = true;
+            passiveButtons[i] = button;
+        }
     }
 
     private void ConfigureHeroPanel()
@@ -293,6 +348,8 @@ public class PickHero : MonoBehaviour
         AddDockRow(content.transform, "range", "Range");
         AddDockRow(content.transform, "cooldown", "Cooldown");
         AddDockRow(content.transform, "effect", "Effect");
+        AddSection(content.transform, "PASSIVE", passiveColor);
+        AddDockRow(content.transform, "passive", "Slot 2");
         AddSection(content.transform, "UPGRADES", upgradeColor);
         AddDockRow(content.transform, "projectiles", "Max projectiles");
         AddDockRow(content.transform, "withEffect", "With effect");
@@ -366,8 +423,9 @@ public class PickHero : MonoBehaviour
         if (!initialized) return;
         heroPanel.SetActive(step == 0);
         weaponPanel.SetActive(step == 1);
-        upgradesPanelObject.SetActive(step == 2);
-        string[] labels = { "HERO", "WEAPON", "UPGRADES" };
+        passivePanel.SetActive(step == 2);
+        upgradesPanelObject.SetActive(step == 3);
+        string[] labels = { "HERO", "SLOT 1", "SLOT 2", "UPGRADES" };
         string indicator = string.Empty;
         for (int i = 0; i < labels.Length; i++)
         {
@@ -376,8 +434,9 @@ public class PickHero : MonoBehaviour
         }
         stepIndicator.text = indicator;
         leftButton.gameObject.SetActive(step > 0);
-        rightButtonText.text = step == 2 ? "START RUN  >" : "NEXT  >";
-        rightButton.interactable = step == 0 ? !string.IsNullOrEmpty(hero) : Loadout.CanEquip(hero, weapon);
+        rightButtonText.text = step == 3 ? "START RUN  >" : "NEXT  >";
+        rightButton.interactable = step == 0 ? !string.IsNullOrEmpty(hero) :
+            step == 1 ? Loadout.CanEquip(hero, weapon) : true;
         string[] heroes = { "Dibeblos", "Druid", "Welder", "Virus" };
         for (int i = 0; i < heroButtons.Length; i++)
             heroButtons[i].image.color = heroes[i] == hero ? heroColor : Color.white;
@@ -387,6 +446,8 @@ public class PickHero : MonoBehaviour
             weaponButtons[i].interactable = Loadout.CanEquip(hero, items[i]);
             weaponButtons[i].image.color = items[i] == weapon ? weaponColor : Color.white;
         }
+        for (int i = 0; i < passiveButtons.Length; i++)
+            passiveButtons[i].image.color = Loadout.PassiveItems[i] == passiveItem ? passiveColor : Color.white;
         RefreshDock();
     }
 
@@ -406,6 +467,8 @@ public class PickHero : MonoBehaviour
         SetDock("range", weaponProfile ? Number(stats.Weapon.Range.Total) : "-", weaponProfile ? Sources(stats.Weapon.Range, false, null, shownWeapon) : "pick a weapon");
         SetDock("cooldown", weaponProfile ? Number(stats.Weapon.Cooldown.Total) + "s" : "-", weaponProfile ? Sources(stats.Weapon.Cooldown, false, null, shownWeapon) : "pick a weapon");
         SetDock("effect", weaponProfile ? stats.Weapon.Effect : "-", weaponProfile ? ColorSource(stats.Weapon.Name, "#FFC24A") : "pick a weapon");
+        SetDock("passive", string.IsNullOrEmpty(passiveItem) ? "Empty" : passiveItem,
+            string.IsNullOrEmpty(passiveItem) ? "optional" : Loadout.PassiveDescription(passiveItem));
         SetDock("projectiles", Number(stats.Upgrades.MaxProjectiles.Total), Sources(stats.Upgrades.MaxProjectiles));
         SetDock("withEffect", Number(stats.Upgrades.ProjectilesWithEffect.Total), Sources(stats.Upgrades.ProjectilesWithEffect));
         SetDock("luck", Percent(stats.Upgrades.Luck.Total / 100f), Sources(stats.Upgrades.Luck));

@@ -26,4 +26,9 @@ public class MessageManager : MonoBehaviour
     {
         Instantiate(critPrefab, p, Quaternion.identity);
     }
+    public void SpawnPlotArmorMessage()
+    {
+        var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity, mainCanvas.transform);
+        message.GetComponent<Message>().Show("PLOT SAYS: NOT YET!");
+    }
 }

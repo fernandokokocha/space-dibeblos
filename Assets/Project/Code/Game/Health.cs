@@ -45,7 +45,7 @@ public class Health : MonoBehaviour
         Heal(stats.hpRegenPerMinute / 60f * elapsedSeconds);
     }
 
-    public bool DealDamage(float diff)
+    public bool DealDamage(float diff, Health source = null)
     {
         if (diff == 0.0f || isDead)
             return false;
@@ -67,21 +67,36 @@ public class Health : MonoBehaviour
                 return false;
             }
 
-            // armor also applies to player only
-            diff *= (1f - stats.damageReduction);
+            // Incoming modifiers and armor apply to the player only.
+            diff *= stats.incomingDamageMultiplier * (1f - stats.damageReduction);
             invulnerableUntil = Time.time + playerInvulnerabilityDuration;
         }
 
-        currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
+        float previousHP = currentHP;
+        float nextHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
+        if (stats && diff < 0f && nextHP <= 0f && stats.plotArmorAvailable)
+        {
+            stats.plotArmorAvailable = false;
+            nextHP = 1f;
+            if (messageManager) messageManager.SpawnPlotArmorMessage();
+        }
+
+        currentHP = nextHP;
         OnHPChanged?.Invoke(currentHP);
         if (diff < 0f)
+        {
             OnDamageTaken?.Invoke();
+            float damageTaken = previousHP - currentHP;
+            if (stats && source && source != this && damageTaken > 0f && stats.thorns > 0f)
+                source.DealDamage(-damageTaken * stats.thorns);
+        }
 
         if (currentHP <= 0.0f)
         {
             isDead = true;
             OnDeath?.Invoke();
-            Destroy(transform.parent.gameObject, deathDelay);
+            if (Application.isPlaying)
+                Destroy(transform.parent.gameObject, deathDelay);
         }
 
         return true;

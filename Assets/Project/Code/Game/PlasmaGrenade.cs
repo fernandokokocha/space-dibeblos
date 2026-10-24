@@ -19,6 +19,7 @@ public class PlasmaGrenade : MonoBehaviour
     private bool withEffect;
     private Transform player;
     private MessageManager messageManager;
+    private float damageMultiplier = 1f;
 
     public static Vector2 LandingPoint(Vector2 origin, Vector2 requestedPoint, float range)
     {
@@ -27,7 +28,7 @@ public class PlasmaGrenade : MonoBehaviour
     }
 
     public void Setup(Vector2 target, Stats stats, float speed, bool isMainProjectile,
-        bool withEffect, Transform player, MessageManager messageManager)
+        bool withEffect, Transform player, MessageManager messageManager, float damageMultiplier = 1f)
     {
         start = transform.position;
         landingPoint = target;
@@ -38,6 +39,7 @@ public class PlasmaGrenade : MonoBehaviour
         this.withEffect = withEffect;
         this.player = player;
         this.messageManager = messageManager;
+        this.damageMultiplier = damageMultiplier;
 
         if (flightDuration <= 0f)
             Land();
@@ -56,7 +58,7 @@ public class PlasmaGrenade : MonoBehaviour
     }
 
     public static int Blast(Vector2 center, float radius, Stats stats, bool isMainProjectile,
-        bool withEffect, Transform player, MessageManager messageManager)
+        bool withEffect, Transform player, MessageManager messageManager, float damageMultiplier = 1f)
     {
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
         var hitMobs = new HashSet<Transform>();
@@ -73,7 +75,7 @@ public class PlasmaGrenade : MonoBehaviour
             if (!mobHealth) continue;
 
             bool isCrit = withEffect && Random.Range(0f, 1f) < stats.critChance;
-            float damage = stats.damage * (isMainProjectile ? 1f : stats.projectileDamagePercent);
+            float damage = stats.damage * (isMainProjectile ? 1f : stats.projectileDamagePercent) * damageMultiplier;
             if (isCrit) damage *= stats.critMultiplier;
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt);
@@ -87,7 +89,8 @@ public class PlasmaGrenade : MonoBehaviour
 
     private void Land()
     {
-        Blast(landingPoint, BlastRadius, stats, isMainProjectile, withEffect, player, messageManager);
+        Blast(landingPoint, BlastRadius, stats, isMainProjectile, withEffect, player, messageManager,
+            damageMultiplier);
         PlayBlastSound(landingPoint);
         CreateBlastVisual();
         Destroy(gameObject);

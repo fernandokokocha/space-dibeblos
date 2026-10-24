@@ -24,7 +24,8 @@ public class XP : MonoBehaviour
     }
     public void Add(float amount)
     {
-        amount *= (gameSetup.xpGain / 100);
+        Stats stats = GetComponent<Stats>();
+        amount *= (gameSetup.xpGain / 100) * (stats ? stats.xpGain : 1f);
         xp += amount;
         leveledUp = (xp >= maxXPInLevel);
         if (leveledUp)

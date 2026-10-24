@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class Weapon : MonoBehaviour
 {
+    public const float MirrorDamageMultiplier = .5f;
     public GameObject bulletPrefab;
 
     private MessageManager messageManager;
@@ -81,32 +82,42 @@ public class Weapon : MonoBehaviour
             bool withEffect = i < stats.maxProjectilesLifesteal;
             float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
-
-            if (itemName == Loadout.PlasmaGrenade)
-            {
-                Vector3 landingPoint = PlasmaGrenade.LandingPoint(player.position,
-                    player.position + direction * Vector3.Distance(player.position, targetPosition), stats.range);
-                var grenadeObject = Instantiate(bulletPrefab, player.position, Quaternion.identity);
-                grenadeObject.GetComponent<PlasmaGrenade>().Setup(landingPoint, stats, speed,
-                    isMainProjectile, withEffect, player, messageManager);
-                continue;
-            }
-
-            if (itemName == Loadout.Laser)
-            {
-                LaserShot.Fire(player.position, direction, stats, isMainProjectile, withEffect, player, messageManager);
-                continue;
-            }
-
-            var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
-            Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
-            Bullet bullet = newBullet.GetComponent<Bullet>();
-            bullet.Setup(stats, speed, isMainProjectile, withEffect, hasPiercing, messageManager, itemName);
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-            rb.velocity = direction * speed;
+            FireProjectile(direction, targetPosition, isMainProjectile, withEffect, 1f);
+            if (stats.magicMirror)
+                FireProjectile(-direction, targetPosition, isMainProjectile, withEffect, MirrorDamageMultiplier);
         }
 
         currentCooldown = stats.cooldown;
+    }
+
+    private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,
+        bool withEffect, float damageMultiplier)
+    {
+
+        if (itemName == Loadout.PlasmaGrenade)
+        {
+            Vector3 landingPoint = PlasmaGrenade.LandingPoint(player.position,
+                player.position + direction * Vector3.Distance(player.position, targetPosition), stats.range);
+            var grenadeObject = Instantiate(bulletPrefab, player.position, Quaternion.identity);
+            grenadeObject.GetComponent<PlasmaGrenade>().Setup(landingPoint, stats, speed,
+                isMainProjectile, withEffect, player, messageManager, damageMultiplier);
+            return;
+        }
+
+        if (itemName == Loadout.Laser)
+        {
+            LaserShot.Fire(player.position, direction, stats, isMainProjectile, withEffect, player,
+                messageManager, damageMultiplier);
+            return;
+        }
+
+        var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
+        Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
+        Bullet bullet = newBullet.GetComponent<Bullet>();
+        bullet.Setup(stats, speed, isMainProjectile, withEffect, hasPiercing, messageManager, itemName,
+            damageMultiplier);
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        rb.velocity = direction * speed;
     }
 
     private const float SpreadStepDegrees = 20.0f;
