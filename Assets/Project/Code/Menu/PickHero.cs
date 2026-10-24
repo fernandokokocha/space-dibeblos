@@ -7,6 +7,10 @@ public class PickHero : MonoBehaviour
 {
     public event Action<string, string> OnLoadoutConfirmed;
 
+    public GameObject beamProjectilePrefab;
+    public GameObject dogProjectilePrefab;
+    public GameObject laserProjectilePrefab;
+
     private string hero;
     private string weapon;
     private GameObject loadoutPanel;
@@ -30,11 +34,11 @@ public class PickHero : MonoBehaviour
         firstSlotText.text = "SLOT 1\n" + item.ToUpperInvariant();
         confirmButton.interactable = true;
 
-        string[] items = { Loadout.PeaShooter, Loadout.DogLauncher, Loadout.Laser };
+        string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser };
         for (int i = 0; i < weaponButtons.Length; i++)
             weaponButtons[i].image.color = items[i] == item
-                ? new Color32(250, 205, 72, 255)
-                : new Color32(65, 76, 102, 255);
+                ? new Color32(255, 230, 0, 255)
+                : Color.white;
     }
 
     public void ConfirmLoadout()
@@ -51,33 +55,33 @@ public class PickHero : MonoBehaviour
             child.gameObject.SetActive(false);
 
         loadoutPanel = Rect("Loadout", transform, Vector2.zero, new Vector2(720, 520));
-        loadoutPanel.AddComponent<Image>().color = new Color32(25, 31, 49, 250);
+        loadoutPanel.AddComponent<Image>().color = new Color32(0, 0, 0, 220);
 
         Text("PICK YOUR WEAPON", loadoutPanel.transform,
-            new Vector2(0, 215), new Vector2(650, 55), 30, Color.white);
+            new Vector2(0, 215), new Vector2(650, 55), 30, new Color32(255, 230, 0, 255));
 
-        firstSlotText = Slot("SLOT 1\nEMPTY", -210, new Color32(65, 76, 102, 255),
-            new Color32(255, 231, 145, 255));
-        Slot("SLOT 2\n[LOCKED]", 0, new Color32(43, 48, 61, 255),
-            new Color32(125, 132, 148, 255));
-        Slot("SLOT 3\n[LOCKED]", 210, new Color32(43, 48, 61, 255),
-            new Color32(125, 132, 148, 255));
+        firstSlotText = Slot("SLOT 1\nEMPTY", -210, new Color32(255, 230, 0, 255), Color.black);
+        Slot("SLOT 2\n[LOCKED]", 0, new Color32(255, 66, 164, 255), Color.black);
+        Slot("SLOT 3\n[LOCKED]", 210, new Color32(0, 225, 255, 255), Color.black);
 
         Text("CHOOSE AN ITEM FOR SLOT 1", loadoutPanel.transform,
-            new Vector2(0, 45), new Vector2(650, 36), 16, new Color32(185, 196, 220, 255));
+            new Vector2(0, 45), new Vector2(650, 36), 16, Color.white);
 
         weaponButtons = new Button[3];
-        weaponButtons[0] = WeaponButton(Loadout.PeaShooter, "plain • medium range", -210, true);
-        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, "slow dog • short range", 0, true);
+        weaponButtons[0] = WeaponButton(Loadout.Beam, "straight • medium range", -210, true,
+            ProjectileSprite(beamProjectilePrefab), ProjectileColor(beamProjectilePrefab));
+        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, "slow dog • short range", 0, true,
+            ProjectileSprite(dogProjectilePrefab), ProjectileColor(dogProjectilePrefab));
         bool laserAllowed = Loadout.CanEquip(hero, Loadout.Laser);
         weaponButtons[2] = WeaponButton(Loadout.Laser,
-            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 210, laserAllowed);
+            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 210, laserAllowed,
+            ProjectileSprite(laserProjectilePrefab), new Color32(0, 225, 255, 255));
 
         Button back = Button("BACK", loadoutPanel.transform, new Vector2(-105, -205),
-            new Vector2(190, 50), new Color32(73, 82, 103, 255));
+            new Vector2(190, 50), Color.white, Color.black);
         back.onClick.AddListener(BackToHeroes);
         confirmButton = Button("START RUN", loadoutPanel.transform, new Vector2(105, -205),
-            new Vector2(190, 50), new Color32(64, 151, 105, 255));
+            new Vector2(190, 50), new Color32(50, 255, 90, 255), Color.black);
         confirmButton.interactable = false;
         confirmButton.onClick.AddListener(ConfirmLoadout);
     }
@@ -89,10 +93,16 @@ public class PickHero : MonoBehaviour
         return Text(label, slot.transform, Vector2.zero, new Vector2(174, 74), 17, foreground);
     }
 
-    private Button WeaponButton(string item, string detail, float x, bool available)
+    private Button WeaponButton(string item, string detail, float x, bool available,
+        Sprite projectileSprite, Color projectileColor)
     {
         Button button = Button(item.ToUpperInvariant() + "\n" + detail, loadoutPanel.transform,
-            new Vector2(x, -25), new Vector2(190, 90), new Color32(65, 76, 102, 255));
+            new Vector2(x, -25), new Vector2(190, 90), Color.white, Color.black);
+        RectTransform label = button.GetComponentInChildren<TMP_Text>().rectTransform;
+        label.anchoredPosition = new Vector2(28, 0);
+        label.sizeDelta = new Vector2(120, 78);
+        label.GetComponent<TMP_Text>().fontSize = 13;
+        ProjectilePreview(button.transform, projectileSprite, projectileColor);
         button.interactable = available;
         if (available)
             button.onClick.AddListener(() => SelectWeapon(item));
@@ -131,14 +141,37 @@ public class PickHero : MonoBehaviour
         return text;
     }
 
-    private static Button Button(string label, Transform parent, Vector2 position, Vector2 size, Color color)
+    private static Button Button(string label, Transform parent, Vector2 position, Vector2 size,
+        Color background, Color foreground)
     {
         GameObject gameObject = Rect(label, parent, position, size);
         Image image = gameObject.AddComponent<Image>();
-        image.color = color;
+        image.color = background;
         Button button = gameObject.AddComponent<Button>();
         button.targetGraphic = image;
-        Text(label, gameObject.transform, Vector2.zero, size - new Vector2(12, 8), 15, Color.white);
+        Text(label, gameObject.transform, Vector2.zero, size - new Vector2(12, 8), 15, foreground);
         return button;
+    }
+
+    private static Sprite ProjectileSprite(GameObject prefab)
+    {
+        SpriteRenderer renderer = prefab ? prefab.GetComponent<SpriteRenderer>() : null;
+        return renderer ? renderer.sprite : null;
+    }
+
+    private static Color ProjectileColor(GameObject prefab)
+    {
+        SpriteRenderer renderer = prefab ? prefab.GetComponent<SpriteRenderer>() : null;
+        return renderer ? renderer.color : Color.white;
+    }
+
+    private static void ProjectilePreview(Transform parent, Sprite sprite, Color color)
+    {
+        GameObject preview = Rect("Projectile", parent, new Vector2(-60, 0), new Vector2(48, 48));
+        Image image = preview.AddComponent<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
     }
 }

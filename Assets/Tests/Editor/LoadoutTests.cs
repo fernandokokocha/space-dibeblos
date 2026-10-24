@@ -1,11 +1,12 @@
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
 public class LoadoutTests
 {
-    [TestCase("Dibeblos", Loadout.PeaShooter, true)]
-    [TestCase("Druid", Loadout.PeaShooter, true)]
+    [TestCase("Dibeblos", Loadout.Beam, true)]
+    [TestCase("Druid", Loadout.Beam, true)]
     [TestCase("Welder", Loadout.DogLauncher, true)]
     [TestCase("Virus", Loadout.DogLauncher, true)]
     [TestCase("Dibeblos", Loadout.Laser, true)]
@@ -54,7 +55,7 @@ public class LoadoutTests
         }
     }
 
-    [TestCase("Assets/Project/Prefabs/Weapon.prefab", Loadout.PeaShooter, 8f, 50f, false, SoundEffect.NormalAttack)]
+    [TestCase("Assets/Project/Prefabs/Weapon.prefab", Loadout.Beam, 8f, 50f, false, SoundEffect.NormalAttack)]
     [TestCase("Assets/Project/Prefabs/Weapon Druid.prefab", Loadout.DogLauncher, 6f, 10f, false, SoundEffect.DruidAttack)]
     [TestCase("Assets/Project/Prefabs/Weapon Dibeblos.prefab", Loadout.Laser, 14f, 50f, true, SoundEffect.DibeblosAttack)]
     public void WeaponPrefab_OwnsItsProjectileAndCombatProfile(string path, string item,
@@ -69,5 +70,28 @@ public class LoadoutTests
         Assert.That(weapon.speed, Is.EqualTo(speed));
         Assert.That(weapon.hasPiercing, Is.EqualTo(piercing));
         Assert.That(weapon.attackSound, Is.EqualTo(sound));
+    }
+
+    [Test]
+    public void LoadoutPicker_ShowsAProjectileForEveryWeapon()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        PickHero picker = prefab.GetComponent<PickHero>();
+
+        Assert.That(picker.beamProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+        Assert.That(picker.dogProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+        Assert.That(picker.laserProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+    }
+
+    [Test]
+    public void DibeblosDescription_DescribesPowerInsteadOfPiercing()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        TMP_Text[] labels = prefab.GetComponentsInChildren<TMP_Text>(true);
+
+        Assert.That(System.Array.Exists(labels, label => label.text == "Powerful weapon"), Is.True);
+        Assert.That(System.Array.Exists(labels, label => label.text == "Piercing attack"), Is.False);
     }
 }

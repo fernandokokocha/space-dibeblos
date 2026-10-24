@@ -771,7 +771,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Piercing attack
+  m_text: Powerful weapon
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4504,6 +4504,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66126942cb5d30f4193c9813e681df2f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  beamProjectilePrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
+  dogProjectilePrefab: {fileID: 3666170258739564550, guid: 393666a97d0f4824e9f3f3788bfa99e7, type: 3}
+  laserProjectilePrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
 --- !u!1 &5419563890384691638
 GameObject:
   m_ObjectHideFlags: 0

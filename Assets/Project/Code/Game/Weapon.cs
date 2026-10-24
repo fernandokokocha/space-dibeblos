@@ -10,7 +10,7 @@ public class Weapon : MonoBehaviour
     private AudioSource audio;
     private Stats stats;
 
-    public string itemName = Loadout.PeaShooter;
+    public string itemName = Loadout.Beam;
     public float speed = 50.0f;
     public bool hasPiercing;
     public float range = 8.0f;

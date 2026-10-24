@@ -139,7 +139,7 @@ GameObject:
   - component: {fileID: 399082519739138253}
   - component: {fileID: 4447959442221756113}
   m_Layer: 0
-  m_Name: Pea Shooter
+  m_Name: Beam
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -174,7 +174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   bulletPrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
-  itemName: Pea Shooter
+  itemName: Beam
   speed: 50
   hasPiercing: 0
   range: 8
