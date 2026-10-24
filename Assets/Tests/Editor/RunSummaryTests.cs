@@ -1,0 +1,58 @@
+using System;
+using NUnit.Framework;
+
+public class RunSummaryTests
+{
+    [Test]
+    public void Summary_IncludesEveryRecordedRunField()
+    {
+        Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Welder",
+            new[] { Loadout.DogLauncher, Loadout.Thorns }, 13, 125, 4, false, "Leakwalker");
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("RUN OVER"));
+        Assert.That(summary, Does.Contain("Welder"));
+        Assert.That(summary, Does.Contain("Dog Launcher"));
+        Assert.That(summary, Does.Contain("Thorns"));
+        Assert.That(summary, Does.Contain("2:05"));
+        Assert.That(summary, Does.Contain("13"));
+        Assert.That(summary, Does.Contain("Leakwalker"));
+        Assert.That(summary, Does.Contain("4"));
+    }
+
+    [Test]
+    public void HistoryLabel_IsNumberedAndUsesRequestedLocalDateFormat()
+    {
+        Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Druid", 2, 3, 0, true);
+
+        Assert.That(RunSummaryView.HistoryLabel(12, run), Is.EqualTo("Run 12 – 24.10.2026 18:42"));
+    }
+
+    [Test]
+    public void KillerName_UsesEnemyDefinitionDisplayName()
+    {
+        UnityEngine.GameObject enemy = new UnityEngine.GameObject("Mob wrapper");
+        UnityEngine.GameObject body = new UnityEngine.GameObject("Body");
+        UnityEngine.GameObject healthObject = new UnityEngine.GameObject("Health");
+        EnemyDefinition definition = UnityEngine.ScriptableObject.CreateInstance<EnemyDefinition>();
+        try
+        {
+            body.transform.SetParent(enemy.transform);
+            healthObject.transform.SetParent(body.transform);
+            body.AddComponent<UnityEngine.SpriteRenderer>();
+            body.AddComponent<UnityEngine.Rigidbody2D>();
+            Mob mob = body.AddComponent<Mob>();
+            definition.displayName = "Gravity Goon";
+            mob.definition = definition;
+            Health source = healthObject.AddComponent<Health>();
+
+            Assert.That(Health.DescribeDamageSource(source), Is.EqualTo("Gravity Goon"));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(enemy);
+            UnityEngine.Object.DestroyImmediate(definition);
+        }
+    }
+}

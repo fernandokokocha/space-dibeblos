@@ -1,0 +1,136 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+public class RunSummaryView : MonoBehaviour
+{
+    private static readonly Color WinColor = new Color32(86, 222, 111, 255);
+    private static readonly Color LoseColor = new Color32(255, 111, 111, 255);
+    private static readonly Color Ink = new Color32(245, 242, 222, 255);
+    private static readonly Color Panel = new Color32(27, 22, 45, 248);
+    private static readonly Color ButtonColor = new Color32(173, 164, 0, 255);
+
+    public static string HistoryLabel(int number, Run run)
+    {
+        return $"Run {number} – {run.ended:dd.MM.yyyy HH:mm}";
+    }
+
+    public static string SummaryText(Run run)
+    {
+        string result = run.success ? "VICTORY!" : "RUN OVER";
+        return $"{result}\n\n" +
+            $"Hero\n{run.klass}\n\n" +
+            $"Items\n{run.ItemsText()}\n\n" +
+            $"Survival time\n{run.PlayTime()}\n\n" +
+            $"Level\n{run.level}\n\n" +
+            $"What killed you\n{run.killedBy}\n\n" +
+            $"Upgrades earned\n{run.upgradesGathered}";
+    }
+
+    public static RunSummaryView Show(Run run, UnityAction onClose, string buttonLabel,
+        Transform parent = null)
+    {
+        GameObject canvasObject = new GameObject("Canvas Run Summary", typeof(RectTransform),
+            typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        if (parent)
+        {
+            canvasObject.transform.SetParent(parent, false);
+            canvasObject.GetComponent<Canvas>().overrideSorting = true;
+        }
+
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 100;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(800, 600);
+        scaler.matchWidthOrHeight = 1f;
+
+        RunSummaryView view = canvasObject.AddComponent<RunSummaryView>();
+        view.Build(run, onClose, buttonLabel);
+        return view;
+    }
+
+    private void Build(Run run, UnityAction onClose, string buttonLabel)
+    {
+        RectTransform backdrop = CreatePanel("Backdrop", transform, new Color32(7, 5, 18, 245));
+        Stretch(backdrop);
+
+        RectTransform card = CreatePanel("Summary card", backdrop, Panel);
+        card.anchorMin = card.anchorMax = new Vector2(.5f, .5f);
+        card.sizeDelta = new Vector2(560, 530);
+        card.anchoredPosition = Vector2.zero;
+
+        TMP_Text title = CreateText("Result", card, run.success ? "VICTORY!" : "RUN OVER",
+            42, run.success ? WinColor : LoseColor, FontStyles.Bold);
+        Place(title.rectTransform, 0, -42, 500, 58);
+
+        TMP_Text details = CreateText("Details", card,
+            $"<color=#AAA6B8>HERO</color>\n{run.klass}\n\n" +
+            $"<color=#AAA6B8>ITEMS</color>\n{run.ItemsText()}\n\n" +
+            $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
+            $"<color=#AAA6B8>LEVEL</color>  {run.level}\n\n" +
+            $"<color=#AAA6B8>WHAT KILLED YOU</color>\n{run.killedBy}\n\n" +
+            $"<color=#AAA6B8>UPGRADES EARNED</color>  {run.upgradesGathered}",
+            23, Ink, FontStyles.Normal);
+        details.alignment = TextAlignmentOptions.TopLeft;
+        details.lineSpacing = 3;
+        Place(details.rectTransform, 0, -104, 470, 325);
+
+        GameObject buttonObject = new GameObject("Button " + buttonLabel, typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(card, false);
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        Place(buttonRect, 0, -465, 310, 52);
+        Image image = buttonObject.GetComponent<Image>();
+        image.color = ButtonColor;
+        Button button = buttonObject.GetComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(onClose);
+
+        TMP_Text label = CreateText("Label", buttonRect, buttonLabel, 22, Color.black, FontStyles.Bold);
+        Stretch(label.rectTransform);
+    }
+
+    private static RectTransform CreatePanel(string name, Transform parent, Color color)
+    {
+        GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        panel.transform.SetParent(parent, false);
+        panel.GetComponent<Image>().color = color;
+        return panel.GetComponent<RectTransform>();
+    }
+
+    private static TMP_Text CreateText(string name, Transform parent, string value, float size,
+        Color color, FontStyles style)
+    {
+        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI));
+        textObject.transform.SetParent(parent, false);
+        TMP_Text text = textObject.GetComponent<TMP_Text>();
+        text.text = value;
+        text.fontSize = size;
+        text.color = color;
+        text.fontStyle = style;
+        text.alignment = TextAlignmentOptions.Center;
+        text.enableWordWrapping = true;
+        return text;
+    }
+
+    private static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+    }
+
+    private static void Place(RectTransform rect, float x, float y, float width, float height)
+    {
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+        rect.pivot = new Vector2(.5f, 1f);
+        rect.anchoredPosition = new Vector2(x, y);
+        rect.sizeDelta = new Vector2(width, height);
+    }
+}

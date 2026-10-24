@@ -12,28 +12,48 @@ public class GameManager : MonoBehaviour
     public event Action<bool> OnTogglePause;
 
     private XP xp;
+    private Health playerHealth;
     private int sourcesOfPause = 0;
     private int upgradesOnStart = 0;
+    private bool isEnding;
     void Start()
     {
         upgradesOnStart = gameSetup.upgrades;
 
         xp = player.GetComponent<XP>();
-        Health playerHealth = player.GetChild(0).GetComponent<Health>();
+        playerHealth = player.GetChild(0).GetComponent<Health>();
         playerHealth.OnDeath += GameOver;
     }
     public void GameOver()
     {
-        Run run = new Run(DateTime.Now, gameSetup.klass, gameSetup.weapon, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, false);
-        history.runs.Add(run);
-        ProgressPersistence.Save(gameSetup, history);
-        SceneManager.LoadScene("Menu");
+        EndRun(false, playerHealth ? playerHealth.LastDamageSource : Run.UnknownKiller);
     }
     public void WinGame()
     {
-        Run run = new Run(DateTime.Now, gameSetup.klass, gameSetup.weapon, xp.level, timer.playTime, gameSetup.upgrades - upgradesOnStart, true);
+        EndRun(true, "Nothing — Solbebid got dibeblosed");
+    }
+
+    private void EndRun(bool success, string killedBy)
+    {
+        if (isEnding)
+            return;
+
+        isEnding = true;
+        Run run = new Run(DateTime.Now, gameSetup.klass,
+            new[] { gameSetup.weapon, gameSetup.passiveItem }, xp.level, timer.playTime,
+            gameSetup.upgrades - upgradesOnStart, success, killedBy);
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
+        Time.timeScale = 0f;
+        paused = true;
+        RunSummaryView.Show(run, ReturnToMenu, "RETURN TO MENU");
+    }
+
+    private void ReturnToMenu()
+    {
+        Time.timeScale = 1f;
+        paused = false;
+        sourcesOfPause = 0;
         SceneManager.LoadScene("Menu");
     }
 

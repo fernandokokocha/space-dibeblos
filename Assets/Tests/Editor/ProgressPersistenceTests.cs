@@ -37,7 +37,8 @@ public class ProgressPersistenceTests
         gameSetup.upgradeHP = 3;
         gameSetup.upgradeMovementSpeed = 1.5f;
         gameSetup.upgradeHpRegen = 2;
-        history.runs.Add(new Run(ended, "Dibeblos", Loadout.Laser, 17, 321, 4, true));
+        history.runs.Add(new Run(ended, "Dibeblos",
+            new[] { Loadout.Laser, Loadout.GlassCannon }, 17, 321, 4, true, "Nothing"));
 
         ProgressPersistence.Save(gameSetup, history);
         gameSetup.ResetProgression();
@@ -60,10 +61,26 @@ public class ProgressPersistenceTests
         Assert.That(history.runs[0].ended, Is.EqualTo(ended));
         Assert.That(history.runs[0].klass, Is.EqualTo("Dibeblos"));
         Assert.That(history.runs[0].item, Is.EqualTo(Loadout.Laser));
+        CollectionAssert.AreEqual(new[] { Loadout.Laser, Loadout.GlassCannon }, history.runs[0].items);
+        Assert.That(history.runs[0].killedBy, Is.EqualTo("Nothing"));
         Assert.That(history.runs[0].level, Is.EqualTo(17));
         Assert.That(history.runs[0].secondsSurvived, Is.EqualTo(321));
         Assert.That(history.runs[0].upgradesGathered, Is.EqualTo(4));
         Assert.That(history.runs[0].success, Is.True);
+    }
+
+    [Test]
+    public void Load_OldRunSaveUsesItsSingleItemAndUnknownKiller()
+    {
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":3,\"progression\":{\"upgrades\":0},\"runs\":[{" +
+            "\"ended\":\"2026-10-20T18:30:45.0000000Z\",\"klass\":\"Virus\"," +
+            "\"item\":\"Beam\",\"level\":3,\"secondsSurvived\":12," +
+            "\"upgradesGathered\":1,\"success\":false}]}" );
+
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+        CollectionAssert.AreEqual(new[] { Loadout.Beam }, history.runs[0].items);
+        Assert.That(history.runs[0].killedBy, Is.EqualTo(Run.UnknownKiller));
     }
 
     [Test]

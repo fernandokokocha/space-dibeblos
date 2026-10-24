@@ -1,16 +1,22 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using System.Linq;
 
 public class Run
 {
+    public const string UnknownKiller = "Unknown cosmic nonsense";
+
     public DateTime ended;
     public string klass;
+    // Kept for old saves and code which expects the first equipped item.
     public string item;
+    public List<string> items;
     public int level;
     public int secondsSurvived;
     public int upgradesGathered;
     public bool success;
+    public string killedBy;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
         : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
@@ -18,20 +24,35 @@ public class Run
     }
 
     public Run(DateTime ended, string klass, string item, int level, int secondsSurvived, int upgradesGathered, bool success)
+        : this(ended, klass, new[] { item }, level, secondsSurvived, upgradesGathered, success, UnknownKiller)
+    {
+    }
+
+    public Run(DateTime ended, string klass, IEnumerable<string> items, int level,
+        int secondsSurvived, int upgradesGathered, bool success, string killedBy)
     {
         this.ended = ended;
         this.klass = klass;
-        this.item = item;
+        this.items = items == null
+            ? new List<string>()
+            : items.Where(value => !string.IsNullOrWhiteSpace(value)).ToList();
+        item = this.items.Count > 0 ? this.items[0] : "N/A";
         this.level = level;
         this.secondsSurvived = secondsSurvived;
         this.upgradesGathered = upgradesGathered;
         this.success = success;
+        this.killedBy = string.IsNullOrWhiteSpace(killedBy) ? UnknownKiller : killedBy;
     }
 
     public string PlayTime()
     {
         TimeSpan ts = TimeSpan.FromSeconds(secondsSurvived);
         return $"{ts.Minutes}:{ts.Seconds:00}";
+    }
+
+    public string ItemsText()
+    {
+        return items != null && items.Count > 0 ? string.Join(", ", items) : item ?? "N/A";
     }
 }
 

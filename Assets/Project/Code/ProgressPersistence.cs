@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 3;
+    private const int CurrentVersion = 4;
 
     [Serializable]
     private class SaveData
@@ -38,10 +38,12 @@ public static class ProgressPersistence
         public string ended;
         public string klass;
         public string item;
+        public List<string> items;
         public int level;
         public int secondsSurvived;
         public int upgradesGathered;
         public bool success;
+        public string killedBy;
     }
 
     public static bool Load(GameSetup gameSetup, GameHistory history)
@@ -70,14 +72,19 @@ public static class ProgressPersistence
                 continue;
             }
 
+            List<string> items = savedRun.items;
+            if (items == null || items.Count == 0)
+                items = new List<string> { savedRun.item ?? "N/A" };
+
             history.runs.Add(new Run(
                 ended,
                 savedRun.klass ?? "N/A",
-                savedRun.item ?? "N/A",
+                items,
                 savedRun.level,
                 savedRun.secondsSurvived,
                 savedRun.upgradesGathered,
-                savedRun.success));
+                savedRun.success,
+                savedRun.killedBy ?? Run.UnknownKiller));
         }
 
         data.progression = ToData(gameSetup);
@@ -172,10 +179,12 @@ public static class ProgressPersistence
             ended = run.ended.ToString("O"),
             klass = run.klass,
             item = run.item,
+            items = run.items == null ? new List<string>() : new List<string>(run.items),
             level = run.level,
             secondsSurvived = run.secondsSurvived,
             upgradesGathered = run.upgradesGathered,
-            success = run.success
+            success = run.success,
+            killedBy = run.killedBy
         };
     }
 

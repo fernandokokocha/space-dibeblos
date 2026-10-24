@@ -18,6 +18,8 @@ public class Health : MonoBehaviour
     private bool isDead;
     private float invulnerableUntil;
 
+    public string LastDamageSource { get; private set; } = Run.UnknownKiller;
+
     void Update()
     {
         ApplyRegeneration(Time.deltaTime);
@@ -87,6 +89,8 @@ public class Health : MonoBehaviour
         {
             OnDamageTaken?.Invoke();
             float damageTaken = previousHP - currentHP;
+            if (source && damageTaken > 0f)
+                LastDamageSource = DescribeDamageSource(source);
             if (stats && source && source != this && damageTaken > 0f && stats.thorns > 0f)
                 source.DealDamage(-damageTaken * stats.thorns);
         }
@@ -100,5 +104,18 @@ public class Health : MonoBehaviour
         }
 
         return true;
+    }
+
+    public static string DescribeDamageSource(Health source)
+    {
+        if (!source)
+            return Run.UnknownKiller;
+
+        Mob mob = source.GetComponentInParent<Mob>();
+        if (mob && mob.definition && !string.IsNullOrWhiteSpace(mob.definition.displayName))
+            return mob.definition.displayName;
+
+        Transform owner = source.transform.parent;
+        return owner && !string.IsNullOrWhiteSpace(owner.name) ? owner.name : Run.UnknownKiller;
     }
 }
