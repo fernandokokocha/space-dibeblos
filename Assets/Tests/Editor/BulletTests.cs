@@ -156,6 +156,29 @@ public class BulletTests
         }
     }
 
+    [Test]
+    public void ProjectileLifetime_ExpiresAfterCountdownAndCanBeResetForFetch()
+    {
+        GameObject bulletObject = new GameObject("Dog lifetime");
+
+        try
+        {
+            Bullet bullet = bulletObject.AddComponent<Bullet>();
+            SetPrivateField(bullet, "lifetimeRemaining", 0.6f);
+
+            Assert.That(bullet.TickLifetime(0.59f), Is.False);
+            Assert.That(bullet.TickLifetime(0.02f), Is.True);
+
+            InvokePrivateMethod(bullet, "RestartLifetime", 0.4f);
+            Assert.That(bullet.TickLifetime(0.39f), Is.False);
+            Assert.That(bullet.TickLifetime(0.02f), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(bulletObject);
+        }
+    }
+
     private static void SetPrivateField(object target, string name, object value)
     {
         FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);

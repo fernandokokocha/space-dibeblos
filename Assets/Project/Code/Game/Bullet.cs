@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,7 +23,7 @@ public class Bullet : MonoBehaviour
     private int biteIndex;
     private Transform fetchTarget;
     private readonly HashSet<Transform> bittenMobs = new HashSet<Transform>();
-    private Coroutine lifetime;
+    private float lifetimeRemaining;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing, MessageManager messageManager, string weaponName = Loadout.Beam)
     {
         this.isMainProjectile = isMainProjectile;
@@ -43,6 +42,11 @@ public class Bullet : MonoBehaviour
 
         player = GameObject.FindWithTag("Player").transform;
         RestartLifetime(TTL);
+    }
+    void Update()
+    {
+        if (TickLifetime(Time.deltaTime))
+            Destroy(gameObject);
     }
     void OnTriggerEnter2D(Collider2D collider)
     {
@@ -114,16 +118,14 @@ public class Bullet : MonoBehaviour
     {
         CalcDamage(baseDamage * piercingFactor);
     }
-    private IEnumerator DestroyAfter(float TTL)
+    public bool TickLifetime(float elapsedSeconds)
     {
-        yield return new WaitForSeconds(TTL);
-        Destroy(gameObject);
+        lifetimeRemaining -= Mathf.Max(0f, elapsedSeconds);
+        return lifetimeRemaining <= 0f;
     }
 
     private void RestartLifetime(float seconds)
     {
-        if (lifetime != null)
-            StopCoroutine(lifetime);
-        lifetime = StartCoroutine(DestroyAfter(seconds));
+        lifetimeRemaining = Mathf.Max(0f, seconds);
     }
 }
