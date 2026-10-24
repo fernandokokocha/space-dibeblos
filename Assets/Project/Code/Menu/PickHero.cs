@@ -37,7 +37,7 @@ public class PickHero : MonoBehaviour
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser };
         for (int i = 0; i < weaponButtons.Length; i++)
             weaponButtons[i].image.color = items[i] == item
-                ? new Color32(255, 230, 0, 255)
+                ? new Color32(250, 205, 72, 255)
                 : Color.white;
     }
 
@@ -55,14 +55,17 @@ public class PickHero : MonoBehaviour
             child.gameObject.SetActive(false);
 
         loadoutPanel = Rect("Loadout", transform, Vector2.zero, new Vector2(720, 520));
-        loadoutPanel.AddComponent<Image>().color = new Color32(0, 0, 0, 220);
+        loadoutPanel.AddComponent<Image>().color = new Color32(18, 22, 34, 255);
 
-        Text("PICK YOUR WEAPON", loadoutPanel.transform,
-            new Vector2(0, 215), new Vector2(650, 55), 30, new Color32(255, 230, 0, 255));
+        Text("PICK YOUR WEAPON\n<size=18>" + hero.ToUpperInvariant() + "</size>", loadoutPanel.transform,
+            new Vector2(0, 205), new Vector2(650, 70), 30, Color.white);
 
-        firstSlotText = Slot("SLOT 1\nEMPTY", -210, new Color32(255, 230, 0, 255), Color.black);
-        Slot("SLOT 2\n[LOCKED]", 0, new Color32(255, 66, 164, 255), Color.black);
-        Slot("SLOT 3\n[LOCKED]", 210, new Color32(0, 225, 255, 255), Color.black);
+        firstSlotText = Slot("SLOT 1\nEMPTY", -210, new Color32(65, 76, 102, 255),
+            new Color32(255, 231, 145, 255));
+        Slot("SLOT 2\n[LOCKED]", 0, new Color32(43, 48, 61, 255),
+            new Color32(125, 132, 148, 255));
+        Slot("SLOT 3\n[LOCKED]", 210, new Color32(43, 48, 61, 255),
+            new Color32(125, 132, 148, 255));
 
         Text("CHOOSE AN ITEM FOR SLOT 1", loadoutPanel.transform,
             new Vector2(0, 45), new Vector2(650, 36), 16, Color.white);
