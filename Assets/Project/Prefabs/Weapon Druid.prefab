@@ -178,5 +178,5 @@ MonoBehaviour:
   speed: 10
   hasPiercing: 0
   range: 6
-  cooldown: 1
+  cooldown: 1.5
   attackSound: 8

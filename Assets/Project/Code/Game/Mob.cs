@@ -20,6 +20,7 @@ public class Mob : MonoBehaviour
     public GameObject gemUpgradePrefab;
     [NonSerialized] public Func<bool> guaranteeUpgradeOnDeath;
     [System.NonSerialized] public Health myHealth;
+    [System.NonSerialized] public bool isBoss;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;

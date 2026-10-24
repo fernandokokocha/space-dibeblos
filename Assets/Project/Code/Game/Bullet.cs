@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Bullet : MonoBehaviour
@@ -19,12 +20,18 @@ public class Bullet : MonoBehaviour
     private bool withEffect;
     private Stats stats;
     private float baseDamage;
+    private bool isDog;
+    private int biteIndex;
+    private Transform fetchTarget;
+    private readonly HashSet<Transform> bittenMobs = new HashSet<Transform>();
+    private Coroutine lifetime;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing, MessageManager messageManager, string weaponName = Loadout.Beam)
     {
         this.isMainProjectile = isMainProjectile;
         this.withEffect = withEffect;
         this.messageManager = messageManager;
         this.stats = stats;
+        isDog = weaponName == Loadout.DogLauncher;
         TTL = stats.range / speed;
         lifesteal = withEffect ? stats.lifesteal : 0;
 
@@ -35,16 +42,24 @@ public class Bullet : MonoBehaviour
         ProjectileVisuals.Apply(gameObject, weaponName, isMainProjectile);
 
         player = GameObject.FindWithTag("Player").transform;
-        StartCoroutine(DestroyAfter(TTL));
+        RestartLifetime(TTL);
     }
     void OnTriggerEnter2D(Collider2D collider)
     {
-        if (piercingsLeft < 0) return;
+        if (!isDog && piercingsLeft < 0) return;
         if (collider.gameObject.tag == "MobsToPlayer")
         {
+            Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
+            if (bittenMobs.Contains(mob) || (biteIndex > 0 && mob != fetchTarget))
+                return;
+
             piercingsLeft--;
 
-            Health mobHealth = collider.gameObject.transform.parent.GetChild(0).GetComponent<Health>();
+            Health mobHealth = mob.GetComponentInChildren<Health>();
+            if (!mobHealth)
+                return;
+
+            bittenMobs.Add(mob);
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt);
 
@@ -56,7 +71,26 @@ public class Bullet : MonoBehaviour
                 messageManager.SpawnCritMessage(transform.position);
             }
 
-            if (piercingsLeft >= 0)
+            if (isDog)
+            {
+                DogFetch.ApplyKnockback(mob, player.position);
+                if (biteIndex == 0)
+                {
+                    fetchTarget = DogFetch.FindNextMob(transform.position, mob);
+                    if (fetchTarget)
+                    {
+                        biteIndex = 1;
+                        CalcDamage(DogFetch.DamageForBite(baseDamage, biteIndex));
+                        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+                        rb.velocity = (fetchTarget.position - transform.position).normalized * speed;
+                        RestartLifetime(DogFetch.FetchRadius / speed);
+                        return;
+                    }
+                }
+
+                Destroy(gameObject);
+            }
+            else if (piercingsLeft >= 0)
             {
                 ApplyPiercingDamage();
             }
@@ -84,5 +118,12 @@ public class Bullet : MonoBehaviour
     {
         yield return new WaitForSeconds(TTL);
         Destroy(gameObject);
+    }
+
+    private void RestartLifetime(float seconds)
+    {
+        if (lifetime != null)
+            StopCoroutine(lifetime);
+        lifetime = StartCoroutine(DestroyAfter(seconds));
     }
 }

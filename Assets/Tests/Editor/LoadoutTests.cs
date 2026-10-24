@@ -35,7 +35,7 @@ public class LoadoutTests
     }
 
     [TestCase(8f, 1f)]
-    [TestCase(6f, 1.25f)]
+    [TestCase(6f, 1.5f)]
     [TestCase(14f, .7f)]
     public void Weapon_AppliesItsOwnRangeAndCooldown(float range, float cooldown)
     {
@@ -82,6 +82,17 @@ public class LoadoutTests
         Assert.That(picker.beamProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         Assert.That(picker.dogProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         Assert.That(picker.laserProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+    }
+
+    [Test]
+    public void DogLauncherPrefabAndPicker_DescribeFetchCombatProfile()
+    {
+        GameObject weaponPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/Weapon Druid.prefab");
+        Assert.That(weaponPrefab.GetComponent<Weapon>().cooldown, Is.EqualTo(1.5f));
+
+        Assert.That(PickHero.DogLauncherDescription,
+            Is.EqualTo("2 bites (100% / 50%) • knockback 2 • 1.5 s"));
     }
 
     [Test]

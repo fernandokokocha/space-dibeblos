@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
 {
+    public const string DogLauncherDescription = "2 bites (100% / 50%) • knockback 2 • 1.5 s";
+
     public event Action<string, string> OnLoadoutConfirmed;
 
     public GameObject beamProjectilePrefab;
@@ -73,7 +75,7 @@ public class PickHero : MonoBehaviour
         weaponButtons = new Button[3];
         weaponButtons[0] = WeaponButton(Loadout.Beam, "straight • medium range", -210, true,
             ProjectileSprite(beamProjectilePrefab), ProjectileColor(beamProjectilePrefab));
-        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, "slow dog • short range", 0, true,
+        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, DogLauncherDescription, 0, true,
             ProjectileSprite(dogProjectilePrefab), ProjectileColor(dogProjectilePrefab));
         bool laserAllowed = Loadout.CanEquip(hero, Loadout.Laser);
         weaponButtons[2] = WeaponButton(Loadout.Laser,

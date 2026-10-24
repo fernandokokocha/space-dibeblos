@@ -188,6 +188,7 @@ public class RunDirector : MonoBehaviour
 
     private void SetupBoss(Mob boss)
     {
+        boss.isBoss = true;
         boss.SetOnDeath(gameManager.WinGame);
 
         GameObject bar = Instantiate(healthBarBossPrefab, Vector3.zero, Quaternion.identity, ui.transform);
