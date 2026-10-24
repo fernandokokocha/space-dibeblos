@@ -27,7 +27,7 @@ public class PickHero : MonoBehaviour
             return;
 
         weapon = item;
-        firstSlotText.text = "SLOT 1  •  " + item;
+        firstSlotText.text = "SLOT 1\n" + item.ToUpperInvariant();
         confirmButton.interactable = true;
 
         string[] items = { Loadout.PeaShooter, Loadout.DogLauncher, Loadout.Laser };
@@ -50,47 +50,49 @@ public class PickHero : MonoBehaviour
         foreach (Transform child in transform)
             child.gameObject.SetActive(false);
 
-        loadoutPanel = Rect("Loadout", transform, Vector2.zero, new Vector2(720, 540));
+        loadoutPanel = Rect("Loadout", transform, Vector2.zero, new Vector2(720, 520));
         loadoutPanel.AddComponent<Image>().color = new Color32(25, 31, 49, 250);
 
-        Text("LOAD UP, " + hero.ToUpperInvariant() + "!", loadoutPanel.transform,
-            new Vector2(0, 218), new Vector2(650, 55), 30, Color.white);
-        Text("Pick exactly one weapon. No pockets, no problem.", loadoutPanel.transform,
-            new Vector2(0, 177), new Vector2(650, 40), 17, new Color32(185, 196, 220, 255));
+        Text("PICK YOUR WEAPON", loadoutPanel.transform,
+            new Vector2(0, 215), new Vector2(650, 55), 30, Color.white);
 
-        firstSlotText = Text("SLOT 1  •  EMPTY — PICK A WEAPON", loadoutPanel.transform,
-            new Vector2(0, 123), new Vector2(610, 48), 18, new Color32(255, 231, 145, 255));
-        Slot("SLOT 2  •  [LOCKED]", -55);
-        Slot("SLOT 3  •  [LOCKED]", -103);
+        firstSlotText = Slot("SLOT 1\nEMPTY", -210, new Color32(65, 76, 102, 255),
+            new Color32(255, 231, 145, 255));
+        Slot("SLOT 2\n[LOCKED]", 0, new Color32(43, 48, 61, 255),
+            new Color32(125, 132, 148, 255));
+        Slot("SLOT 3\n[LOCKED]", 210, new Color32(43, 48, 61, 255),
+            new Color32(125, 132, 148, 255));
+
+        Text("CHOOSE AN ITEM FOR SLOT 1", loadoutPanel.transform,
+            new Vector2(0, 45), new Vector2(650, 36), 16, new Color32(185, 196, 220, 255));
 
         weaponButtons = new Button[3];
-        weaponButtons[0] = WeaponButton(Loadout.PeaShooter, "plain • medium range", -220, true);
+        weaponButtons[0] = WeaponButton(Loadout.PeaShooter, "plain • medium range", -210, true);
         weaponButtons[1] = WeaponButton(Loadout.DogLauncher, "slow dog • short range", 0, true);
         bool laserAllowed = Loadout.CanEquip(hero, Loadout.Laser);
         weaponButtons[2] = WeaponButton(Loadout.Laser,
-            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 220, laserAllowed);
+            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 210, laserAllowed);
 
-        Button back = Button("BACK", loadoutPanel.transform, new Vector2(-120, -225),
+        Button back = Button("BACK", loadoutPanel.transform, new Vector2(-105, -205),
             new Vector2(190, 50), new Color32(73, 82, 103, 255));
         back.onClick.AddListener(BackToHeroes);
-        confirmButton = Button("START RUN", loadoutPanel.transform, new Vector2(120, -225),
+        confirmButton = Button("START RUN", loadoutPanel.transform, new Vector2(105, -205),
             new Vector2(190, 50), new Color32(64, 151, 105, 255));
         confirmButton.interactable = false;
         confirmButton.onClick.AddListener(ConfirmLoadout);
     }
 
-    private void Slot(string label, float y)
+    private TMP_Text Slot(string label, float x, Color background, Color foreground)
     {
-        GameObject slot = Rect(label, loadoutPanel.transform, new Vector2(0, y), new Vector2(610, 38));
-        slot.AddComponent<Image>().color = new Color32(43, 48, 61, 255);
-        Text(label, slot.transform, Vector2.zero, new Vector2(580, 32), 16,
-            new Color32(125, 132, 148, 255));
+        GameObject slot = Rect(label, loadoutPanel.transform, new Vector2(x, 120), new Vector2(190, 90));
+        slot.AddComponent<Image>().color = background;
+        return Text(label, slot.transform, Vector2.zero, new Vector2(174, 74), 17, foreground);
     }
 
     private Button WeaponButton(string item, string detail, float x, bool available)
     {
         Button button = Button(item.ToUpperInvariant() + "\n" + detail, loadoutPanel.transform,
-            new Vector2(x, -164), new Vector2(200, 74), new Color32(65, 76, 102, 255));
+            new Vector2(x, -25), new Vector2(190, 90), new Color32(65, 76, 102, 255));
         button.interactable = available;
         if (available)
             button.onClick.AddListener(() => SelectWeapon(item));
