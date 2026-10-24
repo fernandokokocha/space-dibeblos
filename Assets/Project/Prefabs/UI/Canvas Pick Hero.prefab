@@ -4507,6 +4507,7 @@ MonoBehaviour:
   beamProjectilePrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
   dogProjectilePrefab: {fileID: 3666170258739564550, guid: 393666a97d0f4824e9f3f3788bfa99e7, type: 3}
   laserProjectilePrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
+  plasmaGrenadeProjectilePrefab: {fileID: 3666170258739564550, guid: 7b3c4881df1f435fbc1b8ce96731dca7, type: 3}
 --- !u!1 &5419563890384691638
 GameObject:
   m_ObjectHideFlags: 0

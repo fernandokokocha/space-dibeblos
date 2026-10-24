@@ -13,6 +13,10 @@ public class LoadoutTests
     [TestCase("Druid", Loadout.Laser, false)]
     [TestCase("Welder", Loadout.Laser, false)]
     [TestCase("Virus", Loadout.Laser, false)]
+    [TestCase("Dibeblos", Loadout.PlasmaGrenade, true)]
+    [TestCase("Druid", Loadout.PlasmaGrenade, true)]
+    [TestCase("Welder", Loadout.PlasmaGrenade, true)]
+    [TestCase("Virus", Loadout.PlasmaGrenade, true)]
     public void WeaponAvailability_MatchesHeroRestriction(string hero, string weapon, bool expected)
     {
         Assert.That(Loadout.CanEquip(hero, weapon), Is.EqualTo(expected));
@@ -58,6 +62,7 @@ public class LoadoutTests
     [TestCase("Assets/Project/Prefabs/Weapon.prefab", Loadout.Beam, 8f, 50f, false, SoundEffect.NormalAttack)]
     [TestCase("Assets/Project/Prefabs/Weapon Druid.prefab", Loadout.DogLauncher, 6f, 10f, false, SoundEffect.DruidAttack)]
     [TestCase("Assets/Project/Prefabs/Weapon Dibeblos.prefab", Loadout.Laser, 14f, 50f, true, SoundEffect.DibeblosAttack)]
+    [TestCase("Assets/Project/Prefabs/Weapon Plasma Grenade.prefab", Loadout.PlasmaGrenade, 8f, 16f, false, SoundEffect.PlasmaGrenadeBlast)]
     public void WeaponPrefab_OwnsItsProjectileAndCombatProfile(string path, string item,
         float range, float speed, bool piercing, SoundEffect sound)
     {
@@ -82,6 +87,7 @@ public class LoadoutTests
         Assert.That(picker.beamProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         Assert.That(picker.dogProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         Assert.That(picker.laserProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+        Assert.That(picker.plasmaGrenadeProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
     }
 
     [Test]
@@ -93,6 +99,13 @@ public class LoadoutTests
 
         Assert.That(PickHero.DogLauncherDescription,
             Is.EqualTo("2 bites (100% / 50%) • knockback 2 • 1.5 s"));
+    }
+
+    [Test]
+    public void PlasmaGrenadePicker_StatesItsExactBlastCooldownAndDelivery()
+    {
+        Assert.That(PickHero.PlasmaGrenadeDescription,
+            Is.EqualTo("blast 1.2 • 2 s • lobbed"));
     }
 
     [Test]

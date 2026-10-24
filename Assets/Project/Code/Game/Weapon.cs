@@ -69,7 +69,8 @@ public class Weapon : MonoBehaviour
     }
     private void SpawnBullets(Vector3 targetPosition)
     {
-        SoundEffectPlayer.PlayOneShot(audio, attackSound);
+        if (itemName != Loadout.PlasmaGrenade)
+            SoundEffectPlayer.PlayOneShot(audio, attackSound);
 
         Vector3 baseVelocity = (targetPosition - player.position).normalized;
         int mainIndex = MainProjectileIndex(stats.projectiles);
@@ -80,6 +81,16 @@ public class Weapon : MonoBehaviour
             bool withEffect = i < stats.maxProjectilesLifesteal;
             float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
+
+            if (itemName == Loadout.PlasmaGrenade)
+            {
+                Vector3 landingPoint = PlasmaGrenade.LandingPoint(player.position,
+                    player.position + direction * Vector3.Distance(player.position, targetPosition), stats.range);
+                var grenadeObject = Instantiate(bulletPrefab, player.position, Quaternion.identity);
+                grenadeObject.GetComponent<PlasmaGrenade>().Setup(landingPoint, stats, speed,
+                    isMainProjectile, withEffect, player, messageManager);
+                continue;
+            }
 
             if (itemName == Loadout.Laser)
             {

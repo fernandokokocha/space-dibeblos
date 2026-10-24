@@ -16,6 +16,7 @@ public class PlayerMovement : MonoBehaviour
     public GameObject normalWeaponPrefab;
     public GameObject druidWeaponPrefab;
     public GameObject dibeblosWeaponPrefab;
+    public GameObject plasmaGrenadeWeaponPrefab;
 
     public GameObject statsPanelPrefab;
 
@@ -86,6 +87,8 @@ public class PlayerMovement : MonoBehaviour
         GameObject weaponPrefab;
         switch (gameSetup.weapon)
         {
+            case Loadout.PlasmaGrenade:
+                weaponPrefab = plasmaGrenadeWeaponPrefab; break;
             case Loadout.Laser:
                 weaponPrefab = dibeblosWeaponPrefab; break;
             case Loadout.DogLauncher:

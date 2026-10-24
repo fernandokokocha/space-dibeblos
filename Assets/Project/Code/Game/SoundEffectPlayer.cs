@@ -18,7 +18,8 @@ public enum SoundEffect
     SwarmerDeath,
     LeakwalkerDeath,
     BruteDeath,
-    ChargerDeath
+    ChargerDeath,
+    PlasmaGrenadeBlast
 }
 
 public static class SoundEffectPlayer

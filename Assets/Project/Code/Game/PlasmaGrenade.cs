@@ -1,0 +1,145 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class PlasmaGrenade : MonoBehaviour
+{
+    public const float BlastRadius = 1.2f;
+    public const float BlastDuration = 0.22f;
+
+    public Sprite blastSprite;
+
+    private Vector2 start;
+    private Vector2 landingPoint;
+    private float flightDuration;
+    private float elapsed;
+    private Vector3 baseScale;
+    private Stats stats;
+    private bool isMainProjectile;
+    private bool withEffect;
+    private Transform player;
+    private MessageManager messageManager;
+
+    public static Vector2 LandingPoint(Vector2 origin, Vector2 requestedPoint, float range)
+    {
+        Vector2 offset = requestedPoint - origin;
+        return origin + Vector2.ClampMagnitude(offset, Mathf.Max(0f, range));
+    }
+
+    public void Setup(Vector2 target, Stats stats, float speed, bool isMainProjectile,
+        bool withEffect, Transform player, MessageManager messageManager)
+    {
+        start = transform.position;
+        landingPoint = target;
+        flightDuration = Vector2.Distance(start, landingPoint) / Mathf.Max(0.01f, speed);
+        baseScale = transform.localScale;
+        this.stats = stats;
+        this.isMainProjectile = isMainProjectile;
+        this.withEffect = withEffect;
+        this.player = player;
+        this.messageManager = messageManager;
+
+        if (flightDuration <= 0f)
+            Land();
+    }
+
+    private void Update()
+    {
+        elapsed += Time.deltaTime;
+        float progress = Mathf.Clamp01(elapsed / flightDuration);
+        transform.position = Vector2.Lerp(start, landingPoint, progress);
+        float lobScale = 1f + Mathf.Sin(progress * Mathf.PI) * 0.75f;
+        transform.localScale = baseScale * lobScale;
+
+        if (progress >= 1f)
+            Land();
+    }
+
+    public static int Blast(Vector2 center, float radius, Stats stats, bool isMainProjectile,
+        bool withEffect, Transform player, MessageManager messageManager)
+    {
+        Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
+        var hitMobs = new HashSet<Transform>();
+        Health playerHealth = player && player.childCount > 0 ? player.GetChild(0).GetComponent<Health>() : null;
+        int hitCount = 0;
+
+        foreach (Collider2D collider in colliders)
+        {
+            if (!collider.CompareTag("MobsToPlayer")) continue;
+            Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
+            if (!hitMobs.Add(mob)) continue;
+
+            Health mobHealth = mob.GetComponentInChildren<Health>();
+            if (!mobHealth) continue;
+
+            bool isCrit = withEffect && Random.Range(0f, 1f) < stats.critChance;
+            float damage = stats.damage * (isMainProjectile ? 1f : stats.projectileDamagePercent);
+            if (isCrit) damage *= stats.critMultiplier;
+            float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
+            mobHealth.DealDamage(-damageDealt);
+            if (withEffect && playerHealth) playerHealth.Heal(damageDealt * stats.lifesteal);
+            if (isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
+            hitCount++;
+        }
+
+        return hitCount;
+    }
+
+    private void Land()
+    {
+        Blast(landingPoint, BlastRadius, stats, isMainProjectile, withEffect, player, messageManager);
+        PlayBlastSound(landingPoint);
+        CreateBlastVisual();
+        Destroy(gameObject);
+    }
+
+    private static void PlayBlastSound(Vector2 position)
+    {
+        GameObject soundObject = new GameObject("Plasma Blast Sound");
+        soundObject.transform.position = position;
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        source.spatialBlend = 0f;
+        float duration = SoundEffectPlayer.PlayOneShot(source, SoundEffect.PlasmaGrenadeBlast);
+        Destroy(soundObject, Mathf.Max(0.1f, duration + 0.05f));
+    }
+
+    private void CreateBlastVisual()
+    {
+        if (!blastSprite) return;
+        GameObject visual = new GameObject("Plasma Blast");
+        visual.transform.position = landingPoint;
+        visual.transform.localScale = Vector3.one * (BlastRadius * 2f);
+        SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
+        renderer.sprite = blastSprite;
+        renderer.sortingLayerName = "Bullet";
+        renderer.sortingOrder = 1;
+        visual.AddComponent<PlasmaBlastFade>().Setup(renderer);
+    }
+}
+
+public class PlasmaBlastFade : MonoBehaviour
+{
+    private SpriteRenderer renderer;
+
+    public void Setup(SpriteRenderer spriteRenderer)
+    {
+        renderer = spriteRenderer;
+        StartCoroutine(Fade());
+    }
+
+    private IEnumerator Fade()
+    {
+        float elapsed = 0f;
+        while (elapsed < PlasmaGrenade.BlastDuration)
+        {
+            elapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(elapsed / PlasmaGrenade.BlastDuration);
+            Color color = Color.white;
+            color.a = 1f - progress;
+            renderer.color = color;
+            transform.localScale = Vector3.one * (PlasmaGrenade.BlastRadius * 2f * (0.72f + progress * 0.28f));
+            yield return null;
+        }
+        Destroy(gameObject);
+    }
+}

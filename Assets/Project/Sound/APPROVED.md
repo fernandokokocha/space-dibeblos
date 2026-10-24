@@ -22,6 +22,7 @@ and recorded in `Design/SoundPolish/sound-approval.json`.
 | NormalAttack (Welder & Virus) | shoot.wav |
 | DibeblosAttack | Blue Comet |
 | DruidAttack | Dog Bark |
+| PlasmaGrenadeBlast | generated plasma discharge (`generate_plasma_blast.py` beside the clip) |
 | BossAttack (Solbebid) | Doom Ring A, B, C |
 | BlobDeath | Jelly Bloop A, B, C |
 | RogueDeath | Spaceman Ugh A, B, C |

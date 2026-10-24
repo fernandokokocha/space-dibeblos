@@ -73,10 +73,10 @@ Minute 10, random perks (focused perks in brackets):
 | Beam | 1.9 / 1.9 / 1.9 | 1.25 | 80 s |
 | Laser (Dibeblos) | 2.1 / 3.0 / 3.4 (5.7 typical) | 1.29 | 77 s |
 | Dog "Fetch!" | 1.3 / 2.0 / 2.0 | 0.83 | 120 s |
-| Plasma Grenade (proposal) | 1.0 / 1.9 / 3.8 | 0.62 | 160 s |
+| Plasma Grenade | 1.0 / 1.9 / 3.8 | 0.62 | 160 s |
 
 - The Laser ramps up with aim: lined up badly it's the Beam; lined up well it's +75%.
 - Fetch Dog is as good as the Beam in a crowd, a third weaker against single targets and the boss,
   and it pushes mobs away. That's the trade-off.
-- Grenade: half the Beam against a lone mob, the Beam in a typical crowd, the Laser's best in a
+- Plasma Grenade's implemented prefab matches its proposal: half the Beam against a lone mob, the Beam in a typical crowd, the Laser's best in a
   clump, and slow on the boss. Aiming matters more than with any other weapon.

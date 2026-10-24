@@ -6,12 +6,14 @@ using UnityEngine.UI;
 public class PickHero : MonoBehaviour
 {
     public const string DogLauncherDescription = "2 bites (100% / 50%) • knockback 2 • 1.5 s";
+    public const string PlasmaGrenadeDescription = "blast 1.2 • 2 s • lobbed";
 
     public event Action<string, string> OnLoadoutConfirmed;
 
     public GameObject beamProjectilePrefab;
     public GameObject dogProjectilePrefab;
     public GameObject laserProjectilePrefab;
+    public GameObject plasmaGrenadeProjectilePrefab;
 
     private string hero;
     private string weapon;
@@ -36,7 +38,7 @@ public class PickHero : MonoBehaviour
         firstSlotText.text = "SLOT 1\n" + item.ToUpperInvariant();
         confirmButton.interactable = true;
 
-        string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser };
+        string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         for (int i = 0; i < weaponButtons.Length; i++)
             weaponButtons[i].image.color = items[i] == item
                 ? new Color32(250, 205, 72, 255)
@@ -72,15 +74,17 @@ public class PickHero : MonoBehaviour
         Text("CHOOSE AN ITEM FOR SLOT 1", loadoutPanel.transform,
             new Vector2(0, 45), new Vector2(650, 36), 16, Color.white);
 
-        weaponButtons = new Button[3];
-        weaponButtons[0] = WeaponButton(Loadout.Beam, "straight • medium range", -210, true,
+        weaponButtons = new Button[4];
+        weaponButtons[0] = WeaponButton(Loadout.Beam, "straight • medium range", -240, true,
             ProjectileSprite(beamProjectilePrefab), ProjectileColor(beamProjectilePrefab));
-        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, DogLauncherDescription, 0, true,
+        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, DogLauncherDescription, -80, true,
             ProjectileSprite(dogProjectilePrefab), ProjectileColor(dogProjectilePrefab));
         bool laserAllowed = Loadout.CanEquip(hero, Loadout.Laser);
         weaponButtons[2] = WeaponButton(Loadout.Laser,
-            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 210, laserAllowed,
+            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 80, laserAllowed,
             ProjectileSprite(laserProjectilePrefab), new Color32(0, 225, 255, 255));
+        weaponButtons[3] = WeaponButton(Loadout.PlasmaGrenade, PlasmaGrenadeDescription, 240, true,
+            ProjectileSprite(plasmaGrenadeProjectilePrefab), ProjectileColor(plasmaGrenadeProjectilePrefab));
 
         Button back = Button("BACK", loadoutPanel.transform, new Vector2(-105, -205),
             new Vector2(190, 50), Color.white, Color.black);
@@ -102,11 +106,11 @@ public class PickHero : MonoBehaviour
         Sprite projectileSprite, Color projectileColor)
     {
         Button button = Button(item.ToUpperInvariant() + "\n" + detail, loadoutPanel.transform,
-            new Vector2(x, -25), new Vector2(190, 90), Color.white, Color.black);
+            new Vector2(x, -25), new Vector2(150, 90), Color.white, Color.black);
         RectTransform label = button.GetComponentInChildren<TMP_Text>().rectTransform;
         label.anchoredPosition = new Vector2(28, 0);
-        label.sizeDelta = new Vector2(120, 78);
-        label.GetComponent<TMP_Text>().fontSize = 13;
+        label.sizeDelta = new Vector2(94, 78);
+        label.GetComponent<TMP_Text>().fontSize = 12;
         ProjectilePreview(button.transform, projectileSprite, projectileColor);
         button.interactable = available;
         if (available)
@@ -172,7 +176,7 @@ public class PickHero : MonoBehaviour
 
     private static void ProjectilePreview(Transform parent, Sprite sprite, Color color)
     {
-        GameObject preview = Rect("Projectile", parent, new Vector2(-60, 0), new Vector2(48, 48));
+        GameObject preview = Rect("Projectile", parent, new Vector2(-48, 0), new Vector2(38, 38));
         Image image = preview.AddComponent<Image>();
         image.sprite = sprite;
         image.color = color;
