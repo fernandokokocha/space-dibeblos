@@ -197,7 +197,7 @@ public class PickHero : MonoBehaviour
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
         panel.anchoredPosition = new Vector2(-142, -8);
         panel.sizeDelta = new Vector2(500, 455);
-        panel.GetComponent<Image>().color = new Color32(18, 39, 35, 255);
+        panel.GetComponent<Image>().color = Color.magenta;
         RectTransform heading = upgradesPanel.topText.rectTransform;
         heading.anchorMin = heading.anchorMax = new Vector2(.5f, 1f);
         heading.pivot = new Vector2(.5f, 1f);
@@ -257,15 +257,16 @@ public class PickHero : MonoBehaviour
         dockRect.pivot = new Vector2(1, .5f);
         dockRect.anchoredPosition = Vector2.zero;
         statsDock.AddComponent<Image>().color = new Color32(9, 12, 22, 250);
-        Text("LIVE LOADOUT", statsDock.transform, new Vector2(0, 274), new Vector2(250, 36), 19,
+        Text("LIVE LOADOUT", statsDock.transform, new Vector2(0, 274), new Vector2(250, 36), 22,
             new Color32(255, 231, 145, 255));
-        Text("TAB  hide/show", statsDock.transform, new Vector2(0, 250), new Vector2(250, 22), 11,
+        Text("TAB  hide/show", statsDock.transform, new Vector2(0, 249), new Vector2(250, 22), 13,
             new Color32(145, 154, 180, 255));
 
         GameObject viewport = Rect("Viewport", statsDock.transform, new Vector2(0, -27), new Vector2(264, 510));
         Image viewportImage = viewport.AddComponent<Image>();
-        viewportImage.color = new Color(0, 0, 0, .001f);
-        viewport.AddComponent<Mask>().showMaskGraphic = false;
+        viewportImage.color = Color.clear;
+        viewportImage.raycastTarget = true;
+        viewport.AddComponent<RectMask2D>();
         GameObject content = Rect("Rows", viewport.transform, Vector2.zero, new Vector2(250, 780));
         RectTransform contentRect = content.GetComponent<RectTransform>();
         contentRect.anchorMin = new Vector2(0, 1);
@@ -300,6 +301,18 @@ public class PickHero : MonoBehaviour
         AddDockRow(content.transform, "xp", "XP gain");
         AddDockRow(content.transform, "rerolls", "Rerolls");
         contentRect.sizeDelta = new Vector2(0, dockCursor + 6);
+        Canvas.ForceUpdateCanvases();
+        contentRect.anchoredPosition = Vector2.zero;
+        scroll.verticalNormalizedPosition = 1f;
+        StartCoroutine(KeepDockAtTopOnFirstFrame(scroll));
+    }
+
+    private IEnumerator KeepDockAtTopOnFirstFrame(ScrollRect scroll)
+    {
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        scroll.StopMovement();
+        scroll.verticalNormalizedPosition = 1f;
     }
 
     private void AddSection(Transform parent, string label, Color color)
@@ -316,13 +329,25 @@ public class PickHero : MonoBehaviour
         PlaceDockItem(row.GetComponent<RectTransform>(), 44);
         Image flash = row.AddComponent<Image>();
         flash.color = Color.clear;
-        TMP_Text name = Text(label, row.transform, new Vector2(-61, 9), new Vector2(122, 21), 13, Color.white);
+        TMP_Text name = Text(label, row.transform, new Vector2(-61, 9), new Vector2(122, 21), 15, Color.white);
         name.alignment = TextAlignmentOptions.MidlineLeft;
-        TMP_Text value = Text("-", row.transform, new Vector2(64, 9), new Vector2(116, 21), 14, Color.white);
+        name.enableAutoSizing = true;
+        name.fontSizeMin = 11;
+        name.fontSizeMax = 15;
+        name.enableWordWrapping = false;
+        TMP_Text value = Text("-", row.transform, new Vector2(64, 9), new Vector2(116, 21), 16, Color.white);
         value.alignment = TextAlignmentOptions.MidlineRight;
-        TMP_Text sources = Text(string.Empty, row.transform, new Vector2(0, -12), new Vector2(238, 20), 10,
+        value.enableAutoSizing = true;
+        value.fontSizeMin = 10;
+        value.fontSizeMax = 16;
+        value.enableWordWrapping = false;
+        TMP_Text sources = Text(string.Empty, row.transform, new Vector2(0, -12), new Vector2(238, 20), 11,
             new Color32(170, 178, 198, 255));
         sources.alignment = TextAlignmentOptions.MidlineLeft;
+        sources.enableAutoSizing = true;
+        sources.fontSizeMin = 9;
+        sources.fontSizeMax = 11;
+        sources.enableWordWrapping = false;
         dockRows[key] = new DockRow { Value = value, Sources = sources, Flash = flash };
     }
 
@@ -372,14 +397,14 @@ public class PickHero : MonoBehaviour
         string shownWeapon = previewWeapon ?? weapon;
         Weapon weaponProfile = WeaponProfile(shownWeapon);
         MenuStatsSnapshot stats = MenuStatsBreakdown.Build(upgradesPanel.gameSetup, shownHero, weaponProfile);
-        SetDock("hp", Number(stats.Hero.HitPoints.Total), Sources(stats.Hero.HitPoints));
-        SetDock("speed", Number(stats.Hero.MoveSpeed.Total), Sources(stats.Hero.MoveSpeed));
-        SetDock("regen", Number(stats.Hero.HpRegen.Total) + "/min", Sources(stats.Hero.HpRegen));
-        SetDock("armor", Number(stats.Hero.Armor.Total) + "  (" + Mathf.RoundToInt(stats.Hero.DamageReduction * 100) + "% less)", Sources(stats.Hero.Armor));
-        SetDock("dodge", Percent(stats.Hero.Dodge.Total), Sources(stats.Hero.Dodge, true));
-        SetDock("hitbox", Percent(stats.Hero.Hitbox.Total), Sources(stats.Hero.Hitbox, true));
-        SetDock("range", weaponProfile ? Number(stats.Weapon.Range.Total) : "-", weaponProfile ? Sources(stats.Weapon.Range) : "pick a weapon");
-        SetDock("cooldown", weaponProfile ? Number(stats.Weapon.Cooldown.Total) + "s" : "-", weaponProfile ? Sources(stats.Weapon.Cooldown) : "pick a weapon");
+        SetDock("hp", Number(stats.Hero.HitPoints.Total), Sources(stats.Hero.HitPoints, false, shownHero));
+        SetDock("speed", Number(stats.Hero.MoveSpeed.Total), Sources(stats.Hero.MoveSpeed, false, shownHero));
+        SetDock("regen", Number(stats.Hero.HpRegen.Total) + "/min", Sources(stats.Hero.HpRegen, false, shownHero));
+        SetDock("armor", Number(stats.Hero.Armor.Total) + "  (" + Mathf.RoundToInt(stats.Hero.DamageReduction * 100) + "% less)", Sources(stats.Hero.Armor, false, shownHero));
+        SetDock("dodge", Percent(stats.Hero.Dodge.Total), Sources(stats.Hero.Dodge, true, shownHero));
+        SetDock("hitbox", Percent(stats.Hero.Hitbox.Total), Sources(stats.Hero.Hitbox, true, shownHero));
+        SetDock("range", weaponProfile ? Number(stats.Weapon.Range.Total) : "-", weaponProfile ? Sources(stats.Weapon.Range, false, null, shownWeapon) : "pick a weapon");
+        SetDock("cooldown", weaponProfile ? Number(stats.Weapon.Cooldown.Total) + "s" : "-", weaponProfile ? Sources(stats.Weapon.Cooldown, false, null, shownWeapon) : "pick a weapon");
         SetDock("effect", weaponProfile ? stats.Weapon.Effect : "-", weaponProfile ? ColorSource(stats.Weapon.Name, "#FFC24A") : "pick a weapon");
         SetDock("projectiles", Number(stats.Upgrades.MaxProjectiles.Total), Sources(stats.Upgrades.MaxProjectiles));
         SetDock("withEffect", Number(stats.Upgrades.ProjectilesWithEffect.Total), Sources(stats.Upgrades.ProjectilesWithEffect));
@@ -429,12 +454,13 @@ public class PickHero : MonoBehaviour
         return prefab ? prefab.GetComponent<Weapon>() : null;
     }
 
-    private static string Sources(MenuStatValue value, bool percent = false)
+    private static string Sources(MenuStatValue value, bool percent = false, string heroName = null,
+        string weaponName = null)
     {
         var parts = new List<string> { ColorSource(FormatSource(value.Base, "base", percent, false), "#AAB2C8") };
         if (!Mathf.Approximately(value.Upgrades, 0)) parts.Add(ColorSource(FormatSource(value.Upgrades, "upgrades", percent, true), "#6BE890"));
-        if (!Mathf.Approximately(value.Hero, 0)) parts.Add(ColorSource(FormatSource(value.Hero, "hero", percent, true), "#5CDAFF"));
-        if (!Mathf.Approximately(value.Weapon, 0)) parts.Add(ColorSource(FormatSource(value.Weapon, "weapon", percent, true), "#FFC24A"));
+        if (!Mathf.Approximately(value.Hero, 0)) parts.Add(ColorSource(FormatSource(value.Hero, heroName ?? "hero", percent, true), "#5CDAFF"));
+        if (!Mathf.Approximately(value.Weapon, 0)) parts.Add(ColorSource(FormatSource(value.Weapon, weaponName ?? "weapon", percent, true), "#FFC24A"));
         return string.Join("  ·  ", parts);
     }
 

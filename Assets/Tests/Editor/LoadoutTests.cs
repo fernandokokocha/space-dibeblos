@@ -116,6 +116,7 @@ public class LoadoutTests
 
             RectTransform viewport = instance.transform.Find("Live stats dock/Viewport").GetComponent<RectTransform>();
             RectTransform content = viewport.Find("Rows").GetComponent<RectTransform>();
+            Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
             Assert.That(content.rect.height, Is.GreaterThan(viewport.rect.height));
             Assert.That(content.childCount, Is.EqualTo(18));
             Assert.That(content.GetChild(0).name, Is.EqualTo("HERO"));
@@ -123,6 +124,7 @@ public class LoadoutTests
             Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(), text => text.text == "HP"), Is.True);
 
             Transform upgrades = instance.transform.Find("Panel Upgrades");
+            Assert.That(upgrades.GetComponent<Image>().color, Is.EqualTo(Color.magenta));
             foreach (Transform child in upgrades)
             {
                 if (!child.name.StartsWith("Row ")) continue;
