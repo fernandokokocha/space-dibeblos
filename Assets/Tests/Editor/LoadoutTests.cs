@@ -91,21 +91,47 @@ public class LoadoutTests
     }
 
     [Test]
-    public void DogLauncherPrefabAndPicker_DescribeFetchCombatProfile()
+    public void DogLauncherPrefab_HasFetchCombatProfile()
     {
         GameObject weaponPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/Weapon Druid.prefab");
         Assert.That(weaponPrefab.GetComponent<Weapon>().cooldown, Is.EqualTo(1.5f));
+    }
 
-        Assert.That(PickHero.DogLauncherDescription,
-            Is.EqualTo("2 bites (100% / 50%) • knockback 2 • 1.5 s"));
+    [TestCase(Loadout.Beam, SoundEffect.NormalAttack)]
+    [TestCase(Loadout.DogLauncher, SoundEffect.DruidAttack)]
+    [TestCase(Loadout.Laser, SoundEffect.DibeblosAttack)]
+    [TestCase(Loadout.PlasmaGrenade, SoundEffect.PlasmaGrenadeBlast)]
+    public void LoadoutPicker_PreviewsSelectedWeaponSound(string weapon, SoundEffect expected)
+    {
+        Assert.That(PickHero.SoundForWeapon(weapon), Is.EqualTo(expected));
     }
 
     [Test]
-    public void PlasmaGrenadePicker_StatesItsExactBlastCooldownAndDelivery()
+    public void LoadoutPicker_ShowsWeaponNamesWithoutDescriptions()
     {
-        Assert.That(PickHero.PlasmaGrenadeDescription,
-            Is.EqualTo("blast 1.2 • 2 s • lobbed"));
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        try
+        {
+            instance.GetComponent<PickHero>().Pick("Dibeblos");
+            string[] labels = System.Array.ConvertAll(
+                instance.GetComponentsInChildren<TMP_Text>(true), label => label.text);
+
+            CollectionAssert.IsSubsetOf(new[]
+            {
+                Loadout.Beam.ToUpperInvariant(),
+                Loadout.DogLauncher.ToUpperInvariant(),
+                Loadout.Laser.ToUpperInvariant(),
+                Loadout.PlasmaGrenade.ToUpperInvariant()
+            }, labels);
+            Assert.That(System.Array.Exists(labels, label => label.Contains("•")), Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(instance);
+        }
     }
 
     [Test]

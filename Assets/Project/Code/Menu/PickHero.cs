@@ -5,9 +5,6 @@ using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
 {
-    public const string DogLauncherDescription = "2 bites (100% / 50%) • knockback 2 • 1.5 s";
-    public const string PlasmaGrenadeDescription = "blast 1.2 • 2 s • lobbed";
-
     public event Action<string, string> OnLoadoutConfirmed;
 
     public GameObject beamProjectilePrefab;
@@ -21,6 +18,12 @@ public class PickHero : MonoBehaviour
     private TMP_Text firstSlotText;
     private Button confirmButton;
     private Button[] weaponButtons;
+    private AudioSource audio;
+
+    public void Setup(AudioSource audioSource)
+    {
+        audio = audioSource;
+    }
 
     public void Pick(string klass)
     {
@@ -35,6 +38,8 @@ public class PickHero : MonoBehaviour
             return;
 
         weapon = item;
+        if (audio) audio.Stop();
+        SoundEffectPlayer.PlayOneShot(audio, SoundForWeapon(item));
         firstSlotText.text = "SLOT 1\n" + item.ToUpperInvariant();
         confirmButton.interactable = true;
 
@@ -75,15 +80,14 @@ public class PickHero : MonoBehaviour
             new Vector2(0, 45), new Vector2(650, 36), 16, Color.white);
 
         weaponButtons = new Button[4];
-        weaponButtons[0] = WeaponButton(Loadout.Beam, "straight • medium range", -240, true,
+        weaponButtons[0] = WeaponButton(Loadout.Beam, -240, true,
             ProjectileSprite(beamProjectilePrefab), ProjectileColor(beamProjectilePrefab));
-        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, DogLauncherDescription, -80, true,
+        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, -80, true,
             ProjectileSprite(dogProjectilePrefab), ProjectileColor(dogProjectilePrefab));
         bool laserAllowed = Loadout.CanEquip(hero, Loadout.Laser);
-        weaponButtons[2] = WeaponButton(Loadout.Laser,
-            laserAllowed ? "fast • piercing • long range" : "DIBEBLOS ONLY", 80, laserAllowed,
+        weaponButtons[2] = WeaponButton(Loadout.Laser, 80, laserAllowed,
             ProjectileSprite(laserProjectilePrefab), new Color32(0, 225, 255, 255));
-        weaponButtons[3] = WeaponButton(Loadout.PlasmaGrenade, PlasmaGrenadeDescription, 240, true,
+        weaponButtons[3] = WeaponButton(Loadout.PlasmaGrenade, 240, true,
             ProjectileSprite(plasmaGrenadeProjectilePrefab), ProjectileColor(plasmaGrenadeProjectilePrefab));
 
         Button back = Button("BACK", loadoutPanel.transform, new Vector2(-105, -205),
@@ -102,20 +106,31 @@ public class PickHero : MonoBehaviour
         return Text(label, slot.transform, Vector2.zero, new Vector2(174, 74), 17, foreground);
     }
 
-    private Button WeaponButton(string item, string detail, float x, bool available,
+    private Button WeaponButton(string item, float x, bool available,
         Sprite projectileSprite, Color projectileColor)
     {
-        Button button = Button(item.ToUpperInvariant() + "\n" + detail, loadoutPanel.transform,
+        Button button = Button(item.ToUpperInvariant(), loadoutPanel.transform,
             new Vector2(x, -25), new Vector2(150, 90), Color.white, Color.black);
         RectTransform label = button.GetComponentInChildren<TMP_Text>().rectTransform;
         label.anchoredPosition = new Vector2(28, 0);
         label.sizeDelta = new Vector2(94, 78);
-        label.GetComponent<TMP_Text>().fontSize = 12;
+        label.GetComponent<TMP_Text>().fontSize = 14;
         ProjectilePreview(button.transform, projectileSprite, projectileColor);
         button.interactable = available;
         if (available)
             button.onClick.AddListener(() => SelectWeapon(item));
         return button;
+    }
+
+    public static SoundEffect SoundForWeapon(string item)
+    {
+        switch (item)
+        {
+            case Loadout.DogLauncher: return SoundEffect.DruidAttack;
+            case Loadout.Laser: return SoundEffect.DibeblosAttack;
+            case Loadout.PlasmaGrenade: return SoundEffect.PlasmaGrenadeBlast;
+            default: return SoundEffect.NormalAttack;
+        }
     }
 
     private void BackToHeroes()

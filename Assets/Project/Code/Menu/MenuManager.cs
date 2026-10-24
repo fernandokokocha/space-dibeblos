@@ -42,6 +42,7 @@ public class MenuManager : MonoBehaviour
         if (gameSetupOpen)
         {
             pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
+            pickHero.Setup(audio);
             pickHero.OnLoadoutConfirmed += StartGame;
         }
         else
@@ -81,7 +82,16 @@ public class MenuManager : MonoBehaviour
     {
         float duration = SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
         yield return new WaitForSeconds(duration);
-        Application.Quit();
+        QuitApplication();
         yield return null;
+    }
+
+    private static void QuitApplication()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 }
