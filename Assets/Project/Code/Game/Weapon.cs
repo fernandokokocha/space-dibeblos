@@ -76,15 +76,23 @@ public class Weapon : MonoBehaviour
 
         for (int i = 0; i < stats.projectiles; i++)
         {
+            bool isMainProjectile = i == mainIndex;
+            bool withEffect = i < stats.maxProjectilesLifesteal;
+            float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
+            Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
+
+            if (itemName == Loadout.Laser)
+            {
+                LaserShot.Fire(player.position, direction, stats, isMainProjectile, withEffect, player, messageManager);
+                continue;
+            }
+
             var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             Bullet bullet = newBullet.GetComponent<Bullet>();
-            bool withEffect = i < stats.maxProjectilesLifesteal;
-            bullet.Setup(stats, speed, i == mainIndex, withEffect, hasPiercing, messageManager);
+            bullet.Setup(stats, speed, isMainProjectile, withEffect, hasPiercing, messageManager, itemName);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-
-            float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
-            rb.velocity = Quaternion.Euler(0, 0, angle) * baseVelocity * speed;
+            rb.velocity = direction * speed;
         }
 
         currentCooldown = stats.cooldown;

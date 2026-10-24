@@ -1,0 +1,137 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public struct LaserHit
+{
+    public Collider2D collider;
+    public float distance;
+    public float damageMultiplier;
+
+    public LaserHit(Collider2D collider, float distance, float damageMultiplier)
+    {
+        this.collider = collider;
+        this.distance = distance;
+        this.damageMultiplier = damageMultiplier;
+    }
+}
+
+public static class LaserShot
+{
+    public static readonly Color Color = new Color32(60, 232, 255, 255);
+    public const float MainWidth = 0.2f;
+    public const float SideWidth = 0.13f;
+    public const float FadeDuration = 0.1f;
+
+    private const int MaxHits = 3;
+    private const float PiercingFactor = 0.4f;
+
+    public static LaserHit[] FindHits(Vector2 origin, Vector2 direction, float range, float width)
+    {
+        RaycastHit2D[] castHits = Physics2D.CircleCastAll(origin, width * 0.5f, direction.normalized, range);
+        Array.Sort(castHits, (left, right) => left.distance.CompareTo(right.distance));
+
+        var hits = new List<LaserHit>(MaxHits);
+        var seenMobs = new HashSet<Transform>();
+        foreach (RaycastHit2D castHit in castHits)
+        {
+            Collider2D collider = castHit.collider;
+            if (!collider || !collider.CompareTag("MobsToPlayer")) continue;
+
+            Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
+            if (!seenMobs.Add(mob)) continue;
+
+            hits.Add(new LaserHit(collider, castHit.distance, Mathf.Pow(PiercingFactor, hits.Count)));
+            if (hits.Count == MaxHits) break;
+        }
+
+        return hits.ToArray();
+    }
+
+    public static float DamageForHit(float baseDamage, int hitIndex, bool isMainProjectile, float sideDamagePercent)
+    {
+        float projectileFactor = isMainProjectile ? 1f : sideDamagePercent;
+        return baseDamage * projectileFactor * Mathf.Pow(PiercingFactor, hitIndex);
+    }
+
+    public static void Fire(
+        Vector2 origin,
+        Vector2 direction,
+        Stats stats,
+        bool isMainProjectile,
+        bool withEffect,
+        Transform player,
+        MessageManager messageManager)
+    {
+        float width = isMainProjectile ? MainWidth : SideWidth;
+        LaserHit[] hits = FindHits(origin, direction, stats.range, width);
+        Health playerHealth = player.GetChild(0).GetComponent<Health>();
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Health mobHealth = hits[i].collider.GetComponentInParent<Health>();
+            if (!mobHealth && hits[i].collider.transform.parent)
+                mobHealth = hits[i].collider.transform.parent.GetComponentInChildren<Health>();
+            if (!mobHealth) continue;
+
+            bool isCrit = withEffect && UnityEngine.Random.Range(0f, 1f) < stats.critChance;
+            float damage = DamageForHit(stats.damage, i, isMainProjectile, stats.projectileDamagePercent);
+            if (isCrit) damage *= stats.critMultiplier;
+
+            float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
+            mobHealth.DealDamage(-damageDealt);
+            if (withEffect) playerHealth.Heal(damageDealt * stats.lifesteal);
+            if (isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
+        }
+
+        CreateVisual(origin, origin + direction.normalized * stats.range, width);
+    }
+
+    private static void CreateVisual(Vector2 start, Vector2 end, float width)
+    {
+        GameObject lineObject = new GameObject("Laser Line");
+        LineRenderer line = lineObject.AddComponent<LineRenderer>();
+        line.positionCount = 2;
+        line.SetPosition(0, start);
+        line.SetPosition(1, end);
+        line.useWorldSpace = true;
+        line.startWidth = width;
+        line.endWidth = width * 0.72f;
+        line.numCapVertices = 2;
+        line.sortingOrder = 20;
+        line.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
+        line.startColor = Color;
+        line.endColor = Color;
+        lineObject.AddComponent<LaserLineFade>().Setup(line.sharedMaterial);
+    }
+}
+
+public class LaserLineFade : MonoBehaviour
+{
+    private Material material;
+
+    public void Setup(Material material)
+    {
+        this.material = material;
+        StartCoroutine(Fade());
+    }
+
+    private IEnumerator Fade()
+    {
+        LineRenderer line = GetComponent<LineRenderer>();
+        float elapsed = 0f;
+        while (elapsed < LaserShot.FadeDuration)
+        {
+            elapsed += Time.deltaTime;
+            Color color = LaserShot.Color;
+            color.a = 1f - Mathf.Clamp01(elapsed / LaserShot.FadeDuration);
+            line.startColor = color;
+            line.endColor = color;
+            yield return null;
+        }
+
+        Destroy(material);
+        Destroy(gameObject);
+    }
+}

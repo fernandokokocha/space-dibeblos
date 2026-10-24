@@ -3,35 +3,22 @@ using UnityEngine;
 public static class ProjectileVisuals
 {
     public const string BodyName = "Projectile Body";
-    public const string LifestealMarkerName = "Lifesteal Core";
-    public const string CriticalMarkerName = "Critical Halo";
 
-    public static readonly Color PrimaryColor = new Color32(255, 238, 82, 255);
-    public static readonly Color SecondaryColor = new Color32(105, 205, 255, 255);
-    public static readonly Color LifestealColor = new Color32(255, 74, 170, 255);
-    public static readonly Color CriticalColor = new Color32(255, 250, 205, 180);
+    public static readonly Color BeamColor = new Color32(255, 238, 82, 255);
+    public static readonly Color DogColor = Color.white;
 
-    private const float PrimaryScale = 1.15f;
-    private const float SecondaryScale = 0.82f;
+    private const float PrimaryScale = 1f;
+    private const float SecondaryScale = 0.72f;
 
-    public static void Apply(GameObject projectile, bool isPrimary, bool hasLifesteal, bool hasPiercing, bool isCritical)
+    public static void Apply(GameObject projectile, string weaponName, bool isPrimary)
     {
-        SpriteRenderer body = CreateVisualBody(projectile, isPrimary);
-
-        if (hasLifesteal && body)
-        {
-            AddMarker(body.transform, body, LifestealMarkerName, LifestealColor, 0.46f, 1);
-        }
-
-        if (isCritical && body)
-        {
-            AddMarker(body.transform, body, CriticalMarkerName, CriticalColor, 1.55f, -1);
-        }
-
-        ConfigurePiercingTrail(projectile.GetComponent<TrailRenderer>(), hasPiercing);
+        Color color = weaponName == Loadout.DogLauncher ? DogColor : BeamColor;
+        CreateVisualBody(projectile, isPrimary, color);
+        TrailRenderer trail = projectile.GetComponent<TrailRenderer>();
+        if (trail) trail.enabled = false;
     }
 
-    private static SpriteRenderer CreateVisualBody(GameObject projectile, bool isPrimary)
+    private static SpriteRenderer CreateVisualBody(GameObject projectile, bool isPrimary, Color color)
     {
         SpriteRenderer source = projectile.GetComponent<SpriteRenderer>();
         if (!source) return null;
@@ -48,46 +35,8 @@ public static class ProjectileVisuals
         body.flipY = source.flipY;
         body.sortingLayerID = source.sortingLayerID;
         body.sortingOrder = source.sortingOrder;
-        body.color = isPrimary ? PrimaryColor : SecondaryColor;
+        body.color = color;
         source.enabled = false;
         return body;
-    }
-
-    private static void AddMarker(Transform parent, SpriteRenderer body, string markerName, Color color, float scale, int orderOffset)
-    {
-        GameObject marker = new GameObject(markerName);
-        marker.transform.SetParent(parent, false);
-        marker.transform.localScale = new Vector3(scale, scale, 1f);
-
-        SpriteRenderer renderer = marker.AddComponent<SpriteRenderer>();
-        renderer.sprite = body.sprite;
-        renderer.sharedMaterial = body.sharedMaterial;
-        renderer.color = color;
-        renderer.sortingLayerID = body.sortingLayerID;
-        renderer.sortingOrder = body.sortingOrder + orderOffset;
-    }
-
-    private static void ConfigurePiercingTrail(TrailRenderer trail, bool hasPiercing)
-    {
-        if (!trail) return;
-
-        trail.enabled = hasPiercing;
-        if (!hasPiercing) return;
-
-        trail.time = 0.07f;
-        trail.widthMultiplier = 0.55f;
-        trail.colorGradient = new Gradient
-        {
-            colorKeys = new[]
-            {
-                new GradientColorKey(new Color32(85, 255, 245, 255), 0f),
-                new GradientColorKey(new Color32(75, 145, 255, 255), 1f)
-            },
-            alphaKeys = new[]
-            {
-                new GradientAlphaKey(0.8f, 0f),
-                new GradientAlphaKey(0f, 1f)
-            }
-        };
     }
 }

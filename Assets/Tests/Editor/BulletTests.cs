@@ -5,21 +5,21 @@ using UnityEngine;
 public class BulletTests
 {
     [Test]
-    public void ProjectileVisuals_UseDifferentBodiesForPrimaryAndSecondaryShots()
+    public void BeamProjectiles_AreYellowAndDifferBySizeOnly()
     {
         GameObject primaryObject = CreateProjectile("Primary");
         GameObject secondaryObject = CreateProjectile("Secondary");
 
         try
         {
-            ProjectileVisuals.Apply(primaryObject, true, false, false, false);
-            ProjectileVisuals.Apply(secondaryObject, false, false, false, false);
+            ProjectileVisuals.Apply(primaryObject, Loadout.Beam, true);
+            ProjectileVisuals.Apply(secondaryObject, Loadout.Beam, false);
 
             SpriteRenderer primary = GetVisualBody(primaryObject);
             SpriteRenderer secondary = GetVisualBody(secondaryObject);
 
-            Assert.That(primary.color, Is.EqualTo(ProjectileVisuals.PrimaryColor));
-            Assert.That(secondary.color, Is.EqualTo(ProjectileVisuals.SecondaryColor));
+            Assert.That(primary.color, Is.EqualTo(ProjectileVisuals.BeamColor));
+            Assert.That(secondary.color, Is.EqualTo(ProjectileVisuals.BeamColor));
             Assert.That(primary.transform.localScale.x, Is.GreaterThan(secondary.transform.localScale.x));
         }
         finally
@@ -30,29 +30,20 @@ public class BulletTests
     }
 
     [Test]
-    public void ProjectileVisuals_LayerEffectMarkersWithoutHidingProjectileRole()
+    public void DogProjectiles_KeepTheirSpriteUntinted_AndHaveNoEffectMarkers()
     {
         GameObject projectile = CreateProjectile("All effects");
 
         try
         {
-            ProjectileVisuals.Apply(projectile, false, true, true, true);
+            ProjectileVisuals.Apply(projectile, Loadout.DogLauncher, false);
 
             SpriteRenderer body = GetVisualBody(projectile);
-            Assert.That(body.color, Is.EqualTo(ProjectileVisuals.SecondaryColor));
-
-            Transform lifestealCore = body.transform.Find(ProjectileVisuals.LifestealMarkerName);
-            Assert.That(lifestealCore, Is.Not.Null);
-            Assert.That(lifestealCore.GetComponent<SpriteRenderer>().color, Is.EqualTo(ProjectileVisuals.LifestealColor));
-
-            Transform criticalHalo = body.transform.Find(ProjectileVisuals.CriticalMarkerName);
-            Assert.That(criticalHalo, Is.Not.Null);
-            Assert.That(criticalHalo.GetComponent<SpriteRenderer>().color, Is.EqualTo(ProjectileVisuals.CriticalColor));
+            Assert.That(body.color, Is.EqualTo(Color.white));
+            Assert.That(body.transform.childCount, Is.Zero);
 
             TrailRenderer trail = projectile.GetComponent<TrailRenderer>();
-            Assert.That(trail.enabled, Is.True);
-            Assert.That(trail.time, Is.LessThanOrEqualTo(0.08f));
-            Assert.That(trail.widthMultiplier, Is.LessThan(1f));
+            Assert.That(trail.enabled, Is.False);
         }
         finally
         {
@@ -61,7 +52,7 @@ public class BulletTests
     }
 
     [Test]
-    public void PiercingWeapon_GivesSecondaryProjectilePiercingAndTrailWithoutEffects()
+    public void PiercingWeapon_GivesSecondaryProjectilePiercingWithoutVisualEffects()
     {
         GameObject playerObject = new GameObject("Player");
         GameObject statsObject = new GameObject("Stats");
@@ -78,7 +69,7 @@ public class BulletTests
             bullet.Setup(stats, 10f, false, false, true, null);
 
             Assert.That(bullet.piercingsLeft, Is.EqualTo(2));
-            Assert.That(bulletObject.GetComponent<TrailRenderer>().enabled, Is.True);
+            Assert.That(bulletObject.GetComponent<TrailRenderer>().enabled, Is.False);
             Assert.That(bullet.lifesteal, Is.Zero);
             Assert.That(bullet.isCrit, Is.False);
         }
@@ -101,8 +92,8 @@ public class BulletTests
         {
             float originalRadius = GetWorldColliderRadius(unmodified);
 
-            ProjectileVisuals.Apply(primary, true, false, false, false);
-            ProjectileVisuals.Apply(secondary, false, false, false, false);
+            ProjectileVisuals.Apply(primary, Loadout.Beam, true);
+            ProjectileVisuals.Apply(secondary, Loadout.Beam, false);
 
             Assert.That(GetWorldColliderRadius(primary), Is.EqualTo(originalRadius).Within(0.0001f));
             Assert.That(GetWorldColliderRadius(secondary), Is.EqualTo(originalRadius).Within(0.0001f));
@@ -126,7 +117,7 @@ public class BulletTests
             TrailRenderer trail = projectile.GetComponent<TrailRenderer>();
             trail.enabled = true;
 
-            ProjectileVisuals.Apply(projectile, true, false, false, false);
+            ProjectileVisuals.Apply(projectile, Loadout.Beam, true);
 
             Assert.That(trail.enabled, Is.False);
         }

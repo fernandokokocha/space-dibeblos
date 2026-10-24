@@ -19,7 +19,7 @@ public class Bullet : MonoBehaviour
     private bool withEffect;
     private Stats stats;
     private float baseDamage;
-    public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing, MessageManager messageManager)
+    public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing, MessageManager messageManager, string weaponName = Loadout.Beam)
     {
         this.isMainProjectile = isMainProjectile;
         this.withEffect = withEffect;
@@ -32,7 +32,7 @@ public class Bullet : MonoBehaviour
         this.piercingsLeft = this.hasPiercing ? 2 : 0;
 
         CalcDamage(stats.damage);
-        ProjectileVisuals.Apply(gameObject, isMainProjectile, lifesteal > 0f, this.hasPiercing, isCrit);
+        ProjectileVisuals.Apply(gameObject, weaponName, isMainProjectile);
 
         player = GameObject.FindWithTag("Player").transform;
         StartCoroutine(DestroyAfter(TTL));
