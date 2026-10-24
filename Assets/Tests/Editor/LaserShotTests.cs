@@ -50,6 +50,21 @@ public class LaserShotTests
         Assert.That(LaserShot.DamageForHit(100f, 2, false, 0.2f), Is.EqualTo(3.2f).Within(0.0001f));
     }
 
+    [Test]
+    public void ConfigureVisualSorting_PutsLaserOnBulletLayerBehindLevelUpUi()
+    {
+        GameObject lineObject = new GameObject("Laser line");
+        objects.Add(lineObject);
+        LineRenderer line = lineObject.AddComponent<LineRenderer>();
+
+        LaserShot.ConfigureVisualSorting(line);
+
+        Assert.That(line.sortingLayerName, Is.EqualTo("Bullet"));
+        Assert.That(line.sortingOrder, Is.Zero);
+        Assert.That(SortingLayer.GetLayerValueFromName(line.sortingLayerName),
+            Is.LessThan(SortingLayer.GetLayerValueFromName("Level up UI")));
+    }
+
     private Collider2D CreateMob(string name, Vector2 position)
     {
         GameObject mob = new GameObject(name);

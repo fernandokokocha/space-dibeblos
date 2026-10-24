@@ -99,11 +99,17 @@ public static class LaserShot
         line.startWidth = width;
         line.endWidth = width * 0.72f;
         line.numCapVertices = 2;
-        line.sortingOrder = 20;
+        ConfigureVisualSorting(line);
         line.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         line.startColor = Color;
         line.endColor = Color;
         lineObject.AddComponent<LaserLineFade>().Setup(line.sharedMaterial);
+    }
+
+    public static void ConfigureVisualSorting(LineRenderer line)
+    {
+        line.sortingLayerName = "Bullet";
+        line.sortingOrder = 0;
     }
 }
 
