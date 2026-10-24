@@ -49,6 +49,13 @@ public class RunDirector : MonoBehaviour
         public bool isBoss;
     }
 
+    [Serializable]
+    public class HeroMusic
+    {
+        public string hero;
+        public AudioClip[] songs;
+    }
+
     public Transform mobsContainer;
     public Transform gemsXPContainer;
     public Transform gemsUpgradeContainer;
@@ -60,6 +67,7 @@ public class RunDirector : MonoBehaviour
     public AudioSource mainAudioSource;
     [Min(0f)] public float bossMusicFadeStart = 590f;
     [Min(0f)] public float bossMusicFadeEnd = 595f;
+    public HeroMusic[] heroMusic;
     public Canvas ui;
     public GameObject healthBarBossPrefab;
     public Phase[] phases;
@@ -69,12 +77,15 @@ public class RunDirector : MonoBehaviour
     private bool[] firedEvents;
     private float spawnCooldown;
     private int index;
+    private AudioClip[] heroSongs = Array.Empty<AudioClip>();
+    private int song;
     private readonly FirstUpgradeGuarantee firstUpgradeGuarantee = new FirstUpgradeGuarantee();
 
     private void Start()
     {
         firedEvents = new bool[events == null ? 0 : events.Length];
         spawnCooldown = 0f;
+        StartMainMusic();
     }
 
     private void Update()
@@ -176,10 +187,32 @@ public class RunDirector : MonoBehaviour
         return gameSetup && firstUpgradeGuarantee.TryClaim(gameSetup.upgrades);
     }
 
+    private void StartMainMusic()
+    {
+        if (!mainAudioSource)
+            return;
+
+        heroSongs = HeroSongs(heroMusic, gameSetup.klass);
+        if (heroSongs.Length > 0)
+        {
+            song = UnityEngine.Random.Range(0, heroSongs.Length);
+            mainAudioSource.loop = false;
+            mainAudioSource.clip = heroSongs[song];
+        }
+        mainAudioSource.Play();
+    }
+
     private void UpdateMainMusic(float elapsed)
     {
         if (!mainAudioSource)
             return;
+
+        if (heroSongs.Length > 0 && !mainAudioSource.isPlaying && elapsed < bossMusicFadeEnd)
+        {
+            song = NextSong(song, heroSongs.Length);
+            mainAudioSource.clip = heroSongs[song];
+            mainAudioSource.Play();
+        }
 
         mainAudioSource.volume = MainMusicVolume(elapsed, bossMusicFadeStart, bossMusicFadeEnd);
         if (elapsed >= bossMusicFadeEnd && mainAudioSource.isPlaying)
@@ -225,6 +258,19 @@ public class RunDirector : MonoBehaviour
             return elapsed < fadeStart ? 1f : 0f;
 
         return 1f - Mathf.InverseLerp(fadeStart, fadeEnd, elapsed);
+    }
+
+    public static AudioClip[] HeroSongs(HeroMusic[] music, string hero)
+    {
+        foreach (HeroMusic entry in music)
+            if (entry.hero == hero)
+                return entry.songs;
+        return Array.Empty<AudioClip>();
+    }
+
+    public static int NextSong(int current, int count)
+    {
+        return (current + 1) % count;
     }
 
     public static int WeightedIndex(int[] weights, int roll)

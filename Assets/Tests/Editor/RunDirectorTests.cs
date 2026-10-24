@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public class RunDirectorTests
@@ -114,6 +115,54 @@ public class RunDirectorTests
         Assert.That(RunDirector.SpawnCount(10, 14, 5), Is.EqualTo(4));
         Assert.That(RunDirector.SpawnCount(4, 14, 5), Is.EqualTo(5));
         Assert.That(RunDirector.SpawnCount(14, 14, 5), Is.Zero);
+    }
+
+    [Test]
+    public void HeroSongs_PicksTheChosenHerosPair()
+    {
+        AudioClip druidA = AudioClip.Create("druid a", 1, 1, 44100, false);
+        AudioClip druidB = AudioClip.Create("druid b", 1, 1, 44100, false);
+        AudioClip welder = AudioClip.Create("welder", 1, 1, 44100, false);
+        RunDirector.HeroMusic[] music =
+        {
+            new RunDirector.HeroMusic { hero = "Welder", songs = new[] { welder } },
+            new RunDirector.HeroMusic { hero = "Druid", songs = new[] { druidA, druidB } },
+        };
+
+        Assert.That(RunDirector.HeroSongs(music, "Druid"), Is.EqualTo(new[] { druidA, druidB }));
+    }
+
+    [Test]
+    public void HeroSongs_HeroWithoutSongsKeepsTheSharedRunMusic()
+    {
+        RunDirector.HeroMusic[] music =
+        {
+            new RunDirector.HeroMusic { hero = "Welder", songs = new[] { AudioClip.Create("welder", 1, 1, 44100, false) } },
+        };
+
+        Assert.That(RunDirector.HeroSongs(music, "Virus"), Is.Empty);
+    }
+
+    [Test]
+    public void GameScene_EveryHeroHasOwnStreamedSongs()
+    {
+        EditorSceneManager.OpenScene("Assets/Project/Scenes/Game.unity");
+        RunDirector.HeroMusic[] music = Object.FindObjectOfType<RunDirector>().heroMusic;
+
+        foreach (string hero in new[] { "Dibeblos", "Druid", "Welder", "Virus" })
+        {
+            AudioClip[] songs = RunDirector.HeroSongs(music, hero);
+            Assert.That(songs, Is.Not.Empty.And.All.Not.Null, hero);
+            foreach (AudioClip song in songs)
+                Assert.That(song.loadType, Is.EqualTo(AudioClipLoadType.Streaming), song.name);
+        }
+    }
+
+    [Test]
+    public void NextSong_PlaysThePairInTurnAndStartsOver()
+    {
+        Assert.That(RunDirector.NextSong(0, 2), Is.EqualTo(1));
+        Assert.That(RunDirector.NextSong(1, 2), Is.EqualTo(0));
     }
 
 }

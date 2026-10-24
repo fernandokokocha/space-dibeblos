@@ -151,7 +151,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: 19305a4afa6284faf8d39c9a1893aebd, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
@@ -452,6 +452,22 @@ MonoBehaviour:
   mainAudioSource: {fileID: 122328929}
   bossMusicFadeStart: 590
   bossMusicFadeEnd: 595
+  heroMusic:
+  - hero: Dibeblos
+    songs:
+    - {fileID: 8300000, guid: ff64d01702997e194ef717925319fab1, type: 3}
+    - {fileID: 8300000, guid: d9308a9898552973b2c796ceb71b57fe, type: 3}
+  - hero: Druid
+    songs:
+    - {fileID: 8300000, guid: d341930a9c6edd0d6b714ea3f289834d, type: 3}
+    - {fileID: 8300000, guid: 26929656ff7be407d81f2319c4b76556, type: 3}
+  - hero: Welder
+    songs:
+    - {fileID: 8300000, guid: 230c8a1a2e41758cef41e5efdec0ffe3, type: 3}
+  - hero: Virus
+    songs:
+    - {fileID: 8300000, guid: bf9bd69d767909cd71e654f0c0d3f471, type: 3}
+    - {fileID: 8300000, guid: 5a49ea6eb7c7e04e9ae562f2ce6997eb, type: 3}
   ui: {fileID: 551704264}
   healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
   phases:
