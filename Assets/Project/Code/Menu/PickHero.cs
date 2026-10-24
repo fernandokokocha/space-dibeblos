@@ -45,6 +45,7 @@ public class PickHero : MonoBehaviour
     private Button rightButton;
     private Button[] heroButtons;
     private Button[] weaponButtons;
+    private float dockCursor;
 
     private sealed class DockRow
     {
@@ -212,6 +213,24 @@ public class PickHero : MonoBehaviour
             rect.pivot = new Vector2(.5f, 1f);
             rect.anchoredPosition = new Vector2(0, -62 - row * 41);
             rect.sizeDelta = new Vector2(455, 38);
+            TMP_Text label = child.GetComponentInChildren<TMP_Text>(true);
+            RectTransform labelRect = label.rectTransform;
+            labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = new Vector2(.5f, .5f);
+            labelRect.anchoredPosition = new Vector2(-55, 0);
+            labelRect.sizeDelta = new Vector2(320, 36);
+            label.fontSize = 17;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.enableWordWrapping = false;
+
+            Button[] buttons = child.GetComponentsInChildren<Button>(true);
+            Array.Sort(buttons, (a, b) => a.transform.localPosition.x.CompareTo(b.transform.localPosition.x));
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                RectTransform buttonRect = buttons[i].GetComponent<RectTransform>();
+                buttonRect.anchorMin = buttonRect.anchorMax = buttonRect.pivot = new Vector2(.5f, .5f);
+                buttonRect.anchoredPosition = new Vector2(172 + i * 38, 0);
+                buttonRect.sizeDelta = new Vector2(34, 32);
+            }
             row++;
         }
     }
@@ -247,20 +266,12 @@ public class PickHero : MonoBehaviour
         Image viewportImage = viewport.AddComponent<Image>();
         viewportImage.color = new Color(0, 0, 0, .001f);
         viewport.AddComponent<Mask>().showMaskGraphic = false;
-        GameObject content = Rect("Rows", viewport.transform, Vector2.zero, new Vector2(250, 510));
+        GameObject content = Rect("Rows", viewport.transform, Vector2.zero, new Vector2(250, 780));
         RectTransform contentRect = content.GetComponent<RectTransform>();
         contentRect.anchorMin = new Vector2(0, 1);
         contentRect.anchorMax = new Vector2(1, 1);
         contentRect.pivot = new Vector2(.5f, 1);
         contentRect.anchoredPosition = Vector2.zero;
-        VerticalLayoutGroup layout = content.AddComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(5, 5, 0, 8);
-        layout.spacing = 2;
-        layout.childControlHeight = false;
-        layout.childControlWidth = true;
-        layout.childForceExpandHeight = false;
-        ContentSizeFitter fitter = content.AddComponent<ContentSizeFitter>();
-        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         ScrollRect scroll = viewport.AddComponent<ScrollRect>();
         scroll.viewport = viewport.GetComponent<RectTransform>();
         scroll.content = contentRect;
@@ -269,6 +280,7 @@ public class PickHero : MonoBehaviour
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 24;
 
+        dockCursor = 0;
         AddSection(content.transform, "HERO", heroColor);
         AddDockRow(content.transform, "hp", "HP");
         AddDockRow(content.transform, "speed", "Move speed");
@@ -287,12 +299,13 @@ public class PickHero : MonoBehaviour
         AddDockRow(content.transform, "pull", "Pull range");
         AddDockRow(content.transform, "xp", "XP gain");
         AddDockRow(content.transform, "rerolls", "Rerolls");
+        contentRect.sizeDelta = new Vector2(0, dockCursor + 6);
     }
 
     private void AddSection(Transform parent, string label, Color color)
     {
         GameObject section = Rect(label, parent, Vector2.zero, new Vector2(250, 29));
-        section.AddComponent<LayoutElement>().preferredHeight = 29;
+        PlaceDockItem(section.GetComponent<RectTransform>(), 29);
         TMP_Text text = Text(label, section.transform, Vector2.zero, new Vector2(238, 27), 14, color);
         text.alignment = TextAlignmentOptions.BottomLeft;
     }
@@ -300,7 +313,7 @@ public class PickHero : MonoBehaviour
     private void AddDockRow(Transform parent, string key, string label)
     {
         GameObject row = Rect(label, parent, Vector2.zero, new Vector2(250, 44));
-        row.AddComponent<LayoutElement>().preferredHeight = 44;
+        PlaceDockItem(row.GetComponent<RectTransform>(), 44);
         Image flash = row.AddComponent<Image>();
         flash.color = Color.clear;
         TMP_Text name = Text(label, row.transform, new Vector2(-61, 9), new Vector2(122, 21), 13, Color.white);
@@ -311,6 +324,16 @@ public class PickHero : MonoBehaviour
             new Color32(170, 178, 198, 255));
         sources.alignment = TextAlignmentOptions.MidlineLeft;
         dockRows[key] = new DockRow { Value = value, Sources = sources, Flash = flash };
+    }
+
+    private void PlaceDockItem(RectTransform rect, float height)
+    {
+        rect.anchorMin = new Vector2(0, 1);
+        rect.anchorMax = new Vector2(1, 1);
+        rect.pivot = new Vector2(.5f, 1);
+        rect.anchoredPosition = new Vector2(0, -dockCursor);
+        rect.sizeDelta = new Vector2(0, height);
+        dockCursor += height + 2;
     }
 
     private void RefreshUi()

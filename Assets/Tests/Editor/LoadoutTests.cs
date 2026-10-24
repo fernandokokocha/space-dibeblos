@@ -2,6 +2,7 @@ using NUnit.Framework;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LoadoutTests
 {
@@ -101,6 +102,42 @@ public class LoadoutTests
         Assert.That(picker.dogWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.DogLauncher));
         Assert.That(picker.laserWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.Laser));
         Assert.That(picker.plasmaGrenadeWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.PlasmaGrenade));
+    }
+
+    [Test]
+    public void LoadoutPicker_RuntimeLayoutShowsDockAndContainsUpgradeRows()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        try
+        {
+            instance.GetComponent<PickHero>().Setup(null);
+
+            RectTransform viewport = instance.transform.Find("Live stats dock/Viewport").GetComponent<RectTransform>();
+            RectTransform content = viewport.Find("Rows").GetComponent<RectTransform>();
+            Assert.That(content.rect.height, Is.GreaterThan(viewport.rect.height));
+            Assert.That(content.childCount, Is.EqualTo(18));
+            Assert.That(content.GetChild(0).name, Is.EqualTo("HERO"));
+            Assert.That(content.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y, Is.EqualTo(0));
+            Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(), text => text.text == "HP"), Is.True);
+
+            Transform upgrades = instance.transform.Find("Panel Upgrades");
+            foreach (Transform child in upgrades)
+            {
+                if (!child.name.StartsWith("Row ")) continue;
+                RectTransform row = child.GetComponent<RectTransform>();
+                TMP_Text label = child.GetComponentInChildren<TMP_Text>(true);
+                Assert.That(label.rectTransform.rect.width, Is.LessThan(row.rect.width), child.name);
+                foreach (Button button in child.GetComponentsInChildren<Button>(true))
+                    Assert.That(Mathf.Abs(button.GetComponent<RectTransform>().anchoredPosition.x),
+                        Is.LessThan(row.rect.width / 2), child.name);
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(instance);
+        }
     }
 
     [Test]
