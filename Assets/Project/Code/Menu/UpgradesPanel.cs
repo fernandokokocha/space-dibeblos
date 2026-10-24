@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using UnityEngine;
 using TMPro;
@@ -5,6 +6,8 @@ using UnityEngine.UI;
 
 public class UpgradesPanel : MonoBehaviour
 {
+    public event Action Changed;
+
     public GameSetup gameSetup;
     public TMP_Text topText;
 
@@ -222,5 +225,6 @@ public class UpgradesPanel : MonoBehaviour
     {
         ProgressPersistence.SaveProgression(gameSetup);
         UpdatePanel();
+        Changed?.Invoke();
     }
 }

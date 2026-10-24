@@ -1,6 +1,10 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
@@ -11,116 +15,416 @@ public class PickHero : MonoBehaviour
     public GameObject dogProjectilePrefab;
     public GameObject laserProjectilePrefab;
     public GameObject plasmaGrenadeProjectilePrefab;
+    public GameObject beamWeaponPrefab;
+    public GameObject dogWeaponPrefab;
+    public GameObject laserWeaponPrefab;
+    public GameObject plasmaGrenadeWeaponPrefab;
+
+    private readonly Color heroColor = new Color32(92, 218, 255, 255);
+    private readonly Color weaponColor = new Color32(255, 194, 74, 255);
+    private readonly Color upgradeColor = new Color32(107, 232, 144, 255);
+    private readonly Dictionary<string, DockRow> dockRows = new Dictionary<string, DockRow>();
+    private readonly Dictionary<string, string> previousDockValues = new Dictionary<string, string>();
 
     private string hero;
     private string weapon;
-    private GameObject loadoutPanel;
-    private TMP_Text firstSlotText;
-    private Button confirmButton;
-    private Button[] weaponButtons;
+    private string previewHero;
+    private string previewWeapon;
+    private int step;
+    private bool initialized;
+    private bool dockOpen = true;
     private AudioSource audio;
+    private GameObject heroPanel;
+    private GameObject weaponPanel;
+    private GameObject upgradesPanelObject;
+    private GameObject statsDock;
+    private UpgradesPanel upgradesPanel;
+    private TMP_Text stepIndicator;
+    private TMP_Text rightButtonText;
+    private Button leftButton;
+    private Button rightButton;
+    private Button[] heroButtons;
+    private Button[] weaponButtons;
+
+    private sealed class DockRow
+    {
+        public TMP_Text Value;
+        public TMP_Text Sources;
+        public Image Flash;
+        public Coroutine FlashRoutine;
+    }
 
     public void Setup(AudioSource audioSource)
     {
         audio = audioSource;
+        InitializeUi();
+    }
+
+    private void Start() => InitializeUi();
+
+    private void Update()
+    {
+        if (!initialized) return;
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            dockOpen = !dockOpen;
+            statsDock.SetActive(dockOpen);
+        }
+        if (Input.GetKeyDown(KeyCode.LeftArrow)) PreviousStep();
+        if (Input.GetKeyDown(KeyCode.RightArrow)) NextStep();
     }
 
     public void Pick(string klass)
     {
+        InitializeUi();
         hero = klass;
-        weapon = null;
-        ShowLoadout();
+        previewHero = null;
+        if (!Loadout.CanEquip(hero, weapon)) weapon = null;
+        RefreshUi();
     }
 
     public void SelectWeapon(string item)
     {
-        if (!Loadout.CanEquip(hero, item))
-            return;
-
+        InitializeUi();
+        if (!Loadout.CanEquip(hero, item)) return;
         weapon = item;
+        previewWeapon = null;
         if (audio) audio.Stop();
         SoundEffectPlayer.PlayOneShot(audio, SoundForWeapon(item));
-        firstSlotText.text = "SLOT 1\n" + item.ToUpperInvariant();
-        confirmButton.interactable = true;
-
-        string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
-        for (int i = 0; i < weaponButtons.Length; i++)
-            weaponButtons[i].image.color = items[i] == item
-                ? new Color32(250, 205, 72, 255)
-                : Color.white;
+        RefreshUi();
     }
 
     public void ConfirmLoadout()
     {
-        if (!Loadout.CanEquip(hero, weapon))
+        if (Loadout.CanEquip(hero, weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon);
+    }
+
+    public void PreviousStep()
+    {
+        if (step <= 0) return;
+        step--;
+        RefreshUi();
+    }
+
+    public void NextStep()
+    {
+        if (step == 0)
+        {
+            if (string.IsNullOrEmpty(hero)) return;
+            step = 1;
+        }
+        else if (step == 1)
+        {
+            if (!Loadout.CanEquip(hero, weapon)) return;
+            step = 2;
+        }
+        else
+        {
+            ConfirmLoadout();
             return;
-
-        OnLoadoutConfirmed?.Invoke(hero, weapon);
+        }
+        RefreshUi();
     }
 
-    private void ShowLoadout()
+    private void InitializeUi()
     {
-        foreach (Transform child in transform)
-            child.gameObject.SetActive(false);
+        if (initialized) return;
+        initialized = true;
+        heroPanel = transform.Find("Panel Class").gameObject;
+        upgradesPanelObject = transform.Find("Panel Upgrades").gameObject;
+        upgradesPanel = upgradesPanelObject.GetComponent<UpgradesPanel>();
+        upgradesPanel.Changed += RefreshDock;
+        ConfigureHeroPanel();
+        CreateWeaponPanel();
+        ConfigureUpgradesPanel();
+        CreateChrome();
+        CreateStatsDock();
+        RefreshUi();
+    }
 
-        loadoutPanel = Rect("Loadout", transform, Vector2.zero, new Vector2(720, 520));
-        loadoutPanel.AddComponent<Image>().color = new Color32(18, 22, 34, 255);
+    private void ConfigureHeroPanel()
+    {
+        RectTransform panel = heroPanel.GetComponent<RectTransform>();
+        panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
+        panel.anchoredPosition = new Vector2(-142, -8);
+        panel.sizeDelta = new Vector2(500, 455);
+        string[] names = { "Dibeblos", "Druid", "Welder", "Virus" };
+        heroButtons = new Button[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            Transform card = heroPanel.transform.Find("Button " + names[i]);
+            heroButtons[i] = card.GetComponent<Button>();
+            RectTransform rect = card.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(220, 178);
+            rect.anchoredPosition = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 82 : -108);
+            Transform tagline = card.Find("Desc");
+            if (tagline) tagline.gameObject.SetActive(false);
+            string captured = names[i];
+            AddHover(card.gameObject, () => { previewHero = captured; RefreshDock(); },
+                () => { previewHero = null; RefreshDock(); });
+        }
+    }
 
-        Text("PICK YOUR WEAPON\n<size=18>" + hero.ToUpperInvariant() + "</size>", loadoutPanel.transform,
-            new Vector2(0, 205), new Vector2(650, 70), 30, Color.white);
+    private void CreateWeaponPanel()
+    {
+        weaponPanel = Rect("Weapon step", transform, new Vector2(-142, -8), new Vector2(500, 455));
+        weaponPanel.AddComponent<Image>().color = new Color32(18, 22, 40, 255);
+        Text("PICK YOUR WEAPON", weaponPanel.transform, new Vector2(0, 200), new Vector2(460, 42), 25, Color.white);
+        string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
+        GameObject[] projectiles = { beamProjectilePrefab, dogProjectilePrefab, laserProjectilePrefab, plasmaGrenadeProjectilePrefab };
+        weaponButtons = new Button[items.Length];
+        for (int i = 0; i < items.Length; i++)
+        {
+            int index = i;
+            Vector2 position = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 82 : -108);
+            Button button = CreateButton(items[i].ToUpperInvariant(), weaponPanel.transform, position,
+                new Vector2(220, 178), Color.white, Color.black);
+            button.GetComponentInChildren<TMP_Text>().fontSize = 18;
+            ProjectilePreview(button.transform, ProjectileSprite(projectiles[i]),
+                items[i] == Loadout.Laser ? new Color32(0, 225, 255, 255) : ProjectileColor(projectiles[i]));
+            button.onClick.AddListener(() => SelectWeapon(items[index]));
+            string captured = items[i];
+            AddHover(button.gameObject, () => { previewWeapon = captured; RefreshDock(); },
+                () => { previewWeapon = null; RefreshDock(); });
+            weaponButtons[i] = button;
+        }
+    }
 
-        firstSlotText = Slot("SLOT 1\nEMPTY", -210, new Color32(65, 76, 102, 255),
+    private void ConfigureUpgradesPanel()
+    {
+        RectTransform panel = upgradesPanelObject.GetComponent<RectTransform>();
+        panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
+        panel.anchoredPosition = new Vector2(-142, -8);
+        panel.sizeDelta = new Vector2(500, 455);
+        panel.GetComponent<Image>().color = new Color32(18, 39, 35, 255);
+        RectTransform heading = upgradesPanel.topText.rectTransform;
+        heading.anchorMin = heading.anchorMax = new Vector2(.5f, 1f);
+        heading.pivot = new Vector2(.5f, 1f);
+        heading.anchoredPosition = new Vector2(0, -12);
+        heading.sizeDelta = new Vector2(460, 48);
+        upgradesPanel.topText.fontSize = 25;
+        int row = 0;
+        foreach (Transform child in upgradesPanelObject.transform)
+        {
+            if (!child.name.StartsWith("Row ", StringComparison.Ordinal)) continue;
+            RectTransform rect = child.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+            rect.pivot = new Vector2(.5f, 1f);
+            rect.anchoredPosition = new Vector2(0, -62 - row * 41);
+            rect.sizeDelta = new Vector2(455, 38);
+            row++;
+        }
+    }
+
+    private void CreateChrome()
+    {
+        GameObject top = Rect("Step indicator background", transform, new Vector2(-142, 270), new Vector2(500, 48));
+        top.AddComponent<Image>().color = new Color32(10, 13, 24, 245);
+        stepIndicator = Text(string.Empty, top.transform, Vector2.zero, new Vector2(480, 40), 18, Color.white);
+        leftButton = CreateButton("<", transform, new Vector2(-350, -272), new Vector2(82, 45),
+            new Color32(80, 92, 120, 255), Color.white);
+        leftButton.onClick.AddListener(PreviousStep);
+        rightButton = CreateButton("NEXT  >", transform, new Vector2(64, -272), new Vector2(180, 45),
+            new Color32(250, 205, 72, 255), Color.black);
+        rightButton.onClick.AddListener(NextStep);
+        rightButtonText = rightButton.GetComponentInChildren<TMP_Text>();
+    }
+
+    private void CreateStatsDock()
+    {
+        statsDock = Rect("Live stats dock", transform, Vector2.zero, new Vector2(280, 600));
+        RectTransform dockRect = statsDock.GetComponent<RectTransform>();
+        dockRect.anchorMin = dockRect.anchorMax = new Vector2(1, .5f);
+        dockRect.pivot = new Vector2(1, .5f);
+        dockRect.anchoredPosition = Vector2.zero;
+        statsDock.AddComponent<Image>().color = new Color32(9, 12, 22, 250);
+        Text("LIVE LOADOUT", statsDock.transform, new Vector2(0, 274), new Vector2(250, 36), 19,
             new Color32(255, 231, 145, 255));
-        Slot("SLOT 2\n[LOCKED]", 0, new Color32(43, 48, 61, 255),
-            new Color32(125, 132, 148, 255));
-        Slot("SLOT 3\n[LOCKED]", 210, new Color32(43, 48, 61, 255),
-            new Color32(125, 132, 148, 255));
+        Text("TAB  hide/show", statsDock.transform, new Vector2(0, 250), new Vector2(250, 22), 11,
+            new Color32(145, 154, 180, 255));
 
-        Text("CHOOSE AN ITEM FOR SLOT 1", loadoutPanel.transform,
-            new Vector2(0, 45), new Vector2(650, 36), 16, Color.white);
+        GameObject viewport = Rect("Viewport", statsDock.transform, new Vector2(0, -27), new Vector2(264, 510));
+        Image viewportImage = viewport.AddComponent<Image>();
+        viewportImage.color = new Color(0, 0, 0, .001f);
+        viewport.AddComponent<Mask>().showMaskGraphic = false;
+        GameObject content = Rect("Rows", viewport.transform, Vector2.zero, new Vector2(250, 510));
+        RectTransform contentRect = content.GetComponent<RectTransform>();
+        contentRect.anchorMin = new Vector2(0, 1);
+        contentRect.anchorMax = new Vector2(1, 1);
+        contentRect.pivot = new Vector2(.5f, 1);
+        contentRect.anchoredPosition = Vector2.zero;
+        VerticalLayoutGroup layout = content.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(5, 5, 0, 8);
+        layout.spacing = 2;
+        layout.childControlHeight = false;
+        layout.childControlWidth = true;
+        layout.childForceExpandHeight = false;
+        ContentSizeFitter fitter = content.AddComponent<ContentSizeFitter>();
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        ScrollRect scroll = viewport.AddComponent<ScrollRect>();
+        scroll.viewport = viewport.GetComponent<RectTransform>();
+        scroll.content = contentRect;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 24;
 
-        weaponButtons = new Button[4];
-        weaponButtons[0] = WeaponButton(Loadout.Beam, -240, true,
-            ProjectileSprite(beamProjectilePrefab), ProjectileColor(beamProjectilePrefab));
-        weaponButtons[1] = WeaponButton(Loadout.DogLauncher, -80, true,
-            ProjectileSprite(dogProjectilePrefab), ProjectileColor(dogProjectilePrefab));
-        bool laserAllowed = Loadout.CanEquip(hero, Loadout.Laser);
-        weaponButtons[2] = WeaponButton(Loadout.Laser, 80, laserAllowed,
-            ProjectileSprite(laserProjectilePrefab), new Color32(0, 225, 255, 255));
-        weaponButtons[3] = WeaponButton(Loadout.PlasmaGrenade, 240, true,
-            ProjectileSprite(plasmaGrenadeProjectilePrefab), ProjectileColor(plasmaGrenadeProjectilePrefab));
-
-        Button back = Button("BACK", loadoutPanel.transform, new Vector2(-105, -205),
-            new Vector2(190, 50), Color.white, Color.black);
-        back.onClick.AddListener(BackToHeroes);
-        confirmButton = Button("START RUN", loadoutPanel.transform, new Vector2(105, -205),
-            new Vector2(190, 50), new Color32(50, 255, 90, 255), Color.black);
-        confirmButton.interactable = false;
-        confirmButton.onClick.AddListener(ConfirmLoadout);
+        AddSection(content.transform, "HERO", heroColor);
+        AddDockRow(content.transform, "hp", "HP");
+        AddDockRow(content.transform, "speed", "Move speed");
+        AddDockRow(content.transform, "regen", "HP regen");
+        AddDockRow(content.transform, "armor", "Armor");
+        AddDockRow(content.transform, "dodge", "Dodge");
+        AddDockRow(content.transform, "hitbox", "Hitbox");
+        AddSection(content.transform, "WEAPON", weaponColor);
+        AddDockRow(content.transform, "range", "Range");
+        AddDockRow(content.transform, "cooldown", "Cooldown");
+        AddDockRow(content.transform, "effect", "Effect");
+        AddSection(content.transform, "UPGRADES", upgradeColor);
+        AddDockRow(content.transform, "projectiles", "Max projectiles");
+        AddDockRow(content.transform, "withEffect", "With effect");
+        AddDockRow(content.transform, "luck", "Luck");
+        AddDockRow(content.transform, "pull", "Pull range");
+        AddDockRow(content.transform, "xp", "XP gain");
+        AddDockRow(content.transform, "rerolls", "Rerolls");
     }
 
-    private TMP_Text Slot(string label, float x, Color background, Color foreground)
+    private void AddSection(Transform parent, string label, Color color)
     {
-        GameObject slot = Rect(label, loadoutPanel.transform, new Vector2(x, 120), new Vector2(190, 90));
-        slot.AddComponent<Image>().color = background;
-        return Text(label, slot.transform, Vector2.zero, new Vector2(174, 74), 17, foreground);
+        GameObject section = Rect(label, parent, Vector2.zero, new Vector2(250, 29));
+        section.AddComponent<LayoutElement>().preferredHeight = 29;
+        TMP_Text text = Text(label, section.transform, Vector2.zero, new Vector2(238, 27), 14, color);
+        text.alignment = TextAlignmentOptions.BottomLeft;
     }
 
-    private Button WeaponButton(string item, float x, bool available,
-        Sprite projectileSprite, Color projectileColor)
+    private void AddDockRow(Transform parent, string key, string label)
     {
-        Button button = Button(item.ToUpperInvariant(), loadoutPanel.transform,
-            new Vector2(x, -25), new Vector2(150, 90), Color.white, Color.black);
-        RectTransform label = button.GetComponentInChildren<TMP_Text>().rectTransform;
-        label.anchoredPosition = new Vector2(28, 0);
-        label.sizeDelta = new Vector2(94, 78);
-        label.GetComponent<TMP_Text>().fontSize = 14;
-        ProjectilePreview(button.transform, projectileSprite, projectileColor);
-        button.interactable = available;
-        if (available)
-            button.onClick.AddListener(() => SelectWeapon(item));
-        return button;
+        GameObject row = Rect(label, parent, Vector2.zero, new Vector2(250, 44));
+        row.AddComponent<LayoutElement>().preferredHeight = 44;
+        Image flash = row.AddComponent<Image>();
+        flash.color = Color.clear;
+        TMP_Text name = Text(label, row.transform, new Vector2(-61, 9), new Vector2(122, 21), 13, Color.white);
+        name.alignment = TextAlignmentOptions.MidlineLeft;
+        TMP_Text value = Text("-", row.transform, new Vector2(64, 9), new Vector2(116, 21), 14, Color.white);
+        value.alignment = TextAlignmentOptions.MidlineRight;
+        TMP_Text sources = Text(string.Empty, row.transform, new Vector2(0, -12), new Vector2(238, 20), 10,
+            new Color32(170, 178, 198, 255));
+        sources.alignment = TextAlignmentOptions.MidlineLeft;
+        dockRows[key] = new DockRow { Value = value, Sources = sources, Flash = flash };
     }
+
+    private void RefreshUi()
+    {
+        if (!initialized) return;
+        heroPanel.SetActive(step == 0);
+        weaponPanel.SetActive(step == 1);
+        upgradesPanelObject.SetActive(step == 2);
+        string[] labels = { "HERO", "WEAPON", "UPGRADES" };
+        string indicator = string.Empty;
+        for (int i = 0; i < labels.Length; i++)
+        {
+            if (i > 0) indicator += "  ·  ";
+            indicator += i == step ? "<color=#FFD95A><b>" + labels[i] + "</b></color>" : "<color=#7E88A3>" + labels[i] + "</color>";
+        }
+        stepIndicator.text = indicator;
+        leftButton.gameObject.SetActive(step > 0);
+        rightButtonText.text = step == 2 ? "START RUN  >" : "NEXT  >";
+        rightButton.interactable = step == 0 ? !string.IsNullOrEmpty(hero) : Loadout.CanEquip(hero, weapon);
+        string[] heroes = { "Dibeblos", "Druid", "Welder", "Virus" };
+        for (int i = 0; i < heroButtons.Length; i++)
+            heroButtons[i].image.color = heroes[i] == hero ? heroColor : Color.white;
+        string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
+        for (int i = 0; i < weaponButtons.Length; i++)
+        {
+            weaponButtons[i].interactable = Loadout.CanEquip(hero, items[i]);
+            weaponButtons[i].image.color = items[i] == weapon ? weaponColor : Color.white;
+        }
+        RefreshDock();
+    }
+
+    private void RefreshDock()
+    {
+        if (!initialized || statsDock == null) return;
+        string shownHero = previewHero ?? hero;
+        string shownWeapon = previewWeapon ?? weapon;
+        Weapon weaponProfile = WeaponProfile(shownWeapon);
+        MenuStatsSnapshot stats = MenuStatsBreakdown.Build(upgradesPanel.gameSetup, shownHero, weaponProfile);
+        SetDock("hp", Number(stats.Hero.HitPoints.Total), Sources(stats.Hero.HitPoints));
+        SetDock("speed", Number(stats.Hero.MoveSpeed.Total), Sources(stats.Hero.MoveSpeed));
+        SetDock("regen", Number(stats.Hero.HpRegen.Total) + "/min", Sources(stats.Hero.HpRegen));
+        SetDock("armor", Number(stats.Hero.Armor.Total) + "  (" + Mathf.RoundToInt(stats.Hero.DamageReduction * 100) + "% less)", Sources(stats.Hero.Armor));
+        SetDock("dodge", Percent(stats.Hero.Dodge.Total), Sources(stats.Hero.Dodge, true));
+        SetDock("hitbox", Percent(stats.Hero.Hitbox.Total), Sources(stats.Hero.Hitbox, true));
+        SetDock("range", weaponProfile ? Number(stats.Weapon.Range.Total) : "-", weaponProfile ? Sources(stats.Weapon.Range) : "pick a weapon");
+        SetDock("cooldown", weaponProfile ? Number(stats.Weapon.Cooldown.Total) + "s" : "-", weaponProfile ? Sources(stats.Weapon.Cooldown) : "pick a weapon");
+        SetDock("effect", weaponProfile ? stats.Weapon.Effect : "-", weaponProfile ? ColorSource(stats.Weapon.Name, "#FFC24A") : "pick a weapon");
+        SetDock("projectiles", Number(stats.Upgrades.MaxProjectiles.Total), Sources(stats.Upgrades.MaxProjectiles));
+        SetDock("withEffect", Number(stats.Upgrades.ProjectilesWithEffect.Total), Sources(stats.Upgrades.ProjectilesWithEffect));
+        SetDock("luck", Percent(stats.Upgrades.Luck.Total / 100f), Sources(stats.Upgrades.Luck));
+        SetDock("pull", Number(stats.Upgrades.PullRange.Total), Sources(stats.Upgrades.PullRange));
+        SetDock("xp", Number(stats.Upgrades.XpGain.Total) + "%", Sources(stats.Upgrades.XpGain));
+        SetDock("rerolls", Number(stats.Upgrades.Rerolls.Total), Sources(stats.Upgrades.Rerolls));
+    }
+
+    private void SetDock(string key, string value, string sources)
+    {
+        DockRow row = dockRows[key];
+        string combined = value + "|" + sources;
+        if (previousDockValues.TryGetValue(key, out string previous) && previous != combined && gameObject.activeInHierarchy)
+        {
+            if (row.FlashRoutine != null) StopCoroutine(row.FlashRoutine);
+            row.FlashRoutine = StartCoroutine(Flash(row));
+        }
+        previousDockValues[key] = combined;
+        row.Value.text = value;
+        row.Sources.text = sources;
+    }
+
+    private IEnumerator Flash(DockRow row)
+    {
+        float elapsed = 0;
+        while (elapsed < .45f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            row.Flash.color = new Color(1f, .83f, .25f, Mathf.Lerp(.42f, 0, elapsed / .45f));
+            yield return null;
+        }
+        row.Flash.color = Color.clear;
+        row.FlashRoutine = null;
+    }
+
+    private Weapon WeaponProfile(string item)
+    {
+        GameObject prefab = null;
+        switch (item)
+        {
+            case Loadout.Beam: prefab = beamWeaponPrefab; break;
+            case Loadout.DogLauncher: prefab = dogWeaponPrefab; break;
+            case Loadout.Laser: prefab = laserWeaponPrefab; break;
+            case Loadout.PlasmaGrenade: prefab = plasmaGrenadeWeaponPrefab; break;
+        }
+        return prefab ? prefab.GetComponent<Weapon>() : null;
+    }
+
+    private static string Sources(MenuStatValue value, bool percent = false)
+    {
+        var parts = new List<string> { ColorSource(FormatSource(value.Base, "base", percent, false), "#AAB2C8") };
+        if (!Mathf.Approximately(value.Upgrades, 0)) parts.Add(ColorSource(FormatSource(value.Upgrades, "upgrades", percent, true), "#6BE890"));
+        if (!Mathf.Approximately(value.Hero, 0)) parts.Add(ColorSource(FormatSource(value.Hero, "hero", percent, true), "#5CDAFF"));
+        if (!Mathf.Approximately(value.Weapon, 0)) parts.Add(ColorSource(FormatSource(value.Weapon, "weapon", percent, true), "#FFC24A"));
+        return string.Join("  ·  ", parts);
+    }
+
+    private static string FormatSource(float amount, string source, bool percent, bool withSign)
+    {
+        string number = percent ? Percent(Mathf.Abs(amount)) : Number(Mathf.Abs(amount));
+        if (withSign) number = amount >= 0 ? "+" + number : "-" + number;
+        return number + " " + source;
+    }
+
+    private static string ColorSource(string text, string hex) => "<color=" + hex + ">" + text + "</color>";
+    private static string Number(float value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+    private static string Percent(float value) => Mathf.RoundToInt(value * 100) + "%";
 
     public static SoundEffect SoundForWeapon(string item)
     {
@@ -133,11 +437,15 @@ public class PickHero : MonoBehaviour
         }
     }
 
-    private void BackToHeroes()
+    private static void AddHover(GameObject target, Action enter, Action exit)
     {
-        Destroy(loadoutPanel);
-        foreach (Transform child in transform)
-            child.gameObject.SetActive(true);
+        EventTrigger trigger = target.AddComponent<EventTrigger>();
+        var enterEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+        enterEntry.callback.AddListener(_ => enter());
+        trigger.triggers.Add(enterEntry);
+        var exitEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+        exitEntry.callback.AddListener(_ => exit());
+        trigger.triggers.Add(exitEntry);
     }
 
     private static GameObject Rect(string objectName, Transform parent, Vector2 position, Vector2 size)
@@ -146,14 +454,13 @@ public class PickHero : MonoBehaviour
         gameObject.layer = 5;
         RectTransform rect = gameObject.GetComponent<RectTransform>();
         rect.SetParent(parent, false);
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
         rect.anchoredPosition = position;
         rect.sizeDelta = size;
         return gameObject;
     }
 
-    private static TMP_Text Text(string value, Transform parent, Vector2 position, Vector2 size,
-        float fontSize, Color color)
+    private static TMP_Text Text(string value, Transform parent, Vector2 position, Vector2 size, float fontSize, Color color)
     {
         GameObject gameObject = Rect(value, parent, position, size);
         TextMeshProUGUI text = gameObject.AddComponent<TextMeshProUGUI>();
@@ -165,8 +472,7 @@ public class PickHero : MonoBehaviour
         return text;
     }
 
-    private static Button Button(string label, Transform parent, Vector2 position, Vector2 size,
-        Color background, Color foreground)
+    private static Button CreateButton(string label, Transform parent, Vector2 position, Vector2 size, Color background, Color foreground)
     {
         GameObject gameObject = Rect(label, parent, position, size);
         Image image = gameObject.AddComponent<Image>();
@@ -191,11 +497,14 @@ public class PickHero : MonoBehaviour
 
     private static void ProjectilePreview(Transform parent, Sprite sprite, Color color)
     {
-        GameObject preview = Rect("Projectile", parent, new Vector2(-48, 0), new Vector2(38, 38));
+        GameObject preview = Rect("Projectile", parent, new Vector2(0, 25), new Vector2(65, 65));
         Image image = preview.AddComponent<Image>();
         image.sprite = sprite;
         image.color = color;
         image.preserveAspect = true;
         image.raycastTarget = false;
+        TMP_Text label = parent.GetComponentInChildren<TMP_Text>();
+        label.rectTransform.anchoredPosition = new Vector2(0, -52);
+        label.rectTransform.sizeDelta = new Vector2(205, 48);
     }
 }

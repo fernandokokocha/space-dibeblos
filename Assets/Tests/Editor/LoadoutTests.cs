@@ -91,6 +91,19 @@ public class LoadoutTests
     }
 
     [Test]
+    public void LoadoutPicker_ReadsLiveStatsFromEveryWeaponPrefab()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        PickHero picker = prefab.GetComponent<PickHero>();
+
+        Assert.That(picker.beamWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.Beam));
+        Assert.That(picker.dogWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.DogLauncher));
+        Assert.That(picker.laserWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.Laser));
+        Assert.That(picker.plasmaGrenadeWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.PlasmaGrenade));
+    }
+
+    [Test]
     public void DogLauncherPrefab_HasFetchCombatProfile()
     {
         GameObject weaponPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
@@ -135,13 +148,14 @@ public class LoadoutTests
     }
 
     [Test]
-    public void DibeblosDescription_DescribesPowerInsteadOfPiercing()
+    public void HeroCards_DoNotShowStatTaglines()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
         TMP_Text[] labels = prefab.GetComponentsInChildren<TMP_Text>(true);
 
-        Assert.That(System.Array.Exists(labels, label => label.text == "Powerful weapon"), Is.True);
-        Assert.That(System.Array.Exists(labels, label => label.text == "Piercing attack"), Is.False);
+        string[] removed = { "Powerful weapon", "Piercing attack", "Tanky", "Swift", "Smol & Evasive" };
+        foreach (string tagline in removed)
+            Assert.That(System.Array.Exists(labels, label => label.text == tagline), Is.False, tagline);
     }
 }
