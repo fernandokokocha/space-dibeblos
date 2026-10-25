@@ -188,28 +188,12 @@ public class ChestRewards : MonoBehaviour
 
     private static void BuildChestVisual(Transform root)
     {
-        AddBlock(root, "box", Vector2.zero, new Vector2(1.25f, .72f), new Color32(43, 24, 75, 255), 4);
-        AddBlock(root, "slimy rim", new Vector2(0, .34f), new Vector2(1.42f, .18f), Slime, 5);
-        AddBlock(root, "crooked lid", new Vector2(.08f, .58f), new Vector2(1.18f, .38f), CosmicPink, 4, 7f);
-        AddBlock(root, "mouth latch", new Vector2(0, .02f), new Vector2(.28f, .27f), new Color32(255, 215, 75, 255), 6);
-        AddBlock(root, "left foot", new Vector2(-.43f, -.43f), new Vector2(.2f, .18f), Slime, 3, -12f);
-        AddBlock(root, "right foot", new Vector2(.43f, -.43f), new Vector2(.2f, .18f), Slime, 3, 12f);
-        AddBlock(root, "antenna", new Vector2(.46f, .94f), new Vector2(.09f, .45f), Slime, 3, -18f);
-        AddBlock(root, "antenna eyeball", new Vector2(.52f, 1.13f), new Vector2(.21f, .21f), CosmicPink, 4);
-    }
-
-    private static void AddBlock(Transform parent, string name, Vector2 position, Vector2 scale,
-        Color color, int order, float angle = 0)
-    {
-        GameObject block = new GameObject(name, typeof(SpriteRenderer));
-        block.transform.SetParent(parent, false);
-        block.transform.localPosition = position;
-        block.transform.localScale = scale;
-        block.transform.localRotation = Quaternion.Euler(0, 0, angle);
-        SpriteRenderer renderer = block.GetComponent<SpriteRenderer>();
-        renderer.sprite = WhiteSprite.Value;
-        renderer.color = color;
-        renderer.sortingOrder = order;
+        Texture2D texture = Resources.Load<Texture2D>("Chest/chest");
+        texture.filterMode = FilterMode.Point;
+        SpriteRenderer renderer = root.gameObject.AddComponent<SpriteRenderer>();
+        renderer.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+            new Vector2(.5f, .5f), 128f);
+        renderer.sortingOrder = 5;
     }
 
     private static Button CreateButton(Transform parent, string label, Vector2 position, Vector2 size, Color color)
@@ -259,18 +243,6 @@ public class ChestRewards : MonoBehaviour
         rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 
-    private static class WhiteSprite
-    {
-        public static readonly Sprite Value = Create();
-
-        private static Sprite Create()
-        {
-            Texture2D texture = new Texture2D(1, 1) { name = "Chest pixel" };
-            texture.SetPixel(0, 0, Color.white);
-            texture.Apply();
-            return Sprite.Create(texture, new Rect(0, 0, 1, 1), new Vector2(.5f, .5f), 1);
-        }
-    }
 }
 
 public class ChestPickup : MonoBehaviour

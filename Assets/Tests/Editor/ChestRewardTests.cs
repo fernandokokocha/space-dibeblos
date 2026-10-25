@@ -5,6 +5,12 @@ using UnityEngine;
 public class ChestRewardTests
 {
     [Test]
+    public void ChestTexture_IsAvailableAtRuntime()
+    {
+        Assert.That(Resources.Load<Texture2D>("Chest/chest"), Is.Not.Null);
+    }
+
+    [Test]
     public void LockedPool_ContainsPlasmaAndSixPassivesButNeverStartingItems()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
