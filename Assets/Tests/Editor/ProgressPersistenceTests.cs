@@ -60,6 +60,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.upgradeHpRegen, Is.EqualTo(2));
         Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.True);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.GlassCannon), Is.False);
+        Assert.That(gameSetup.playerId, Is.Not.Null.And.Not.Empty);
         Assert.That(history.runs, Has.Count.EqualTo(1));
         Assert.That(history.runs[0].ended, Is.EqualTo(ended));
         Assert.That(history.runs[0].klass, Is.EqualTo("Dibeblos"));
@@ -73,6 +74,18 @@ public class ProgressPersistenceTests
     }
 
     [Test]
+    public void SaveAndLoad_KeepsOneAnonymousPlayerIdPerInstall()
+    {
+        ProgressPersistence.Save(gameSetup, history);
+        string generatedId = gameSetup.playerId;
+        gameSetup.playerId = null;
+
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+        Assert.That(gameSetup.playerId, Is.EqualTo(generatedId));
+        Assert.That(generatedId, Does.Match("^[0-9a-f]{32}$"));
+    }
+
+    [Test]
     public void Load_PreUnlockSaveLocksEverythingExceptStartingItemsAndWritesMigrationOnce()
     {
         PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
@@ -83,7 +96,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.False);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.False);
         Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
-            Does.Contain("\"version\":6"));
+            Does.Contain("\"version\":7"));
 
         gameSetup.UnlockItem(Loadout.Thorns);
         ProgressPersistence.Save(gameSetup, history);

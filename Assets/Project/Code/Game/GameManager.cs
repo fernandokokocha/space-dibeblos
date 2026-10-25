@@ -54,12 +54,15 @@ public class GameManager : MonoBehaviour
         Run run = new Run(DateTime.Now, gameSetup.klass,
             new[] { gameSetup.weapon, gameSetup.passiveItem }, xp.level, timer.playTime,
             gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun,
-            telemetryRecorder?.Finish());
+            telemetryRecorder?.Finish(), BuildIdentity.Current(),
+            ProgressPersistence.EnsurePlayerId(gameSetup));
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
+        string submissionId = RunSubmissionQueue.Enqueue(run);
         Time.timeScale = 0f;
         paused = true;
-        RunSummaryView.Show(run, ReturnToMenu, "RETURN TO MENU");
+        RunSummaryView summary = RunSummaryView.Show(run, ReturnToMenu, "RETURN TO MENU");
+        RunSubmission.SendQueued(this, submissionId, summary.MarkSent);
     }
 
     private void ReturnToMenu()

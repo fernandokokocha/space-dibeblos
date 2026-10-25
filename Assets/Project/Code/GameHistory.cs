@@ -19,6 +19,8 @@ public class Run
     public string killedBy;
     public List<string> newUnlocks;
     public RunTelemetry telemetry;
+    public BuildIdentity build;
+    public string playerId;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
         : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
@@ -32,7 +34,8 @@ public class Run
 
     public Run(DateTime ended, string klass, IEnumerable<string> items, int level,
         int secondsSurvived, int upgradesGathered, bool success, string killedBy,
-        IEnumerable<string> newUnlocks = null, RunTelemetry telemetry = null)
+        IEnumerable<string> newUnlocks = null, RunTelemetry telemetry = null,
+        BuildIdentity build = null, string playerId = null)
     {
         this.ended = ended;
         this.klass = klass;
@@ -49,6 +52,8 @@ public class Run
             ? new List<string>()
             : newUnlocks.Where(value => !string.IsNullOrWhiteSpace(value)).ToList();
         this.telemetry = telemetry;
+        this.build = build;
+        this.playerId = playerId;
     }
 
     public string PlayTime()

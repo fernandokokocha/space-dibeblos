@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 6;
+    private const int CurrentVersion = 7;
 
     [Serializable]
     private class SaveData
@@ -31,6 +31,7 @@ public static class ProgressPersistence
         public float upgradeMovementSpeed;
         public float upgradeHpRegen;
         public List<string> unlockedItems;
+        public string playerId;
     }
 
     [Serializable]
@@ -47,6 +48,8 @@ public static class ProgressPersistence
         public string killedBy;
         public List<string> newUnlocks;
         public RunTelemetry telemetry;
+        public BuildIdentity build;
+        public string playerId;
     }
 
     public static bool Load(GameSetup gameSetup, GameHistory history)
@@ -92,7 +95,9 @@ public static class ProgressPersistence
                 savedRun.success,
                 savedRun.killedBy ?? Run.UnknownKiller,
                 savedRun.newUnlocks,
-                savedRun.telemetry));
+                savedRun.telemetry,
+                savedRun.build,
+                savedRun.playerId));
         }
 
         data.progression = ToData(gameSetup);
@@ -177,7 +182,8 @@ public static class ProgressPersistence
             upgradeHP = gameSetup.upgradeHP,
             upgradeMovementSpeed = gameSetup.upgradeMovementSpeed,
             upgradeHpRegen = gameSetup.upgradeHpRegen,
-            unlockedItems = new List<string>(gameSetup.UnlockedItems)
+            unlockedItems = new List<string>(gameSetup.UnlockedItems),
+            playerId = EnsurePlayerId(gameSetup)
         };
     }
 
@@ -195,7 +201,9 @@ public static class ProgressPersistence
             success = run.success,
             killedBy = run.killedBy,
             newUnlocks = run.newUnlocks == null ? new List<string>() : new List<string>(run.newUnlocks),
-            telemetry = run.telemetry
+            telemetry = run.telemetry,
+            build = run.build,
+            playerId = run.playerId
         };
     }
 
@@ -221,6 +229,9 @@ public static class ProgressPersistence
         gameSetup.upgradeHpRegen = Snap(data.upgradeHpRegen,
             GameSetup.HpRegenBase, GameSetup.HpRegenStep, GameSetup.HpRegenCap);
         gameSetup.SetUnlockedItems(data.unlockedItems);
+        gameSetup.playerId = string.IsNullOrWhiteSpace(data.playerId)
+            ? Guid.NewGuid().ToString("N")
+            : data.playerId;
 
         if (gameSetup.SpentPoints() > gameSetup.upgrades)
             gameSetup.ResetUpgradeValues();
@@ -248,6 +259,13 @@ public static class ProgressPersistence
     {
         gameSetup.ResetProgression();
         history.runs.Clear();
+    }
+
+    public static string EnsurePlayerId(GameSetup gameSetup)
+    {
+        if (string.IsNullOrWhiteSpace(gameSetup.playerId))
+            gameSetup.playerId = Guid.NewGuid().ToString("N");
+        return gameSetup.playerId;
     }
 
     private static void Write(SaveData data)

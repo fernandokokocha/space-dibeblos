@@ -52,6 +52,7 @@ public class GameSetup : ScriptableObject
     public int upgradeHP = UpgradeHpBase;
     public float upgradeMovementSpeed = MovementSpeedBase;
     public float upgradeHpRegen = HpRegenBase;
+    [NonSerialized] public string playerId;
     [SerializeField] private List<string> unlockedItems = new List<string>(Loadout.StartingItems);
     [NonSerialized] private readonly List<string> newUnlocksThisRun = new List<string>();
 
@@ -82,6 +83,7 @@ public class GameSetup : ScriptableObject
     public void ResetProgression()
     {
         upgrades = 0;
+        playerId = Guid.NewGuid().ToString("N");
         ResetUpgradeValues();
         LockAllItems();
     }

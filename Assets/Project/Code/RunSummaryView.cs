@@ -11,6 +11,7 @@ public class RunSummaryView : MonoBehaviour
     private static readonly Color Ink = new Color32(245, 242, 222, 255);
     private static readonly Color Panel = new Color32(27, 22, 45, 248);
     private static readonly Color ButtonColor = new Color32(173, 164, 0, 255);
+    private TMP_Text submissionStatus;
 
     public static string HistoryLabel(int number, Run run)
     {
@@ -87,6 +88,10 @@ public class RunSummaryView : MonoBehaviour
         details.lineSpacing = 3;
         Place(details.rectTransform, 0, -104, 550, 425);
 
+        submissionStatus = CreateText("Submission status", card, string.Empty, 16,
+            WinColor, FontStyles.Bold);
+        Place(submissionStatus.rectTransform, 0, -490, 550, 28);
+
         GameObject buttonObject = new GameObject("Button " + buttonLabel, typeof(RectTransform),
             typeof(CanvasRenderer), typeof(Image), typeof(Button));
         buttonObject.transform.SetParent(card, false);
@@ -100,6 +105,12 @@ public class RunSummaryView : MonoBehaviour
 
         TMP_Text label = CreateText("Label", buttonRect, buttonLabel, 22, Color.black, FontStyles.Bold);
         Stretch(label.rectTransform);
+    }
+
+    public void MarkSent()
+    {
+        if (submissionStatus)
+            submissionStatus.text = "Run sent to Dibeblos Headquarter";
     }
 
     private static RectTransform CreatePanel(string name, Transform parent, Color color)

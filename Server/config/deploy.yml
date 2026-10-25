@@ -1,0 +1,32 @@
+service: dibeblos-hq
+image: bartoszkrajka/dibeblos-hq
+
+servers:
+  web:
+    - izabela163.mikrus.xyz
+
+ssh:
+  user: root
+  port: 10163
+
+proxy:
+  host: dibeblos.mikrus.dev
+  ssl: false
+  app_port: 80
+  healthcheck:
+    path: /up
+
+registry:
+  username: bartoszkrajka
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  secret:
+    - DIBEBLOS_API_KEY
+
+volumes:
+  - /dibeblos-hq:/data
+
+builder:
+  arch: amd64
