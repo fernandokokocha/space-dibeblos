@@ -101,7 +101,7 @@ public class Health : MonoBehaviour
                 Mob targetMob = GetComponentInParent<Mob>();
                 if (stats)
                     RunTelemetryRecorder.Active?.RecordDamageTaken(DescribeDamageSource(source), damageTaken);
-                else if (targetMob)
+                else if (targetMob || !string.IsNullOrWhiteSpace(damageSource))
                     RunTelemetryRecorder.Active?.RecordDamageDealt(damageSource, damageTaken);
             }
             if (stats && source && source != this && damageTaken > 0f && stats.thorns > 0f)

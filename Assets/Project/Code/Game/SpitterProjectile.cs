@@ -9,6 +9,8 @@ public class SpitterProjectile : MonoBehaviour
     private float damage;
     private bool spent;
     private Health source;
+    private Rigidbody2D body;
+    private Vector2 movingVelocity;
 
     public void Setup(
         Transform target,
@@ -23,8 +25,16 @@ public class SpitterProjectile : MonoBehaviour
         this.damage = Mathf.Max(0f, damage);
         this.damageAudio = damageAudio;
         this.source = source;
-        GetComponent<Rigidbody2D>().velocity = direction.normalized * Mathf.Max(0f, speed);
+        body = GetComponent<Rigidbody2D>();
+        movingVelocity = direction.normalized * Mathf.Max(0f, speed);
+        body.velocity = movingVelocity;
         StartCoroutine(DestroyAfter(CalculateLifetime(range, speed)));
+    }
+
+    private void FixedUpdate()
+    {
+        if (!body) body = GetComponent<Rigidbody2D>();
+        body.velocity = ShrineEffectRuntime.IsFrozen ? Vector2.zero : movingVelocity;
     }
 
     public static float CalculateLifetime(float range, float speed)
@@ -34,7 +44,7 @@ public class SpitterProjectile : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collider)
     {
-        if (spent || !collider.CompareTag("Player"))
+        if (spent || ShrineEffectRuntime.IsFrozen || !collider.CompareTag("Player"))
             return;
 
         spent = true;

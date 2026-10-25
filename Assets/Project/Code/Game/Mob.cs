@@ -52,6 +52,12 @@ public class Mob : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (ShrineEffectRuntime.IsFrozen)
+        {
+            rb.velocity = Vector2.zero;
+            return;
+        }
+
         if (IsWayOffCamera() &&
             (!charger || charger.AllowsCameraTeleport) &&
             (!spitter || spitter.AllowsCameraTeleport))

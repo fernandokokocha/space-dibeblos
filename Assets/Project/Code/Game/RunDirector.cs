@@ -91,6 +91,10 @@ public class RunDirector : MonoBehaviour
         gameManager.chestRewards = chestRewards;
         firedEvents = new bool[events == null ? 0 : events.Length];
         spawnCooldown = 0f;
+        ShrineManager shrineManager = gameObject.GetComponent<ShrineManager>();
+        if (!shrineManager)
+            shrineManager = gameObject.AddComponent<ShrineManager>();
+        shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui);
         StartMainMusic();
     }
 

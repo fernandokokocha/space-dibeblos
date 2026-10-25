@@ -4,6 +4,12 @@ public class GemXP : MonoBehaviour
 {
     private float speed = 15f;
     private Transform followObject;
+    public bool IsMagnetized => followObject;
+
+    public void Magnetize(Transform player)
+    {
+        followObject = player;
+    }
     void Update()
     {
         if (followObject)
@@ -15,7 +21,7 @@ public class GemXP : MonoBehaviour
     {
         if (collider.gameObject.tag == "Pull gems")
         {
-            followObject = GameObject.FindWithTag("Player").transform;
+            Magnetize(GameObject.FindWithTag("Player").transform);
         }
 
         if (collider.gameObject.tag == "Player")

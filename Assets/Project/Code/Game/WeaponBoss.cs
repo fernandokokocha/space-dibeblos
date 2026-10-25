@@ -22,6 +22,9 @@ public class WeaponBoss : MonoBehaviour
     }
     public void Update()
     {
+        if (ShrineEffectRuntime.IsFrozen)
+            return;
+
         if (currentCooldown > 0)
         {
             currentCooldown -= Time.deltaTime;

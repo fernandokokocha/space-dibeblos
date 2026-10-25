@@ -95,6 +95,8 @@ public class RunTelemetry
     public int upgradeGemsDropped;
     public int upgradeGemsPickedUp;
     public List<SourceCount> chestsOpened = new List<SourceCount>();
+    public List<SourceCount> shrinesSpawned = new List<SourceCount>();
+    public List<SourceCount> shrinesClaimed = new List<SourceCount>();
     public List<string> unlocks = new List<string>();
     public List<LevelUpTelemetry> levelUps = new List<LevelUpTelemetry>();
     public List<MinuteSample> minutes = new List<MinuteSample>();
@@ -113,6 +115,8 @@ public class RunTelemetryRecorder
     private readonly Dictionary<string, float> healing = new Dictionary<string, float>();
     private readonly Dictionary<string, int> kills = new Dictionary<string, int>();
     private readonly Dictionary<string, int> chests = new Dictionary<string, int>();
+    private readonly Dictionary<string, int> shrinesSpawned = new Dictionary<string, int>();
+    private readonly Dictionary<string, int> shrinesClaimed = new Dictionary<string, int>();
     private readonly Dictionary<int, MinuteSample> minutes = new Dictionary<int, MinuteSample>();
     private readonly RunTelemetry result = new RunTelemetry();
     private readonly Queue<float> pendingLevelUpTimes = new Queue<float>();
@@ -144,6 +148,8 @@ public class RunTelemetryRecorder
     public void RecordUpgradeGemDropped() => result.upgradeGemsDropped++;
     public void RecordUpgradeGemPickedUp() => result.upgradeGemsPickedUp++;
     public void RecordChestOpened(string source) => Add(chests, source, 1);
+    public void RecordShrineSpawned(ShrineType type) => Add(shrinesSpawned, type.ToString(), 1);
+    public void RecordShrineClaimed(ShrineType type) => Add(shrinesClaimed, type.ToString(), 1);
 
     public void RecordUnlock(string item)
     {
@@ -188,6 +194,8 @@ public class RunTelemetryRecorder
         result.healing = Floats(healing);
         result.kills = Counts(kills);
         result.chestsOpened = Counts(chests);
+        result.shrinesSpawned = Counts(shrinesSpawned);
+        result.shrinesClaimed = Counts(shrinesClaimed);
         result.minutes = minutes.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToList();
         if (ReferenceEquals(Active, this)) Active = null;
         return result;

@@ -10,6 +10,8 @@ public class BulletBoss : MonoBehaviour
     private Transform player;
     private AudioSource damageAudio;
     private Health source;
+    private Rigidbody2D body;
+    private Vector2 movingVelocity;
     public void Setup(float speed, float range, float damage, AudioSource damageAudio, Health source = null)
     {
         this.damageAudio = damageAudio;
@@ -19,9 +21,16 @@ public class BulletBoss : MonoBehaviour
         player = GameObject.FindWithTag("Player").transform;
         StartCoroutine(DestroyAfter(TTL));
     }
+    private void FixedUpdate()
+    {
+        if (!body) body = GetComponent<Rigidbody2D>();
+        if (movingVelocity == Vector2.zero && body.velocity != Vector2.zero)
+            movingVelocity = body.velocity;
+        body.velocity = ShrineEffectRuntime.IsFrozen ? Vector2.zero : movingVelocity;
+    }
     void OnTriggerEnter2D(Collider2D collider)
     {
-        if (dispatched) return;
+        if (dispatched || ShrineEffectRuntime.IsFrozen) return;
         if (collider.gameObject.tag == "Player")
         {
             dispatched = true;

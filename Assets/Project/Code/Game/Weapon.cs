@@ -87,7 +87,7 @@ public class Weapon : MonoBehaviour
                 FireProjectile(-direction, targetPosition, isMainProjectile, withEffect, MirrorDamageMultiplier);
         }
 
-        currentCooldown = stats.cooldown;
+        currentCooldown = ShrineEffects.AttackCooldown(stats.cooldown, ShrineEffectRuntime.FrenzyActive);
     }
 
     private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,

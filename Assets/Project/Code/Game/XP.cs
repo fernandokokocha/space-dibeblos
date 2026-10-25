@@ -39,6 +39,13 @@ public class XP : MonoBehaviour
         ProgressPersistence.SaveProgression(gameSetup);
         OnUpgradesChanged?.Invoke();
     }
+    public void GrantFreeLevelUp()
+    {
+        int choices = ShrineEffects.ApplyFreeLevel(ref level);
+        RunTelemetryRecorder.Active?.QueueLevelUps(choices);
+        OnXPChanged?.Invoke(level, xp, maxXPInLevel);
+        levelUp.EnqueueChoices(choices);
+    }
     public static int CalculateLevelUps(ref int level, ref float xp, ref int maxXPInLevel, int nextLevelDiff)
     {
         int levelsGained = 0;

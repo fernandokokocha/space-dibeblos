@@ -38,6 +38,9 @@ public class DealDamage : MonoBehaviour
 
     private void DealOneDmgRespectingCooldown(GameObject go)
     {
+        if (ShrineEffectRuntime.IsFrozen)
+            return;
+
         if (currentCooldown <= 0)
         {
             Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
