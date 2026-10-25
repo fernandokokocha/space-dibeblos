@@ -63,9 +63,13 @@ public class LevelUp : MonoBehaviour
         PreparePerks();
         canvas.enabled = true;
     }
-    public void PreparePerks()
+    public void PreparePerks(bool isReroll = false)
     {
         IPerk[] perksRolled = perkList.RollPerks(3, stats.luck).ToArray();
+        if (isReroll)
+            RunTelemetryRecorder.Active?.RecordReroll(perksRolled);
+        else
+            RunTelemetryRecorder.Active?.BeginLevelUp(perksRolled);
         for (int i = 0; i < 3; i++)
         {
             choices[i].Decorate(perksRolled[i], stats, Clean);
@@ -76,6 +80,7 @@ public class LevelUp : MonoBehaviour
     }
     public void Clean(IPerk pickedPerk)
     {
+        RunTelemetryRecorder.Active?.RecordPerkPicked(pickedPerk);
         pickedPerk.DisableIfNeeded(stats);
         canvas.enabled = false;
         choiceQueue.CompleteChoice();
@@ -83,6 +88,6 @@ public class LevelUp : MonoBehaviour
     public void Reroll()
     {
         stats.rerollsLeft--;
-        PreparePerks();
+        PreparePerks(true);
     }
 }

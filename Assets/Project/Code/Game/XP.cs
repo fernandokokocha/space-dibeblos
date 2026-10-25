@@ -26,7 +26,9 @@ public class XP : MonoBehaviour
         Stats stats = GetComponent<Stats>();
         amount *= (gameSetup.xpGain / 100) * (stats ? stats.xpGain : 1f);
         xp += amount;
+        RunTelemetryRecorder.Active?.RecordXp(amount);
         int levelsGained = CalculateLevelUps(ref level, ref xp, ref maxXPInLevel, nextLevelDiff);
+        RunTelemetryRecorder.Active?.QueueLevelUps(levelsGained);
         OnXPChanged?.Invoke(level, xp, maxXPInLevel);
 
         levelUp.EnqueueChoices(levelsGained);

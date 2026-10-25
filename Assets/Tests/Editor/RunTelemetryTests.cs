@@ -1,0 +1,117 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class RunTelemetryTests
+{
+    [Test]
+    public void Recorder_CountsSourcesAndBuildsMinuteCurve()
+    {
+        float time = 12f;
+        var recorder = new RunTelemetryRecorder(() => time);
+
+        recorder.RecordDamageDealt("Beam", 3f);
+        recorder.RecordDamageDealt("Beam", 2f);
+        recorder.RecordDamageTaken("Blob", 1f);
+        recorder.RecordHealing("Beam", .5f);
+        recorder.RecordKill("Blob");
+        recorder.RecordXp(2.5f);
+        time = 61f;
+        recorder.RecordXp(4f);
+        recorder.RecordDamageDealt("Thorns", 1f);
+
+        RunTelemetry result = recorder.Finish();
+
+        Assert.That(result.version, Is.EqualTo(RunTelemetry.CurrentVersion));
+        Assert.That(Value(result.damageDealt, "Beam"), Is.EqualTo(5f));
+        Assert.That(Value(result.damageDealt, "Thorns"), Is.EqualTo(1f));
+        Assert.That(Value(result.damageTaken, "Blob"), Is.EqualTo(1f));
+        Assert.That(Value(result.healing, "Beam"), Is.EqualTo(.5f));
+        Assert.That(Count(result.kills, "Blob"), Is.EqualTo(1));
+        Assert.That(result.minutes, Has.Count.EqualTo(2));
+        Assert.That(result.minutes[0].xp, Is.EqualTo(2.5f));
+        Assert.That(result.minutes[0].damage, Is.EqualTo(5f));
+        Assert.That(result.minutes[1].xp, Is.EqualTo(4f));
+        Assert.That(result.minutes[1].damage, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void Recorder_RecordsDropsPickupsChestsUnlocksAndLevelUpStory()
+    {
+        float time = 25.5f;
+        var recorder = new RunTelemetryRecorder(() => time);
+        var common = new NormalPerk("+X% damage", 5, 1, Color.red, null);
+        common.ApplyRarity(Rarity.Common);
+        var epic = new NormalPerk("+X HP", 1, 1, Color.green, null);
+        epic.ApplyRarity(Rarity.Epic);
+
+        recorder.RecordXpGemsDropped(3);
+        recorder.RecordXpGemPickedUp();
+        recorder.RecordUpgradeGemDropped();
+        recorder.RecordUpgradeGemPickedUp();
+        recorder.RecordChestOpened("Blob chest");
+        recorder.RecordUnlock(Loadout.Thorns);
+        recorder.BeginLevelUp(new IPerk[] { common, epic });
+        time = 27f;
+        recorder.RecordReroll(new IPerk[] { epic, common });
+        recorder.RecordPerkPicked(epic);
+
+        RunTelemetry result = recorder.Finish();
+
+        Assert.That(result.xpGemsDropped, Is.EqualTo(3));
+        Assert.That(result.xpGemsPickedUp, Is.EqualTo(1));
+        Assert.That(result.upgradeGemsDropped, Is.EqualTo(1));
+        Assert.That(result.upgradeGemsPickedUp, Is.EqualTo(1));
+        Assert.That(Count(result.chestsOpened, "Blob chest"), Is.EqualTo(1));
+        CollectionAssert.AreEqual(new[] { Loadout.Thorns }, result.unlocks);
+        Assert.That(result.levelUps, Has.Count.EqualTo(1));
+        Assert.That(result.levelUps[0].time, Is.EqualTo(25.5f));
+        Assert.That(result.levelUps[0].offers[1].rarity, Is.EqualTo("Epic"));
+        Assert.That(result.levelUps[0].rerolls, Has.Count.EqualTo(1));
+        Assert.That(result.levelUps[0].picked.name, Is.EqualTo("+X HP"));
+    }
+
+    [Test]
+    public void Telemetry_SurvivesSaveLoadAndAppearsAsJson()
+    {
+        string oldSave = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey, null);
+        var setup = ScriptableObject.CreateInstance<GameSetup>();
+        var history = ScriptableObject.CreateInstance<GameHistory>();
+        try
+        {
+            PlayerPrefs.DeleteKey(ProgressPersistence.PlayerPrefsKey);
+            var recorder = new RunTelemetryRecorder(() => 5f);
+            recorder.RecordDamageDealt("Beam", 10f);
+            Run run = new Run(DateTime.UtcNow, "Druid", new[] { Loadout.Beam }, 2, 5, 0,
+                false, "Blob", null, recorder.Finish());
+            history.runs.Add(run);
+
+            ProgressPersistence.Save(setup, history);
+            string json = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
+            Assert.That(json, Does.Contain("\"telemetry\""));
+            Assert.That(json, Does.Contain("\"version\":1"));
+
+            history.runs.Clear();
+            Assert.That(ProgressPersistence.Load(setup, history), Is.True);
+            Assert.That(Value(history.runs[0].telemetry.damageDealt, "Beam"), Is.EqualTo(10f));
+        }
+        finally
+        {
+            if (oldSave == null) PlayerPrefs.DeleteKey(ProgressPersistence.PlayerPrefsKey);
+            else PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, oldSave);
+            UnityEngine.Object.DestroyImmediate(setup);
+            UnityEngine.Object.DestroyImmediate(history);
+        }
+    }
+
+    private static float Value(System.Collections.Generic.IEnumerable<SourceFloat> values, string source)
+    {
+        return values.Single(value => value.source == source).value;
+    }
+
+    private static int Count(System.Collections.Generic.IEnumerable<SourceCount> values, string source)
+    {
+        return values.Single(value => value.source == source).count;
+    }
+}

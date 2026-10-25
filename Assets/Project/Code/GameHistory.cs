@@ -18,6 +18,7 @@ public class Run
     public bool success;
     public string killedBy;
     public List<string> newUnlocks;
+    public RunTelemetry telemetry;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
         : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
@@ -31,7 +32,7 @@ public class Run
 
     public Run(DateTime ended, string klass, IEnumerable<string> items, int level,
         int secondsSurvived, int upgradesGathered, bool success, string killedBy,
-        IEnumerable<string> newUnlocks = null)
+        IEnumerable<string> newUnlocks = null, RunTelemetry telemetry = null)
     {
         this.ended = ended;
         this.klass = klass;
@@ -47,6 +48,7 @@ public class Run
         this.newUnlocks = newUnlocks == null
             ? new List<string>()
             : newUnlocks.Where(value => !string.IsNullOrWhiteSpace(value)).ToList();
+        this.telemetry = telemetry;
     }
 
     public string PlayTime()
@@ -63,6 +65,29 @@ public class Run
     public string UnlocksText()
     {
         return newUnlocks != null && newUnlocks.Count > 0 ? string.Join(", ", newUnlocks) : "None";
+    }
+
+    public string DamageText()
+    {
+        if (telemetry == null || telemetry.damageDealt == null || telemetry.damageDealt.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.damageDealt.Select(value =>
+            $"{value.source}: {value.value:0.#}"));
+    }
+
+    public string KillsText()
+    {
+        if (telemetry == null || telemetry.kills == null || telemetry.kills.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.kills.Select(value => $"{value.source}: {value.count}"));
+    }
+
+    public string LevelUpTimesText()
+    {
+        if (telemetry == null || telemetry.levelUps == null || telemetry.levelUps.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.levelUps.Select(value =>
+            TimeSpan.FromSeconds(value.time).ToString(@"m\:ss")));
     }
 }
 

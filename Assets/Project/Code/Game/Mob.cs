@@ -95,6 +95,7 @@ public class Mob : MonoBehaviour
         {
             Quaternion rotation = gemUpgradePrefab.transform.rotation;
             Instantiate(gemUpgradePrefab, transform.position, rotation, gemsUpgradeContainer);
+            RunTelemetryRecorder.Active?.RecordUpgradeGemDropped();
             if (upgradeReplacesXp)
                 return;
         }
@@ -104,6 +105,7 @@ public class Mob : MonoBehaviour
         {
             Quaternion rotation = gemXPPrefab.transform.rotation;
             int gemCount = Mathf.Max(1, xpGemsPerDrop);
+            RunTelemetryRecorder.Active?.RecordXpGemsDropped(gemCount);
             for (int i = 0; i < gemCount; i++)
             {
                 Vector3 spawnPosition = transform.position + (Vector3)CalculateGemOffset(i, gemCount, 0.35f);

@@ -18,9 +18,13 @@ public class GameManager : MonoBehaviour
     private int upgradesOnStart = 0;
     private bool isEnding;
     private bool isResolvingBossChest;
+    private RunTelemetryRecorder telemetryRecorder;
     void Start()
     {
         upgradesOnStart = gameSetup.upgrades;
+
+        telemetryRecorder = RunTelemetryRecorder.Begin(
+            () => timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad, gameSetup);
 
         xp = player.GetComponent<XP>();
         playerHealth = player.GetChild(0).GetComponent<Health>();
@@ -49,7 +53,8 @@ public class GameManager : MonoBehaviour
         isEnding = true;
         Run run = new Run(DateTime.Now, gameSetup.klass,
             new[] { gameSetup.weapon, gameSetup.passiveItem }, xp.level, timer.playTime,
-            gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun);
+            gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun,
+            telemetryRecorder?.Finish());
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
         Time.timeScale = 0f;

@@ -21,6 +21,7 @@ public class GemUpgrade : MonoBehaviour
         if (collider.gameObject.tag == "Player")
         {
             XP xp = collider.gameObject.GetComponent<XP>();
+            RunTelemetryRecorder.Active?.RecordUpgradeGemPickedUp();
             xp.AddUpgrade(1);
             SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), SoundEffect.UpgradePickup);
             Destroy(gameObject);

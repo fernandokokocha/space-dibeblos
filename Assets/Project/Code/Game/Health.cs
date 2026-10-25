@@ -31,10 +31,15 @@ public class Health : MonoBehaviour
         OnHPChanged?.Invoke(currentHP);
     }
 
-    public bool Heal(float diff)
+    public bool Heal(float diff, string source = "Unknown healing")
     {
+        float previousHP = currentHP;
         currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         OnHPChanged?.Invoke(currentHP);
+
+        float healed = currentHP - previousHP;
+        if (healed > 0f)
+            RunTelemetryRecorder.Active?.RecordHealing(source, healed);
 
         return true;
     }
@@ -44,10 +49,10 @@ public class Health : MonoBehaviour
         if (isDead || !stats || elapsedSeconds <= 0f || stats.hpRegenPerMinute <= 0f)
             return;
 
-        Heal(stats.hpRegenPerMinute / 60f * elapsedSeconds);
+        Heal(stats.hpRegenPerMinute / 60f * elapsedSeconds, "HP regeneration");
     }
 
-    public bool DealDamage(float diff, Health source = null)
+    public bool DealDamage(float diff, Health source = null, string damageSource = null)
     {
         if (diff == 0.0f || isDead)
             return false;
@@ -91,19 +96,37 @@ public class Health : MonoBehaviour
             float damageTaken = previousHP - currentHP;
             if (source && damageTaken > 0f)
                 LastDamageSource = DescribeDamageSource(source);
+            if (damageTaken > 0f)
+            {
+                Mob targetMob = GetComponentInParent<Mob>();
+                if (stats)
+                    RunTelemetryRecorder.Active?.RecordDamageTaken(DescribeDamageSource(source), damageTaken);
+                else if (targetMob)
+                    RunTelemetryRecorder.Active?.RecordDamageDealt(damageSource, damageTaken);
+            }
             if (stats && source && source != this && damageTaken > 0f && stats.thorns > 0f)
-                source.DealDamage(-damageTaken * stats.thorns);
+                source.DealDamage(-damageTaken * stats.thorns, this, Loadout.Thorns);
         }
 
         if (currentHP <= 0.0f)
         {
             isDead = true;
+            Mob mob = GetComponentInParent<Mob>();
+            if (mob)
+                RunTelemetryRecorder.Active?.RecordKill(MobName(mob));
             OnDeath?.Invoke();
             if (Application.isPlaying)
                 Destroy(transform.parent.gameObject, deathDelay);
         }
 
         return true;
+    }
+
+    private static string MobName(Mob mob)
+    {
+        return mob.definition && !string.IsNullOrWhiteSpace(mob.definition.displayName)
+            ? mob.definition.displayName
+            : mob.gameObject.name;
     }
 
     public static string DescribeDamageSource(Health source)

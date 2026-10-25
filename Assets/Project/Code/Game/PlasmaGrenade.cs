@@ -78,8 +78,9 @@ public class PlasmaGrenade : MonoBehaviour
             float damage = stats.damage * (isMainProjectile ? 1f : stats.projectileDamagePercent) * damageMultiplier;
             if (isCrit) damage *= stats.critMultiplier;
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
-            mobHealth.DealDamage(-damageDealt);
-            if (withEffect && playerHealth) playerHealth.Heal(damageDealt * stats.lifesteal);
+            mobHealth.DealDamage(-damageDealt, null, Loadout.PlasmaGrenade);
+            if (withEffect && playerHealth)
+                playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.PlasmaGrenade);
             if (isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
             hitCount++;
         }

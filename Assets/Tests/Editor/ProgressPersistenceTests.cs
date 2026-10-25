@@ -83,7 +83,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.False);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.False);
         Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
-            Does.Contain("\"version\":5"));
+            Does.Contain("\"version\":6"));
 
         gameSetup.UnlockItem(Loadout.Thorns);
         ProgressPersistence.Save(gameSetup, history);

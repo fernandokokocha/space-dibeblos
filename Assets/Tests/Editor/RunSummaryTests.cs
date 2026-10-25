@@ -44,6 +44,23 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsTelemetryHeadlines()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.damageDealt.Add(new SourceFloat { source = Loadout.Beam, value = 42.5f });
+        telemetry.kills.Add(new SourceCount { source = "Blob", count = 10 });
+        telemetry.levelUps.Add(new LevelUpTelemetry { time = 65f });
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 2, 70,
+            0, false, "Blob", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("Beam: 42.5"));
+        Assert.That(summary, Does.Contain("Blob: 10"));
+        Assert.That(summary, Does.Contain("1:05"));
+    }
+
+    [Test]
     public void KillerName_UsesEnemyDefinitionDisplayName()
     {
         UnityEngine.GameObject enemy = new UnityEngine.GameObject("Mob wrapper");

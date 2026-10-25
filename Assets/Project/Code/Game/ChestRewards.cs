@@ -67,6 +67,7 @@ public class ChestRewards : MonoBehaviour
 
     public void OpenMobChest()
     {
+        RunTelemetryRecorder.Active?.RecordChestOpened("Blob chest");
         List<string> locked = LockedItems(gameSetup).ToList();
         if (locked.Count == 0)
         {
@@ -82,6 +83,7 @@ public class ChestRewards : MonoBehaviour
 
     public void OpenBossChest(Action afterChoice)
     {
+        RunTelemetryRecorder.Active?.RecordChestOpened("Boss chest");
         List<string> choices = BossChoices(gameSetup,
             new System.Random(UnityEngine.Random.Range(0, int.MaxValue))).ToList();
         if (choices.Count == 0)
@@ -97,7 +99,10 @@ public class ChestRewards : MonoBehaviour
     private void Unlock(string item)
     {
         if (gameSetup.UnlockItem(item))
+        {
+            RunTelemetryRecorder.Active?.RecordUnlock(item);
             ProgressPersistence.SaveProgression(gameSetup);
+        }
     }
 
     private void GiveUpgrade()

@@ -27,6 +27,9 @@ public class RunSummaryView : MonoBehaviour
             $"Level\n{run.level}\n\n" +
             $"What killed you\n{run.killedBy}\n\n" +
             $"Upgrades earned\n{run.upgradesGathered}\n\n" +
+            $"Damage\n{run.DamageText()}\n\n" +
+            $"Kills\n{run.KillsText()}\n\n" +
+            $"Level-ups\n{run.LevelUpTimesText()}\n\n" +
             $"NEW UNLOCKS\n{run.UnlocksText()}";
     }
 
@@ -61,7 +64,7 @@ public class RunSummaryView : MonoBehaviour
 
         RectTransform card = CreatePanel("Summary card", backdrop, Panel);
         card.anchorMin = card.anchorMax = new Vector2(.5f, .5f);
-        card.sizeDelta = new Vector2(560, 570);
+        card.sizeDelta = new Vector2(620, 590);
         card.anchoredPosition = Vector2.zero;
 
         TMP_Text title = CreateText("Result", card, run.success ? "VICTORY!" : "RUN OVER",
@@ -69,23 +72,26 @@ public class RunSummaryView : MonoBehaviour
         Place(title.rectTransform, 0, -42, 500, 58);
 
         TMP_Text details = CreateText("Details", card,
-            $"<color=#AAA6B8>HERO</color>\n{run.klass}\n\n" +
-            $"<color=#AAA6B8>ITEMS</color>\n{run.ItemsText()}\n\n" +
+            $"<color=#AAA6B8>HERO</color>  {run.klass}\n" +
+            $"<color=#AAA6B8>ITEMS</color>  {run.ItemsText()}\n\n" +
             $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
             $"<color=#AAA6B8>LEVEL</color>  {run.level}\n\n" +
-            $"<color=#AAA6B8>WHAT KILLED YOU</color>\n{run.killedBy}\n\n" +
+            $"<color=#AAA6B8>WHAT KILLED YOU</color>  {run.killedBy}\n" +
             $"<color=#AAA6B8>UPGRADES EARNED</color>  {run.upgradesGathered}\n\n" +
+            $"<color=#AAA6B8>DAMAGE</color>  {run.DamageText()}\n" +
+            $"<color=#AAA6B8>KILLS</color>  {run.KillsText()}\n" +
+            $"<color=#AAA6B8>LEVEL-UPS</color>  {run.LevelUpTimesText()}\n\n" +
             $"<color=#6BE890>NEW UNLOCKS</color>\n{run.UnlocksText()}",
-            23, Ink, FontStyles.Normal);
+            19, Ink, FontStyles.Normal);
         details.alignment = TextAlignmentOptions.TopLeft;
         details.lineSpacing = 3;
-        Place(details.rectTransform, 0, -104, 470, 385);
+        Place(details.rectTransform, 0, -104, 550, 425);
 
         GameObject buttonObject = new GameObject("Button " + buttonLabel, typeof(RectTransform),
             typeof(CanvasRenderer), typeof(Image), typeof(Button));
         buttonObject.transform.SetParent(card, false);
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        Place(buttonRect, 0, -505, 310, 52);
+        Place(buttonRect, 0, -530, 310, 52);
         Image image = buttonObject.GetComponent<Image>();
         image.color = ButtonColor;
         Button button = buttonObject.GetComponent<Button>();

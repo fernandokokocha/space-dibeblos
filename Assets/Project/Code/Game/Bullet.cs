@@ -24,6 +24,7 @@ public class Bullet : MonoBehaviour
     private Transform fetchTarget;
     private readonly HashSet<Transform> bittenMobs = new HashSet<Transform>();
     private float lifetimeRemaining;
+    private string damageSource = Loadout.Beam;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing,
         MessageManager messageManager, string weaponName = Loadout.Beam, float damageMultiplier = 1f)
     {
@@ -32,6 +33,7 @@ public class Bullet : MonoBehaviour
         this.messageManager = messageManager;
         this.stats = stats;
         isDog = weaponName == Loadout.DogLauncher;
+        damageSource = weaponName;
         TTL = stats.range / speed;
         lifesteal = withEffect ? stats.lifesteal : 0;
 
@@ -66,10 +68,10 @@ public class Bullet : MonoBehaviour
 
             bittenMobs.Add(mob);
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
-            mobHealth.DealDamage(-damageDealt);
+            mobHealth.DealDamage(-damageDealt, null, damageSource);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
-            playerHealth.Heal(damageDealt * lifesteal);
+            playerHealth.Heal(damageDealt * lifesteal, damageSource);
 
             if (isCrit)
             {

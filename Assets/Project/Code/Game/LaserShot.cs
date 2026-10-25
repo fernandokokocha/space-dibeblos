@@ -83,8 +83,8 @@ public static class LaserShot
             if (isCrit) damage *= stats.critMultiplier;
 
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
-            mobHealth.DealDamage(-damageDealt);
-            if (withEffect) playerHealth.Heal(damageDealt * stats.lifesteal);
+            mobHealth.DealDamage(-damageDealt, null, Loadout.Laser);
+            if (withEffect) playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
             if (isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
         }
 
