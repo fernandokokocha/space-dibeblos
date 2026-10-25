@@ -1,0 +1,87 @@
+using NUnit.Framework;
+
+public class LevelUpFlowTests
+{
+    [Test]
+    public void CalculateLevelUps_CarriesExperiencePastThreshold()
+    {
+        int level = 1;
+        float xp = 2.5f;
+        int maxXPInLevel = 2;
+
+        int levelsGained = XP.CalculateLevelUps(ref level, ref xp, ref maxXPInLevel, 1);
+
+        Assert.That(levelsGained, Is.EqualTo(1));
+        Assert.That(level, Is.EqualTo(2));
+        Assert.That(xp, Is.EqualTo(0.5f));
+        Assert.That(maxXPInLevel, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void CalculateLevelUps_OneGainCanCrossThreeThresholds()
+    {
+        int level = 1;
+        float xp = 9.5f;
+        int maxXPInLevel = 2;
+
+        int levelsGained = XP.CalculateLevelUps(ref level, ref xp, ref maxXPInLevel, 1);
+
+        Assert.That(levelsGained, Is.EqualTo(3));
+        Assert.That(level, Is.EqualTo(4));
+        Assert.That(xp, Is.EqualTo(0.5f));
+        Assert.That(maxXPInLevel, Is.EqualTo(5));
+    }
+
+    [Test]
+    public void ChoiceQueue_ShowsEveryChoiceAndResumesAfterLastOne()
+    {
+        int pauses = 0;
+        int shows = 0;
+        int resumes = 0;
+        LevelUpChoiceQueue queue = new LevelUpChoiceQueue(
+            () => pauses++,
+            () => shows++,
+            () => resumes++);
+
+        queue.Enqueue(3);
+
+        Assert.That(pauses, Is.EqualTo(1));
+        Assert.That(shows, Is.EqualTo(1));
+        Assert.That(resumes, Is.Zero);
+
+        queue.CompleteChoice();
+        queue.CompleteChoice();
+
+        Assert.That(shows, Is.EqualTo(3));
+        Assert.That(resumes, Is.Zero);
+
+        queue.CompleteChoice();
+
+        Assert.That(resumes, Is.EqualTo(1));
+        Assert.That(queue.PendingChoices, Is.Zero);
+    }
+
+    [Test]
+    public void ChoiceQueue_AdditionalGainWhileOpenDoesNotAddAnotherPause()
+    {
+        int pauses = 0;
+        int shows = 0;
+        int resumes = 0;
+        LevelUpChoiceQueue queue = new LevelUpChoiceQueue(
+            () => pauses++,
+            () => shows++,
+            () => resumes++);
+
+        queue.Enqueue(1);
+        queue.Enqueue(1);
+
+        Assert.That(pauses, Is.EqualTo(1));
+        Assert.That(shows, Is.EqualTo(1));
+
+        queue.CompleteChoice();
+        queue.CompleteChoice();
+
+        Assert.That(shows, Is.EqualTo(2));
+        Assert.That(resumes, Is.EqualTo(1));
+    }
+}

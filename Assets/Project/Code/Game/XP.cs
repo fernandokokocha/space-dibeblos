@@ -11,7 +11,6 @@ public class XP : MonoBehaviour
     public float xp = 0;
     public int maxXPInLevel = 2;
     private int nextLevelDiff = 1;
-    private bool leveledUp = false;
     private LevelUp levelUp;
 
     public event Action<int, float, int> OnXPChanged;
@@ -27,18 +26,10 @@ public class XP : MonoBehaviour
         Stats stats = GetComponent<Stats>();
         amount *= (gameSetup.xpGain / 100) * (stats ? stats.xpGain : 1f);
         xp += amount;
-        leveledUp = (xp >= maxXPInLevel);
-        if (leveledUp)
-        {
-            CalculateLevelUp();
-        }
+        int levelsGained = CalculateLevelUps(ref level, ref xp, ref maxXPInLevel, nextLevelDiff);
         OnXPChanged?.Invoke(level, xp, maxXPInLevel);
 
-        if (leveledUp)
-        {
-            gameManager.PauseGame();
-            levelUp.Show(gameManager);
-        }
+        levelUp.EnqueueChoices(levelsGained);
     }
     public void AddUpgrade(int quantity)
     {
@@ -46,10 +37,17 @@ public class XP : MonoBehaviour
         ProgressPersistence.SaveProgression(gameSetup);
         OnUpgradesChanged?.Invoke();
     }
-    private void CalculateLevelUp()
+    public static int CalculateLevelUps(ref int level, ref float xp, ref int maxXPInLevel, int nextLevelDiff)
     {
-        level++;
-        xp = 0;
-        maxXPInLevel += nextLevelDiff;
+        int levelsGained = 0;
+        while (xp >= maxXPInLevel)
+        {
+            xp -= maxXPInLevel;
+            level++;
+            levelsGained++;
+            maxXPInLevel += nextLevelDiff;
+        }
+
+        return levelsGained;
     }
 }

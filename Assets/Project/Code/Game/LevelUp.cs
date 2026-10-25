@@ -12,6 +12,7 @@ public class LevelUp : MonoBehaviour
     private Stats stats;
     private PerkList perkList;
     private PerkButton[] choices;
+    private LevelUpChoiceQueue choiceQueue;
 
     void Awake()
     {
@@ -47,11 +48,16 @@ public class LevelUp : MonoBehaviour
         this.stats = player.GetComponent<Stats>();
         this.gameManager = gameManager;
         perkList = new PerkList(stats);
+        choiceQueue = new LevelUpChoiceQueue(gameManager.PauseGame, ShowChoice, gameManager.ResumeGame);
         canvas.enabled = false;
     }
-    public void Show(GameManager gameManager)
+    public void EnqueueChoices(int choiceCount)
     {
-        Assert.IsTrue(gameManager.paused, "LevelUp.Show: Expected game to be paused but it is not.");
+        choiceQueue.Enqueue(choiceCount);
+    }
+    private void ShowChoice()
+    {
+        Assert.IsTrue(gameManager.paused, "LevelUp.ShowChoice: Expected game to be paused but it is not.");
 
         SoundEffectPlayer.PlayOneShot(GetComponent<AudioSource>(), SoundEffect.LevelUp);
         PreparePerks();
@@ -72,7 +78,7 @@ public class LevelUp : MonoBehaviour
     {
         pickedPerk.DisableIfNeeded(stats);
         canvas.enabled = false;
-        gameManager.ResumeGame();
+        choiceQueue.CompleteChoice();
     }
     public void Reroll()
     {
