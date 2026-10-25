@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Dibeblos — Guarded Shrine Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f2ead7;
+      --muted: #9e9a91;
+      --panel: rgba(17, 19, 29, .92);
+      --line: rgba(255, 239, 202, .14);
+      --hp: 100%;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% -15%, rgba(105, 78, 150, .32), transparent 34rem),
+        linear-gradient(#131522, #080910 72%);
+    }
+    header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 56px 28px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+    }
+    .eyebrow { color: #d2b46f; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; font-size: 12px; }
+    h1 { margin: 8px 0 8px; font-family: Georgia, serif; font-size: clamp(34px, 6vw, 66px); line-height: .98; font-weight: 500; }
+    header p { max-width: 650px; color: var(--muted); line-height: 1.6; margin: 0; }
+    .controls {
+      min-width: 250px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(6, 7, 12, .55);
+    }
+    .controls label { display: flex; justify-content: space-between; color: #cbc5b7; font-size: 13px; margin-bottom: 10px; }
+    input[type="range"] { width: 100%; accent-color: #d72f43; }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 28px 72px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 18px;
+    }
+    article {
+      --accent: #e64d83;
+      grid-column: span 2;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, .28);
+    }
+    article:nth-child(4) { grid-column: 2 / span 2; }
+    article:nth-child(5) { grid-column: 4 / span 2; }
+    .scene {
+      height: 330px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 48% 78%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 42%),
+        radial-gradient(ellipse at center bottom, #334539 0, #1d2d25 45%, #101820 78%);
+      isolation: isolate;
+    }
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 68% -10% -12%;
+      z-index: -1;
+      opacity: .38;
+      background-image:
+        radial-gradient(circle, #79915f 0 2px, transparent 3px),
+        radial-gradient(circle, #526b48 0 1px, transparent 2px);
+      background-size: 37px 31px, 23px 29px;
+      transform: perspective(220px) rotateX(42deg);
+    }
+    .shrine {
+      position: absolute;
+      width: 78%;
+      height: 90%;
+      left: 4%;
+      bottom: -2%;
+      object-fit: contain;
+      filter: drop-shadow(0 13px 10px rgba(0,0,0,.62));
+      transition: filter .25s, transform .25s, opacity .25s;
+    }
+    .guard {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      right: 17px;
+      bottom: 54px;
+      image-rendering: auto;
+      filter: drop-shadow(0 7px 5px rgba(0,0,0,.6));
+    }
+    .health {
+      position: absolute;
+      right: 17px;
+      bottom: 144px;
+      width: 88px;
+      height: 10px;
+      padding: 2px;
+      border-radius: 2px;
+      background: #170a0d;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.28), 0 2px 5px #000;
+    }
+    .health > i {
+      display: block;
+      height: 100%;
+      width: var(--hp);
+      background: linear-gradient(#ff5c5c, #bd182c);
+      transform-origin: left center;
+      box-shadow: inset 0 1px rgba(255,255,255,.35);
+      transition: width .16s ease-out;
+    }
+    .shot {
+      position: absolute;
+      right: 93px;
+      bottom: 103px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, white 0 8%, var(--accent) 30%, color-mix(in srgb, var(--accent), #271336 52%) 72%);
+      box-shadow: 0 0 12px var(--accent), inset -3px -3px 4px rgba(0,0,0,.3);
+    }
+    .copy { padding: 20px 22px 22px; border-top: 1px solid var(--line); }
+    .copy div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    h2 { margin: 0; font-family: Georgia, serif; font-size: 25px; font-weight: 500; }
+    .effect { color: var(--accent); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+    .copy p { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .magnet { --accent: #fa3977; }
+    .level { --accent: #ffc83c; }
+    .frenzy { --accent: #ff5a1f; }
+    .freeze { --accent: #33dfff; }
+    .bomb { --accent: #a84cff; }
+    body.spent .shrine { filter: grayscale(.75) brightness(.42) drop-shadow(0 13px 10px rgba(0,0,0,.62)); transform: rotate(-3deg); opacity: .72; }
+    body.spent .guard, body.spent .health, body.spent .shot { display: none; }
+    .spent-button {
+      margin-top: 13px;
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #242333;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+      main { grid-template-columns: repeat(2, 1fr); }
+      article, article:nth-child(4), article:nth-child(5) { grid-column: span 1; }
+    }
+    @media (max-width: 580px) {
+      main { grid-template-columns: 1fr; }
+      .scene { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">Space Dibeblos · guarded shrine art pass</div>
+      <h1>Five places worth fighting for</h1>
+      <p>Ancient, readable monuments in one visual family. Each is guarded by a normal run mob, using the same red health bar and a round magical projectile.</p>
+    </div>
+    <div class="controls">
+      <label><span>Guard health</span><strong id="hp-label">5 / 5</strong></label>
+      <input id="hp" type="range" min="0" max="5" value="5" step="1">
+      <button class="spent-button" id="spent">Preview spent state</button>
+    </div>
+  </header>
+  <main>
+    <article class="magnet">
+      <div class="scene"><img class="shrine" src="../../Assets/Project/Resources/Shrines/Magnet.png" alt="Magnet shrine"><div class="health"><i></i></div><img class="guard" src="../../Assets/Project/Textures/mob1.png" alt="Blob guard"><span class="shot"></span></div>
+      <div class="copy"><div><h2>Magnet</h2><span class="effect">All gems</span></div><p>Iron horseshoe relic drawing loose crystal fragments into its core.</p></div>
+    </article>
+    <article class="level">
+      <div class="scene"><img class="shrine" src="../../Assets/Project/Resources/Shrines/FreeLevel.png" alt="Free Level shrine"><div class="health"><i></i></div><img class="guard" src="../../Assets/Project/Textures/mob1.png" alt="Blob guard"><span class="shot"></span></div>
+      <div class="copy"><div><h2>Free Level-Up</h2><span class="effect">One choice</span></div><p>A golden star reliquary: solemn architecture, extremely unsubtle reward.</p></div>
+    </article>
+    <article class="frenzy">
+      <div class="scene"><img class="shrine" src="../../Assets/Project/Resources/Shrines/Frenzy.png" alt="Frenzy shrine"><div class="health"><i></i></div><img class="guard" src="../../Assets/Project/Textures/mob1.png" alt="Blob guard"><span class="shot"></span></div>
+      <div class="copy"><div><h2>Frenzy</h2><span class="effect">2× · 10 sec</span></div><p>Horned basalt idol barely containing a very bad decision.</p></div>
+    </article>
+    <article class="freeze">
+      <div class="scene"><img class="shrine" src="../../Assets/Project/Resources/Shrines/Freeze.png" alt="Freeze shrine"><div class="health"><i></i></div><img class="guard" src="../../Assets/Project/Textures/mob1.png" alt="Blob guard"><span class="shot"></span></div>
+      <div class="copy"><div><h2>Freeze</h2><span class="effect">5 sec</span></div><p>An icebound Dibeblos idol trying very hard to look dignified.</p></div>
+    </article>
+    <article class="bomb">
+      <div class="scene"><img class="shrine" src="../../Assets/Project/Resources/Shrines/Bomb.png" alt="Bomb shrine"><div class="health"><i></i></div><img class="guard" src="../../Assets/Project/Textures/mob1.png" alt="Blob guard"><span class="shot"></span></div>
+      <div class="copy"><div><h2>Bomb</h2><span class="effect">Screen clear</span></div><p>A forbidden violet orb with a fuse. Ancient builders had jokes too.</p></div>
+    </article>
+  </main>
+  <script>
+    const hp = document.querySelector('#hp');
+    const hpLabel = document.querySelector('#hp-label');
+    hp.addEventListener('input', () => {
+      document.documentElement.style.setProperty('--hp', `${Number(hp.value) / 5 * 100}%`);
+      hpLabel.textContent = `${hp.value} / 5`;
+    });
+    const spent = document.querySelector('#spent');
+    spent.addEventListener('click', () => {
+      const isSpent = document.body.classList.toggle('spent');
+      spent.textContent = isSpent ? 'Preview guarded state' : 'Preview spent state';
+    });
+  </script>
+</body>
+</html>

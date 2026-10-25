@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public sealed class ShrineManager : MonoBehaviour
 {
@@ -25,14 +24,17 @@ public sealed class ShrineManager : MonoBehaviour
     private AudioSource audioSource;
     private Coroutine bannerRoutine;
     private Coroutine rewardRoutine;
+    private GameObject[] guardPrefabs;
 
-    public void Initialize(Transform player, Transform mobsContainer, Transform gemsXPContainer, Timer timer, Canvas canvas)
+    public void Initialize(Transform player, Transform mobsContainer, Transform gemsXPContainer, Timer timer,
+        Canvas canvas, GameObject[] guardPrefabs)
     {
         this.player = player;
         this.mobsContainer = mobsContainer;
         this.gemsXPContainer = gemsXPContainer;
         this.timer = timer;
         this.canvas = canvas;
+        this.guardPrefabs = guardPrefabs ?? new GameObject[0];
         worldCamera = canvas && canvas.worldCamera ? canvas.worldCamera : Camera.main;
         xp = player ? player.GetComponent<XP>() : null;
         typeDeck = new ShrineTypeDeck();
@@ -75,7 +77,8 @@ public sealed class ShrineManager : MonoBehaviour
         ShrineModel model = activeShrine.AddComponent<ShrineModel>();
         model.Build(type);
         activeGuard = CreateGuard(activeShrine.transform, type);
-        activeGuard.OnDefeated += ClaimActiveShrine;
+        if (activeGuard)
+            activeGuard.OnDefeated += ClaimActiveShrine;
 
         RunTelemetryRecorder.Active?.RecordShrineSpawned(type);
         ShowBanner($"A Shrine of {DisplayName(type)} has appeared!");
@@ -84,35 +87,44 @@ public sealed class ShrineManager : MonoBehaviour
 
     private ShrineGuard CreateGuard(Transform shrine, ShrineType type)
     {
-        GameObject guardObject = new GameObject("Shrine Guard");
-        guardObject.tag = "Mob";
-        guardObject.layer = LayerMask.NameToLayer("Mobs");
-        guardObject.transform.SetParent(shrine, false);
-        guardObject.transform.localPosition = new Vector3(1.35f, 0f, 0f);
+        if (guardPrefabs.Length == 0)
+        {
+            Debug.LogError("Shrine guard needs at least one regular mob prefab.", this);
+            return null;
+        }
 
-        Rigidbody2D body = guardObject.AddComponent<Rigidbody2D>();
+        GameObject prefab = guardPrefabs[Random.Range(0, guardPrefabs.Length)];
+        GameObject guardObject = Instantiate(prefab, shrine.position, Quaternion.identity, shrine);
+        guardObject.name = "Shrine Guard " + guardObject.name.Replace("(Clone)", "");
+        guardObject.transform.SetParent(shrine, false);
+        guardObject.transform.localPosition = new Vector3(2.15f, -0.15f, 0f);
+
+        Mob mob = guardObject.GetComponent<Mob>();
+        if (!mob)
+        {
+            Destroy(guardObject);
+            Debug.LogError("Shrine guard prefab must be a normal mob.", this);
+            return null;
+        }
+        mob.player = player;
+        mob.gemsXPContainer = gemsXPContainer;
+        mob.pGemXP = 0f;
+        mob.pGemUpgrade = 0f;
+        mob.enabled = false;
+
+        Rigidbody2D body = guardObject.GetComponent<Rigidbody2D>();
+        if (!body) body = guardObject.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
         body.constraints = RigidbodyConstraints2D.FreezeAll;
 
-        SpriteRenderer renderer = guardObject.AddComponent<SpriteRenderer>();
-        renderer.sprite = ShrineArt.WhiteSprite;
-        renderer.color = new Color(0.34f, 0.12f, 0.48f);
-        renderer.sortingLayerName = "Mob";
-        renderer.sortingOrder = 2;
-        guardObject.transform.localScale = new Vector3(0.72f, 1.05f, 1f);
+        foreach (ChargerController charger in guardObject.GetComponents<ChargerController>()) charger.enabled = false;
+        foreach (SpitterController spitter in guardObject.GetComponents<SpitterController>()) spitter.enabled = false;
+        foreach (WeaponBoss weapon in guardObject.GetComponentsInChildren<WeaponBoss>()) weapon.enabled = false;
+        foreach (DealDamage contact in guardObject.GetComponentsInChildren<DealDamage>()) contact.enabled = false;
 
-        GameObject healthObject = new GameObject("Health");
-        healthObject.transform.SetParent(guardObject.transform, false);
-        Health health = healthObject.AddComponent<Health>();
+        Health health = mob.myHealth ? mob.myHealth : guardObject.GetComponentInChildren<Health>();
         health.deathDelay = 0f;
         health.SetMaxHP(ShrineSettings.GuardHP);
-
-        GameObject hitbox = new GameObject("MobsToPlayerCollider");
-        hitbox.tag = "MobsToPlayer";
-        hitbox.layer = LayerMask.NameToLayer("MobsToPlayerCollider");
-        hitbox.transform.SetParent(guardObject.transform, false);
-        BoxCollider2D collider = hitbox.AddComponent<BoxCollider2D>();
-        collider.size = new Vector2(1f, 1f);
 
         ShrineGuard guard = guardObject.AddComponent<ShrineGuard>();
         guard.Setup(player, health, type);
@@ -341,7 +353,6 @@ public sealed class ShrineGuard : MonoBehaviour
     private Health health;
     private ShrineType type;
     private float cooldown;
-    private SpriteRenderer healthFill;
     private float warningLeft;
     private Vector2 lockedDirection;
     private LineRenderer aimLine;
@@ -353,10 +364,7 @@ public sealed class ShrineGuard : MonoBehaviour
         this.type = type;
         cooldown = ShrineSettings.GuardInitialDelay;
         health.OnDeath += Defeated;
-        health.OnHPChanged += UpdateHealth;
-        CreateHealthBar();
         CreateAimLine();
-        UpdateHealth(health.currentHP);
     }
 
     private void Update()
@@ -397,7 +405,7 @@ public sealed class ShrineGuard : MonoBehaviour
         projectile.transform.position = transform.position + (Vector3)(lockedDirection * 0.65f);
         projectile.transform.localScale = Vector3.one * 0.28f;
         SpriteRenderer renderer = projectile.AddComponent<SpriteRenderer>();
-        renderer.sprite = ShrineArt.WhiteSprite;
+        renderer.sprite = ShrineArt.CircleSprite;
         renderer.color = ShrineArt.ColorFor(type);
         renderer.sortingLayerName = "Bullet";
         Rigidbody2D body = projectile.AddComponent<Rigidbody2D>();
@@ -407,15 +415,6 @@ public sealed class ShrineGuard : MonoBehaviour
         projectile.AddComponent<SpitterProjectile>().Setup(player, lockedDirection,
             ShrineSettings.GuardProjectileSpeed, ShrineSettings.GuardProjectileRange,
             ShrineSettings.GuardDamage, null, health);
-    }
-
-    private void CreateHealthBar()
-    {
-        ShrineArt.CreatePart("Guard HP Back", transform.position, new Vector2(1.25f, 0.13f), new Color(0.12f, 0.08f, 0.13f), transform, 5)
-            .transform.localPosition = new Vector3(0f, 0.8f, 0f);
-        GameObject fill = ShrineArt.CreatePart("Guard HP", transform.position, new Vector2(1.2f, 0.09f), new Color(0.25f, 1f, 0.38f), transform, 6);
-        fill.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-        healthFill = fill.GetComponent<SpriteRenderer>();
     }
 
     private void CreateAimLine()
@@ -431,14 +430,6 @@ public sealed class ShrineGuard : MonoBehaviour
         aimLine.enabled = false;
     }
 
-    private void UpdateHealth(float current)
-    {
-        if (!healthFill || !health) return;
-        float fraction = Mathf.Clamp01(current / health.maxHP);
-        healthFill.transform.localScale = new Vector3(1.2f * fraction, 0.09f, 1f);
-        healthFill.transform.localPosition = new Vector3(-0.6f + 0.6f * fraction, 0.8f, 0f);
-    }
-
     private void Defeated()
     {
         OnDefeated?.Invoke();
@@ -447,124 +438,47 @@ public sealed class ShrineGuard : MonoBehaviour
     private void OnDestroy()
     {
         if (health)
-        {
             health.OnDeath -= Defeated;
-            health.OnHPChanged -= UpdateHealth;
-        }
         if (aimLine && aimLine.sharedMaterial) Destroy(aimLine.sharedMaterial);
     }
 }
 
 public sealed class ShrineModel : MonoBehaviour
 {
-    private readonly List<SpriteRenderer> renderers = new List<SpriteRenderer>();
-    private TextMeshPro label;
-    private ShrineType type;
+    private SpriteRenderer renderer;
+    private Transform art;
 
     public void Build(ShrineType type)
     {
-        this.type = type;
-        Color color = ShrineArt.ColorFor(type);
-        switch (type)
-        {
-            case ShrineType.Magnet: BuildVendingMachine(color); break;
-            case ShrineType.FreeLevel: BuildToilet(color); break;
-            case ShrineType.Frenzy: BuildCoffeeMachine(color); break;
-            case ShrineType.Freeze: BuildDibeblosStatue(color); break;
-            case ShrineType.Bomb: BuildMicrowave(color); break;
-        }
+        GameObject artObject = new GameObject(type + " Shrine Art");
+        artObject.transform.SetParent(transform, false);
+        art = artObject.transform;
+        art.localPosition = new Vector3(-0.35f, 0.28f, 0f);
+        art.localScale = Vector3.one * 0.68f;
+        renderer = artObject.AddComponent<SpriteRenderer>();
+        renderer.sprite = Resources.Load<Sprite>("Shrines/" + type);
+        renderer.sortingLayerName = "Mob";
+        renderer.sortingOrder = 1;
+        if (!renderer.sprite)
+            Debug.LogError("Missing shrine sprite for " + type + ".", this);
         StartCoroutine(Pulse());
     }
 
     public void Spend()
     {
         StopAllCoroutines();
-        foreach (SpriteRenderer renderer in renderers)
-            renderer.color = Color.Lerp(renderer.color, new Color(0.18f, 0.18f, 0.22f), 0.72f);
-        transform.localEulerAngles = new Vector3(0f, 0f, -7f);
-        if (label)
-        {
-            label.text = type == ShrineType.FreeLevel ? "FLUSHED" : "OUT OF ORDER";
-            label.color = new Color(1f, 0.35f, 0.35f);
-        }
-    }
-
-    private void BuildVendingMachine(Color color)
-    {
-        Part("Machine", Vector2.zero, new Vector2(1.3f, 1.8f), color);
-        Part("Window", new Vector2(0f, 0.28f), new Vector2(0.82f, 0.72f), new Color(0.08f, 0.16f, 0.24f));
-        Part("Magnet Left", new Vector2(-0.2f, 0.28f), new Vector2(0.17f, 0.5f), Color.red);
-        Part("Magnet Right", new Vector2(0.2f, 0.28f), new Vector2(0.17f, 0.5f), Color.red);
-        Part("Snack Slot", new Vector2(0f, -0.56f), new Vector2(0.6f, 0.16f), Color.black);
-        Label("GEM-O-MATIC", new Vector2(0f, 0.73f), 2.4f);
-    }
-
-    private void BuildToilet(Color color)
-    {
-        Part("Tank", new Vector2(0f, 0.42f), new Vector2(1.05f, 0.72f), color);
-        Part("Seat", new Vector2(0f, -0.12f), new Vector2(1.2f, 0.36f), Color.white);
-        Part("Bowl", new Vector2(0f, -0.52f), new Vector2(0.75f, 0.7f), color);
-        Part("Handle", new Vector2(0.65f, 0.45f), new Vector2(0.2f, 0.12f), new Color(1f, 0.72f, 0.15f));
-        Label("ROYAL FLUSH", new Vector2(0f, 0.49f), 2.6f);
-    }
-
-    private void BuildCoffeeMachine(Color color)
-    {
-        Part("Coffee Machine", new Vector2(0f, 0.15f), new Vector2(1.3f, 1.45f), color);
-        Part("Coffee Void", new Vector2(0f, 0.13f), new Vector2(0.72f, 0.62f), new Color(0.1f, 0.07f, 0.08f));
-        Part("Cup", new Vector2(0f, -0.14f), new Vector2(0.42f, 0.32f), Color.white);
-        Part("Turbo Button", new Vector2(0.4f, 0.59f), new Vector2(0.18f, 0.18f), Color.red);
-        Label("BEAN OVERDRIVE", new Vector2(0f, 0.86f), 2.2f);
-    }
-
-    private void BuildDibeblosStatue(Color color)
-    {
-        Part("Pedestal", new Vector2(0f, -0.66f), new Vector2(1.25f, 0.35f), new Color(0.36f, 0.48f, 0.6f));
-        Part("Dibeblos Body", new Vector2(0f, -0.05f), new Vector2(0.68f, 0.95f), color);
-        Part("Dibeblos Head", new Vector2(0f, 0.55f), new Vector2(0.88f, 0.7f), color);
-        Part("Eye Left", new Vector2(-0.2f, 0.59f), new Vector2(0.13f, 0.13f), Color.white);
-        Part("Eye Right", new Vector2(0.2f, 0.59f), new Vector2(0.13f, 0.13f), Color.white);
-        Label("Brrrbeblos", new Vector2(0f, -0.66f), 2.5f);
-    }
-
-    private void BuildMicrowave(Color color)
-    {
-        Part("Microwave", Vector2.zero, new Vector2(1.65f, 1.1f), color);
-        Part("Door", new Vector2(-0.25f, 0f), new Vector2(0.86f, 0.72f), new Color(0.12f, 0.13f, 0.18f));
-        Part("Button 1", new Vector2(0.58f, 0.23f), new Vector2(0.18f, 0.18f), Color.red);
-        Part("Button 2", new Vector2(0.58f, -0.08f), new Vector2(0.18f, 0.18f), new Color(1f, 0.75f, 0.1f));
-        Label("DO NOT MICROWAVE", new Vector2(0f, 0.72f), 2.1f);
-    }
-
-    private void Part(string name, Vector2 localPosition, Vector2 scale, Color color)
-    {
-        GameObject part = ShrineArt.CreatePart(name, transform.position, scale, color, transform, 1);
-        part.transform.localPosition = localPosition;
-        renderers.Add(part.GetComponent<SpriteRenderer>());
-    }
-
-    private void Label(string text, Vector2 localPosition, float size)
-    {
-        GameObject labelObject = new GameObject("Shrine Label");
-        labelObject.transform.SetParent(transform, false);
-        labelObject.transform.localPosition = localPosition;
-        label = labelObject.AddComponent<TextMeshPro>();
-        label.text = text;
-        label.fontSize = size;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.white;
-        label.sortingLayerID = SortingLayer.NameToID("Mob");
-        label.sortingOrder = 4;
-        RectTransform rect = label.rectTransform;
-        rect.sizeDelta = new Vector2(2.2f, 0.35f);
+        if (renderer)
+            renderer.color = new Color(0.25f, 0.25f, 0.29f, 0.78f);
+        if (art)
+            art.localEulerAngles = new Vector3(0f, 0f, -7f);
     }
 
     private IEnumerator Pulse()
     {
         while (true)
         {
-            float scale = 1f + Mathf.Sin(Time.time * 5f) * 0.035f;
-            transform.localScale = Vector3.one * scale;
+            float scale = 0.68f * (1f + Mathf.Sin(Time.time * 5f) * 0.035f);
+            if (art) art.localScale = Vector3.one * scale;
             yield return null;
         }
     }
@@ -573,6 +487,7 @@ public sealed class ShrineModel : MonoBehaviour
 public static class ShrineArt
 {
     private static Sprite whiteSprite;
+    private static Sprite circleSprite;
     public static Sprite WhiteSprite
     {
         get
@@ -584,6 +499,31 @@ public static class ShrineArt
                 whiteSprite.name = "Shrine Pixel";
             }
             return whiteSprite;
+        }
+    }
+
+    public static Sprite CircleSprite
+    {
+        get
+        {
+            if (circleSprite) return circleSprite;
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.name = "Shrine Projectile Circle";
+            texture.filterMode = FilterMode.Bilinear;
+            Vector2 center = Vector2.one * (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x, y), center) / (size * 0.5f);
+                float alpha = Mathf.Clamp01((1f - distance) * 8f);
+                float brightness = Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(distance));
+                texture.SetPixel(x, y, new Color(brightness, brightness, brightness, alpha));
+            }
+            texture.Apply();
+            circleSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f, size);
+            circleSprite.name = "Shrine Projectile Circle";
+            return circleSprite;
         }
     }
 

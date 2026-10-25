@@ -80,6 +80,22 @@ public class ShrineTests
     }
 
     [Test]
+    public void GuardProjectileSprite_IsRoundAndTransparentAtItsCorners()
+    {
+        Texture2D texture = ShrineArt.CircleSprite.texture;
+
+        Assert.That(texture.GetPixel(texture.width / 2, texture.height / 2).a, Is.GreaterThan(0.95f));
+        Assert.That(texture.GetPixel(0, 0).a, Is.LessThan(0.05f));
+    }
+
+    [Test]
+    public void EveryShrineType_HasAnImportedSprite()
+    {
+        foreach (ShrineType type in System.Enum.GetValues(typeof(ShrineType)))
+            Assert.That(Resources.Load<Sprite>("Shrines/" + type), Is.Not.Null, type.ToString());
+    }
+
+    [Test]
     public void Bomb_KillsVisibleMobsAndReportsItsOwnDamageSource()
     {
         var recorder = RunTelemetryRecorder.Begin(() => 200f, null);

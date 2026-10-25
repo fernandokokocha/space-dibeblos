@@ -94,8 +94,24 @@ public class RunDirector : MonoBehaviour
         ShrineManager shrineManager = gameObject.GetComponent<ShrineManager>();
         if (!shrineManager)
             shrineManager = gameObject.AddComponent<ShrineManager>();
-        shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui);
+        shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui, ShrineGuardPrefabs());
         StartMainMusic();
+    }
+
+    private GameObject[] ShrineGuardPrefabs()
+    {
+        var prefabs = new List<GameObject>();
+        if (phases == null)
+            return prefabs.ToArray();
+
+        foreach (Phase phase in phases)
+        {
+            if (phase.enemies == null) continue;
+            foreach (EnemyWeight enemy in phase.enemies)
+                if (enemy.prefab && !prefabs.Contains(enemy.prefab))
+                    prefabs.Add(enemy.prefab);
+        }
+        return prefabs.ToArray();
     }
 
     private void Update()
