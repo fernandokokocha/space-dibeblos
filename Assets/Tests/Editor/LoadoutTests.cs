@@ -24,6 +24,26 @@ public class LoadoutTests
     }
 
     [Test]
+    public void ProgressionAvailability_RequiresUnlockAndStillHonorsDibeblosLaserRestriction()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.LockAllItems();
+            Assert.That(Loadout.CanEquip("Druid", Loadout.Beam, setup), Is.True);
+            Assert.That(Loadout.CanEquip("Druid", Loadout.PlasmaGrenade, setup), Is.False);
+            Assert.That(Loadout.CanEquip("Druid", Loadout.Laser, setup), Is.False);
+            Assert.That(Loadout.CanEquip("Dibeblos", Loadout.Laser, setup), Is.True);
+            setup.UnlockItem(Loadout.PlasmaGrenade);
+            Assert.That(Loadout.CanEquip("Druid", Loadout.PlasmaGrenade, setup), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
     public void Dibeblos_NoLongerGetsHeroRangeBonus()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();

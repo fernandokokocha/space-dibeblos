@@ -80,9 +80,15 @@ public class RunDirector : MonoBehaviour
     private AudioClip[] heroSongs = Array.Empty<AudioClip>();
     private int song;
     private readonly FirstUpgradeGuarantee firstUpgradeGuarantee = new FirstUpgradeGuarantee();
+    private ChestRewards chestRewards;
 
     private void Start()
     {
+        chestRewards = gameObject.GetComponent<ChestRewards>();
+        if (!chestRewards)
+            chestRewards = gameObject.AddComponent<ChestRewards>();
+        chestRewards.Initialize(gameSetup, gameManager, player);
+        gameManager.chestRewards = chestRewards;
         firedEvents = new bool[events == null ? 0 : events.Length];
         spawnCooldown = 0f;
         StartMainMusic();
@@ -179,6 +185,14 @@ public class RunDirector : MonoBehaviour
             mob.guaranteeUpgradeOnDeath = ClaimFirstUpgradeOnDeath;
         livingMobs.Add(mob);
         mob.SetOnDeath(() => livingMobs.Remove(mob));
+        if (mob.definition && mob.definition.displayName == "Blob")
+        {
+            mob.SetOnDeath(() =>
+            {
+                if (ChestRewards.ShouldDropMobChest(UnityEngine.Random.value))
+                    chestRewards.SpawnMobChest(mob.transform.position);
+            });
+        }
         return mob;
     }
 

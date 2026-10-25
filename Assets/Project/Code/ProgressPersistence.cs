@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 4;
+    private const int CurrentVersion = 5;
 
     [Serializable]
     private class SaveData
@@ -30,6 +30,7 @@ public static class ProgressPersistence
         public int upgradeHP;
         public float upgradeMovementSpeed;
         public float upgradeHpRegen;
+        public List<string> unlockedItems;
     }
 
     [Serializable]
@@ -44,6 +45,7 @@ public static class ProgressPersistence
         public int upgradesGathered;
         public bool success;
         public string killedBy;
+        public List<string> newUnlocks;
     }
 
     public static bool Load(GameSetup gameSetup, GameHistory history)
@@ -54,8 +56,11 @@ public static class ProgressPersistence
             return false;
         }
 
-        if (data.version == 1)
+        int loadedVersion = data.version;
+        if (loadedVersion == 1)
             MigrateToVersion2(data.progression);
+        if (loadedVersion < 5)
+            data.progression.unlockedItems = new List<string>(Loadout.StartingItems);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
 
@@ -84,7 +89,8 @@ public static class ProgressPersistence
                 savedRun.secondsSurvived,
                 savedRun.upgradesGathered,
                 savedRun.success,
-                savedRun.killedBy ?? Run.UnknownKiller));
+                savedRun.killedBy ?? Run.UnknownKiller,
+                savedRun.newUnlocks));
         }
 
         data.progression = ToData(gameSetup);
@@ -168,7 +174,8 @@ public static class ProgressPersistence
             rerolls = gameSetup.rerolls,
             upgradeHP = gameSetup.upgradeHP,
             upgradeMovementSpeed = gameSetup.upgradeMovementSpeed,
-            upgradeHpRegen = gameSetup.upgradeHpRegen
+            upgradeHpRegen = gameSetup.upgradeHpRegen,
+            unlockedItems = new List<string>(gameSetup.UnlockedItems)
         };
     }
 
@@ -184,7 +191,8 @@ public static class ProgressPersistence
             secondsSurvived = run.secondsSurvived,
             upgradesGathered = run.upgradesGathered,
             success = run.success,
-            killedBy = run.killedBy
+            killedBy = run.killedBy,
+            newUnlocks = run.newUnlocks == null ? new List<string>() : new List<string>(run.newUnlocks)
         };
     }
 
@@ -209,6 +217,7 @@ public static class ProgressPersistence
             GameSetup.MovementSpeedBase, GameSetup.MovementSpeedStep, GameSetup.MovementSpeedCap);
         gameSetup.upgradeHpRegen = Snap(data.upgradeHpRegen,
             GameSetup.HpRegenBase, GameSetup.HpRegenStep, GameSetup.HpRegenCap);
+        gameSetup.SetUnlockedItems(data.unlockedItems);
 
         if (gameSetup.SpentPoints() > gameSetup.upgrades)
             gameSetup.ResetUpgradeValues();

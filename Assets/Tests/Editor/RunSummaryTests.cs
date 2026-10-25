@@ -22,6 +22,20 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ListsItemsUnlockedDuringTheRun()
+    {
+        Run run = new Run(new DateTime(2026, 10, 24), "Virus",
+            new[] { Loadout.Beam }, 4, 42, 1, false, "Blob",
+            new[] { Loadout.Thorns, Loadout.GreedyWig });
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("NEW UNLOCKS"));
+        Assert.That(summary, Does.Contain("Thorns"));
+        Assert.That(summary, Does.Contain("Greedy Wig"));
+    }
+
+    [Test]
     public void HistoryLabel_IsNumberedAndUsesRequestedLocalDateFormat()
     {
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Druid", 2, 3, 0, true);

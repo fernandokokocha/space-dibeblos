@@ -37,6 +37,7 @@ public class ProgressPersistenceTests
         gameSetup.upgradeHP = 3;
         gameSetup.upgradeMovementSpeed = 1.5f;
         gameSetup.upgradeHpRegen = 2;
+        gameSetup.UnlockItem(Loadout.PlasmaGrenade);
         history.runs.Add(new Run(ended, "Dibeblos",
             new[] { Loadout.Laser, Loadout.GlassCannon }, 17, 321, 4, true, "Nothing"));
 
@@ -57,6 +58,8 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.upgradeHP, Is.EqualTo(3));
         Assert.That(gameSetup.upgradeMovementSpeed, Is.EqualTo(1.5f));
         Assert.That(gameSetup.upgradeHpRegen, Is.EqualTo(2));
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.True);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.GlassCannon), Is.False);
         Assert.That(history.runs, Has.Count.EqualTo(1));
         Assert.That(history.runs[0].ended, Is.EqualTo(ended));
         Assert.That(history.runs[0].klass, Is.EqualTo("Dibeblos"));
@@ -67,6 +70,34 @@ public class ProgressPersistenceTests
         Assert.That(history.runs[0].secondsSurvived, Is.EqualTo(321));
         Assert.That(history.runs[0].upgradesGathered, Is.EqualTo(4));
         Assert.That(history.runs[0].success, Is.True);
+    }
+
+    [Test]
+    public void Load_PreUnlockSaveLocksEverythingExceptStartingItemsAndWritesMigrationOnce()
+    {
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":4,\"progression\":{\"upgrades\":7},\"runs\":[]}");
+
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+        CollectionAssert.AreEquivalent(Loadout.StartingItems, gameSetup.UnlockedItems);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.False);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.False);
+        Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
+            Does.Contain("\"version\":5"));
+
+        gameSetup.UnlockItem(Loadout.Thorns);
+        ProgressPersistence.Save(gameSetup, history);
+        gameSetup.LockAllItems();
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.Thorns), Is.True);
+    }
+
+    [Test]
+    public void Load_MissingSaveStartsWithOnlyStartingItems()
+    {
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.False);
+
+        CollectionAssert.AreEquivalent(Loadout.StartingItems, gameSetup.UnlockedItems);
     }
 
     [Test]

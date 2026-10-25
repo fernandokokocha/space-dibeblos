@@ -1,4 +1,7 @@
 using UnityEngine;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 [CreateAssetMenu(menuName = "Dibeblos/GameSetupData")]
 public class GameSetup : ScriptableObject
@@ -49,6 +52,19 @@ public class GameSetup : ScriptableObject
     public int upgradeHP = UpgradeHpBase;
     public float upgradeMovementSpeed = MovementSpeedBase;
     public float upgradeHpRegen = HpRegenBase;
+    [SerializeField] private List<string> unlockedItems = new List<string>(Loadout.StartingItems);
+    [NonSerialized] private readonly List<string> newUnlocksThisRun = new List<string>();
+
+    public IReadOnlyList<string> UnlockedItems
+    {
+        get
+        {
+            EnsureUnlocksInitialized();
+            return unlockedItems;
+        }
+    }
+
+    public IReadOnlyList<string> NewUnlocksThisRun => newUnlocksThisRun;
 
     public void Clear()
     {
@@ -60,12 +76,56 @@ public class GameSetup : ScriptableObject
         bonusRange = 0;
         bonusArmor = 0;
         bonusDodge = 0;
+        newUnlocksThisRun.Clear();
     }
 
     public void ResetProgression()
     {
         upgrades = 0;
         ResetUpgradeValues();
+        LockAllItems();
+    }
+
+    public bool IsItemUnlocked(string item)
+    {
+        EnsureUnlocksInitialized();
+        return unlockedItems.Contains(item);
+    }
+
+    public bool UnlockItem(string item)
+    {
+        EnsureUnlocksInitialized();
+        if (!Loadout.IsKnownItem(item) || item == Loadout.Laser || unlockedItems.Contains(item))
+            return false;
+
+        unlockedItems.Add(item);
+        newUnlocksThisRun.Add(item);
+        return true;
+    }
+
+    public void LockAllItems()
+    {
+        unlockedItems = new List<string>(Loadout.StartingItems);
+        newUnlocksThisRun.Clear();
+    }
+
+    public void SetUnlockedItems(IEnumerable<string> items)
+    {
+        unlockedItems = new List<string>(Loadout.StartingItems);
+        if (items != null)
+            foreach (string item in items.Where(Loadout.IsKnownItem))
+                if (item != Loadout.Laser && !unlockedItems.Contains(item))
+                    unlockedItems.Add(item);
+        newUnlocksThisRun.Clear();
+    }
+
+    private void EnsureUnlocksInitialized()
+    {
+        if (unlockedItems == null || unlockedItems.Count == 0)
+            unlockedItems = new List<string>(Loadout.StartingItems);
+        foreach (string startingItem in Loadout.StartingItems)
+            if (!unlockedItems.Contains(startingItem))
+                unlockedItems.Add(startingItem);
     }
 
     public void ResetUpgradeValues()

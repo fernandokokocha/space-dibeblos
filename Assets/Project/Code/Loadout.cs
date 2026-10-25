@@ -1,3 +1,5 @@
+using System;
+
 public static class Loadout
 {
     public const string Beam = "Beam";
@@ -15,6 +17,13 @@ public static class Loadout
     public static readonly string[] PassiveItems =
     {
         ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+    };
+
+    public static readonly string[] StartingItems = { Beam, DogLauncher, Laser };
+
+    public static readonly string[] UnlockableItems =
+    {
+        PlasmaGrenade, ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
     public static string PassiveDescription(string item)
@@ -51,5 +60,15 @@ public static class Loadout
             return true;
 
         return hero == "Dibeblos" && item == Laser;
+    }
+
+    public static bool CanEquip(string hero, string item, GameSetup gameSetup)
+    {
+        return CanEquip(hero, item) && gameSetup != null && gameSetup.IsItemUnlocked(item);
+    }
+
+    public static bool IsKnownItem(string item)
+    {
+        return Array.IndexOf(StartingItems, item) >= 0 || Array.IndexOf(UnlockableItems, item) >= 0;
     }
 }

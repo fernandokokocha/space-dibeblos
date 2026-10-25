@@ -49,6 +49,8 @@ public class PickHero : MonoBehaviour
     private Button[] heroButtons;
     private Button[] weaponButtons;
     private Button[] passiveButtons;
+    private GameObject[] weaponLockLabels;
+    private GameObject[] passiveLockLabels;
     private float dockCursor;
 
     private sealed class DockRow
@@ -84,14 +86,14 @@ public class PickHero : MonoBehaviour
         InitializeUi();
         hero = klass;
         previewHero = null;
-        if (!Loadout.CanEquip(hero, weapon)) weapon = null;
+        if (!CanEquip(weapon)) weapon = null;
         RefreshUi();
     }
 
     public void SelectWeapon(string item)
     {
         InitializeUi();
-        if (!Loadout.CanEquip(hero, item)) return;
+        if (!CanEquip(item)) return;
         weapon = item;
         previewWeapon = null;
         if (audio) audio.Stop();
@@ -101,7 +103,7 @@ public class PickHero : MonoBehaviour
 
     public void ConfirmLoadout()
     {
-        if (Loadout.CanEquip(hero, weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon, passiveItem);
+        if (CanEquip(weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon, passiveItem);
     }
 
     public void PreviousStep()
@@ -120,7 +122,7 @@ public class PickHero : MonoBehaviour
         }
         else if (step == 1)
         {
-            if (!Loadout.CanEquip(hero, weapon)) return;
+            if (!CanEquip(weapon)) return;
             step = 2;
         }
         else if (step == 2)
@@ -155,6 +157,7 @@ public class PickHero : MonoBehaviour
     public void SelectPassive(string item)
     {
         InitializeUi();
+        if (!upgradesPanel.gameSetup.IsItemUnlocked(item)) return;
         passiveItem = passiveItem == item ? null : item;
         RefreshUi();
     }
@@ -169,6 +172,7 @@ public class PickHero : MonoBehaviour
             new Vector2(0, 179), new Vector2(470, 22), 12, new Color32(160, 170, 195, 255));
 
         passiveButtons = new Button[Loadout.PassiveItems.Length];
+        passiveLockLabels = new GameObject[Loadout.PassiveItems.Length];
         for (int i = 0; i < Loadout.PassiveItems.Length; i++)
         {
             string item = Loadout.PassiveItems[i];
@@ -194,6 +198,10 @@ public class PickHero : MonoBehaviour
                 new Vector2(35, -17), new Vector2(132, 48), 12, new Color32(42, 45, 58, 255));
             description.alignment = TextAlignmentOptions.MidlineLeft;
             description.enableWordWrapping = true;
+            TMP_Text locked = Text("LOCKED", button.transform, Vector2.zero, new Vector2(190, 48), 19,
+                new Color32(255, 235, 135, 255));
+            locked.fontStyle = FontStyles.Bold;
+            passiveLockLabels[i] = locked.gameObject;
             passiveButtons[i] = button;
         }
     }
@@ -229,6 +237,7 @@ public class PickHero : MonoBehaviour
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         GameObject[] projectiles = { beamProjectilePrefab, dogProjectilePrefab, laserProjectilePrefab, plasmaGrenadeProjectilePrefab };
         weaponButtons = new Button[items.Length];
+        weaponLockLabels = new GameObject[items.Length];
         for (int i = 0; i < items.Length; i++)
         {
             int index = i;
@@ -243,6 +252,10 @@ public class PickHero : MonoBehaviour
             AddHover(button.gameObject, () => { previewWeapon = captured; RefreshDock(); },
                 () => { previewWeapon = null; RefreshDock(); });
             weaponButtons[i] = button;
+            TMP_Text locked = Text("LOCKED", button.transform, new Vector2(0, -45), new Vector2(175, 38),
+                18, new Color32(255, 235, 135, 255));
+            locked.fontStyle = FontStyles.Bold;
+            weaponLockLabels[i] = locked.gameObject;
         }
     }
 
@@ -436,19 +449,41 @@ public class PickHero : MonoBehaviour
         leftButton.gameObject.SetActive(step > 0);
         rightButtonText.text = step == 3 ? "START RUN  >" : "NEXT  >";
         rightButton.interactable = step == 0 ? !string.IsNullOrEmpty(hero) :
-            step == 1 ? Loadout.CanEquip(hero, weapon) : true;
+            step == 1 ? CanEquip(weapon) : true;
         string[] heroes = { "Dibeblos", "Druid", "Welder", "Virus" };
         for (int i = 0; i < heroButtons.Length; i++)
             heroButtons[i].image.color = heroes[i] == hero ? heroColor : Color.white;
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         for (int i = 0; i < weaponButtons.Length; i++)
         {
-            weaponButtons[i].interactable = Loadout.CanEquip(hero, items[i]);
+            weaponButtons[i].interactable = CanEquip(items[i]);
             weaponButtons[i].image.color = items[i] == weapon ? weaponColor : Color.white;
+            bool unlocked = upgradesPanel.gameSetup.IsItemUnlocked(items[i]);
+            weaponLockLabels[i].SetActive(!unlocked);
+            FadeLockedCard(weaponButtons[i], unlocked);
         }
         for (int i = 0; i < passiveButtons.Length; i++)
+        {
+            bool unlocked = upgradesPanel.gameSetup.IsItemUnlocked(Loadout.PassiveItems[i]);
+            passiveButtons[i].interactable = unlocked;
             passiveButtons[i].image.color = Loadout.PassiveItems[i] == passiveItem ? passiveColor : Color.white;
+            passiveLockLabels[i].SetActive(!unlocked);
+            FadeLockedCard(passiveButtons[i], unlocked);
+        }
         RefreshDock();
+    }
+
+    private bool CanEquip(string item)
+    {
+        return Loadout.CanEquip(hero, item, upgradesPanel.gameSetup);
+    }
+
+    private static void FadeLockedCard(Button button, bool unlocked)
+    {
+        CanvasGroup group = button.GetComponent<CanvasGroup>();
+        if (!group)
+            group = button.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = unlocked ? 1f : .45f;
     }
 
     private void RefreshDock()

@@ -17,6 +17,7 @@ public class Run
     public int upgradesGathered;
     public bool success;
     public string killedBy;
+    public List<string> newUnlocks;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
         : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
@@ -29,7 +30,8 @@ public class Run
     }
 
     public Run(DateTime ended, string klass, IEnumerable<string> items, int level,
-        int secondsSurvived, int upgradesGathered, bool success, string killedBy)
+        int secondsSurvived, int upgradesGathered, bool success, string killedBy,
+        IEnumerable<string> newUnlocks = null)
     {
         this.ended = ended;
         this.klass = klass;
@@ -42,6 +44,9 @@ public class Run
         this.upgradesGathered = upgradesGathered;
         this.success = success;
         this.killedBy = string.IsNullOrWhiteSpace(killedBy) ? UnknownKiller : killedBy;
+        this.newUnlocks = newUnlocks == null
+            ? new List<string>()
+            : newUnlocks.Where(value => !string.IsNullOrWhiteSpace(value)).ToList();
     }
 
     public string PlayTime()
@@ -53,6 +58,11 @@ public class Run
     public string ItemsText()
     {
         return items != null && items.Count > 0 ? string.Join(", ", items) : item ?? "N/A";
+    }
+
+    public string UnlocksText()
+    {
+        return newUnlocks != null && newUnlocks.Count > 0 ? string.Join(", ", newUnlocks) : "None";
     }
 }
 

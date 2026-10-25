@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     public GameSetup gameSetup;
     public Timer timer;
     public bool paused = false;
+    [NonSerialized] public ChestRewards chestRewards;
 
     public event Action<bool> OnTogglePause;
 
@@ -16,6 +17,7 @@ public class GameManager : MonoBehaviour
     private int sourcesOfPause = 0;
     private int upgradesOnStart = 0;
     private bool isEnding;
+    private bool isResolvingBossChest;
     void Start()
     {
         upgradesOnStart = gameSetup.upgrades;
@@ -30,7 +32,13 @@ public class GameManager : MonoBehaviour
     }
     public void WinGame()
     {
-        EndRun(true, "Nothing — Solbebid got dibeblosed");
+        if (isResolvingBossChest || isEnding)
+            return;
+        isResolvingBossChest = true;
+        if (chestRewards)
+            chestRewards.OpenBossChest(() => EndRun(true, "Nothing — Solbebid got dibeblosed"));
+        else
+            EndRun(true, "Nothing — Solbebid got dibeblosed");
     }
 
     private void EndRun(bool success, string killedBy)
@@ -41,7 +49,7 @@ public class GameManager : MonoBehaviour
         isEnding = true;
         Run run = new Run(DateTime.Now, gameSetup.klass,
             new[] { gameSetup.weapon, gameSetup.passiveItem }, xp.level, timer.playTime,
-            gameSetup.upgrades - upgradesOnStart, success, killedBy);
+            gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun);
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
         Time.timeScale = 0f;
