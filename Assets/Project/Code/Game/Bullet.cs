@@ -26,8 +26,9 @@ public class Bullet : MonoBehaviour
     private float lifetimeRemaining;
     private string damageSource = Loadout.Beam;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing,
-        MessageManager messageManager, string weaponName = Loadout.Beam, float damageMultiplier = 1f)
+        MessageManager messageManager, string weaponName = null, float damageMultiplier = 1f)
     {
+        weaponName = weaponName ?? (hasPiercing ? Loadout.Laser : Loadout.Beam);
         this.isMainProjectile = isMainProjectile;
         this.withEffect = withEffect;
         this.messageManager = messageManager;
