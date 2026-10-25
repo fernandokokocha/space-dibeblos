@@ -1,0 +1,85 @@
+using NUnit.Framework;
+using UnityEngine;
+
+public class CalibrationTests
+{
+    [Test]
+    public void Calibration_LoadsEveryRequiredBalanceSection()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(data.player, Is.Not.Null);
+        Assert.That(data.heroes, Has.Length.EqualTo(4));
+        Assert.That(data.mobs, Has.Length.EqualTo(7));
+        Assert.That(data.weapons, Has.Length.EqualTo(4));
+        Assert.That(data.phases, Has.Length.EqualTo(5));
+        Assert.That(data.events, Has.Length.EqualTo(5));
+        Assert.That(data.perks.weights, Has.Length.EqualTo(11));
+        Assert.That(data.boss, Is.Not.Null);
+        Assert.That(data.shrines, Is.Not.Null);
+        Assert.That(data.chests, Is.Not.Null);
+    }
+
+    [TestCase("Blob", 1f, 2f, 1f, .6f, 1, 0f)]
+    [TestCase("Swarmer", .75f, 4.6f, .35f, .25f, 1, 0f)]
+    [TestCase("Rogue", 2f, 4f, 1f, .8f, 1, 0f)]
+    [TestCase("Leakwalker", 4f, 2.2f, .4f, .55f, 1, 0f)]
+    [TestCase("Brute", 20f, 1.2f, 2f, 1f, 3, .1f)]
+    [TestCase("Charger", 14f, 2.4f, 1f, 1f, 1, .5f)]
+    [TestCase("Solbebid", 100f, 1f, 2f, 0f, 1, 0f)]
+    public void Mobs_MatchPreMigrationValues(string name, float hp, float speed, float damage,
+        float gemChance, int gems, float upgradeChance)
+    {
+        MobCalibration mob = Calibration.LoadRequired().Mob(name);
+        Assert.That(mob.hp, Is.EqualTo(hp));
+        Assert.That(mob.speed, Is.EqualTo(speed));
+        Assert.That(mob.damage, Is.EqualTo(damage));
+        Assert.That(mob.gemChance, Is.EqualTo(gemChance));
+        Assert.That(mob.gemsPerDrop, Is.EqualTo(gems));
+        Assert.That(mob.upgradeGemChance, Is.EqualTo(upgradeChance));
+    }
+
+    [TestCase(Loadout.Beam, 50f, 8f, 1f, false)]
+    [TestCase(Loadout.DogLauncher, 10f, 6f, 1.5f, false)]
+    [TestCase(Loadout.Laser, 50f, 14f, 1f, true)]
+    [TestCase(Loadout.PlasmaGrenade, 16f, 8f, 2f, false)]
+    public void Weapons_MatchPreMigrationValues(string name, float speed, float range, float cooldown, bool piercing)
+    {
+        WeaponCalibration weapon = Calibration.LoadRequired().Weapon(name);
+        Assert.That(weapon.speed, Is.EqualTo(speed));
+        Assert.That(weapon.range, Is.EqualTo(range));
+        Assert.That(weapon.cooldown, Is.EqualTo(cooldown));
+        Assert.That(weapon.piercing, Is.EqualTo(piercing));
+    }
+
+    [Test]
+    public void RunSchedule_MatchesPreMigrationValues()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(data.phases[0].spawnInterval, Is.EqualTo(1f));
+        Assert.That(data.phases[0].populationTarget, Is.EqualTo(14));
+        Assert.That(data.phases[4].spawnInterval, Is.EqualTo(.6f));
+        Assert.That(data.phases[4].populationTarget, Is.EqualTo(42));
+        Assert.That(data.events[4].time, Is.EqualTo(600f));
+        Assert.That(data.events[4].boss, Is.True);
+    }
+
+    [Test]
+    public void PlayerXpPerksPassivesAndExtras_MatchPreMigrationValues()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+        Assert.That(data.player.hp, Is.EqualTo(3));
+        Assert.That(data.player.movementSpeed, Is.EqualTo(6f));
+        Assert.That(data.player.damage, Is.EqualTo(1f));
+        Assert.That(data.xp.firstLevel, Is.EqualTo(2));
+        Assert.That(data.xp.perLevel, Is.EqualTo(1));
+        Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
+        Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
+        Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
+        Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
+        Assert.That(data.boss.projectiles, Is.EqualTo(18));
+        Assert.That(data.shrines.firstSpawnTime, Is.EqualTo(180f));
+        Assert.That(data.chests.mobDropChance, Is.EqualTo(.05f));
+    }
+}

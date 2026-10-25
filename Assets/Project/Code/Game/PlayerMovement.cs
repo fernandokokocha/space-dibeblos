@@ -57,6 +57,7 @@ public class PlayerMovement : MonoBehaviour
         stats.Setup(gameSetup);
 
         health = transform.GetChild(0).GetComponent<Health>();
+        health.playerInvulnerabilityDuration = Calibration.Current.player.invulnerability;
         health.SetMaxHP(stats.baseHP);
 
         pullGems = transform.GetChild(1);
@@ -100,11 +101,8 @@ public class PlayerMovement : MonoBehaviour
         GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         weapon.GetComponent<Weapon>().Setup(transform, gameManager, messageManager);
 
-        if (gameSetup.klass == "Virus")
-        {
-            Vector2 oldSize = GetComponent<BoxCollider2D>().size;
-            GetComponent<BoxCollider2D>().size = new Vector2(oldSize.x / 2, oldSize.y / 2);
-        }
+        BoxCollider2D hitbox = GetComponent<BoxCollider2D>();
+        hitbox.size *= Calibration.Current.Hero(gameSetup.klass).hitboxScale;
     }
 
     void Update()

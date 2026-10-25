@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Weapon : MonoBehaviour
 {
-    public const float MirrorDamageMultiplier = .5f;
+    public static float MirrorDamageMultiplier => Calibration.Current.passives.mirrorDamage;
     public GameObject bulletPrefab;
 
     private MessageManager messageManager;
@@ -22,6 +22,11 @@ public class Weapon : MonoBehaviour
     private bool paused = false;
     public void Start()
     {
+        WeaponCalibration values = Calibration.Current.Weapon(itemName);
+        speed = values.speed;
+        range = values.range;
+        cooldown = values.cooldown;
+        hasPiercing = values.piercing;
         audio = transform.GetChild(0).GetComponent<AudioSource>();
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
         stats = player.GetComponent<Stats>();

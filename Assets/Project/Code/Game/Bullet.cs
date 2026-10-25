@@ -38,7 +38,9 @@ public class Bullet : MonoBehaviour
         lifesteal = withEffect ? stats.lifesteal : 0;
 
         this.hasPiercing = hasPiercing;
-        this.piercingsLeft = this.hasPiercing ? 2 : 0;
+        WeaponCalibration weapon = Calibration.Current.Weapon(weaponName);
+        this.piercingsLeft = this.hasPiercing ? weapon.pierce : 0;
+        piercingFactor = weapon.piercingFactor;
 
         CalcDamage(stats.damage * damageMultiplier);
         ProjectileVisuals.Apply(gameObject, weaponName, isMainProjectile);

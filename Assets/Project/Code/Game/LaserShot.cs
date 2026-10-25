@@ -24,8 +24,8 @@ public static class LaserShot
     public const float SideWidth = 0.13f;
     public const float FadeDuration = 0.1f;
 
-    private const int MaxHits = 3;
-    private const float PiercingFactor = 0.4f;
+    private static int MaxHits => Calibration.Current.Weapon(Loadout.Laser).pierce + 1;
+    private static float PiercingFactor => Calibration.Current.Weapon(Loadout.Laser).piercingFactor;
 
     public static LaserHit[] FindHits(Vector2 origin, Vector2 direction, float range, float width)
     {

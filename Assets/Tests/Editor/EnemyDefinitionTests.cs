@@ -9,14 +9,6 @@ public class EnemyDefinitionTests
     {
         EnemyDefinition definition = ScriptableObject.CreateInstance<EnemyDefinition>();
         definition.displayName = "Brute";
-        definition.movementSpeed = 1.2f;
-        definition.maxHealth = 20f;
-        definition.contactDamage = 2f;
-        definition.contactCooldown = 0.75f;
-        definition.xpDropChance = 1f;
-        definition.xpGemCount = 3;
-        definition.upgradeDropChance = 0.02f;
-        definition.upgradeReplacesXp = false;
 
         GameObject enemyObject = new GameObject("Enemy");
         enemyObject.AddComponent<SpriteRenderer>();
@@ -34,7 +26,7 @@ public class EnemyDefinitionTests
         Assert.That(mob.speed, Is.EqualTo(1.2f));
         Assert.That(mob.pGemXP, Is.EqualTo(1f));
         Assert.That(mob.xpGemsPerDrop, Is.EqualTo(3));
-        Assert.That(mob.pGemUpgrade, Is.EqualTo(0.02f));
+        Assert.That(mob.pGemUpgrade, Is.EqualTo(0.1f));
         Assert.That(mob.upgradeReplacesXp, Is.False);
         Assert.That(health.maxHP, Is.EqualTo(20f));
         Assert.That(health.currentHP, Is.EqualTo(20f));

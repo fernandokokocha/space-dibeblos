@@ -57,18 +57,21 @@ public static class MenuStatsBreakdown
 {
     public static MenuStatsSnapshot Build(GameSetup setup, string hero, Weapon weapon)
     {
-        float heroHp = hero == "Welder" ? 3f : 0f;
-        float heroSpeed = hero == "Druid" ? 3f : 0f;
-        float heroArmor = hero == "Welder" ? 20f : 0f;
-        float heroDodge = hero == "Virus" ? .5f : 0f;
-        float heroHitbox = hero == "Virus" ? -.5f : 0f;
+        HeroCalibration heroValues = string.IsNullOrWhiteSpace(hero) ? null : Calibration.Current.Hero(hero);
+        PlayerCalibration player = Calibration.Current.player;
+        float heroHp = heroValues == null ? 0f : heroValues.hpBonus;
+        float heroSpeed = heroValues == null ? 0f : heroValues.movementSpeedBonus;
+        float heroArmor = heroValues == null ? 0f : heroValues.armorBonus;
+        float heroDodge = heroValues == null ? 0f : heroValues.dodgeBonus;
+        float heroHitbox = heroValues == null ? 0f : heroValues.hitboxScale - 1f;
+        WeaponCalibration weaponValues = weapon ? Calibration.Current.Weapon(weapon.itemName) : null;
 
         return new MenuStatsSnapshot
         {
             Hero = new MenuHeroStats
             {
-                HitPoints = new MenuStatValue(3f, setup.upgradeHP, heroHp),
-                MoveSpeed = new MenuStatValue(6f, setup.upgradeMovementSpeed, heroSpeed),
+                HitPoints = new MenuStatValue(player.hp, setup.upgradeHP, heroHp),
+                MoveSpeed = new MenuStatValue(player.movementSpeed, setup.upgradeMovementSpeed, heroSpeed),
                 HpRegen = new MenuStatValue(0f, setup.upgradeHpRegen),
                 Armor = new MenuStatValue(0f, 0f, heroArmor),
                 DamageReduction = Rules.ArmorToDamageReduction(Mathf.RoundToInt(heroArmor)),
@@ -78,8 +81,8 @@ public static class MenuStatsBreakdown
             Weapon = new MenuWeaponStats
             {
                 Name = weapon ? weapon.itemName : null,
-                Range = new MenuStatValue(0f, 0f, 0f, weapon ? weapon.range : 0f),
-                Cooldown = new MenuStatValue(0f, 0f, 0f, weapon ? weapon.cooldown : 0f),
+                Range = new MenuStatValue(0f, 0f, 0f, weaponValues != null ? weaponValues.range : 0f),
+                Cooldown = new MenuStatValue(0f, 0f, 0f, weaponValues != null ? weaponValues.cooldown : 0f),
                 Effect = weapon ? WeaponEffect(weapon.itemName) : "pick a weapon"
             },
             Upgrades = new MenuUpgradeStats

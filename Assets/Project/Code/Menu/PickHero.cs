@@ -246,7 +246,7 @@ public class PickHero : MonoBehaviour
                 new Vector2(220, 178), Color.white, Color.black);
             button.GetComponentInChildren<TMP_Text>().fontSize = 18;
             ProjectilePreview(button.transform, ProjectileSprite(projectiles[i]),
-                items[i] == Loadout.Laser ? new Color32(0, 225, 255, 255) : ProjectileColor(projectiles[i]));
+                items[i] == Loadout.Laser ? (Color)new Color32(0, 225, 255, 255) : ProjectileColor(projectiles[i]));
             button.onClick.AddListener(() => SelectWeapon(items[index]));
             string captured = items[i];
             AddHover(button.gameObject, () => { previewWeapon = captured; RefreshDock(); },

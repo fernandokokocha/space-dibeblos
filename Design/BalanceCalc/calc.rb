@@ -4,13 +4,17 @@ require_relative 'game_data'
 module Calc
   RUN_SECONDS = 600
   PERK_COUNT = 11
-  MEAN_RARITY = 0.80 * 1 + 0.15 * 2 + 0.05 * 3
   OFFENSIVE_PERKS = %i[dmg as proj crit critm sec].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   module_function
 
   def data = GameData.load
+  def mean_rarity
+    r = data[:rarity]
+    r['rareAbove'] / 100.0 + (r['epicAbove'] - r['rareAbove']) / 100.0 * r['rareMultiplier'] +
+      (100 - r['epicAbove']) / 100.0 * r['epicMultiplier']
+  end
 
   def phase_at(t) = data[:phases].find { |ph| t >= ph[:start] && (ph[:continues] || t < ph[:end]) }
 
@@ -87,25 +91,25 @@ module Calc
 
   def apply(st, perk, amount, base_damage)
     case perk
-    when :dmg then st[:damage] += base_damage * 0.05 * amount
-    when :as then st[:attack_speed] += st[:base_as] * 0.04 * amount
+    when :dmg then st[:damage] += base_damage * data[:perks]['damage'] * amount
+    when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
     when :proj then st[:projectiles] = [st[:projectiles] + amount, st[:max_projectiles]].min
-    when :crit then st[:crit] += 0.05 * amount
-    when :critm then st[:crit_mult] += 0.25 * amount
-    when :sec then st[:sec_pct] += 0.05 * amount
+    when :crit then st[:crit] += data[:perks]['critChance'] * amount
+    when :critm then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
+    when :sec then st[:sec_pct] += data[:perks]['secondaryProjectileDamage'] * amount
     end
   end
 
   def level_up(st, weapon, picker, phase)
     base_damage = data[:player][:damage]
     if picker == :random
-      OFFENSIVE_PERKS.each { |p| apply(st, p, MEAN_RARITY / PERK_COUNT, base_damage) }
+      OFFENSIVE_PERKS.each { |p| apply(st, p, mean_rarity / PERK_COUNT, base_damage) }
       return
     end
     now = crowd_dps(weapon, st, phase, :typical)
     gains = OFFENSIVE_PERKS.map do |p|
       trial = st.dup
-      apply(trial, p, MEAN_RARITY, base_damage)
+      apply(trial, p, mean_rarity, base_damage)
       [p, crowd_dps(weapon, trial, phase, :typical) - now]
     end
     ranked = gains.sort_by { |_, g| -g }.map(&:first) + Array.new(PERK_COUNT - OFFENSIVE_PERKS.size)
@@ -113,7 +117,7 @@ module Calc
     ranked.each_with_index do |p, j|
       rest = PERK_COUNT - 1 - j
       chance = rest * (rest - 1) / 2.0 / offers
-      apply(st, p, chance * MEAN_RARITY, base_damage) if p
+      apply(st, p, chance * mean_rarity, base_damage) if p
     end
   end
 

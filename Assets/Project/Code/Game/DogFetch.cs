@@ -2,11 +2,12 @@ using UnityEngine;
 
 public static class DogFetch
 {
-    public const float FetchRadius = 4f;
-    public const float KnockbackDistance = 2f;
+    public static float FetchRadius => Calibration.Current.Weapon(Loadout.DogLauncher).fetchRadius;
+    public static float KnockbackDistance => Calibration.Current.Weapon(Loadout.DogLauncher).knockback;
 
-    public static Transform FindNextMob(Vector2 origin, Transform bittenMob, float maxDistance = FetchRadius)
+    public static Transform FindNextMob(Vector2 origin, Transform bittenMob, float maxDistance = -1f)
     {
+        if (maxDistance < 0f) maxDistance = FetchRadius;
         GameObject[] enemies = GameObject.FindGameObjectsWithTag("Mob");
         Transform nearest = null;
         float nearestDistance = maxDistance;
@@ -30,12 +31,13 @@ public static class DogFetch
 
     public static float DamageForBite(float baseDamage, int biteIndex)
     {
-        return baseDamage * (biteIndex == 0 ? 1f : 0.5f);
+        return baseDamage * (biteIndex == 0 ? 1f : Calibration.Current.Weapon(Loadout.DogLauncher).secondaryHitDamage);
     }
 
     public static Vector2 KnockbackTarget(Vector2 mobPosition, Vector2 playerPosition,
-        float distance = KnockbackDistance)
+        float distance = -1f)
     {
+        if (distance < 0f) distance = KnockbackDistance;
         Vector2 awayFromPlayer = mobPosition - playerPosition;
         if (awayFromPlayer.sqrMagnitude <= Mathf.Epsilon)
             return mobPosition;
@@ -44,8 +46,9 @@ public static class DogFetch
     }
 
     public static bool ApplyKnockback(Transform mob, Vector2 playerPosition,
-        float distance = KnockbackDistance)
+        float distance = -1f)
     {
+        if (distance < 0f) distance = KnockbackDistance;
         Mob mobComponent = mob.GetComponent<Mob>();
         if (mobComponent && mobComponent.isBoss)
             return false;

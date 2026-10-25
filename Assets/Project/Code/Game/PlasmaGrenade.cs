@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class PlasmaGrenade : MonoBehaviour
 {
-    public const float BlastRadius = 1.2f;
-    public const float BlastDuration = 0.22f;
+    public static float BlastRadius => Calibration.Current.Weapon(Loadout.PlasmaGrenade).blastRadius;
+    public static float BlastDuration => Calibration.Current.Weapon(Loadout.PlasmaGrenade).blastDuration;
 
     public Sprite blastSprite;
 

@@ -16,6 +16,12 @@ public class WeaponBoss : MonoBehaviour
     private float currentCooldown = 0;
     public void Start()
     {
+        BossCalibration values = Calibration.Current.boss;
+        speed = values.projectileSpeed;
+        range = values.projectileRange;
+        damage = values.projectileDamage;
+        projectiles = values.projectiles;
+        cooldown = values.cooldown;
         shootAudio = transform.GetChild(0).GetComponent<AudioSource>();
         damageAudio = transform.GetChild(1).GetComponent<AudioSource>();
         player = GameObject.FindWithTag("Player").transform;

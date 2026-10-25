@@ -143,6 +143,14 @@ public class ChargerController : MonoBehaviour
 
     private void Awake()
     {
+        ChargerCalibration values = Calibration.Current.charger;
+        approachSpeed = values.approachSpeed;
+        triggerDistance = values.triggerDistance;
+        approachCooldown = values.approachCooldown;
+        warningDuration = values.warningDuration;
+        chargeSpeed = values.chargeSpeed;
+        chargeDistance = values.chargeDistance;
+        recoveryDuration = values.recoveryDuration;
         visualFeedback = GetComponent<MobVisualFeedback>();
         sourceRenderer = GetComponent<SpriteRenderer>();
         CreateTelegraph();

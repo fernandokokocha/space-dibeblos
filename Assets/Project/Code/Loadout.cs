@@ -30,12 +30,12 @@ public static class Loadout
     {
         switch (item)
         {
-            case ArmorPlate: return "+25 armor";
-            case Thorns: return "Return 50% damage taken";
-            case MagicMirror: return "Backward copies deal 50% damage";
+            case ArmorPlate: return $"+{Calibration.Current.passives.armorPlateArmor} armor";
+            case Thorns: return $"Return {Calibration.Current.passives.thorns * 100:0}% damage taken";
+            case MagicMirror: return $"Backward copies deal {Calibration.Current.passives.mirrorDamage * 100:0}% damage";
             case PlotArmor: return "Survive 1 lethal hit at 1 HP";
-            case GreedyWig: return "+30% XP  /  -1 max HP";
-            case GlassCannon: return "x2 damage dealt  /  x2 taken";
+            case GreedyWig: return $"+{(Calibration.Current.passives.greedyWigXp - 1) * 100:0}% XP  /  -{Calibration.Current.passives.greedyWigHp} max HP";
+            case GlassCannon: return $"x{Calibration.Current.passives.glassCannonDamage:0.#} damage dealt  /  x{Calibration.Current.passives.glassCannonIncomingDamage:0.#} taken";
             default: return "No passive item";
         }
     }

@@ -6,33 +6,34 @@ using System.Linq;
 [CreateAssetMenu(menuName = "Dibeblos/GameSetupData")]
 public class GameSetup : ScriptableObject
 {
-    public const int MaxProjectilesBase = 3;
-    public const int MaxProjectilesStep = 1;
-    public const int MaxProjectilesCap = 12;
-    public const int ProjectilesWithEffectBase = 1;
-    public const int ProjectilesWithEffectStep = 1;
-    public const int ProjectilesWithEffectCap = 12;
-    public const int LuckBase = 0;
-    public const int LuckStep = 3;
-    public const int LuckCap = 30;
-    public const int PullRangeBase = 6;
-    public const int PullRangeStep = 1;
-    public const int PullRangeCap = 25;
-    public const int XpGainBase = 100;
-    public const int XpGainStep = 10;
-    public const int XpGainCap = 150;
-    public const int RerollsBase = 0;
-    public const int RerollsStep = 1;
-    public const int RerollsCap = 10;
-    public const int UpgradeHpBase = 0;
-    public const int UpgradeHpStep = 1;
-    public const int UpgradeHpCap = 3;
-    public const float MovementSpeedBase = 0f;
-    public const float MovementSpeedStep = .5f;
-    public const float MovementSpeedCap = 1.5f;
-    public const float HpRegenBase = 0f;
-    public const float HpRegenStep = 1f;
-    public const float HpRegenCap = 3f;
+    private static UpgradeCalibration Upgrade(string name) => Calibration.Current.Upgrade(name);
+    public static int MaxProjectilesBase => Mathf.RoundToInt(Upgrade("maxProjectiles").baseValue);
+    public static int MaxProjectilesStep => Mathf.RoundToInt(Upgrade("maxProjectiles").step);
+    public static int MaxProjectilesCap => Mathf.RoundToInt(Upgrade("maxProjectiles").cap);
+    public static int ProjectilesWithEffectBase => Mathf.RoundToInt(Upgrade("projectilesWithEffect").baseValue);
+    public static int ProjectilesWithEffectStep => Mathf.RoundToInt(Upgrade("projectilesWithEffect").step);
+    public static int ProjectilesWithEffectCap => Mathf.RoundToInt(Upgrade("projectilesWithEffect").cap);
+    public static int LuckBase => Mathf.RoundToInt(Upgrade("luck").baseValue);
+    public static int LuckStep => Mathf.RoundToInt(Upgrade("luck").step);
+    public static int LuckCap => Mathf.RoundToInt(Upgrade("luck").cap);
+    public static int PullRangeBase => Mathf.RoundToInt(Upgrade("pullRange").baseValue);
+    public static int PullRangeStep => Mathf.RoundToInt(Upgrade("pullRange").step);
+    public static int PullRangeCap => Mathf.RoundToInt(Upgrade("pullRange").cap);
+    public static int XpGainBase => Mathf.RoundToInt(Upgrade("xpGain").baseValue);
+    public static int XpGainStep => Mathf.RoundToInt(Upgrade("xpGain").step);
+    public static int XpGainCap => Mathf.RoundToInt(Upgrade("xpGain").cap);
+    public static int RerollsBase => Mathf.RoundToInt(Upgrade("rerolls").baseValue);
+    public static int RerollsStep => Mathf.RoundToInt(Upgrade("rerolls").step);
+    public static int RerollsCap => Mathf.RoundToInt(Upgrade("rerolls").cap);
+    public static int UpgradeHpBase => Mathf.RoundToInt(Upgrade("hp").baseValue);
+    public static int UpgradeHpStep => Mathf.RoundToInt(Upgrade("hp").step);
+    public static int UpgradeHpCap => Mathf.RoundToInt(Upgrade("hp").cap);
+    public static float MovementSpeedBase => Upgrade("movementSpeed").baseValue;
+    public static float MovementSpeedStep => Upgrade("movementSpeed").step;
+    public static float MovementSpeedCap => Upgrade("movementSpeed").cap;
+    public static float HpRegenBase => Upgrade("hpRegen").baseValue;
+    public static float HpRegenStep => Upgrade("hpRegen").step;
+    public static float HpRegenCap => Upgrade("hpRegen").cap;
 
     public string klass;
     public string weapon;
@@ -162,18 +163,11 @@ public class GameSetup : ScriptableObject
     }
     public void Setup()
     {
-        switch (klass)
-        {
-            case "Druid":
-                bonusMS = 3;
-                break;
-            case "Welder":
-                bonusHP = 3;
-                bonusArmor = 20;
-                break;
-            case "Virus":
-                bonusDodge = 0.5f;
-                break;
-        }
+        HeroCalibration hero = Calibration.Current.Hero(klass);
+        bonusHP = hero.hpBonus;
+        bonusMS = hero.movementSpeedBonus;
+        bonusRange = hero.rangeBonus;
+        bonusArmor = hero.armorBonus;
+        bonusDodge = hero.dodgeBonus;
     }
 }

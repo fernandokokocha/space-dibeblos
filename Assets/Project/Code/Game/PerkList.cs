@@ -6,18 +6,12 @@ public class PerkList
     private List<IPerk> perks;
     public PerkList (Stats stats)
     {
+        float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
-            new AttackSpeedPerk(1.0f),
-            new DamagePerk(1.0f),
-            new AttackRangePerk(1.0f),
-            new LifeStealPerk(1.0f),
-            new CritChancePerk(1.0f),
-            new CritMultiplierPerk(1.0f),
-            new ProjectilesDamagePerk(1.0f),
-            new ArmorPerk(1.0f),
-            new HPRegenPerk(1.0f),
-            new ProjectilesPerk(1.0f, stats),
-            new DodgePerk(1.0f, stats)
+            new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]), new AttackRangePerk(weight[2]),
+            new LifeStealPerk(weight[3]), new CritChancePerk(weight[4]), new CritMultiplierPerk(weight[5]),
+            new ProjectilesDamagePerk(weight[6]), new ArmorPerk(weight[7]), new HPRegenPerk(weight[8]),
+            new ProjectilesPerk(weight[9], stats), new DodgePerk(weight[10], stats)
         };
     }
     public List<IPerk> RollPerks(int howMany, int luck)
@@ -65,8 +59,8 @@ public class PerkList
         float luckToR = luck;
         r += luckToR;
 
-        if (r > 95f) return Rarity.Epic;
-        else if (r > 80f) return Rarity.Rare;
+        if (r > Calibration.Current.rarity.epicAbove) return Rarity.Epic;
+        else if (r > Calibration.Current.rarity.rareAbove) return Rarity.Rare;
         return Rarity.Common;
     }
 }

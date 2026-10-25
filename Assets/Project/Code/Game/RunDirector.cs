@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(-1000)]
 public class RunDirector : MonoBehaviour
 {
     public sealed class FirstUpgradeGuarantee
@@ -82,6 +83,12 @@ public class RunDirector : MonoBehaviour
     private readonly FirstUpgradeGuarantee firstUpgradeGuarantee = new FirstUpgradeGuarantee();
     private ChestRewards chestRewards;
 
+    private void Awake()
+    {
+        Calibration.Reload();
+        ApplyCalibration(Calibration.Current);
+    }
+
     private void Start()
     {
         chestRewards = gameObject.GetComponent<ChestRewards>();
@@ -96,6 +103,49 @@ public class RunDirector : MonoBehaviour
             shrineManager = gameObject.AddComponent<ShrineManager>();
         shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui, ShrineGuardPrefabs());
         StartMainMusic();
+    }
+
+    public void ApplyCalibration(CalibrationData data)
+    {
+        var prefabs = new Dictionary<string, GameObject>();
+        if (phases != null)
+            foreach (Phase phase in phases)
+                if (phase.enemies != null)
+                    foreach (EnemyWeight enemy in phase.enemies)
+                        AddPrefab(prefabs, enemy.prefab);
+        if (events != null)
+            foreach (ScheduledEvent scheduled in events)
+                AddPrefab(prefabs, scheduled.prefab);
+
+        phases = Array.ConvertAll(data.phases, source => new Phase
+        {
+            title = source.title,
+            startTime = source.start,
+            endTime = source.end,
+            continuesAfterEnd = source.continuesAfterEnd,
+            populationTarget = source.populationTarget,
+            spawnInterval = source.spawnInterval,
+            enemies = Array.ConvertAll(source.enemies, enemy => new EnemyWeight
+            {
+                prefab = prefabs[enemy.mob], weight = enemy.weight,
+                groupSize = enemy.groupSize, groupSpread = enemy.groupSpread
+            })
+        });
+        events = Array.ConvertAll(data.events, source => new ScheduledEvent
+        {
+            label = source.label, time = source.time, prefab = prefabs[source.mob],
+            count = source.count, isBoss = source.boss
+        });
+        bossMusicFadeStart = data.boss.musicFadeStart;
+        bossMusicFadeEnd = data.boss.musicFadeEnd;
+    }
+
+    private static void AddPrefab(Dictionary<string, GameObject> prefabs, GameObject prefab)
+    {
+        if (!prefab) return;
+        Mob mob = prefab.GetComponent<Mob>();
+        if (mob && mob.definition)
+            prefabs[mob.definition.displayName] = prefab;
     }
 
     private GameObject[] ShrineGuardPrefabs()

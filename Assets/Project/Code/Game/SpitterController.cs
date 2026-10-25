@@ -149,6 +149,17 @@ public class SpitterController : MonoBehaviour
 
     private void Awake()
     {
+        SpitterCalibration values = Calibration.Current.spitter;
+        movementSpeed = values.movementSpeed;
+        minimumRange = values.minimumRange;
+        preferredRange = values.preferredRange;
+        maximumRange = values.maximumRange;
+        warningDuration = values.warningDuration;
+        shotCooldown = values.shotCooldown;
+        initialCooldown = values.initialCooldown;
+        projectileSpeed = values.projectileSpeed;
+        projectileRange = values.projectileRange;
+        projectileDamage = values.projectileDamage;
         sourceRenderer = GetComponent<SpriteRenderer>();
         damageAudio = GetComponentInChildren<AudioSource>();
         CreateTelegraph();

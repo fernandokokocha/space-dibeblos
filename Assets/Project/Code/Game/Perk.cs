@@ -34,9 +34,6 @@ public class NormalPerk : IPerk
     public bool disabled { get; set; }
     public Rarity rarity { get; set; }
 
-    const int rareMultiplier = 2;
-    const int epicMultiplier = 3;
-
     public NormalPerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback)
     {
         this.picked = false;
@@ -53,8 +50,8 @@ public class NormalPerk : IPerk
     }
     public int GetRarityMultiplier()
     {
-        if (rarity == Rarity.Epic) return epicMultiplier;
-        if (rarity == Rarity.Rare) return rareMultiplier;
+        if (rarity == Rarity.Epic) return Calibration.Current.rarity.epicMultiplier;
+        if (rarity == Rarity.Rare) return Calibration.Current.rarity.rareMultiplier;
         return 1;
     }
     public string GetNameWithRarity()
@@ -67,89 +64,89 @@ public class NormalPerk : IPerk
 
 public class AttackSpeedPerk : NormalPerk
 {
-    public AttackSpeedPerk (float weight) : base("+X% attack speed", 4, weight, Color.green, Apply)
+    public AttackSpeedPerk (float weight) : base("+X% attack speed", Mathf.RoundToInt(Calibration.Current.perks.attackSpeed * 100), weight, Color.green, Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.attackSpeed += stats.baseAttackSpeed * 0.04f * perk.GetRarityMultiplier();
+        stats.attackSpeed += stats.baseAttackSpeed * Calibration.Current.perks.attackSpeed * perk.GetRarityMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
     }
 }
 public class DamagePerk : NormalPerk
 {
-    public DamagePerk(float weight) : base("+X% damage", 5, weight, Color.red, Apply)
+    public DamagePerk(float weight) : base("+X% damage", Mathf.RoundToInt(Calibration.Current.perks.damage * 100), weight, Color.red, Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.damage += stats.baseDamage * 0.05f * perk.GetRarityMultiplier();
+        stats.damage += stats.baseDamage * Calibration.Current.perks.damage * perk.GetRarityMultiplier();
     }
 }
 public class AttackRangePerk : NormalPerk
 {
-    public AttackRangePerk(float weight) : base("+X% attack range", 10, weight, Color.magenta, Apply)
+    public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.range += stats.baseRange * 0.1f * perk.GetRarityMultiplier();
+        stats.range += stats.baseRange * Calibration.Current.perks.range * perk.GetRarityMultiplier();
     }
 }
 public class LifeStealPerk : NormalPerk
 {
-    public LifeStealPerk(float weight) : base("+X% life steal (effect)", 5, weight, Color.white, Apply)
+    public LifeStealPerk(float weight) : base("+X% life steal (effect)", Mathf.RoundToInt(Calibration.Current.perks.lifesteal * 100), weight, Color.white, Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.lifesteal += 0.05f * perk.GetRarityMultiplier();
+        stats.lifesteal += Calibration.Current.perks.lifesteal * perk.GetRarityMultiplier();
     }
 }
 public class CritChancePerk : NormalPerk
 {
-    public CritChancePerk(float weight) : base("+X% crit chance (effect)", 5, weight, Color.cyan, Apply)
+    public CritChancePerk(float weight) : base("+X% crit chance (effect)", Mathf.RoundToInt(Calibration.Current.perks.critChance * 100), weight, Color.cyan, Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.critChance += 0.05f * perk.GetRarityMultiplier();
+        stats.critChance += Calibration.Current.perks.critChance * perk.GetRarityMultiplier();
     }
 }
 public class CritMultiplierPerk : NormalPerk
 {
-    public CritMultiplierPerk(float weight) : base("+X% crit multiplier", 25, weight, new Color32(174, 138, 255, 255), Apply)
+    public CritMultiplierPerk(float weight) : base("+X% crit multiplier", Mathf.RoundToInt(Calibration.Current.perks.critMultiplier * 100), weight, new Color32(174, 138, 255, 255), Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.critMultiplier += 0.25f * perk.GetRarityMultiplier();
+        stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetRarityMultiplier();
     }
 }
 public class ProjectilesDamagePerk : NormalPerk
 {
-    public ProjectilesDamagePerk(float weight) : base("+X% secondary projectiles damage", 5, weight, new Color32(153, 247, 89, 255), Apply)
+    public ProjectilesDamagePerk(float weight) : base("+X% secondary projectiles damage", Mathf.RoundToInt(Calibration.Current.perks.secondaryProjectileDamage * 100), weight, new Color32(153, 247, 89, 255), Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.projectileDamagePercent += 0.05f * perk.GetRarityMultiplier();
+        stats.projectileDamagePercent += Calibration.Current.perks.secondaryProjectileDamage * perk.GetRarityMultiplier();
     }
 }
 public class ArmorPerk : NormalPerk
 {
-    public ArmorPerk(float weight) : base("+X armor", 2, weight, new Color32(74, 86, 96, 255), Apply)
+    public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.armor += 2 * perk.GetRarityMultiplier();
+        stats.armor += Mathf.RoundToInt(Calibration.Current.perks.armor) * perk.GetRarityMultiplier();
         stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
     }
 }
 public class HPRegenPerk : NormalPerk
 {
-    public HPRegenPerk(float weight) : base("+X HP per minute", 1, weight, new Color32(255, 140, 170, 255), Apply)
+    public HPRegenPerk(float weight) : base("+X HP per minute", Mathf.RoundToInt(Calibration.Current.perks.hpRegen), weight, new Color32(255, 140, 170, 255), Apply)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -169,15 +166,12 @@ public class ProjectilesPerk : IPerk
     public Rarity rarity { get; set; }
     public Stats stats { get; set; }
 
-    const int rareMultiplier = 2;
-    const int epicMultiplier = 3;
-
     public ProjectilesPerk(float weight, Stats stats)
     {
         this.picked = false;
         this.disabled = false;
         this.name = "+X projectile";
-        this.baseBonus = 1;
+        this.baseBonus = Mathf.RoundToInt(Calibration.Current.perks.projectiles);
         this.weight = weight;
         this.color = Color.yellow;
         this.callback = Apply;
@@ -195,8 +189,8 @@ public class ProjectilesPerk : IPerk
     }
     public int GetRarityMultiplier()
     {
-        if (rarity == Rarity.Epic) return epicMultiplier;
-        if (rarity == Rarity.Rare) return rareMultiplier;
+        if (rarity == Rarity.Epic) return Calibration.Current.rarity.epicMultiplier;
+        if (rarity == Rarity.Rare) return Calibration.Current.rarity.rareMultiplier;
         return 1;
     }
     public string GetNameWithRarity()
@@ -227,17 +221,14 @@ public class DodgePerk : IPerk
     public Rarity rarity { get; set; }
     public Stats stats { get; set; }
 
-    const int rareMultiplier = 2;
-    const int epicMultiplier = 3;
-
-    private const float maxDodge = 0.9f;
+    private static float maxDodge => Calibration.Current.perks.maxDodge;
 
     public DodgePerk(float weight, Stats stats)
     {
         this.picked = false;
         this.disabled = false;
         this.name = "+X% dodge";
-        this.baseBonus = 3;
+        this.baseBonus = Mathf.RoundToInt(Calibration.Current.perks.dodge * 100);
         this.weight = weight;
         this.color = new Color32(42, 119, 196, 255);
         this.callback = Apply;
@@ -248,15 +239,15 @@ public class DodgePerk : IPerk
         float dodgeSpace = maxDodge - stats.dodge;
 
         Rarity appliedRarity = Rarity.Common;
-        if (dodgeSpace >= 0.09 && rarity == Rarity.Epic) appliedRarity = Rarity.Epic;
-        else if (dodgeSpace >= 0.06 && rarity != Rarity.Common) appliedRarity = Rarity.Rare;
+        if (dodgeSpace >= Calibration.Current.perks.dodge * 3 && rarity == Rarity.Epic) appliedRarity = Rarity.Epic;
+        else if (dodgeSpace >= Calibration.Current.perks.dodge * 2 && rarity != Rarity.Common) appliedRarity = Rarity.Rare;
 
         this.rarity = appliedRarity;
     }
     public int GetRarityMultiplier()
     {
-        if (rarity == Rarity.Epic) return epicMultiplier;
-        if (rarity == Rarity.Rare) return rareMultiplier;
+        if (rarity == Rarity.Epic) return Calibration.Current.rarity.epicMultiplier;
+        if (rarity == Rarity.Rare) return Calibration.Current.rarity.rareMultiplier;
         return 1;
     }
     public string GetNameWithRarity()
@@ -266,10 +257,10 @@ public class DodgePerk : IPerk
     }
     public void DisableIfNeeded(Stats stats)
     {
-        if ((maxDodge - stats.dodge) <= 0.03f) disabled = true;
+        if ((maxDodge - stats.dodge) <= Calibration.Current.perks.dodge) disabled = true;
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.dodge += 0.03f * perk.GetRarityMultiplier();
+        stats.dodge += Calibration.Current.perks.dodge * perk.GetRarityMultiplier();
     }
 }

@@ -18,6 +18,8 @@ public class XP : MonoBehaviour
 
     public void Awake()
     {
+        maxXPInLevel = Calibration.Current.xp.firstLevel;
+        nextLevelDiff = Calibration.Current.xp.perLevel;
         levelUp = Instantiate(levelUpPrefab, transform.position, Quaternion.identity).GetComponent<LevelUp>();
         levelUp.Initialize(transform, gameManager);
     }

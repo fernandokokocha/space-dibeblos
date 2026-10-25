@@ -22,18 +22,19 @@ public class EnemyDefinition : ScriptableObject
 
     public void ApplyTo(Mob mob, Health health, DealDamage contactDamageDealer)
     {
-        mob.speed = movementSpeed;
-        mob.pGemXP = xpDropChance;
-        mob.xpGemsPerDrop = Mathf.Max(1, xpGemCount);
-        mob.pGemUpgrade = upgradeDropChance;
-        mob.upgradeReplacesXp = upgradeReplacesXp;
+        MobCalibration values = Calibration.Current.Mob(displayName);
+        mob.speed = values.speed;
+        mob.pGemXP = values.gemChance;
+        mob.xpGemsPerDrop = Mathf.Max(1, values.gemsPerDrop);
+        mob.pGemUpgrade = values.upgradeGemChance;
+        mob.upgradeReplacesXp = values.upgradeReplacesGems;
 
-        health.SetMaxHP(maxHealth);
+        health.SetMaxHP(values.hp);
 
         if (contactDamageDealer)
         {
-            contactDamageDealer.damage = contactDamage;
-            contactDamageDealer.damageCooldown = contactCooldown;
+            contactDamageDealer.damage = values.damage;
+            contactDamageDealer.damageCooldown = values.contactCooldown;
         }
     }
 

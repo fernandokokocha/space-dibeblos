@@ -10,12 +10,10 @@ Expected damage numbers for weapons over a run, worked out from the game's own d
 
 ## What it reads from the game
 
-On every run, so it can't drift: waves and events (`RunDirector` in `Scenes/Game.unity`), mob HP,
-speed and XP drops (`ScriptableObjects/Enemies`), weapons (`Prefabs/Weapon*.prefab` and their
-bullets), player base stats (`Stats.cs`), hero bonuses (`GameSetup.Setup`), the XP curve (`XP.cs`).
-
-Copied in by hand, so update them when the game changes: perk values and rarity odds (`calc.rb`,
-from `Perk.cs` and `PerkList.cs`).
+Everything comes from `Assets/Project/Resources/calibration.json`, the same file loaded by the game
+at run startup: waves, events, mobs, weapons, player and hero stats, XP, perks and rarity odds.
+The calculator contains modelling assumptions such as typical targets reached, but no copied game
+balance values.
 
 ## The model
 

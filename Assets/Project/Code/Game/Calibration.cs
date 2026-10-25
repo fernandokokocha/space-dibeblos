@@ -1,0 +1,88 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+[Serializable]
+public sealed class CalibrationData
+{
+    public PlayerCalibration player;
+    public HeroCalibration[] heroes;
+    public XpCalibration xp;
+    public RarityCalibration rarity;
+    public PerkCalibration perks;
+    public PassiveCalibration passives;
+    public MobCalibration[] mobs;
+    public WeaponCalibration[] weapons;
+    public RunPhaseCalibration[] phases;
+    public RunEventCalibration[] events;
+    public BossCalibration boss;
+    public ShrineCalibration shrines;
+    public ChestCalibration chests;
+    public UpgradeCalibration[] upgrades;
+    public ChargerCalibration charger;
+    public SpitterCalibration spitter;
+
+    public MobCalibration Mob(string name) => Required(mobs, value => value.name == name, "mob", name);
+    public WeaponCalibration Weapon(string name) => Required(weapons, value => value.name == name, "weapon", name);
+    public HeroCalibration Hero(string name) => Required(heroes, value => value.name == name, "hero", name);
+    public UpgradeCalibration Upgrade(string name) => Required(upgrades, value => value.name == name, "upgrade", name);
+
+    private static T Required<T>(T[] values, Func<T, bool> predicate, string kind, string name) where T : class
+    {
+        T value = values == null ? default : values.FirstOrDefault(predicate);
+        if (value == null)
+            throw new InvalidOperationException($"Calibration has no {kind} named '{name}'.");
+        return value;
+    }
+}
+
+[Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critMultiplier, secondaryProjectileDamage, pullRange, invulnerability; public int projectiles, maxProjectiles; }
+[Serializable] public sealed class HeroCalibration { public string name; public int hpBonus, armorBonus; public float movementSpeedBonus, rangeBonus, dodgeBonus, hitboxScale; }
+[Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
+[Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
+[Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, lifesteal, critChance, critMultiplier, secondaryProjectileDamage, armor, hpRegen, projectiles, dodge, maxDodge; public float[] weights; }
+[Serializable] public sealed class PassiveCalibration { public int armorPlateArmor, greedyWigHp; public float thorns, mirrorDamage, greedyWigXp, glassCannonDamage, glassCannonIncomingDamage; }
+[Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
+[Serializable] public sealed class WeaponCalibration { public string name; public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback, fetchRadius, blastRadius, blastDuration; public int pierce; public bool piercing; }
+[Serializable] public sealed class RunEnemyCalibration { public string mob; public int weight, groupSize; public float groupSpread; }
+[Serializable] public sealed class RunPhaseCalibration { public string title; public float start, end, spawnInterval; public bool continuesAfterEnd; public int populationTarget; public RunEnemyCalibration[] enemies; }
+[Serializable] public sealed class RunEventCalibration { public string label, mob; public float time; public int count; public bool boss; }
+[Serializable] public sealed class BossCalibration { public float projectileSpeed, projectileRange, projectileDamage, cooldown; public int projectiles; public float musicFadeStart, musicFadeEnd; }
+[Serializable] public sealed class ShrineCalibration { public float firstSpawnTime, spawnInterval, spawnDistanceScreens, guardHp, guardRange, guardDamage, guardWarningDuration, guardFireInterval, guardInitialDelay, guardProjectileSpeed, guardProjectileRange, frenzyAttackSpeedMultiplier, frenzyDuration, freezeDuration; public int spawnCount, freeLevels; }
+[Serializable] public sealed class ChestCalibration { public float mobDropChance; }
+[Serializable] public sealed class UpgradeCalibration { public string name; public float baseValue, step, cap; }
+[Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }
+[Serializable] public sealed class SpitterCalibration { public float movementSpeed, minimumRange, preferredRange, maximumRange, warningDuration, shotCooldown, initialCooldown, projectileSpeed, projectileRange, projectileDamage; }
+
+public static class Calibration
+{
+    private const string ResourceName = "calibration";
+    private static CalibrationData current;
+
+    public static CalibrationData Current => current ?? (current = LoadRequired());
+
+    public static CalibrationData LoadRequired()
+    {
+        TextAsset asset = Resources.Load<TextAsset>(ResourceName);
+        if (!asset)
+            throw new InvalidOperationException("Required balance calibration file Resources/calibration.json is missing.");
+        try
+        {
+            CalibrationData data = JsonUtility.FromJson<CalibrationData>(asset.text);
+            if (data == null || data.player == null || data.heroes == null || data.heroes.Length == 0 ||
+                data.xp == null || data.rarity == null || data.perks == null || data.perks.weights == null ||
+                data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
+                data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
+                data.events == null || data.boss == null || data.shrines == null || data.chests == null ||
+                data.upgrades == null || data.charger == null || data.spitter == null)
+                throw new InvalidOperationException("required sections are missing");
+            return data;
+        }
+        catch (Exception exception)
+        {
+            throw new InvalidOperationException("Resources/calibration.json is broken: " + exception.Message, exception);
+        }
+    }
+
+    public static void Reload() => current = LoadRequired();
+}

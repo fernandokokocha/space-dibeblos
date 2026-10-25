@@ -48,7 +48,7 @@ public class MenuStatsBreakdownTests
     }
 
     [Test]
-    public void WeaponBreakdown_ReadsRangeAndCooldownFromWeaponComponent()
+    public void WeaponBreakdown_ReadsRangeAndCooldownFromCalibration()
     {
         GameObject owner = new GameObject("weapon stats source");
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
@@ -62,8 +62,8 @@ public class MenuStatsBreakdownTests
             MenuStatsSnapshot snapshot = MenuStatsBreakdown.Build(setup, "Druid", weapon);
 
             Assert.That(snapshot.Weapon.Name, Is.EqualTo(Loadout.PlasmaGrenade));
-            Assert.That(snapshot.Weapon.Range.Total, Is.EqualTo(12.5f));
-            Assert.That(snapshot.Weapon.Cooldown.Total, Is.EqualTo(2.25f));
+            Assert.That(snapshot.Weapon.Range.Total, Is.EqualTo(8f));
+            Assert.That(snapshot.Weapon.Cooldown.Total, Is.EqualTo(2f));
             Assert.That(snapshot.Weapon.Effect, Is.EqualTo("blast on landing"));
         }
         finally

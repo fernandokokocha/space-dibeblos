@@ -14,28 +14,28 @@ public enum ShrineType
 // Every shrine tuning value lives here so the whole feature can be balanced from one place.
 public static class ShrineSettings
 {
-    public const float FirstSpawnTime = 180f;
-    public const float SpawnInterval = 120f;
-    public const int SpawnCount = 4;
-    public const float SpawnDistanceScreens = 1.5f;
+    public static float FirstSpawnTime => Calibration.Current.shrines.firstSpawnTime;
+    public static float SpawnInterval => Calibration.Current.shrines.spawnInterval;
+    public static int SpawnCount => Calibration.Current.shrines.spawnCount;
+    public static float SpawnDistanceScreens => Calibration.Current.shrines.spawnDistanceScreens;
     public const float BannerDuration = 3f;
     public const float RewardTextDuration = 2f;
     public const float SpentFadeDelay = 3.5f;
     public const float SpentFadeDuration = 1.5f;
 
-    public const float GuardHP = 5f;
-    public const float GuardRange = 8f;
-    public const float GuardDamage = 0.6f;
-    public const float GuardWarningDuration = 0.85f;
-    public const float GuardFireInterval = 2.4f;
-    public const float GuardInitialDelay = 1.2f;
-    public const float GuardProjectileSpeed = 6f;
-    public const float GuardProjectileRange = 15f;
+    public static float GuardHP => Calibration.Current.shrines.guardHp;
+    public static float GuardRange => Calibration.Current.shrines.guardRange;
+    public static float GuardDamage => Calibration.Current.shrines.guardDamage;
+    public static float GuardWarningDuration => Calibration.Current.shrines.guardWarningDuration;
+    public static float GuardFireInterval => Calibration.Current.shrines.guardFireInterval;
+    public static float GuardInitialDelay => Calibration.Current.shrines.guardInitialDelay;
+    public static float GuardProjectileSpeed => Calibration.Current.shrines.guardProjectileSpeed;
+    public static float GuardProjectileRange => Calibration.Current.shrines.guardProjectileRange;
 
-    public const float FrenzyAttackSpeedMultiplier = 2f;
-    public const float FrenzyDuration = 10f;
-    public const float FreezeDuration = 5f;
-    public const int FreeLevelsGranted = 1;
+    public static float FrenzyAttackSpeedMultiplier => Calibration.Current.shrines.frenzyAttackSpeedMultiplier;
+    public static float FrenzyDuration => Calibration.Current.shrines.frenzyDuration;
+    public static float FreezeDuration => Calibration.Current.shrines.freezeDuration;
+    public static int FreeLevelsGranted => Calibration.Current.shrines.freeLevels;
     public const string BombDamageSource = "Shrine Bomb";
 }
 

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 public class ChestRewards : MonoBehaviour
 {
-    public const float BlobChestDropChance = .05f;
+    public static float BlobChestDropChance => Calibration.Current.chests.mobDropChance;
 
     private static readonly Color Ink = new Color32(247, 244, 218, 255);
     private static readonly Color Void = new Color32(15, 10, 35, 248);

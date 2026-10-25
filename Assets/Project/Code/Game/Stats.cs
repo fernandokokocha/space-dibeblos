@@ -64,6 +64,20 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public bool magicMirror;
     [System.NonSerialized] public bool plotArmorAvailable;
 
+    private void Awake()
+    {
+        PlayerCalibration values = Calibration.Current.player;
+        baseDamage = damage = values.damage;
+        baseProjectiles = projectiles = values.projectiles;
+        maxProjectiles = values.maxProjectiles;
+        baseRange = range = values.range;
+        baseMovementSpeed = movementSpeed = values.movementSpeed;
+        baseCritMultiplier = critMultiplier = values.critMultiplier;
+        baseHP = values.hp;
+        basePullGemsRange = pullGemsRange = values.pullRange;
+        baseProjectileDamagePercent = projectileDamagePercent = values.secondaryProjectileDamage;
+    }
+
     public void Setup(GameSetup gameSetup)
     {
         klass = gameSetup.klass;
@@ -94,11 +108,11 @@ public class Stats : MonoBehaviour
         switch (gameSetup.passiveItem)
         {
             case Loadout.ArmorPlate:
-                armor += 25;
+                armor += Calibration.Current.passives.armorPlateArmor;
                 damageReduction = Rules.ArmorToDamageReduction(armor);
                 break;
             case Loadout.Thorns:
-                thorns = .5f;
+                thorns = Calibration.Current.passives.thorns;
                 break;
             case Loadout.MagicMirror:
                 magicMirror = true;
@@ -107,13 +121,13 @@ public class Stats : MonoBehaviour
                 plotArmorAvailable = true;
                 break;
             case Loadout.GreedyWig:
-                baseHP = Mathf.Max(1, baseHP - 1);
-                xpGain = 1.3f;
+                baseHP = Mathf.Max(1, baseHP - Calibration.Current.passives.greedyWigHp);
+                xpGain = Calibration.Current.passives.greedyWigXp;
                 break;
             case Loadout.GlassCannon:
-                baseDamage *= 2f;
-                damage *= 2f;
-                incomingDamageMultiplier = 2f;
+                baseDamage *= Calibration.Current.passives.glassCannonDamage;
+                damage *= Calibration.Current.passives.glassCannonDamage;
+                incomingDamageMultiplier = Calibration.Current.passives.glassCannonIncomingDamage;
                 break;
         }
     }
