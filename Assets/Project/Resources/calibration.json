@@ -40,6 +40,7 @@
   "chests": { "mobDropChance":0.05 },
   "charger": { "approachSpeed":2.4, "triggerDistance":6.5, "approachCooldown":0.8, "warningDuration":0.9, "chargeSpeed":15, "chargeDistance":9, "recoveryDuration":0.9 },
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
+  "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] },
   "upgrades": [
     {"name":"maxProjectiles","baseValue":3,"step":1,"cap":12},
     {"name":"projectilesWithEffect","baseValue":1,"step":1,"cap":12},

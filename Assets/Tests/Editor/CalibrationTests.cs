@@ -18,6 +18,8 @@ public class CalibrationTests
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.chests, Is.Not.Null);
+        Assert.That(data.balanceTargets, Is.Not.Null);
+        Assert.That(data.balanceTargets.levelAtTenMinutes, Has.Length.EqualTo(2));
     }
 
     [TestCase("Blob", 1f, 2f, 1f, .6f, 1, 0f)]

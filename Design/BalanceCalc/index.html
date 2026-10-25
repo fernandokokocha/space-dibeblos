@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dibeblos Cosmic Balance Console</title>
+  <style>
+    :root{--void:#0e0a1c;--panel:#19112d;--panel2:#24183b;--ink:#f7f4da;--muted:#a99bbc;--slime:#79f171;--pink:#ef4bb5;--gold:#ffd166;--cyan:#49dced;--line:#3c2d58}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#2b1450 0,transparent 28%),var(--void);color:var(--ink);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+    header{padding:28px clamp(18px,4vw,54px) 18px;border-bottom:1px solid var(--line)}h1{font-size:clamp(24px,4vw,44px);margin:0;color:var(--slime);letter-spacing:-2px}header p{max-width:780px;color:var(--muted)}
+    button,.file-button,select,input{font:inherit}button,.file-button{display:inline-block;background:var(--slime);color:#0d1510;border:0;border-radius:5px;padding:9px 13px;font-weight:800;cursor:pointer}.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}input[type=file]{display:none}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar label:not(.file-button){color:var(--muted)}select,input[type=number],input[type=text]{background:#100b20;color:var(--ink);border:1px solid #51406f;border-radius:4px;padding:6px}
+    main{padding:22px clamp(14px,3vw,42px) 60px;display:grid;grid-template-columns:minmax(270px,350px) 1fr;gap:24px}.controls{min-width:0}.card{background:linear-gradient(145deg,var(--panel),#151025);border:1px solid var(--line);border-radius:9px;padding:16px;margin-bottom:16px;box-shadow:0 8px 24px #05030b55}.card h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--pink);margin:0 0 12px}
+    .slider{margin:12px 0}.slider .row{display:flex;justify-content:space-between;gap:8px}.slider output{color:var(--gold)}input[type=range]{width:100%;accent-color:var(--slime)}.hint,.status{color:var(--muted);font-size:12px}.status strong{color:var(--slime)}
+    .targets{display:grid;grid-template-columns:1fr 72px 72px;gap:7px;align-items:center}.targets input{width:100%}
+    .charts{display:grid;grid-template-columns:repeat(2,minmax(330px,1fr));gap:16px}.chart{margin:0}.chart h2{display:flex;justify-content:space-between}.chart small{color:var(--muted);font-weight:normal;text-transform:none;letter-spacing:0}canvas{width:100%;height:290px;display:block;background:#0d0919;border-radius:6px}
+    .legend{display:flex;flex-wrap:wrap;gap:5px 12px;color:var(--muted);font-size:11px;margin-top:8px}.swatch{display:inline-block;width:13px;height:3px;margin-right:4px;vertical-align:middle}.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.metric{background:#100b20;padding:10px;border-radius:5px}.metric b{display:block;color:var(--gold);font-size:18px}.metric span{color:var(--muted);font-size:11px}
+    details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;color:var(--cyan);font-weight:700}.field{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;align-items:center;padding:4px 0}.field label{overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:11px}.field input{width:100%;padding:4px;font-size:11px}.telemetry-list{color:var(--muted);font-size:11px;margin-top:8px}.warning{color:var(--gold)}
+    @media(max-width:980px){main{grid-template-columns:1fr}.charts{grid-template-columns:1fr}}@media(max-width:500px){.charts{display:block}.chart{margin-bottom:16px}.metric-row{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<header><h1>COSMIC BALANCE CONSOLE</h1><p>Turn the knobs. Watch every weapon timeline squirm. The shaded zones are the targets; pale dashed lines are actual runs. No server, no build, no sensible laboratory supervision.</p>
+  <div class="toolbar"><button id="export">Export calibration.json</button><label class="file-button secondary">Load calibration<input id="loadCalibration" type="file" accept=".json,application/json"></label><label class="file-button secondary">Overlay run JSONs<input id="loadRuns" type="file" accept=".json,application/json" multiple></label><label>Passive <select id="passive"><option>None</option><option>Greedy Wig</option><option>Glass Cannon</option><option>Magic Mirror</option><option>Armor Plate</option><option>Thorns</option><option>Plot Armor</option></select></label></div>
+</header>
+<main>
+  <aside class="controls">
+    <section class="card"><h2>High-gravity knobs</h2><div id="sliders"></div><p class="hint">These are the highest-impact, directly actionable settings from the ±10% curve sensitivity pass. Every other number is below.</p></section>
+    <section class="card"><h2>Editable target bands</h2><div id="targets" class="targets"></div><p class="hint">These four bands export inside <code>balanceTargets</code>. The game safely loads them with the rest of the calibration.</p></section>
+    <section class="card"><h2>Whole calibration</h2><div id="allSettings"></div></section>
+  </aside>
+  <section>
+    <div class="card metric-row" id="metrics"></div>
+    <div class="charts">
+      <figure class="card chart"><h2>Level over time <small>including carried XP</small></h2><canvas id="level"></canvas><div class="legend" id="legend"></div></figure>
+      <figure class="card chart"><h2>Seconds between levels <small>lower is faster</small></h2><canvas id="gaps"></canvas></figure>
+      <figure class="card chart"><h2>Damage per second <small>typical crowd reach</small></h2><canvas id="dps"></canvas></figure>
+      <figure class="card chart"><h2>Damage ÷ spawned HP/s <small>1× clears the wave</small></h2><canvas id="ratio"></canvas></figure>
+      <figure class="card chart"><h2>Boss time at 10:00 <small>100 HP focused fire</small></h2><canvas id="boss"></canvas></figure>
+      <section class="card"><h2>Reality check</h2><p id="telemetryStatus" class="status">No files in <code>Design/Telemetry/runs/</code> today. Load future run JSONs above; their level-ups and minute damage appear as pale dashed overlays.</p><div class="telemetry-list" id="telemetryList"></div><p class="hint">Minute damage is divided by 60 for measured DPS. Level-up timestamps build the measured level curve. A run can be either the saved Run object or its telemetry object.</p></section>
+    </div>
+  </section>
+</main>
+<script src="calibration-data.js"></script><script src="model.js"></script>
+<script>
+"use strict";
+const COLORS=["#79f171","#ef4bb5","#49dced","#ffd166"], TELEMETRY="#ddd7e7";
+const SLIDERS=[
+  ["player.damage","Base weapon damage"],["xp.firstLevel","XP: first level"],["xp.perLevel","XP: added each level"],
+  ["perks.damage","Damage perk"],["perks.attackSpeed","Attack-speed perk"],
+  ["phases.0.spawnInterval","Dock Rats spawn interval"],["phases.1.spawnInterval","Swarmer Shower spawn interval"],["phases.2.spawnInterval","Plumbing spawn interval"],["phases.3.spawnInterval","Gravity Union spawn interval"],["phases.4.spawnInterval","Panic Nicely spawn interval"],
+  ["mobs.0.hp","Blob HP"],["mobs.2.hp","Rogue HP"],["mobs.4.hp","Brute HP"],
+  ["shrines.spawnInterval","Shrine cadence"],["chests.mobDropChance","Blob chest chance"]
+];
+const TARGETS=[["levelAtTenMinutes","Level at 10:00"],["secondsBetweenLevels","Seconds / level"],["damageToSupply","Damage / supply"],["bossSeconds","Boss seconds"]];
+let calibration=BalanceModel.deepCopy(window.EMBEDDED_CALIBRATION), runs=[], telemetry=[];
+const $=id=>document.getElementById(id), format=v=>Math.abs(v)>=100?Number(v).toFixed(0):Math.abs(v)>=10?Number(v).toFixed(1):Number(v).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+function rebuildControls(){
+  const sliders=$("sliders");sliders.innerHTML="";
+  SLIDERS.forEach(([path,label])=>{const value=+BalanceModel.getPath(calibration,path), integer=Number.isInteger(value)&&value>=1;
+    const min=value===0?0:Math.max(0,value*.35),max=value===0?1:value*2,step=integer?1:Math.max((max-min)/200,.001);
+    const div=document.createElement("div");div.className="slider";div.innerHTML=`<div class="row"><label>${label}</label><output>${format(value)}</output></div><input type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
+    div.querySelector("input").oninput=e=>{const v=integer?Math.round(+e.target.value):+e.target.value;BalanceModel.setPath(calibration,path,v);div.querySelector("output").textContent=format(v);syncField(path,v);schedule();};sliders.append(div);
+  });
+  const targets=$("targets");targets.innerHTML="<span></span><b>min</b><b>max</b>";
+  TARGETS.forEach(([key,label])=>{const l=document.createElement("label");l.textContent=label;targets.append(l);[0,1].forEach(i=>{const input=document.createElement("input");input.type="number";input.step="any";input.value=calibration.balanceTargets[key][i];input.oninput=()=>{calibration.balanceTargets[key][i]=+input.value;schedule();};targets.append(input);});});
+  buildAllSettings();
+}
+function buildAllSettings(){const root=$("allSettings");root.innerHTML="";Object.entries(calibration).forEach(([area,value])=>{const d=document.createElement("details"),s=document.createElement("summary");s.textContent=`${area} · ${countLeaves(value)} settings`;d.append(s);fields(value,area,d);root.append(d);});}
+function countLeaves(v){return v!==null&&typeof v==="object"?Object.values(v).reduce((s,x)=>s+countLeaves(x),0):1;}
+function fields(value,path,parent){if(value!==null&&typeof value==="object"){Object.entries(value).forEach(([key,v])=>fields(v,`${path}.${key}`,parent));return;}const row=document.createElement("div");row.className="field";const label=document.createElement("label");label.textContent=path;label.title=path;const input=document.createElement("input");input.dataset.path=path;
+  if(typeof value==="boolean"){input.type="checkbox";input.checked=value;input.onchange=()=>{BalanceModel.setPath(calibration,path,input.checked);schedule();};}
+  else {input.type=typeof value==="number"?"number":"text";input.step="any";input.value=value;input.onchange=()=>{BalanceModel.setPath(calibration,path,typeof value==="number"?+input.value:input.value);rebuildControls();schedule();};}row.append(label,input);parent.append(row);}
+function syncField(path,value){const input=document.querySelector(`[data-path="${CSS.escape(path)}"]`);if(input)input.value=value;}
+let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;redraw();});}
+function redraw(){const model=new BalanceModel.Model(calibration,$("passive").value);runs=model.allRuns();drawAll(model);}
+function series(){const out=[];Object.entries(runs).forEach(([name,pickers],wi)=>Object.entries(pickers).forEach(([picker,points])=>out.push({name,picker,points,color:COLORS[wi%COLORS.length],dash:picker==="focused"?[7,4]:[]})));return out;}
+function setup(canvas){const ratio=devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;canvas.width=w*ratio;canvas.height=h*ratio;const c=canvas.getContext("2d");c.scale(ratio,ratio);return {c,w,h};}
+function chart(canvasId,lines,{value,maxY,band,scatter=false,yLabel=""}){const {c,w,h}=setup($(canvasId)),pad={l:44,r:12,t:12,b:28},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;c.clearRect(0,0,w,h);c.strokeStyle="#3c2d58";c.fillStyle="#8f82a6";c.font="10px ui-monospace";c.lineWidth=1;
+  for(let i=0;i<=5;i++){const y=pad.t+ph*i/5;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();const val=maxY*(1-i/5);c.fillText(format(val),3,y+3);}for(let i=0;i<=10;i++){const x=pad.l+pw*i/10;c.fillText(i+"m",x-7,h-8);}
+  if(band){c.fillStyle="#79f17118";c.beginPath();for(let i=0;i<=600;i+=5){const pair=band(i),x=pad.l+pw*i/600,y=pad.t+ph*(1-pair[1]/maxY);i?c.lineTo(x,y):c.moveTo(x,y);}for(let i=600;i>=0;i-=5){const pair=band(i),x=pad.l+pw*i/600,y=pad.t+ph*(1-pair[0]/maxY);c.lineTo(x,y);}c.closePath();c.fill();}
+  lines.forEach(line=>{c.strokeStyle=line.color;c.fillStyle=line.color;c.setLineDash(line.dash||[]);c.lineWidth=line.telemetry?1.4:1.7;c.beginPath();let begun=false;line.points.forEach((p,i)=>{const v=value(p,i,line);if(v==null||!Number.isFinite(v))return;const x=pad.l+pw*((p.second||i+1)/600),y=pad.t+ph*(1-Math.min(v,maxY)/maxY);if(scatter){c.fillRect(x-1.5,y-1.5,3,3);}else{begun?c.lineTo(x,y):c.moveTo(x,y);begun=true;}});if(!scatter)c.stroke();});c.setLineDash([]);if(yLabel){c.fillStyle="#8f82a6";c.fillText(yLabel,pad.l+4,pad.t+10);}}
+function telemetryLines(kind){return telemetry.map((entry,i)=>{const t=entry.data.telemetry||entry.data,points=[];if(kind==="level"){let level=1;points.push({second:0,value:level});(t.levelUps||[]).forEach(x=>{level++;points.push({second:+x.time,value:level});points.push({second:+x.time+.01,value:level});});points.push({second:600,value:level});}else{(t.minutes||[]).forEach(x=>points.push({second:(+x.minute-.5)*60,value:+x.damage/60}));}return {name:entry.name,picker:"actual",points,color:TELEMETRY,dash:[3,4],telemetry:true};});}
+function drawAll(model){const lines=series(),target=calibration.balanceTargets;
+  const maxLevel=Math.max(target.levelAtTenMinutes[1]*1.15,...lines.map(x=>x.points.at(-1).level));chart("level",lines.concat(telemetryLines("level")),{value:(p,i,l)=>l.telemetry?p.value:p.level,maxY:maxLevel,band:t=>[1+(target.levelAtTenMinutes[0]-1)*t/600,1+(target.levelAtTenMinutes[1]-1)*t/600]});
+  chart("gaps",lines,{value:p=>p.level_gap,maxY:Math.max(45,target.secondsBetweenLevels[1]*1.25),band:()=>target.secondsBetweenLevels,scatter:true});
+  const maxDps=Math.max(...lines.flatMap(x=>x.points.map(p=>p.crowd.typical+p.bomb)),...telemetryLines("dps").flatMap(x=>x.points.map(p=>p.value)),1);chart("dps",lines.concat(telemetryLines("dps")),{value:(p,i,l)=>l.telemetry?p.value:p.crowd.typical+p.bomb,maxY:maxDps*1.08,band:t=>{const p=lines[0].points[Math.min(599,Math.max(0,t-1))];return target.damageToSupply.map(x=>x*p.supply);}});
+  chart("ratio",lines,{value:p=>(p.crowd.typical+p.bomb)/p.supply,maxY:Math.max(1.5,target.damageToSupply[1]*1.25),band:()=>target.damageToSupply});drawBoss(lines,target,model);
+  $("legend").innerHTML=lines.map(l=>`<span><i class="swatch" style="background:${l.color}"></i>${l.name} · ${l.picker}</span>`).join("");
+  const random=lines.filter(x=>x.picker==="random"),avg=a=>a.reduce((s,x)=>s+x,0)/a.length,bossHp=model.events.find(x=>x.boss).mob.hp;
+  $("metrics").innerHTML=`<div class="metric"><b>${format(avg(random.map(x=>x.points.at(-1).level)))}</b><span>avg level at 10:00</span></div><div class="metric"><b>${format(avg(random.map(x=>x.points.at(-1).chests)))}</b><span>expected Blob chests</span></div><div class="metric"><b>${model.shrineTimes().length}</b><span>shrines claimed</span></div><div class="metric"><b>${format(avg(random.map(x=>bossHp/x.points.at(-1).single)))}s</b><span>avg boss time</span></div>`;
+}
+function drawBoss(lines,target,model){const {c,w,h}=setup($("boss")),pad={l:112,r:18,t:16,b:28},bossHp=model.events.find(x=>x.boss).mob.hp,max=Math.max(target.bossSeconds[1]*1.2,...lines.map(x=>bossHp/x.points.at(-1).single));c.fillStyle="#79f17118";c.fillRect(pad.l+(w-pad.l-pad.r)*target.bossSeconds[0]/max,pad.t,(w-pad.l-pad.r)*(target.bossSeconds[1]-target.bossSeconds[0])/max,h-pad.t-pad.b);lines.forEach((l,i)=>{const y=pad.t+12+i*27,x=pad.l+(w-pad.l-pad.r)*(bossHp/l.points.at(-1).single)/max;c.fillStyle=l.color;c.fillRect(x-4,y-4,8,8);c.fillStyle="#a99bbc";c.font="10px ui-monospace";c.fillText(`${l.name.slice(0,14)} ${l.picker[0]}`,4,y+3);c.fillText(format(bossHp/l.points.at(-1).single)+"s",Math.min(x+8,w-42),y+3);});c.strokeStyle="#3c2d58";c.beginPath();c.moveTo(pad.l,h-pad.b);c.lineTo(w-pad.r,h-pad.b);c.stroke();for(let i=0;i<=5;i++){const x=pad.l+(w-pad.l-pad.r)*i/5;c.fillStyle="#8f82a6";c.fillText(format(max*i/5)+"s",x-8,h-8);}}
+$("passive").onchange=schedule;
+$("export").onclick=()=>{const blob=new Blob([JSON.stringify(calibration,null,2)+"\n"],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="calibration.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);};
+$("loadCalibration").onchange=async e=>{try{calibration=JSON.parse(await e.target.files[0].text());if(!calibration.balanceTargets)calibration.balanceTargets=BalanceModel.deepCopy(window.EMBEDDED_CALIBRATION.balanceTargets);rebuildControls();redraw();}catch(err){alert("That calibration JSON got lost in space: "+err.message);}};
+$("loadRuns").onchange=async e=>{telemetry=[];for(const file of e.target.files){try{telemetry.push({name:file.name,data:JSON.parse(await file.text())});}catch(err){console.warn(file.name,err);}}$("telemetryStatus").innerHTML=`<strong>${telemetry.length} real run${telemetry.length===1?"":"s"}</strong> overlaid on predictions.`;$("telemetryList").textContent=telemetry.map(x=>x.name).join(" · ");redraw();};
+rebuildControls();redraw();
+</script>
+</body></html>

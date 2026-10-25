@@ -1,80 +1,97 @@
 # Balance calculator
 
-Expected damage numbers for weapons over a run, worked out from the game's own data. It answers
-"is weapon A better than B, and when?" without playing. Instant, pure Ruby standard library.
+Open `index.html` directly in a browser. It is a local, interactive balance lab: no server, package
+install or build step. Every slider redraws all five charts for all four weapons and both random and
+focused perk picking. **Export calibration.json** downloads a file ready to replace
+`Assets/Project/Resources/calibration.json`.
 
-    cd Design/BalanceCalc
-    ruby calc.rb                       # the weapons in weapons.rb
-    ruby calc.rb --weapons other.rb    # any other list, e.g. a proposal being tuned
-    ruby game_data.rb                  # print what was read from the project
+The page starts from a generated copy of that game file (`calibration-data.js`). This avoids the
+browser security rule that prevents a `file://` page from fetching a neighbouring JSON file. The
+parity check fails if the copy ever becomes stale. **Load calibration** can also open any proposed
+JSON without changing the project; export preserves every field and the editable target bands.
 
-## What it reads from the game
+## Charts and controls
 
-Everything comes from `Assets/Project/Resources/calibration.json`, the same file loaded by the game
-at run startup: waves, events, mobs, weapons, player and hero stats, XP, perks and rarity odds.
-The calculator contains modelling assumptions such as typical targets reached, but no copied game
-balance values.
+- Level and seconds-between-levels model every second, including excess XP carried through one or
+  several level-ups.
+- Crowd DPS uses each weapon's real cooldown, piercing/fetch/blast behaviour, overkill cap, secondary
+  projectiles, crits and the selected passive. Bomb shrine bursts appear on the DPS curve.
+- Damage ÷ spawned HP/s compares the build with each phase's weighted wave supply. Above 1× clears
+  new spawns; below 1× grows the crowd.
+- Boss time is the 100 HP Solbebid at 10:00 under focused fire.
+- Shaded areas are the editable `balanceTargets` in the calibration JSON.
+- `Design/Telemetry/runs/` is currently empty. **Overlay run JSONs** accepts all future files at once;
+  level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
+- The passive selector models Greedy Wig's XP, Glass Cannon's damage and Magic Mirror's backwards
+  shots. Armor Plate, Thorns and Plot Armor are selectable but do not move offensive curves: their
+  survival value needs incoming-hit and lethal-hit data the current telemetry does not record.
+- Expected Blob chest drops are reported. A chest unlocks a player-chosen item (or grants meta
+  currency after all unlocks), so the model does not invent an equipped reward.
+- Every shrine is assumed claimed on appearance. Because its five types are shuffled without
+  replacement, each appearance contributes one fifth of Free Level, Frenzy and Bomb in the
+  expectation. Magnet adds nothing because the upper-bound model already collects every gem; Freeze
+  affects danger, not outgoing damage.
 
-## The model
+All remaining calibration values are in **Whole calibration**, grouped by their top-level game area.
+This is deliberately complete, including defensive and presentation-adjacent values that do not move
+these offensive curves.
 
-Second by second through the 10 minutes:
+## Why these 15 sliders
 
-- **XP is an upper bound.** Every gem is collected, so the player is never short of XP for
-  missing gems. Kills are limited only by the weapon: if it deals half the HP the waves spawn per
-  second, it gets half the XP.
-- **Damage that counts.** Each hit counts only up to the HP of the mob it hits, averaged over that
-  phase's mob mix. A 0.4 Laser pierce on a 1 HP Blob counts as 0.4, and 1.0 on a 0.75 HP Swarmer
-  counts as 0.75.
-- **Perks.** *random*: each offensive perk is taken 1/11 of the time, at the average rarity.
-  *focused*: from the three offered, always the one that adds the most damage (worked out as an
-  expectation over all possible offers). Defensive perks add no damage, so they don't show here.
-- **Side projectiles** (±20°) hit only in a crowd. Crit and lifesteal apply to the first projectile
-  only, like in the game.
+`ruby sensitivity.rb` perturbs every non-zero numeric calibration field by +10%, reruns every weapon
+with random and focused perks, then calculates normalized RMS movement across level, typical DPS,
+DPS/supply and boss time at minutes 1, 3, 5, 8 and 10. The page's 15 knobs are the strongest useful
+representatives while retaining progression, perk, all five spawn phases, mob durability, shrine and
+chest tuning instead of spending the whole panel on four near-identical cooldowns.
 
-### Reach: the one judgement call
+Measured elasticity scores on today's calibration (higher moves the modeled curves more):
 
-How many mobs a shot reaches decides most results, and it depends on the crowd and the player's aim.
-It's set per weapon as `reach: [worst, typical, best]`:
+| setting | score | slider choice |
+|---|---:|---|
+| player damage | .0636 | yes — shared weapon damage |
+| weapon cooldowns | .0440–.0518 | represented by shared damage; each remains editable below |
+| XP per level | .0470 | yes |
+| rarity thresholds | .0405–.0472 | editable below; harder to reason about than perk size |
+| phase spawn intervals | .0231–.0390 | yes — all five phases |
+| XP first level | .0317 | yes |
+| Blob gem chance | .0310 | editable below; XP sliders are clearer controls |
+| Blob / Rogue / Brute HP | .0232–.0252 | yes — early, middle and late anchors |
+| secondary projectile base damage | .0235 | editable below |
+| attack-speed perk | .0124 | yes |
+| damage perk | .0090 | yes |
+| shrine cadence | .0076 | yes — the main shrine timing control |
+| chest chance | 0 on offensive curves | yes — it directly moves the chest forecast card |
 
-| kind | default reach | meaning |
-|---|---|---|
-| `bullet` | 1 / 1 / 1 | hits the first mob |
-| `pierce` | 1 / 2 / pierces | how many mobs line up |
-| `dog` | set it | how many bites find a next mob |
-| `grenade` | set it | mobs inside the blast radius |
+The report comes from the checked-in script rather than hand-tuned intuition, and it exposes zeroes:
+for example enemy contact damage rightly does not change an offensive prediction.
 
-Roughly, *worst* is auto-attack on a lone mob, *typical* is auto-attack in a crowd, and *best* is a
-player aiming into a clump.
+## Ruby reference and checks
 
-## Reading the output
+The Ruby command remains useful in reviews and headless comparisons:
 
-- **crowd dmg/s**: damage per second that counts, for worst / typical / best reach.
-- **vs supply**: typical damage divided by the HP the waves spawn per second. Above 1× the crowd
-  shrinks, below it grows to the population cap. Every weapon falls below 1× within a few minutes,
-  so no build clears the waves; a weapon is judged by how much it kills, not whether it clears.
-- **single dmg/s**: against one target (boss, Brute, Charger). It also gives the boss time.
-- **crosses its range**: seconds the fastest mob takes from entering range to reaching you, i.e.
-  how many shots you get before contact.
-- **Heroes**: no hero changes damage. They differ in effective HP (HP ÷ armor ÷ dodge), speed and
-  hitbox.
+    ruby calc.rb
+    ruby calc.rb --passive "Greedy Wig"
+    ruby calc.rb --weapons other.rb
+    ruby game_data.rb
 
-Not modelled: missed shots, knockback, the player's movement. Compare their effect by playtest.
+The browser model is independently implemented in JavaScript. One command checks every second, every
+weapon, both perk strategies, all three reach situations, supply, boss DPS, shrine burst and chest
+forecast, and also verifies the page's embedded starting calibration:
 
-## Findings
+    ruby check_parity.rb
 
-### 2026-10-24: weapons
+Today's result is 38,400 matching values with maximum floating-point error below `1.1e-14`.
 
-Minute 10, random perks (focused perks in brackets):
+## Model boundary
 
-| weapon | crowd dmg/s worst / typical / best | single | boss |
-|---|---|---|---|
-| Beam | 1.9 / 1.9 / 1.9 | 1.25 | 80 s |
-| Laser (Dibeblos) | 2.1 / 3.0 / 3.4 (5.7 typical) | 1.29 | 77 s |
-| Dog "Fetch!" | 1.3 / 2.0 / 2.0 | 0.83 | 120 s |
-| Plasma Grenade | 1.0 / 1.9 / 3.8 | 0.62 | 160 s |
+The prediction is an optimistic upper bound: every XP gem is collected and kills are limited only by
+modeled damage versus HP supply. It does not guess missed shots, player movement, knockback, crowd
+population history, incoming damage, or whether a player reaches a shrine guard. Weapon reach remains
+the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch reaches 1 / 2 / 2;
+Plasma Grenade reaches 1 / 2 / 4 for worst / typical / best situations.
 
-- The Laser ramps up with aim: lined up badly it's the Beam; lined up well it's +75%.
-- Fetch Dog is as good as the Beam in a crowd, a third weaker against single targets and the boss,
-  and it pushes mobs away. That's the trade-off.
-- Plasma Grenade's implemented prefab matches its proposal: half the Beam against a lone mob, the Beam in a typical crowd, the Laser's best in a
-  clump, and slow on the boss. Aiming matters more than with any other weapon.
+## 2026-10-25 baseline
+
+At 10:00 with no passive, random perks predict Beam 1.98 typical crowd DPS / 79 s boss, Laser 3.08 /
+76 s, Fetch 2.07 / 118 s and Plasma Grenade 1.98 / 158 s. Focused perks are shown beside them on the
+page; use the live curves rather than treating these endpoint numbers as the whole story.

@@ -1,3 +1,4 @@
+require 'json'
 require 'optparse'
 require_relative 'game_data'
 
@@ -7,189 +8,231 @@ module Calc
   OFFENSIVE_PERKS = %i[dmg as proj crit critm sec].freeze
   SITUATIONS = %i[worst typical best].freeze
 
-  module_function
+  class Model
+    attr_reader :raw, :data
 
-  def data = GameData.load
-  def mean_rarity
-    r = data[:rarity]
-    r['rareAbove'] / 100.0 + (r['epicAbove'] - r['rareAbove']) / 100.0 * r['rareMultiplier'] +
-      (100 - r['epicAbove']) / 100.0 * r['epicMultiplier']
-  end
+    def initialize(raw = GameData.raw, passive: 'None')
+      @raw = raw
+      @data = GameData.load(raw)
+      @passive = passive
+    end
 
-  def phase_at(t) = data[:phases].find { |ph| t >= ph[:start] && (ph[:continues] || t < ph[:end]) }
+    def mean_rarity
+      r = data[:rarity]
+      r['rareAbove'] / 100.0 + (r['epicAbove'] - r['rareAbove']) / 100.0 * r['rareMultiplier'] +
+        (100 - r['epicAbove']) / 100.0 * r['epicMultiplier']
+    end
 
-  def mix(phase)
-    total = phase[:enemies].sum { |e| e[:weight] }
-    phase[:enemies].map { |e| [e[:mob], e[:weight] * e[:group] / total.to_f] }
-  end
+    def phase_at(t) = data[:phases].find { |ph| t >= ph[:start] && (ph[:continues] || t < ph[:end]) }
 
-  def supply(phase)
-    per_tick = mix(phase)
-    rate = 1.0 / phase[:interval]
-    events = data[:events].reject { |ev| ev[:boss] }.select { |ev| ev[:time] >= phase[:start] && ev[:time] < phase[:end] }
-    span = phase[:end] - phase[:start]
-    {
-      mobs: rate * per_tick.sum { |_, n| n } + events.sum { |ev| ev[:count] } / span,
-      hp: rate * per_tick.sum { |m, n| n * m[:hp] } + events.sum { |ev| ev[:count] * ev[:mob][:hp] } / span,
-      xp: rate * per_tick.sum { |m, n| n * xp_per_kill(m) } + events.sum { |ev| ev[:count] * xp_per_kill(ev[:mob]) } / span
-    }
-  end
+    def mix(phase)
+      total = phase[:enemies].sum { |e| e[:weight] }
+      phase[:enemies].map { |e| [e[:mob], e[:weight] * e[:group] / total.to_f] }
+    end
 
-  def xp_per_kill(m) = (1 - m[:up]) * m[:xp] * m[:gems]
+    def supply(phase)
+      per_tick = mix(phase)
+      rate = 1.0 / phase[:interval]
+      events = data[:events].reject { |ev| ev[:boss] }
+                            .select { |ev| ev[:time] >= phase[:start] && ev[:time] < phase[:end] }
+      span = phase[:end] - phase[:start]
+      { mobs: rate * per_tick.sum { |_, n| n } + events.sum { |ev| ev[:count] } / span,
+        hp: rate * per_tick.sum { |m, n| n * m[:hp] } + events.sum { |ev| ev[:count] * ev[:mob][:hp] } / span,
+        xp: rate * per_tick.sum { |m, n| n * xp_per_kill(m) } + events.sum { |ev| ev[:count] * xp_per_kill(ev[:mob]) } / span }
+    end
 
-  def effective(dmg, phase)
-    shares = mix(phase)
-    total = shares.sum { |_, n| n }
-    shares.sum { |m, n| n / total * [dmg, m[:hp]].min }
-  end
+    def xp_per_kill(m) = (1 - (m[:replace] ? m[:up] : 0)) * m[:xp] * m[:gems]
 
-  def hits(weapon, situation)
-    SITUATIONS.zip(weapon.fetch(:reach) { default_reach(weapon) }).to_h.fetch(situation)
-  end
-  
-  def default_reach(weapon)
-    weapon[:kind] == :bullet ? [1, 1, 1] : [1, 2, weapon[:factors].size]
-  end
+    def effective(dmg, phase)
+      shares = mix(phase)
+      total = shares.sum { |_, n| n }
+      shares.sum { |m, n| n / total * [dmg, m[:hp]].min }
+    end
 
-  def shot_damage(weapon, st, dmg, phase, situation)
-    n = hits(weapon, situation)
-    case weapon[:kind]
-    when :grenade then n * effective(dmg * weapon[:dmg], phase)
-    else
+    def hits(weapon, situation) = SITUATIONS.zip(weapon[:reach] || default_reach(weapon)).to_h.fetch(situation)
+    def default_reach(weapon) = weapon[:kind] == 'bullet' ? [1, 1, 1] : [1, 2, weapon[:factors].size]
+
+    def shot_damage(weapon, dmg, phase, situation)
+      n = hits(weapon, situation)
+      return n * effective(dmg, phase) if weapon[:kind] == 'grenade'
       n = [n, weapon[:factors].size].min
       full = n.floor
-      partial = n - full
-      list = weapon[:factors]
-      (0...full).sum { |i| effective(dmg * list[i], phase) } + (partial > 0 ? partial * effective(dmg * list[full], phase) : 0)
+      result = (0...full).sum { |i| effective(dmg * weapon[:factors][i], phase) }
+      result += (n - full) * effective(dmg * weapon[:factors][full], phase) if n > full
+      result
     end
-  end
 
-  def crit_avg(st, dmg) = yield(dmg) * (1 - st[:crit]) + yield(dmg * st[:crit_mult]) * st[:crit]
-
-  def crowd_dps(weapon, st, phase, situation)
-    side = st[:projectiles] - 1
-    main = shot_damage(weapon, st, st[:damage], phase, situation)
-    secondary = side * shot_damage(weapon, st, st[:damage] * st[:sec_pct], phase, situation)
-    crit_bonus = crit_avg(st, st[:damage] * (side > 0 ? st[:sec_pct] : 1)) { |d| shot_damage(weapon, st, d, phase, situation) } -
-                 shot_damage(weapon, st, st[:damage] * (side > 0 ? st[:sec_pct] : 1), phase, situation)
-    (main + secondary + crit_bonus) * st[:attack_speed]
-  end
-
-  def single_dps(weapon, st)
-    first = weapon[:kind] == :grenade ? weapon[:dmg] : weapon[:factors].first
-    crit = st[:projectiles] > 1 ? 0 : st[:crit] * (st[:crit_mult] - 1)
-    st[:damage] * first * (1 + crit) * st[:attack_speed]
-  end
-
-  def start_stats(weapon)
-    pl = data[:player]
-    {
-      damage: pl[:damage], attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd], projectiles: 1.0,
-      max_projectiles: pl[:max_projectiles], sec_pct: pl[:sec_pct], crit: 0.0, crit_mult: pl[:crit_mult]
-    }
-  end
-
-  def apply(st, perk, amount, base_damage)
-    case perk
-    when :dmg then st[:damage] += base_damage * data[:perks]['damage'] * amount
-    when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
-    when :proj then st[:projectiles] = [st[:projectiles] + amount, st[:max_projectiles]].min
-    when :crit then st[:crit] += data[:perks]['critChance'] * amount
-    when :critm then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
-    when :sec then st[:sec_pct] += data[:perks]['secondaryProjectileDamage'] * amount
+    def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
+      side = st[:projectiles] - 1
+      main = shot_damage(weapon, st[:damage], phase, situation)
+      secondary = side * shot_damage(weapon, st[:damage] * st[:sec_pct], phase, situation)
+      crit_base = st[:damage] * (side.positive? ? st[:sec_pct] : 1)
+      crit_bonus = (shot_damage(weapon, crit_base * st[:crit_mult], phase, situation) -
+                    shot_damage(weapon, crit_base, phase, situation)) * st[:crit]
+      mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
+      (main + secondary + crit_bonus) * st[:attack_speed] * frenzy * (1 + mirror)
     end
-  end
 
-  def level_up(st, weapon, picker, phase)
-    base_damage = data[:player][:damage]
-    if picker == :random
-      OFFENSIVE_PERKS.each { |p| apply(st, p, mean_rarity / PERK_COUNT, base_damage) }
-      return
+    def single_dps(weapon, st, frenzy = 1.0)
+      crit = st[:projectiles] > 1 ? 0 : st[:crit] * (st[:crit_mult] - 1)
+      st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy
     end
-    now = crowd_dps(weapon, st, phase, :typical)
-    gains = OFFENSIVE_PERKS.map do |p|
-      trial = st.dup
-      apply(trial, p, mean_rarity, base_damage)
-      [p, crowd_dps(weapon, trial, phase, :typical) - now]
-    end
-    ranked = gains.sort_by { |_, g| -g }.map(&:first) + Array.new(PERK_COUNT - OFFENSIVE_PERKS.size)
-    offers = PERK_COUNT * (PERK_COUNT - 1) * (PERK_COUNT - 2) / 6.0
-    ranked.each_with_index do |p, j|
-      rest = PERK_COUNT - 1 - j
-      chance = rest * (rest - 1) / 2.0 / offers
-      apply(st, p, chance * mean_rarity, base_damage) if p
-    end
-  end
 
-  def run(weapon, picker)
-    st = start_stats(weapon)
-    level = 1
-    xp = 0.0
-    need = data[:xp][:first_level]
-    minutes = []
-    (0...RUN_SECONDS).each do |t|
-      phase = phase_at(t)
-      sup = supply(phase)
-      kill_share = [crowd_dps(weapon, st, phase, :typical) / sup[:hp], 1.0].min
-      xp += sup[:xp] * kill_share
-      while xp >= need
-        xp -= need
-        need += data[:xp][:step]
-        level += 1
-        level_up(st, weapon, picker, phase)
+    def start_stats(weapon)
+      pl = data[:player]
+      damage = pl[:damage] * (@passive == 'Glass Cannon' ? data[:passives]['glassCannonDamage'] : 1)
+      { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
+        projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles], sec_pct: pl[:sec_pct],
+        crit: 0.0, crit_mult: pl[:crit_mult] }
+    end
+
+    def apply(st, perk, amount)
+      case perk
+      when :dmg then st[:damage] += st[:base_damage] * data[:perks]['damage'] * amount
+      when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
+      when :proj then st[:projectiles] = [st[:projectiles] + data[:perks]['projectiles'] * amount, st[:max_projectiles]].min
+      when :crit then st[:crit] += data[:perks]['critChance'] * amount
+      when :critm then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
+      when :sec then st[:sec_pct] += data[:perks]['secondaryProjectileDamage'] * amount
       end
-      next unless t % 60 == 59
-      minutes << {
-        minute: t / 60 + 1, level: level, supply: sup[:hp],
-        crowd: SITUATIONS.to_h { |s| [s, crowd_dps(weapon, st, phase, s)] }, single: single_dps(weapon, st)
-      }
     end
-    minutes
-  end
 
-  def contact_seconds(weapon)
-    fastest = data[:phases].flat_map { |ph| ph[:enemies].map { |e| e[:mob] } }.max_by { |m| m[:speed] }
-    [fastest[:name], weapon[:range] / fastest[:speed]]
+    def level_up(st, weapon, picker, phase, quantity = 1.0)
+      if picker == :random
+        OFFENSIVE_PERKS.each { |perk| apply(st, perk, mean_rarity / PERK_COUNT * quantity) }
+        return
+      end
+      now = crowd_dps(weapon, st, phase, :typical)
+      gains = OFFENSIVE_PERKS.map do |perk|
+        trial = st.dup
+        apply(trial, perk, mean_rarity)
+        [perk, crowd_dps(weapon, trial, phase, :typical) - now]
+      end
+      ranked = gains.sort_by { |_, gain| -gain }.map(&:first) + Array.new(PERK_COUNT - OFFENSIVE_PERKS.size)
+      offers = PERK_COUNT * (PERK_COUNT - 1) * (PERK_COUNT - 2) / 6.0
+      ranked.each_with_index do |perk, index|
+        rest = PERK_COUNT - 1 - index
+        chance = rest * (rest - 1) / 2.0 / offers
+        apply(st, perk, chance * mean_rarity * quantity) if perk
+      end
+    end
+
+    def shrine_times
+      s = data[:shrines]
+      Array.new(s['spawnCount'].to_i) { |i| (s['firstSpawnTime'] + i * s['spawnInterval']).round }
+           .select { |t| t < RUN_SECONDS }
+    end
+
+    def frenzy_at(t)
+      s = data[:shrines]
+      active = shrine_times.any? { |at| t >= at && t < at + s['frenzyDuration'] }
+      active ? 1 + (s['frenzyAttackSpeedMultiplier'] - 1) / 5.0 : 1.0
+    end
+
+    def shrine_bomb_xp(phase)
+      average = mix(phase)
+      count = average.sum { |_, n| n }
+      phase[:population] * average.sum { |mob, n| n * xp_per_kill(mob) } / count / 5.0
+    end
+
+    def run(weapon, picker)
+      weapon = weapon.merge(kind: weapon[:kind].to_s)
+      st = start_stats(weapon)
+      level = 1.0
+      xp = 0.0
+      need = data[:xp][:first_level].to_f
+      xp_multiplier = @passive == 'Greedy Wig' ? data[:passives]['greedyWigXp'] : 1.0
+      elapsed_since_level = 0
+      chests = 0.0
+      points = []
+      times = shrine_times
+      (0...RUN_SECONDS).each do |t|
+        phase = phase_at(t)
+        sup = supply(phase)
+        frenzy = frenzy_at(t)
+        dps = crowd_dps(weapon, st, phase, :typical, frenzy)
+        kill_share = [dps / sup[:hp], 1.0].min
+        xp += sup[:xp] * kill_share * xp_multiplier
+        mix_now = mix(phase)
+        blob_share = mix_now.select { |mob, _| mob[:name] == 'Blob' }.sum { |_, n| n } / mix_now.sum { |_, n| n }
+        chests += sup[:mobs] * kill_share * blob_share * data[:chests]['mobDropChance']
+        if times.include?(t)
+          quantity = data[:shrines]['freeLevels'] / 5.0
+          level += quantity
+          level_up(st, weapon, picker, phase, quantity)
+          xp += shrine_bomb_xp(phase) * xp_multiplier
+        end
+        leveled = false
+        while xp >= need
+          xp -= need
+          need += data[:xp][:step]
+          level += 1
+          level_up(st, weapon, picker, phase)
+          leveled = true
+        end
+        gap = leveled ? elapsed_since_level + 1 : nil
+        elapsed_since_level = leveled ? 0 : elapsed_since_level + 1
+        average_hp = mix_now.sum { |mob, n| mob[:hp] * n } / mix_now.sum { |_, n| n }
+        bomb = times.include?(t) ? phase[:population] * average_hp / 5.0 : 0
+        points << { second: t + 1, level: level, level_gap: gap, supply: sup[:hp],
+                    crowd: SITUATIONS.to_h { |sit| [sit, crowd_dps(weapon, st, phase, sit, frenzy)] },
+                    single: single_dps(weapon, st, frenzy), bomb: bomb, chests: chests }
+      end
+      points
+    end
+
+    def all_runs
+      data[:weapons].to_h { |name, weapon| [name, %i[random focused].to_h { |picker| [picker, run(weapon, picker)] }] }
+    end
+
+    def contact_seconds(weapon)
+      fastest = data[:phases].flat_map { |ph| ph[:enemies].map { |e| e[:mob] } }.max_by { |mob| mob[:speed] }
+      [fastest[:name], weapon[:range] / fastest[:speed]]
+    end
   end
 end
 
-def game_weapon(name)
-  w = GameData.load[:weapons].fetch(name)
-  w.merge(kind: w[:kind].to_sym)
-end
+def game_weapon(name) = GameData.load[:weapons].fetch(name)
 
-file = File.join(__dir__, 'weapons.rb')
-OptionParser.new do |o|
-  o.banner = 'usage: ruby calc.rb [--weapons FILE]'
-  o.on('--weapons FILE') { |v| file = v }
-end.parse!
-
-weapons = eval(File.read(file), binding, file)
-boss = GameData.load[:events].find { |ev| ev[:boss] }[:mob][:hp]
-
-puts 'Upper bound: every gem is collected, kills limited only by the weapon.'
-puts 'crowd damage/s = worst / typical / best situation (how many mobs one shot reaches)'
-puts 'supply = mob HP spawned per second at that minute; above 1x the crowd shrinks, below it grows to the cap'
-puts
-weapons.each do |name, w|
-  w = w.merge(kind: w[:kind].to_sym)
-  mob, seconds = Calc.contact_seconds(w)
-  puts "## #{name}   (a #{mob} crosses its range in #{seconds.round(1)} s#{w[:knock] ? ", knockback #{w[:knock]} per bite" : ''})"
-  %i[random focused].each do |picker|
-    rows = Calc.run(w, picker)
-    puts "  #{picker == :random ? 'random perks' : 'focused perks'}"
-    puts '    min  lvl  crowd dmg/s (w/t/b)    vs supply (t)  single dmg/s'
-    rows.select { |r| [1, 3, 5, 8, 10].include?(r[:minute]) }.each do |r|
-      c = r[:crowd]
-      puts format('    %3d  %3d  %5.2f / %5.2f / %5.2f   %4.2fx          %5.2f', r[:minute], r[:level], c[:worst], c[:typical], c[:best],
-                  c[:typical] / r[:supply], r[:single])
-    end
-    puts format('    boss (%d HP) at 10:00: %.0f s of focused fire', boss, boss / rows.last[:single])
+if $PROGRAM_NAME == __FILE__
+  options = { passive: 'None', json: false, weapons: nil }
+  OptionParser.new do |o|
+    o.banner = 'usage: ruby calc.rb [--json] [--passive NAME]'
+    o.on('--json') { options[:json] = true }
+    o.on('--passive NAME') { |value| options[:passive] = value }
+    o.on('--weapons FILE') { |value| options[:weapons] = value }
+  end.parse!
+  model = Calc::Model.new(GameData.raw, passive: options[:passive])
+  selected = if options[:weapons]
+               eval(File.read(options[:weapons]), binding, options[:weapons])
+             else
+               model.data[:weapons]
+             end
+  if options[:json]
+    puts JSON.generate(selected.to_h { |name, weapon| [name, %i[random focused].to_h { |picker| [picker, model.run(weapon, picker)] }] })
+    exit
   end
+  boss = model.data[:events].find { |event| event[:boss] }[:mob][:hp]
+  puts 'Upper bound: every gem and shrine is collected; kills are limited by the weapon.'
+  puts "Passive: #{options[:passive]}"
+  puts 'crowd damage/s = worst / typical / best reach; supply = mob HP spawned per second'
   puts
-end
-puts '## Heroes (damage is the same for every hero; they differ in how much damage they can take)'
-GameData.load[:heroes].each do |hero, h|
-  ehp = h[:hp] / (1 - h[:armor] / (h[:armor] + 50.0)) / (1 - h[:dodge])
-  puts format('  %-9s effective HP %4.1f   speed %4.1f   hitbox %.1f', hero, ehp, h[:ms], h[:r])
+  selected.each do |name, weapon|
+    mob, seconds = model.contact_seconds(weapon)
+    puts "## #{name}   (a #{mob} crosses its range in #{seconds.round(1)} s)"
+    %i[random focused].each do |picker|
+      rows = model.run(weapon, picker)
+      puts "  #{picker} perks"
+      puts '    min  lvl  crowd dmg/s (w/t/b)    vs supply (t)  single dmg/s'
+      [1, 3, 5, 8, 10].each do |minute|
+        row = rows[minute * 60 - 1]
+        c = row[:crowd]
+        puts format('    %3d  %3.1f  %5.2f / %5.2f / %5.2f   %4.2fx          %5.2f',
+                    minute, row[:level], c[:worst], c[:typical], c[:best], c[:typical] / row[:supply], row[:single])
+      end
+      last = rows.last
+      puts format('    boss (%d HP) at 10:00: %.0f s; expected Blob chests: %.1f', boss, boss / last[:single], last[:chests])
+    end
+    puts
+  end
 end

@@ -21,6 +21,7 @@ public sealed class CalibrationData
     public UpgradeCalibration[] upgrades;
     public ChargerCalibration charger;
     public SpitterCalibration spitter;
+    public BalanceTargetCalibration balanceTargets;
 
     public MobCalibration Mob(string name) => Required(mobs, value => value.name == name, "mob", name);
     public WeaponCalibration Weapon(string name) => Required(weapons, value => value.name == name, "weapon", name);
@@ -53,6 +54,7 @@ public sealed class CalibrationData
 [Serializable] public sealed class UpgradeCalibration { public string name; public float baseValue, step, cap; }
 [Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }
 [Serializable] public sealed class SpitterCalibration { public float movementSpeed, minimumRange, preferredRange, maximumRange, warningDuration, shotCooldown, initialCooldown, projectileSpeed, projectileRange, projectileDamage; }
+[Serializable] public sealed class BalanceTargetCalibration { public float[] levelAtTenMinutes, secondsBetweenLevels, damageToSupply, bossSeconds; }
 
 public static class Calibration
 {
@@ -74,7 +76,7 @@ public static class Calibration
                 data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
                 data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
                 data.events == null || data.boss == null || data.shrines == null || data.chests == null ||
-                data.upgrades == null || data.charger == null || data.spitter == null)
+                data.upgrades == null || data.charger == null || data.spitter == null || data.balanceTargets == null)
                 throw new InvalidOperationException("required sections are missing");
             return data;
         }
