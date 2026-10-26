@@ -347,12 +347,19 @@ MonoBehaviour:
 
     Dodge:
 
+    Luck:
+
+    XP gain:
+
+    Pull range:
 
     Attack
 
     Speed:
 
     Damage:
+
+    Big mob damage:
 
     Range:
 
@@ -710,12 +717,19 @@ MonoBehaviour:
 
     Dodge:
 
+    Luck:
+
+    XP gain:
+
+    Pull range:
 
     Attack
 
     Speed:
 
     Damage:
+
+    Big mob damage:
 
     Range:
 

@@ -66,7 +66,7 @@ public class Bullet : MonoBehaviour
                 return;
 
             bittenMobs.Add(mob);
-            float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
+            float damageDealt = Mathf.Min(stats.DamageAgainst(damage, mob.GetComponent<Mob>()), mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt, null, damageSource);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();

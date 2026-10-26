@@ -15,7 +15,10 @@ public class PerkList
             new LifeStealPerk(weight[3]), new CritChancePerk(weight[4]), new CritMultiplierPerk(weight[5]),
             new ArmorPerk(weight[6]), new HPRegenPerk(weight[7]),
             new ProjectilesPerk(weight[8], stats), new DodgePerk(weight[9], stats),
-            new MaxHpPerk(weight[8])
+            new MaxHpPerk(weight[8]),
+            new MovementSpeedPerk(weight[10]), new XpGainPerk(weight[11]),
+            new PullRangePerk(weight[12]), new LuckPerk(weight[13]),
+            new BigMobDamagePerk(weight[14])
         };
         normalPerks = perks.Where(perk => !perk.isSpecial).ToList();
         specialPerks = perks.Where(perk => perk.isSpecial).ToList();

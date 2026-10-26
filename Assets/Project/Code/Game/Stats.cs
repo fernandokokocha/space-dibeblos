@@ -49,8 +49,13 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseDamageReduction = 0f;
 
     [System.NonSerialized] public int luck = 0;
+    [System.NonSerialized] public int baseLuck = 0;
 
     [System.NonSerialized] public float xpGain = 1;
+    [System.NonSerialized] public float baseXpGain = 1;
+
+    [System.NonSerialized] public float bigMobDamage = 0f;
+    [System.NonSerialized] public float baseBigMobDamage = 0f;
 
     [System.NonSerialized] public int rerollsLeft = 0;
 
@@ -91,13 +96,28 @@ public class Stats : MonoBehaviour
 
         range += gameSetup.bonusRange;
 
-        luck = gameSetup.luck;
+        basePullGemsRange = pullGemsRange = gameSetup.pullRange;
+
+        baseLuck = luck = gameSetup.luck;
 
         rerollsLeft = gameSetup.rerolls;
 
         ApplyPassive(gameSetup.passiveItem);
         if (gameSetup.passiveItemSlot3 != gameSetup.passiveItem)
             ApplyPassive(gameSetup.passiveItemSlot3);
+    }
+
+    public float DamageAgainst(float amount, Mob mob)
+    {
+        if (!mob) return amount;
+        string mobName = mob.definition ? mob.definition.displayName : mob.gameObject.name;
+        return DamageAgainst(amount, bigMobDamage, mobName, mob.isBoss);
+    }
+
+    public static float DamageAgainst(float amount, float bonus, string mobName, bool isBoss)
+    {
+        bool receivesBonus = isBoss || mobName == "Brute" || mobName == "Charger";
+        return receivesBonus ? amount * (1f + bonus) : amount;
     }
 
     private void ApplyPassive(string passiveItem)

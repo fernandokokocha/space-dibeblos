@@ -301,3 +301,76 @@ public class DodgePerk : IPerk
         stats.dodge += Calibration.Current.perks.dodge * perk.GetRarityMultiplier();
     }
 }
+
+public class MovementSpeedPerk : NormalPerk
+{
+    public MovementSpeedPerk(float weight) : base("+X% movement speed",
+        Mathf.RoundToInt(Calibration.Current.perks.movementSpeed * 100), weight,
+        new Color32(66, 190, 255, 255), Apply, PerkSchool.Slippery)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.movementSpeed += stats.baseMovementSpeed * Calibration.Current.perks.movementSpeed *
+            perk.GetRarityMultiplier();
+    }
+}
+
+public class XpGainPerk : NormalPerk
+{
+    public XpGainPerk(float weight) : base("+X% XP",
+        Mathf.RoundToInt(Calibration.Current.perks.xpGain * 100), weight,
+        new Color32(255, 215, 70, 255), Apply, PerkSchool.Greed)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.xpGain += Calibration.Current.perks.xpGain * perk.GetRarityMultiplier();
+    }
+}
+
+public class PullRangePerk : NormalPerk
+{
+    public PullRangePerk(float weight) : base("+X gem pull range",
+        Mathf.RoundToInt(Calibration.Current.perks.pullRange), weight,
+        new Color32(255, 190, 55, 255), Apply, PerkSchool.Greed)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.pullGemsRange += Calibration.Current.perks.pullRange * perk.GetRarityMultiplier();
+        PlayerMovement movement = stats.GetComponent<PlayerMovement>();
+        if (movement) movement.RescalePullGems();
+    }
+}
+
+public class LuckPerk : NormalPerk
+{
+    public LuckPerk(float weight) : base("+X luck",
+        Calibration.Current.perks.luck, weight, new Color32(255, 160, 45, 255), Apply,
+        PerkSchool.Greed)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.luck += Calibration.Current.perks.luck * perk.GetRarityMultiplier();
+    }
+}
+
+public class BigMobDamagePerk : NormalPerk
+{
+    public BigMobDamagePerk(float weight) : base("+X% damage to Brutes, Chargers and boss",
+        Mathf.RoundToInt(Calibration.Current.perks.bigMobDamage * 100), weight,
+        new Color32(235, 75, 50, 255), Apply, PerkSchool.Firepower)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.bigMobDamage += Calibration.Current.perks.bigMobDamage * perk.GetRarityMultiplier();
+    }
+}

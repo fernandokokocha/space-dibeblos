@@ -14,7 +14,7 @@ public class CalibrationTests
         Assert.That(data.weapons, Has.Length.EqualTo(4));
         Assert.That(data.phases, Has.Length.EqualTo(5));
         Assert.That(data.events, Has.Length.EqualTo(5));
-        Assert.That(data.perks.weights, Has.Length.EqualTo(10));
+        Assert.That(data.perks.weights, Has.Length.EqualTo(15));
         Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
@@ -85,6 +85,11 @@ public class CalibrationTests
         Assert.That(data.xp.firstLevel, Is.EqualTo(2));
         Assert.That(data.xp.perLevel, Is.EqualTo(1));
         Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
+        Assert.That(data.perks.movementSpeed, Is.EqualTo(.05f));
+        Assert.That(data.perks.xpGain, Is.EqualTo(.1f));
+        Assert.That(data.perks.pullRange, Is.EqualTo(1f));
+        Assert.That(data.perks.luck, Is.EqualTo(3));
+        Assert.That(data.perks.bigMobDamage, Is.EqualTo(.15f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));

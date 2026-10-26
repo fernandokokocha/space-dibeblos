@@ -13,6 +13,16 @@ public class PerkRarityTests
         public Func<float> baseBonus;
     }
 
+    [Test]
+    public void NewStatPerks_BelongToTheirDesignedSchools()
+    {
+        Assert.That(new MovementSpeedPerk(1).school, Is.EqualTo(PerkSchool.Slippery));
+        Assert.That(new XpGainPerk(1).school, Is.EqualTo(PerkSchool.Greed));
+        Assert.That(new PullRangePerk(1).school, Is.EqualTo(PerkSchool.Greed));
+        Assert.That(new LuckPerk(1).school, Is.EqualTo(PerkSchool.Greed));
+        Assert.That(new BigMobDamagePerk(1).school, Is.EqualTo(PerkSchool.Firepower));
+    }
+
     [TestCase(Rarity.Common, 1)]
     [TestCase(Rarity.Rare, 3)]
     [TestCase(Rarity.Epic, 6)]
@@ -68,6 +78,16 @@ public class PerkRarityTests
             () => Mathf.RoundToInt(Calibration.Current.perks.projectiles));
         yield return Case("dodge", stats => new DodgePerk(1, stats), stats => stats.dodge,
             () => Calibration.Current.perks.dodge);
+        yield return Case("movement speed", stats => new MovementSpeedPerk(1), stats => stats.movementSpeed,
+            () => Calibration.Current.player.movementSpeed * Calibration.Current.perks.movementSpeed);
+        yield return Case("XP gain", stats => new XpGainPerk(1), stats => stats.xpGain,
+            () => Calibration.Current.perks.xpGain);
+        yield return Case("gem pull range", stats => new PullRangePerk(1), stats => stats.pullGemsRange,
+            () => Calibration.Current.perks.pullRange);
+        yield return Case("luck", stats => new LuckPerk(1), stats => stats.luck,
+            () => Calibration.Current.perks.luck);
+        yield return Case("big-mob damage", stats => new BigMobDamagePerk(1), stats => stats.bigMobDamage,
+            () => Calibration.Current.perks.bigMobDamage);
     }
 
     private static PerkCase Case(string label, Func<Stats, IPerk> create,

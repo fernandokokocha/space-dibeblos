@@ -144,7 +144,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void RescalePullGems()
     {
-        pullGems.transform.localScale = new Vector3(gameSetup.pullRange, gameSetup.pullRange, 0);
+        float range = stats ? stats.pullGemsRange : gameSetup.pullRange;
+        pullGems.transform.localScale = new Vector3(range, range, 0);
     }
 
     private void UpdateAnimation()
