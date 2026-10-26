@@ -25,8 +25,8 @@ JSON without changing the project; export preserves every field and the editable
 - The passive selector models Greedy Wig's XP, Glass Cannon's damage and Magic Mirror's backwards
   shots. Armor Plate, Thorns and Plot Armor are selectable but do not move offensive curves: their
   survival value needs incoming-hit and lethal-hit data the current telemetry does not record.
-- Expected Blob chest drops are reported. A chest unlocks a player-chosen item (or grants meta
-  currency after all unlocks), so the model does not invent an equipped reward.
+- The scheduled chest's cumulative readiness chance is reported. A chest unlocks a random locked
+  item (or grants meta currency after all unlocks), so the model does not invent an equipped reward.
 - Every shrine is assumed claimed on appearance. Because its five types are shuffled without
   replacement, each appearance contributes one fifth of Free Level, Frenzy and Bomb in the
   expectation. Magnet adds nothing because the upper-bound model already collects every gem; Freeze
@@ -60,7 +60,7 @@ Measured elasticity scores on today's calibration (higher moves the modeled curv
 | attack-speed perk | .0124 | yes |
 | damage perk | .0090 | yes |
 | shrine cadence | .0076 | yes — the main shrine timing control |
-| chest chance | 0 on offensive curves | yes — it directly moves the chest forecast card |
+| chest readiness growth | 0 on offensive curves | yes — it directly moves the chest forecast card |
 
 The report comes from the checked-in script rather than hand-tuned intuition, and it exposes zeroes:
 for example enemy contact damage rightly does not change an offensive prediction.

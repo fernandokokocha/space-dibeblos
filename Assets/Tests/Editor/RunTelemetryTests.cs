@@ -54,8 +54,12 @@ public class RunTelemetryTests
         recorder.RecordUpgradeGemDropped(true);
         recorder.RecordUpgradeGemPickedUp(true);
         time = 25.5f;
-        recorder.RecordChestOpened("Blob chest");
+        recorder.RecordChestReady();
+        time = 27.5f;
+        recorder.RecordChestDropped("Brute");
+        recorder.RecordChestOpened("Brute");
         recorder.RecordUnlock(Loadout.Thorns);
+        time = 25.5f;
         recorder.BeginLevelUp(new IPerk[] { common, epic });
         time = 27f;
         recorder.RecordReroll(new IPerk[] { epic, common });
@@ -70,7 +74,11 @@ public class RunTelemetryTests
         Assert.That(result.bossUpgradeGemsDropped, Is.EqualTo(1));
         Assert.That(result.bossUpgradeGemsPickedUp, Is.EqualTo(1));
         CollectionAssert.AreEqual(new[] { 25.5f, 26f }, result.upgradeGemDropTimes);
-        Assert.That(Count(result.chestsOpened, "Blob chest"), Is.EqualTo(1));
+        Assert.That(Count(result.chestsOpened, "Brute"), Is.EqualTo(1));
+        Assert.That(result.chestReadyTime, Is.EqualTo(25.5f));
+        Assert.That(result.chestDropTime, Is.EqualTo(27.5f));
+        Assert.That(result.chestDroppedBy, Is.EqualTo("Brute"));
+        Assert.That(result.chestReward, Is.EqualTo(Loadout.Thorns));
         CollectionAssert.AreEqual(new[] { Loadout.Thorns }, result.unlocks);
         Assert.That(result.levelUps, Has.Count.EqualTo(1));
         Assert.That(result.levelUps[0].time, Is.EqualTo(25.5f));
@@ -97,7 +105,7 @@ public class RunTelemetryTests
             ProgressPersistence.Save(setup, history);
             string json = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
             Assert.That(json, Does.Contain("\"telemetry\""));
-            Assert.That(json, Does.Contain("\"version\":2"));
+            Assert.That(json, Does.Contain("\"version\":3"));
 
             history.runs.Clear();
             Assert.That(ProgressPersistence.Load(setup, history), Is.True);

@@ -110,14 +110,14 @@
       return phase.population*mix.reduce((s,x)=>s+x[1]*this.xpPerKill(x[0]),0)/count/5;
     }
     run(w,picker) {
-      const st=this.startStats(w),points=[],times=this.shrineTimes(); let level=1,xp=0,need=+this.raw.xp.firstLevel,gapClock=0,chests=0;
+      const st=this.startStats(w),points=[],times=this.shrineTimes(); let level=1,xp=0,need=+this.raw.xp.firstLevel,gapClock=0;
       const xpMultiplier=this.passive==="Greedy Wig"?this.raw.passives.greedyWigXp:1;
       for(let t=0;t<RUN_SECONDS;t++){
         const phase=this.phaseAt(t),sup=this.supply(phase),frenzy=this.frenzyAt(t),dps=this.crowdDps(w,st,phase,"typical",frenzy);
         const killShare=Math.min(dps/sup.hp,1),mix=this.mix(phase),mixCount=mix.reduce((s,x)=>s+x[1],0);
         xp+=sup.xp*killShare*xpMultiplier;
-        const blobShare=mix.filter(x=>x[0].name==="Blob").reduce((s,x)=>s+x[1],0)/mixCount;
-        chests+=sup.mobs*killShare*blobShare*this.raw.chests.mobDropChance;
+        const readySeconds=Math.floor(Math.max(t+1-this.raw.chests.readyAfter,0));
+        const chests=1-Math.exp(-this.raw.chests.readyGrowth*readySeconds*(readySeconds+1)/2);
         if(times.includes(t)){const q=this.raw.shrines.freeLevels/5;level+=q;this.levelUp(st,w,picker,phase,q);xp+=this.shrineBombXp(phase)*xpMultiplier;}
         let leveled=false; while(xp>=need){xp-=need;need+=this.raw.xp.perLevel;level++;this.levelUp(st,w,picker,phase);leveled=true;}
         const levelGap=leveled?gapClock+1:null; gapClock=leveled?0:gapClock+1;

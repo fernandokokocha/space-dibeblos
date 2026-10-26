@@ -8,8 +8,6 @@ using UnityEngine.UI;
 
 public class ChestRewards : MonoBehaviour
 {
-    public static float BlobChestDropChance => Calibration.Current.chests.mobDropChance;
-
     private static readonly Color Ink = new Color32(247, 244, 218, 255);
     private static readonly Color Void = new Color32(15, 10, 35, 248);
     private static readonly Color Slime = new Color32(121, 241, 113, 255);
@@ -19,17 +17,20 @@ public class ChestRewards : MonoBehaviour
     private GameManager gameManager;
     private Transform player;
     private GameObject openView;
+    private ChestDropSchedule schedule;
 
     public void Initialize(GameSetup setup, GameManager manager, Transform playerTransform)
     {
         gameSetup = setup;
         gameManager = manager;
         player = playerTransform;
+        schedule = new ChestDropSchedule(Calibration.Current.chests);
     }
 
-    public static bool ShouldDropMobChest(float roll)
+    public void UpdateSchedule(float elapsed)
     {
-        return roll < BlobChestDropChance;
+        if (schedule != null && schedule.Update(elapsed, () => UnityEngine.Random.value))
+            RunTelemetryRecorder.Active?.RecordChestReady(schedule.ReadyAt);
     }
 
     public static IEnumerable<string> LockedItems(GameSetup setup)
@@ -37,22 +38,26 @@ public class ChestRewards : MonoBehaviour
         return Loadout.UnlockableItems.Where(item => !setup.IsItemUnlocked(item));
     }
 
-    public static IEnumerable<string> BossChoices(GameSetup setup, System.Random random)
+    public bool TryDropFromMob(string mobName, Vector3 position)
     {
-        List<string> candidates = LockedItems(setup).ToList();
-        for (int i = candidates.Count - 1; i > 0; i--)
-        {
-            int other = random.Next(i + 1);
-            string value = candidates[i];
-            candidates[i] = candidates[other];
-            candidates[other] = value;
-        }
-        return candidates.Take(3);
+        if (schedule == null || !schedule.TryDropFrom(mobName))
+            return false;
+        SpawnChest(position, mobName, null);
+        return true;
     }
 
-    public void SpawnMobChest(Vector3 position)
+    public bool TryDropFromBoss(Vector3 position, Action afterOpened)
     {
-        GameObject chest = new GameObject("Blob's suspicious space chest");
+        if (schedule == null || !schedule.TryDropFromBoss())
+            return false;
+        SpawnChest(position, "Boss", afterOpened);
+        return true;
+    }
+
+    private void SpawnChest(Vector3 position, string droppedBy, Action afterOpened)
+    {
+        RunTelemetryRecorder.Active?.RecordChestDropped(droppedBy);
+        GameObject chest = new GameObject(droppedBy + "'s suspicious space chest");
         chest.transform.position = position;
         CircleCollider2D collider = chest.AddComponent<CircleCollider2D>();
         collider.isTrigger = true;
@@ -61,39 +66,25 @@ public class ChestRewards : MonoBehaviour
         body.bodyType = RigidbodyType2D.Kinematic;
         body.gravityScale = 0;
         ChestPickup pickup = chest.AddComponent<ChestPickup>();
-        pickup.Initialize(this);
+        pickup.Initialize(this, droppedBy, afterOpened);
         BuildChestVisual(chest.transform);
     }
 
-    public void OpenMobChest()
+    public void OpenChest(string droppedBy, Action afterOpened)
     {
-        RunTelemetryRecorder.Active?.RecordChestOpened("Blob chest");
+        RunTelemetryRecorder.Active?.RecordChestOpened(droppedBy);
         List<string> locked = LockedItems(gameSetup).ToList();
         if (locked.Count == 0)
         {
             GiveUpgrade();
-            ShowNotice("THE BOX SHRUGGED", "+1 upgrade\n(you already know all its secrets)", null);
+            RunTelemetryRecorder.Active?.RecordChestReward("+1 currency");
+            ShowNotice("THE BOX SHRUGGED", "+1 currency\n(you already know all its secrets)", afterOpened);
             return;
         }
 
         string unlocked = locked[UnityEngine.Random.Range(0, locked.Count)];
         Unlock(unlocked);
-        ShowNotice("CHEST COUGHED UP", unlocked.ToUpperInvariant() + "\nUNLOCKED!", null);
-    }
-
-    public void OpenBossChest(Action afterChoice)
-    {
-        RunTelemetryRecorder.Active?.RecordChestOpened("Boss chest");
-        List<string> choices = BossChoices(gameSetup,
-            new System.Random(UnityEngine.Random.Range(0, int.MaxValue))).ToList();
-        if (choices.Count == 0)
-        {
-            GiveUpgrade();
-            ShowNotice("SOLBEBID'S FINAL POCKET", "+1 upgrade\n(the item cupboard is already full)", afterChoice);
-            return;
-        }
-
-        ShowChoice("SOLBEBID'S QUESTIONABLE CHEST", "PICK ONE NEW THING", choices, afterChoice);
+        ShowNotice("CHEST COUGHED UP", unlocked.ToUpperInvariant() + "\nUNLOCKED!", afterOpened);
     }
 
     private void Unlock(string item)
@@ -114,25 +105,6 @@ public class ChestRewards : MonoBehaviour
         {
             gameSetup.upgrades++;
             ProgressPersistence.SaveProgression(gameSetup);
-        }
-    }
-
-    private void ShowChoice(string title, string subtitle, IList<string> choices, Action afterChoice)
-    {
-        RectTransform card = BeginView(title, subtitle);
-        float spacing = 180f;
-        float start = -(choices.Count - 1) * spacing * .5f;
-        for (int i = 0; i < choices.Count; i++)
-        {
-            string item = choices[i];
-            Button button = CreateButton(card, item.ToUpperInvariant(), new Vector2(start + i * spacing, -30),
-                new Vector2(165, 165), i % 2 == 0 ? Slime : CosmicPink);
-            button.onClick.AddListener(() =>
-            {
-                Unlock(item);
-                Close(afterChoice);
-            });
-            AddItemDetail(button.transform, item);
         }
     }
 
@@ -253,11 +225,15 @@ public class ChestRewards : MonoBehaviour
 public class ChestPickup : MonoBehaviour
 {
     private ChestRewards rewards;
+    private string droppedBy;
+    private Action afterOpened;
     private bool opened;
 
-    public void Initialize(ChestRewards chestRewards)
+    public void Initialize(ChestRewards chestRewards, string source, Action callback)
     {
         rewards = chestRewards;
+        droppedBy = source;
+        afterOpened = callback;
     }
 
     private void Update()
@@ -270,7 +246,69 @@ public class ChestPickup : MonoBehaviour
         if (opened || !other.CompareTag("Player"))
             return;
         opened = true;
-        rewards.OpenMobChest();
+        rewards.OpenChest(droppedBy, afterOpened);
         Destroy(gameObject);
+    }
+}
+
+public sealed class ChestDropSchedule
+{
+    private readonly ChestCalibration values;
+    private int nextRollSecond;
+
+    public bool IsReady { get; private set; }
+    public bool HasDropped { get; private set; }
+    public float ReadyAt { get; private set; } = -1f;
+
+    public ChestDropSchedule(ChestCalibration calibration)
+    {
+        values = calibration ?? throw new ArgumentNullException(nameof(calibration));
+        nextRollSecond = Mathf.FloorToInt(values.readyAfter) + 1;
+    }
+
+    public bool Update(float elapsed, Func<float> roll)
+    {
+        if (IsReady || HasDropped || elapsed < values.readyAfter)
+            return false;
+
+        int throughSecond = Mathf.FloorToInt(elapsed);
+        while (nextRollSecond <= throughSecond)
+        {
+            float chance = 1f - Mathf.Exp(-values.readyGrowth * (nextRollSecond - values.readyAfter));
+            if (roll() < chance)
+            {
+                IsReady = true;
+                ReadyAt = nextRollSecond;
+                return true;
+            }
+            nextRollSecond++;
+        }
+        return false;
+    }
+
+    public bool TryDropFrom(string mobName)
+    {
+        if (!IsReady || HasDropped || values.droppedBy == null ||
+            Array.IndexOf(values.droppedBy, mobName) < 0)
+            return false;
+        HasDropped = true;
+        return true;
+    }
+
+    public bool TryDropFromBoss()
+    {
+        if (HasDropped)
+            return false;
+        HasDropped = true;
+        return true;
+    }
+
+    public static float CumulativeReadyChance(float elapsed, ChestCalibration calibration)
+    {
+        if (calibration == null || elapsed <= calibration.readyAfter)
+            return 0f;
+        int seconds = Mathf.FloorToInt(elapsed - calibration.readyAfter);
+        float accumulatedHazard = calibration.readyGrowth * seconds * (seconds + 1) * .5f;
+        return 1f - Mathf.Exp(-accumulatedHazard);
     }
 }

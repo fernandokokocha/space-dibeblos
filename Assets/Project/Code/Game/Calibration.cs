@@ -51,7 +51,7 @@ public sealed class CalibrationData
 [Serializable] public sealed class RunEventCalibration { public string label, mob; public float time; public int count; public bool boss; }
 [Serializable] public sealed class BossCalibration { public float projectileSpeed, projectileRange, projectileDamage, cooldown; public int projectiles; public float musicFadeStart, musicFadeEnd; }
 [Serializable] public sealed class ShrineCalibration { public float firstSpawnTime, spawnInterval, spawnDistanceScreens, guardHp, guardRange, guardDamage, guardWarningDuration, guardFireInterval, guardInitialDelay, guardProjectileSpeed, guardProjectileRange, frenzyAttackSpeedMultiplier, frenzyDuration, freezeDuration; public int spawnCount, freeLevels; }
-[Serializable] public sealed class ChestCalibration { public float mobDropChance; }
+[Serializable] public sealed class ChestCalibration { public float readyAfter, readyGrowth; public string[] droppedBy; }
 [Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter; }
 [Serializable] public sealed class UpgradeCalibration { public string name; public float baseValue, step, cap; }
 [Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }

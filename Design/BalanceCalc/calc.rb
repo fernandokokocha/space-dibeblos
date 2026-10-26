@@ -143,7 +143,6 @@ module Calc
       need = data[:xp][:first_level].to_f
       xp_multiplier = @passive == 'Greedy Wig' ? data[:passives]['greedyWigXp'] : 1.0
       elapsed_since_level = 0
-      chests = 0.0
       points = []
       times = shrine_times
       (0...RUN_SECONDS).each do |t|
@@ -154,8 +153,8 @@ module Calc
         kill_share = [dps / sup[:hp], 1.0].min
         xp += sup[:xp] * kill_share * xp_multiplier
         mix_now = mix(phase)
-        blob_share = mix_now.select { |mob, _| mob[:name] == 'Blob' }.sum { |_, n| n } / mix_now.sum { |_, n| n }
-        chests += sup[:mobs] * kill_share * blob_share * data[:chests]['mobDropChance']
+        ready_seconds = [t + 1 - data[:chests]['readyAfter'], 0].max.floor
+        chest_ready = 1 - Math.exp(-data[:chests]['readyGrowth'] * ready_seconds * (ready_seconds + 1) / 2.0)
         if times.include?(t)
           quantity = data[:shrines]['freeLevels'] / 5.0
           level += quantity
@@ -176,7 +175,7 @@ module Calc
         bomb = times.include?(t) ? phase[:population] * average_hp / 5.0 : 0
         points << { second: t + 1, level: level, level_gap: gap, supply: sup[:hp],
                     crowd: SITUATIONS.to_h { |sit| [sit, crowd_dps(weapon, st, phase, sit, frenzy)] },
-                    single: single_dps(weapon, st, frenzy), bomb: bomb, chests: chests }
+                    single: single_dps(weapon, st, frenzy), bomb: bomb, chests: chest_ready }
       end
       points
     end
@@ -231,7 +230,7 @@ if $PROGRAM_NAME == __FILE__
                     minute, row[:level], c[:worst], c[:typical], c[:best], c[:typical] / row[:supply], row[:single])
       end
       last = rows.last
-      puts format('    boss (%d HP) at 10:00: %.0f s; expected Blob chests: %.1f', boss, boss / last[:single], last[:chests])
+      puts format('    boss (%d HP) at 10:00: %.0f s; chest ready chance: %.0f%%', boss, boss / last[:single], last[:chests] * 100)
     end
     puts
   end

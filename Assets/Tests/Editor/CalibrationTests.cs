@@ -18,6 +18,9 @@ public class CalibrationTests
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.chests, Is.Not.Null);
+        Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
+        Assert.That(data.chests.readyGrowth, Is.EqualTo(.000171f));
+        CollectionAssert.AreEqual(new[] { "Brute", "Charger" }, data.chests.droppedBy);
         Assert.That(data.currency, Is.Not.Null);
         Assert.That(data.currency.perRunCap, Is.EqualTo(3));
         Assert.That(data.currency.guaranteeAfter, Is.EqualTo(240f));
@@ -86,6 +89,6 @@ public class CalibrationTests
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
         Assert.That(data.boss.projectiles, Is.EqualTo(18));
         Assert.That(data.shrines.firstSpawnTime, Is.EqualTo(180f));
-        Assert.That(data.chests.mobDropChance, Is.EqualTo(.05f));
+        Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
     }
 }

@@ -21,6 +21,9 @@ public class RunSummaryView : MonoBehaviour
     public static string SummaryText(Run run)
     {
         string result = run.success ? "VICTORY!" : "RUN OVER";
+        string chestReward = run.ChestRewardText() == null
+            ? string.Empty
+            : $"\n\nCHEST REWARD\n{run.ChestRewardText()}";
         return $"{result}\n\n" +
             $"Hero\n{run.klass}\n\n" +
             $"Items\n{run.ItemsText()}\n\n" +
@@ -31,7 +34,7 @@ public class RunSummaryView : MonoBehaviour
             $"Damage\n{run.DamageText()}\n\n" +
             $"Kills\n{run.KillsText()}\n\n" +
             $"Level-ups\n{run.LevelUpTimesText()}\n\n" +
-            $"NEW UNLOCKS\n{run.UnlocksText()}";
+            $"NEW UNLOCKS\n{run.UnlocksText()}" + chestReward;
     }
 
     public static RunSummaryView Show(Run run, UnityAction onClose, string buttonLabel,
@@ -82,7 +85,9 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>DAMAGE</color>  {run.DamageText()}\n" +
             $"<color=#AAA6B8>KILLS</color>  {run.KillsText()}\n" +
             $"<color=#AAA6B8>LEVEL-UPS</color>  {run.LevelUpTimesText()}\n\n" +
-            $"<color=#6BE890>NEW UNLOCKS</color>\n{run.UnlocksText()}",
+            $"<color=#6BE890>NEW UNLOCKS</color>\n{run.UnlocksText()}" +
+            (run.ChestRewardText() == null ? string.Empty :
+                $"\n<color=#6BE890>CHEST REWARD</color>  {run.ChestRewardText()}"),
             19, Ink, FontStyles.Normal);
         details.alignment = TextAlignmentOptions.TopLeft;
         details.lineSpacing = 3;

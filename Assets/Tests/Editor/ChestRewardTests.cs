@@ -33,34 +33,44 @@ public class ChestRewardTests
     }
 
     [Test]
-    public void BossChoices_AreDistinctLockedItemsAndCapAtThree()
+    public void ReadinessChance_IsZeroBeforeSixMinutesAndMatchesTheTimedCurve()
     {
-        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
-        try
-        {
-            setup.LockAllItems();
-            setup.UnlockItem(Loadout.ArmorPlate);
+        ChestCalibration values = Calibration.LoadRequired().chests;
 
-            string[] choices = ChestRewards.BossChoices(setup, new System.Random(17)).ToArray();
-
-            Assert.That(choices, Has.Length.EqualTo(3));
-            Assert.That(choices.Distinct().Count(), Is.EqualTo(3));
-            Assert.That(choices.All(item => !setup.IsItemUnlocked(item)), Is.True);
-            Assert.That(choices, Does.Not.Contain(Loadout.Laser));
-        }
-        finally
-        {
-            Object.DestroyImmediate(setup);
-        }
+        Assert.That(ChestDropSchedule.CumulativeReadyChance(359.99f, values), Is.Zero);
+        Assert.That(ChestDropSchedule.CumulativeReadyChance(360f, values), Is.Zero);
+        Assert.That(ChestDropSchedule.CumulativeReadyChance(420f, values), Is.EqualTo(.25f).Within(.02f));
+        Assert.That(ChestDropSchedule.CumulativeReadyChance(450f, values), Is.EqualTo(.50f).Within(.02f));
+        Assert.That(ChestDropSchedule.CumulativeReadyChance(480f, values), Is.EqualTo(.70f).Within(.02f));
+        Assert.That(ChestDropSchedule.CumulativeReadyChance(540f, values), Is.EqualTo(.95f).Within(.02f));
     }
 
-    [TestCase(0f, true)]
-    [TestCase(.049999f, true)]
-    [TestCase(.05f, false)]
-    [TestCase(.9f, false)]
-    public void BlobChestDrop_UsesNamedFivePercentSetting(float roll, bool expected)
+    [Test]
+    public void OnlyBruteAndChargerCanDropReadyChestAndNeverASecondOne()
     {
-        Assert.That(ChestRewards.ShouldDropMobChest(roll), Is.EqualTo(expected));
-        Assert.That(ChestRewards.BlobChestDropChance, Is.EqualTo(.05f));
+        ChestCalibration values = Calibration.LoadRequired().chests;
+        var schedule = new ChestDropSchedule(values);
+        schedule.Update(361f, () => 0f);
+
+        Assert.That(schedule.IsReady, Is.True);
+        Assert.That(schedule.TryDropFrom("Blob"), Is.False);
+        Assert.That(schedule.TryDropFrom("Rogue"), Is.False);
+        Assert.That(schedule.TryDropFrom("Brute"), Is.True);
+        Assert.That(schedule.TryDropFrom("Charger"), Is.False);
+        Assert.That(schedule.TryDropFromBoss(), Is.False);
+    }
+
+    [Test]
+    public void BossFallbackDropsOnlyWhenNoChestHasDropped()
+    {
+        ChestCalibration values = Calibration.LoadRequired().chests;
+        var fallback = new ChestDropSchedule(values);
+        var alreadyDropped = new ChestDropSchedule(values);
+        alreadyDropped.Update(361f, () => 0f);
+        Assert.That(alreadyDropped.TryDropFrom("Charger"), Is.True);
+
+        Assert.That(fallback.TryDropFromBoss(), Is.True);
+        Assert.That(fallback.TryDropFromBoss(), Is.False);
+        Assert.That(alreadyDropped.TryDropFromBoss(), Is.False);
     }
 }

@@ -72,6 +72,13 @@ public class Run
         return newUnlocks != null && newUnlocks.Count > 0 ? string.Join(", ", newUnlocks) : "None";
     }
 
+    public string ChestRewardText()
+    {
+        return telemetry != null && telemetry.chestReward == "+1 currency"
+            ? "+1 currency"
+            : null;
+    }
+
     public string DamageText()
     {
         if (telemetry == null || telemetry.damageDealt == null || telemetry.damageDealt.Count == 0)

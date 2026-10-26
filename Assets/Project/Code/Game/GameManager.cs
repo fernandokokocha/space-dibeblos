@@ -17,7 +17,6 @@ public class GameManager : MonoBehaviour
     private int sourcesOfPause = 0;
     private int upgradesOnStart = 0;
     private bool isEnding;
-    private bool isResolvingBossChest;
     private RunTelemetryRecorder telemetryRecorder;
     void Start()
     {
@@ -37,13 +36,9 @@ public class GameManager : MonoBehaviour
     }
     public void WinGame()
     {
-        if (isResolvingBossChest || isEnding)
+        if (isEnding)
             return;
-        isResolvingBossChest = true;
-        if (chestRewards)
-            chestRewards.OpenBossChest(() => EndRun(true, "Nothing — Solbebid got dibeblosed"));
-        else
-            EndRun(true, "Nothing — Solbebid got dibeblosed");
+        EndRun(true, "Nothing — Solbebid got dibeblosed");
     }
 
     private void EndRun(bool success, string killedBy)

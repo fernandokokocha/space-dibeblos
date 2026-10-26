@@ -83,7 +83,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -99,6 +99,10 @@ public class RunTelemetry
     public int currencyPerRunCap;
     public List<float> upgradeGemDropTimes = new List<float>();
     public List<SourceCount> chestsOpened = new List<SourceCount>();
+    public float chestReadyTime = -1f;
+    public float chestDropTime = -1f;
+    public string chestDroppedBy;
+    public string chestReward;
     public List<SourceCount> shrinesSpawned = new List<SourceCount>();
     public List<SourceCount> shrinesClaimed = new List<SourceCount>();
     public List<string> unlocks = new List<string>();
@@ -164,12 +168,21 @@ public class RunTelemetryRecorder
         if (bossDrop) result.bossUpgradeGemsPickedUp++;
     }
     public void RecordChestOpened(string source) => Add(chests, source, 1);
+    public void RecordChestReady(float readyAt = -1f) =>
+        result.chestReadyTime = readyAt >= 0f ? readyAt : Now();
+    public void RecordChestDropped(string source)
+    {
+        result.chestDropTime = Now();
+        result.chestDroppedBy = CleanSource(source);
+    }
+    public void RecordChestReward(string reward) => result.chestReward = reward;
     public void RecordShrineSpawned(ShrineType type) => Add(shrinesSpawned, type.ToString(), 1);
     public void RecordShrineClaimed(ShrineType type) => Add(shrinesClaimed, type.ToString(), 1);
 
     public void RecordUnlock(string item)
     {
         if (!string.IsNullOrWhiteSpace(item) && !result.unlocks.Contains(item)) result.unlocks.Add(item);
+        if (!string.IsNullOrWhiteSpace(item)) result.chestReward = item;
     }
 
     public void RecordXp(float amount)

@@ -49,7 +49,7 @@ const SLIDERS=[
   ["perks.damage","Damage perk"],["perks.attackSpeed","Attack-speed perk"],
   ["phases.0.spawnInterval","Dock Rats spawn interval"],["phases.1.spawnInterval","Swarmer Shower spawn interval"],["phases.2.spawnInterval","Plumbing spawn interval"],["phases.3.spawnInterval","Gravity Union spawn interval"],["phases.4.spawnInterval","Panic Nicely spawn interval"],
   ["mobs.0.hp","Blob HP"],["mobs.2.hp","Rogue HP"],["mobs.4.hp","Brute HP"],
-  ["shrines.spawnInterval","Shrine cadence"],["chests.mobDropChance","Blob chest chance"]
+  ["shrines.spawnInterval","Shrine cadence"],["chests.readyGrowth","Chest readiness growth"]
 ];
 const TARGETS=[["levelAtTenMinutes","Level at 10:00"],["secondsBetweenLevels","Seconds / level"],["damageToSupply","Damage / supply"],["bossSeconds","Boss seconds"]];
 let calibration=BalanceModel.deepCopy(window.EMBEDDED_CALIBRATION), runs=[], telemetry=[];
@@ -87,7 +87,7 @@ function drawAll(model){const lines=series(),target=calibration.balanceTargets;
   chart("ratio",lines,{value:p=>(p.crowd.typical+p.bomb)/p.supply,maxY:Math.max(1.5,target.damageToSupply[1]*1.25),band:()=>target.damageToSupply});drawBoss(lines,target,model);
   $("legend").innerHTML=lines.map(l=>`<span><i class="swatch" style="background:${l.color}"></i>${l.name} · ${l.picker}</span>`).join("");
   const random=lines.filter(x=>x.picker==="random"),avg=a=>a.reduce((s,x)=>s+x,0)/a.length,bossHp=model.events.find(x=>x.boss).mob.hp;
-  $("metrics").innerHTML=`<div class="metric"><b>${format(avg(random.map(x=>x.points.at(-1).level)))}</b><span>avg level at 10:00</span></div><div class="metric"><b>${format(avg(random.map(x=>x.points.at(-1).chests)))}</b><span>expected Blob chests</span></div><div class="metric"><b>${model.shrineTimes().length}</b><span>shrines claimed</span></div><div class="metric"><b>${format(avg(random.map(x=>bossHp/x.points.at(-1).single)))}s</b><span>avg boss time</span></div>`;
+  $("metrics").innerHTML=`<div class="metric"><b>${format(avg(random.map(x=>x.points.at(-1).level)))}</b><span>avg level at 10:00</span></div><div class="metric"><b>${format(avg(random.map(x=>x.points.at(-1).chests))*100)}%</b><span>chest ready by 10:00</span></div><div class="metric"><b>${model.shrineTimes().length}</b><span>shrines claimed</span></div><div class="metric"><b>${format(avg(random.map(x=>bossHp/x.points.at(-1).single)))}s</b><span>avg boss time</span></div>`;
 }
 function drawBoss(lines,target,model){const {c,w,h}=setup($("boss")),pad={l:112,r:18,t:16,b:28},bossHp=model.events.find(x=>x.boss).mob.hp,max=Math.max(target.bossSeconds[1]*1.2,...lines.map(x=>bossHp/x.points.at(-1).single));c.fillStyle="#79f17118";c.fillRect(pad.l+(w-pad.l-pad.r)*target.bossSeconds[0]/max,pad.t,(w-pad.l-pad.r)*(target.bossSeconds[1]-target.bossSeconds[0])/max,h-pad.t-pad.b);lines.forEach((l,i)=>{const y=pad.t+12+i*27,x=pad.l+(w-pad.l-pad.r)*(bossHp/l.points.at(-1).single)/max;c.fillStyle=l.color;c.fillRect(x-4,y-4,8,8);c.fillStyle="#a99bbc";c.font="10px ui-monospace";c.fillText(`${l.name.slice(0,14)} ${l.picker[0]}`,4,y+3);c.fillText(format(bossHp/l.points.at(-1).single)+"s",Math.min(x+8,w-42),y+3);});c.strokeStyle="#3c2d58";c.beginPath();c.moveTo(pad.l,h-pad.b);c.lineTo(w-pad.r,h-pad.b);c.stroke();for(let i=0;i<=5;i++){const x=pad.l+(w-pad.l-pad.r)*i/5;c.fillStyle="#8f82a6";c.fillText(format(max*i/5)+"s",x-8,h-8);}}
 $("passive").onchange=schedule;

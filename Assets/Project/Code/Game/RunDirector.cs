@@ -153,6 +153,7 @@ public class RunDirector : MonoBehaviour
     private void Update()
     {
         float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
+        chestRewards?.UpdateSchedule(elapsed);
         UpdateMainMusic(elapsed);
         FireDueEvents(elapsed);
 
@@ -246,12 +247,12 @@ public class RunDirector : MonoBehaviour
             : roll => DecideRegularUpgradeDrop(mobCalibration, roll);
         livingMobs.Add(mob);
         mob.SetOnDeath(() => livingMobs.Remove(mob));
-        if (mob.definition && mob.definition.displayName == "Blob")
+        if (!isBoss && mob.definition)
         {
+            string mobName = mob.definition.displayName;
             mob.SetOnDeath(() =>
             {
-                if (ChestRewards.ShouldDropMobChest(UnityEngine.Random.value))
-                    chestRewards.SpawnMobChest(mob.transform.position);
+                chestRewards.TryDropFromMob(mobName, mob.transform.position);
             });
         }
         return mob;
@@ -303,7 +304,12 @@ public class RunDirector : MonoBehaviour
     private void SetupBoss(Mob boss)
     {
         boss.isBoss = true;
-        boss.SetOnDeath(gameManager.WinGame);
+        boss.SetOnDeath(() =>
+        {
+            Vector3 deathPosition = boss.transform.position;
+            if (!chestRewards.TryDropFromBoss(deathPosition, gameManager.WinGame))
+                gameManager.WinGame();
+        });
 
         GameObject bar = Instantiate(healthBarBossPrefab, Vector3.zero, Quaternion.identity, ui.transform);
         bar.GetComponent<HealthBarBoss>().Setup(boss.myHealth);

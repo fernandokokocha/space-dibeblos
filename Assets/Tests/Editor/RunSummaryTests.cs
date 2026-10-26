@@ -36,6 +36,19 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsCurrencyWhenChestFoundNoLockedItems()
+    {
+        var telemetry = new RunTelemetry { chestReward = "+1 currency" };
+        Run run = new Run(new DateTime(2026, 10, 24), "Dibeblos",
+            new[] { Loadout.Beam }, 12, 620, 3, true, "Nobody", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("CHEST REWARD"));
+        Assert.That(summary, Does.Contain("+1 currency"));
+    }
+
+    [Test]
     public void HistoryLabel_IsNumberedAndUsesRequestedLocalDateFormat()
     {
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Druid", 2, 3, 0, true);

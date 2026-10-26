@@ -37,7 +37,7 @@
   ],
   "boss": { "projectileSpeed":5, "projectileRange":50, "projectileDamage":2, "projectiles":18, "cooldown":5, "musicFadeStart":590, "musicFadeEnd":595 },
   "shrines": { "firstSpawnTime":180, "spawnInterval":120, "spawnCount":4, "spawnDistanceScreens":1.5, "guardHp":5, "guardRange":8, "guardDamage":0.6, "guardWarningDuration":0.85, "guardFireInterval":2.4, "guardInitialDelay":1.2, "guardProjectileSpeed":6, "guardProjectileRange":15, "frenzyAttackSpeedMultiplier":2, "frenzyDuration":10, "freezeDuration":5, "freeLevels":1 },
-  "chests": { "mobDropChance":0.05 },
+  "chests": { "readyAfter":360, "readyGrowth":0.000171, "droppedBy":["Brute","Charger"] },
   "currency": { "perRunCap":3, "guaranteeAfter":240, "bossDrops":2 },
   "charger": { "approachSpeed":2.4, "triggerDistance":6.5, "approachCooldown":0.8, "warningDuration":0.9, "chargeSpeed":15, "chargeDistance":9, "recoveryDuration":0.9 },
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
