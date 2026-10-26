@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 [DefaultExecutionOrder(-1000)]
@@ -68,6 +69,8 @@ public class RunDirector : MonoBehaviour
     private int song;
     private int regularUpgradeGemsDropped;
     private ChestRewards chestRewards;
+    private VictoryLap victoryLap;
+    private TMP_Text victoryLapCountdown;
 
     private void Awake()
     {
@@ -153,6 +156,11 @@ public class RunDirector : MonoBehaviour
     private void Update()
     {
         float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
+        if (victoryLap != null)
+        {
+            UpdateVictoryLap(elapsed);
+            return;
+        }
         chestRewards?.UpdateSchedule(elapsed);
         UpdateMainMusic(elapsed);
         FireDueEvents(elapsed);
@@ -307,8 +315,7 @@ public class RunDirector : MonoBehaviour
         boss.SetOnDeath(() =>
         {
             Vector3 deathPosition = boss.transform.position;
-            if (!chestRewards.TryDropFromBoss(deathPosition, gameManager.WinGame))
-                gameManager.WinGame();
+            BeginVictoryLap(boss, deathPosition);
         });
 
         GameObject bar = Instantiate(healthBarBossPrefab, Vector3.zero, Quaternion.identity, ui.transform);
@@ -326,6 +333,80 @@ public class RunDirector : MonoBehaviour
             Destroy(boss.myHealth.transform.GetChild(0).gameObject);
             Destroy(boss.myHealth.transform.GetChild(1).gameObject);
         }
+    }
+
+    private void BeginVictoryLap(Mob boss, Vector3 deathPosition)
+    {
+        if (victoryLap != null)
+            return;
+
+        float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
+        victoryLap = new VictoryLap(elapsed, Calibration.Current.boss.victoryLap);
+        gameManager.SecureVictory();
+        RunTelemetryRecorder.Active?.RecordBossDeath();
+
+        IEnumerable<Mob> allMobs = mobsContainer
+            ? mobsContainer.GetComponentsInChildren<Mob>()
+            : livingMobs;
+        ClearOtherMobs(allMobs, boss, mob => mob.RemoveWithoutDrops());
+        livingMobs.Clear();
+
+        chestRewards.TryDropFromBoss(deathPosition, null);
+        victoryLapCountdown = CreateVictoryLapCountdown();
+        UpdateVictoryLap(elapsed);
+    }
+
+    private void UpdateVictoryLap(float elapsed)
+    {
+        float remaining = victoryLap.Remaining(elapsed);
+        if (victoryLapCountdown)
+            victoryLapCountdown.text = $"VICTORY LAP — GRAB THE LOOT!  {Mathf.CeilToInt(remaining)}";
+
+        if (!victoryLap.IsComplete(elapsed))
+            return;
+
+        if (victoryLapCountdown)
+            Destroy(victoryLapCountdown.gameObject);
+        victoryLapCountdown = null;
+        gameManager.WinGame();
+    }
+
+    private TMP_Text CreateVictoryLapCountdown()
+    {
+        if (!ui)
+            return null;
+
+        GameObject labelObject = new GameObject("Victory Lap Countdown", typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        labelObject.transform.SetParent(ui.transform, false);
+        RectTransform rect = labelObject.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1f);
+        rect.anchoredPosition = new Vector2(0f, -96f);
+        rect.sizeDelta = new Vector2(620f, 54f);
+        TMP_Text label = labelObject.GetComponent<TMP_Text>();
+        label.alignment = TextAlignmentOptions.Center;
+        label.color = new Color32(255, 224, 71, 255);
+        label.fontSize = 28f;
+        label.fontStyle = FontStyles.Bold;
+        label.outlineWidth = .2f;
+        label.outlineColor = new Color32(30, 16, 48, 255);
+        return label;
+    }
+
+    public static int ClearOtherMobs(IEnumerable<Mob> mobs, Mob boss, Action<Mob> removeWithoutDrops)
+    {
+        if (mobs == null || removeWithoutDrops == null)
+            return 0;
+
+        int removed = 0;
+        foreach (Mob mob in new List<Mob>(mobs))
+        {
+            if (!mob || mob == boss)
+                continue;
+            removeWithoutDrops(mob);
+            removed++;
+        }
+        return removed;
     }
 
     public static int PhaseAt(Phase[] schedule, float elapsed)

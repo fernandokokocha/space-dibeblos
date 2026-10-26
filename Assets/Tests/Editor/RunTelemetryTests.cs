@@ -88,6 +88,46 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void Recorder_RecordsBossDeathAndWhetherAllBossDropsWereCollected()
+    {
+        float time = 612.5f;
+        var collected = new RunTelemetryRecorder(() => time);
+        collected.RecordUpgradeGemDropped(true);
+        collected.RecordUpgradeGemDropped(true);
+        collected.RecordBossDeath();
+        collected.RecordUpgradeGemPickedUp(true);
+        collected.RecordUpgradeGemPickedUp(true);
+
+        RunTelemetry collectedResult = collected.Finish();
+
+        Assert.That(collectedResult.bossDeathTime, Is.EqualTo(612.5f));
+        Assert.That(collectedResult.bossDropsCollected, Is.True);
+
+        var missed = new RunTelemetryRecorder(() => time);
+        missed.RecordUpgradeGemDropped(true);
+        missed.RecordUpgradeGemDropped(true);
+        missed.RecordBossDeath();
+        missed.RecordUpgradeGemPickedUp(true);
+
+        Assert.That(missed.Finish().bossDropsCollected, Is.False);
+    }
+
+    [Test]
+    public void Recorder_RequiresBossChestToBeOpenedWhenBossDroppedOne()
+    {
+        var missed = new RunTelemetryRecorder(() => 620f);
+        missed.RecordBossDeath();
+        missed.RecordChestDropped("Boss");
+        Assert.That(missed.Finish().bossDropsCollected, Is.False);
+
+        var collected = new RunTelemetryRecorder(() => 620f);
+        collected.RecordBossDeath();
+        collected.RecordChestDropped("Boss");
+        collected.RecordChestOpened("Boss");
+        Assert.That(collected.Finish().bossDropsCollected, Is.True);
+    }
+
+    [Test]
     public void Telemetry_SurvivesSaveLoadAndAppearsAsJson()
     {
         string oldSave = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey, null);
@@ -105,7 +145,7 @@ public class RunTelemetryTests
             ProgressPersistence.Save(setup, history);
             string json = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
             Assert.That(json, Does.Contain("\"telemetry\""));
-            Assert.That(json, Does.Contain("\"version\":3"));
+            Assert.That(json, Does.Contain("\"version\":4"));
 
             history.runs.Clear();
             Assert.That(ProgressPersistence.Load(setup, history), Is.True);

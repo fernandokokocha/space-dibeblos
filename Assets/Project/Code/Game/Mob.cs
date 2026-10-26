@@ -50,6 +50,11 @@ public class Mob : MonoBehaviour
         myHealth.OnDeath += OnDeath;
     }
 
+    public void RemoveWithoutDrops()
+    {
+        Destroy(gameObject);
+    }
+
     void FixedUpdate()
     {
         if (ShrineEffectRuntime.IsFrozen)

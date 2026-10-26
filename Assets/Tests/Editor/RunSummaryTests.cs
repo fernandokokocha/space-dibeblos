@@ -91,6 +91,17 @@ public class RunSummaryTests
         Assert.That(summary, Does.Contain("Upgrades gathered\n4 (cap reached)"));
     }
 
+    [TestCase(true, "COLLECTED")]
+    [TestCase(false, "LEFT IN SPACE")]
+    public void VictorySummary_ShowsWhetherBossLootWasCollected(bool collected, string expected)
+    {
+        var telemetry = new RunTelemetry { bossDeathTime = 610f, bossDropsCollected = collected };
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 20,
+            620, 2, true, "Nobody", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Boss loot\n" + expected));
+    }
+
     [Test]
     public void KillerName_UsesEnemyDefinitionDisplayName()
     {

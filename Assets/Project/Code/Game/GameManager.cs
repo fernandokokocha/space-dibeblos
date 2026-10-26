@@ -17,6 +17,7 @@ public class GameManager : MonoBehaviour
     private int sourcesOfPause = 0;
     private int upgradesOnStart = 0;
     private bool isEnding;
+    private bool victorySecured;
     private RunTelemetryRecorder telemetryRecorder;
     void Start()
     {
@@ -32,7 +33,13 @@ public class GameManager : MonoBehaviour
     }
     public void GameOver()
     {
+        if (victorySecured)
+            return;
         EndRun(false, playerHealth ? playerHealth.LastDamageSource : Run.UnknownKiller);
+    }
+    public void SecureVictory()
+    {
+        victorySecured = true;
     }
     public void WinGame()
     {

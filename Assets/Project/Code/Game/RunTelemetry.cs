@@ -83,7 +83,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -96,6 +96,8 @@ public class RunTelemetry
     public int upgradeGemsPickedUp;
     public int bossUpgradeGemsDropped;
     public int bossUpgradeGemsPickedUp;
+    public float bossDeathTime = -1f;
+    public bool bossDropsCollected;
     public int currencyPerRunCap;
     public List<float> upgradeGemDropTimes = new List<float>();
     public List<SourceCount> chestsOpened = new List<SourceCount>();
@@ -167,6 +169,7 @@ public class RunTelemetryRecorder
         result.upgradeGemsPickedUp++;
         if (bossDrop) result.bossUpgradeGemsPickedUp++;
     }
+    public void RecordBossDeath() => result.bossDeathTime = Now();
     public void RecordChestOpened(string source) => Add(chests, source, 1);
     public void RecordChestReady(float readyAt = -1f) =>
         result.chestReadyTime = readyAt >= 0f ? readyAt : Now();
@@ -218,6 +221,14 @@ public class RunTelemetryRecorder
 
     public RunTelemetry Finish()
     {
+        if (result.bossDeathTime >= 0f)
+        {
+            bool gemsCollected = result.bossUpgradeGemsPickedUp >= result.bossUpgradeGemsDropped;
+            bool bossChestDropped = string.Equals(result.chestDroppedBy, "Boss", StringComparison.Ordinal);
+            bool bossChestCollected = !bossChestDropped ||
+                (chests.TryGetValue("Boss", out int opened) && opened > 0);
+            result.bossDropsCollected = gemsCollected && bossChestCollected;
+        }
         result.damageDealt = Floats(damageDealt);
         result.damageTaken = Floats(damageTaken);
         result.healing = Floats(healing);

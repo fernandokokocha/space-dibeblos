@@ -5,6 +5,53 @@ using UnityEngine;
 
 public class RunDirectorTests
 {
+    [Test]
+    public void VictoryLap_EndsOnlyAfterItsFullDuration()
+    {
+        var lap = new VictoryLap(602.5f, 10f);
+
+        Assert.That(lap.Remaining(602.5f), Is.EqualTo(10f));
+        Assert.That(lap.IsComplete(612.49f), Is.False);
+        Assert.That(lap.Remaining(612.49f), Is.EqualTo(.01f).Within(.001f));
+        Assert.That(lap.IsComplete(612.5f), Is.True);
+        Assert.That(lap.Remaining(999f), Is.Zero);
+    }
+
+    [Test]
+    public void ClearOtherMobs_RemovesEveryoneExceptTheDeadBoss()
+    {
+        GameObject bossObject = CreateBareMob("Boss");
+        GameObject blobObject = CreateBareMob("Blob");
+        GameObject bruteObject = CreateBareMob("Brute");
+        try
+        {
+            Mob boss = bossObject.GetComponent<Mob>();
+            Mob blob = blobObject.GetComponent<Mob>();
+            Mob brute = bruteObject.GetComponent<Mob>();
+            var living = new System.Collections.Generic.HashSet<Mob> { boss, blob, brute };
+            var removed = new System.Collections.Generic.List<Mob>();
+
+            int count = RunDirector.ClearOtherMobs(living, boss, removed.Add);
+
+            Assert.That(count, Is.EqualTo(2));
+            CollectionAssert.AreEquivalent(new[] { blob, brute }, removed);
+        }
+        finally
+        {
+            Object.DestroyImmediate(bossObject);
+            Object.DestroyImmediate(blobObject);
+            Object.DestroyImmediate(bruteObject);
+        }
+    }
+
+    private static GameObject CreateBareMob(string name)
+    {
+        GameObject mobObject = new GameObject(name, typeof(SpriteRenderer), typeof(Rigidbody2D));
+        new GameObject("Health", typeof(Health)).transform.SetParent(mobObject.transform);
+        mobObject.AddComponent<Mob>();
+        return mobObject;
+    }
+
     [TestCase(589f, 1f)]
     [TestCase(590f, 1f)]
     [TestCase(592.5f, 0.5f)]

@@ -113,6 +113,13 @@ public class Run
     {
         return CurrencyCapReached() ? $"{upgradesGathered} (cap reached)" : upgradesGathered.ToString();
     }
+
+    public string BossLootText()
+    {
+        if (telemetry == null || telemetry.bossDeathTime < 0f)
+            return null;
+        return telemetry.bossDropsCollected ? "COLLECTED" : "LEFT IN SPACE";
+    }
 }
 
 [CreateAssetMenu(menuName = "Dibeblos/Game History")]

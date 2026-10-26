@@ -88,6 +88,7 @@ public class CalibrationTests
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
         Assert.That(data.boss.projectiles, Is.EqualTo(18));
+        Assert.That(data.boss.victoryLap, Is.EqualTo(10f));
         Assert.That(data.shrines.firstSpawnTime, Is.EqualTo(180f));
         Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
     }

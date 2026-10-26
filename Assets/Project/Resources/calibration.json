@@ -35,7 +35,7 @@
   "events": [
     {"label":"Charger","mob":"Charger","time":120,"count":1,"boss":false},{"label":"Charger pair","mob":"Charger","time":240,"count":2,"boss":false},{"label":"Charger rematch","mob":"Charger","time":360,"count":2,"boss":false},{"label":"Charger committee","mob":"Charger","time":480,"count":3,"boss":false},{"label":"THE BOSS","mob":"Solbebid","time":600,"count":1,"boss":true}
   ],
-  "boss": { "projectileSpeed":5, "projectileRange":50, "projectileDamage":2, "projectiles":18, "cooldown":5, "musicFadeStart":590, "musicFadeEnd":595 },
+  "boss": { "projectileSpeed":5, "projectileRange":50, "projectileDamage":2, "projectiles":18, "cooldown":5, "musicFadeStart":590, "musicFadeEnd":595, "victoryLap":10 },
   "shrines": { "firstSpawnTime":180, "spawnInterval":120, "spawnCount":4, "spawnDistanceScreens":1.5, "guardHp":5, "guardRange":8, "guardDamage":0.6, "guardWarningDuration":0.85, "guardFireInterval":2.4, "guardInitialDelay":1.2, "guardProjectileSpeed":6, "guardProjectileRange":15, "frenzyAttackSpeedMultiplier":2, "frenzyDuration":10, "freezeDuration":5, "freeLevels":1 },
   "chests": { "readyAfter":360, "readyGrowth":0.000171, "droppedBy":["Brute","Charger"] },
   "currency": { "perRunCap":3, "guaranteeAfter":240, "bossDrops":2 },
