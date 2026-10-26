@@ -73,8 +73,11 @@ public class PlasmaGrenade : MonoBehaviour
             bool isCrit = Random.Range(0f, 1f) < stats.critChance;
             float damage = stats.damage * damageMultiplier;
             if (isCrit) damage *= stats.critMultiplier;
-            float damageDealt = Mathf.Min(stats.DamageAgainst(damage, mob.GetComponent<Mob>()), mobHealth.currentHP);
+            float hitDamage = stats.DamageAgainst(damage, mob.GetComponent<Mob>());
+            float damageDealt = Mathf.Min(hitDamage, mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt, null, Loadout.PlasmaGrenade);
+            PrecisionEffects.AfterHit(stats, mob, player ? (Vector2)player.position : center,
+                isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
             if (playerHealth)

@@ -146,6 +146,40 @@ public class CritMultiplierPerk : NormalPerk
         stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetRarityMultiplier();
     }
 }
+public class CritKnockbackPerk : NormalPerk
+{
+    public CritKnockbackPerk(float weight) : base("Crits knock mobs back X units",
+        Mathf.RoundToInt(Calibration.Current.perks.critKnockbackPerPick), weight,
+        new Color32(77, 205, 220, 255), Apply, PerkSchool.Precision)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.critKnockback += Calibration.Current.perks.critKnockbackPerPick *
+            perk.GetRarityMultiplier();
+    }
+}
+public class CritKillPopPerk : NormalPerk
+{
+    public CritKillPopPerk(float weight) : base(
+        $"Once per run, a crit kill pops for {Mathf.RoundToInt(Calibration.Current.perks.critPopDamageFraction * 100f)}% damage",
+        0, weight, new Color32(255, 125, 215, 255), Apply, PerkSchool.Precision, true)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        if (stats.critKillPopUnlocked) return;
+        stats.critKillPopUnlocked = true;
+        stats.critKillPopAvailable = true;
+    }
+
+    public override void DisableIfNeeded(Stats stats)
+    {
+        disabled = stats.critKillPopUnlocked;
+    }
+}
 public class ArmorPerk : NormalPerk
 {
     public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply, PerkSchool.Toughness)

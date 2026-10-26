@@ -74,12 +74,13 @@ public class PerkListTests
 
         List<IPerk> offer = list.RollPerks(3, 0, 10, held, new System.Random(2));
 
-        Assert.That(offer, Has.Count.EqualTo(2));
+        Assert.That(offer, Has.Count.EqualTo(3));
         Assert.That(offer.All(perk => perk.isSpecial), Is.True);
-        Assert.That(offer.All(perk => perk.school == PerkSchool.Firepower || perk.school == PerkSchool.Toughness), Is.True);
+        CollectionAssert.AreEquivalent(held, offer.Select(perk => perk.school));
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Firepower), Is.True);
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Toughness), Is.True);
-        Assert.That(offer.Select(perk => perk.GetType()).Distinct().Count(), Is.EqualTo(2));
+        Assert.That(offer.Any(perk => perk.school == PerkSchool.Precision), Is.True);
+        Assert.That(offer.Select(perk => perk.GetType()).Distinct().Count(), Is.EqualTo(3));
     }
 
     [Test]
@@ -95,16 +96,15 @@ public class PerkListTests
     }
 
     [Test]
-    public void EveryFifthLevel_WithoutEligibleSpecials_FallsBackToNormalOffer()
+    public void EveryFifthLevel_WithPrecision_ShowsCritKillPopSpecial()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Precision };
 
         List<IPerk> offer = list.RollPerks(3, 0, 5, held, new System.Random(9));
 
-        Assert.That(offer, Has.Count.EqualTo(3));
-        Assert.That(offer.All(perk => !perk.isSpecial), Is.True);
-        Assert.That(offer.Any(perk => perk.school == PerkSchool.Precision), Is.True);
+        Assert.That(offer, Has.Count.EqualTo(1));
+        Assert.That(offer[0], Is.TypeOf<CritKillPopPerk>());
     }
 
     [Test]

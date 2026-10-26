@@ -20,7 +20,8 @@ public class PerkList
             new PullRangePerk(weight[12]), new LuckPerk(weight[13]),
             new BigMobDamagePerk(weight[14]), new DashPerk(weight[15], stats),
             new FreezeChancePerk(weight[2]), new SlowAuraPerk(weight[2]),
-            new ShockwavePerk(weight[2])
+            new ShockwavePerk(weight[2]), new CritKnockbackPerk(weight[4]),
+            new CritKillPopPerk(weight[4])
         };
         normalPerks = perks.Where(perk => !perk.isSpecial).ToList();
         specialPerks = perks.Where(perk => perk.isSpecial).ToList();

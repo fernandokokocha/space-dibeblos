@@ -79,8 +79,11 @@ public static class LaserShot
             if (isCrit) damage *= stats.critMultiplier;
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();
-            float damageDealt = Mathf.Min(stats.DamageAgainst(damage, mob), mobHealth.currentHP);
+            float hitDamage = stats.DamageAgainst(damage, mob);
+            float damageDealt = Mathf.Min(hitDamage, mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt, null, Loadout.Laser);
+            PrecisionEffects.AfterHit(stats, mobHealth.transform.parent ? mobHealth.transform.parent : mobHealth.transform,
+                player.position, isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
             playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
