@@ -37,6 +37,9 @@ public static class ControlEffects
         return Vector2.Lerp(start, PushDestination(start, origin, distance),
             Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress)));
     }
+
+    public static bool RingHasReached(float mobDistance, float ringRadius) =>
+        Mathf.Max(0f, mobDistance) <= Mathf.Max(0f, ringRadius);
 }
 
 public sealed class ShockwaveClock
@@ -132,6 +135,8 @@ public sealed class ShockwaveRuntime : MonoBehaviour
     {
         public Mob mob;
         public Vector2 start;
+        public Vector2 origin;
+        public float startedAt;
     }
 
     private ShockwaveClock clock;
@@ -154,12 +159,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         Vector2 origin = transform.position;
         float radius = Calibration.Current.perks.shockwaveRadius;
         var pushed = new List<PushedMob>();
-        foreach (Mob mob in FindObjectsOfType<Mob>())
-        {
-            if (!mob || !mob.enabled || Vector2.Distance(origin, mob.transform.position) > radius)
-                continue;
-            pushed.Add(new PushedMob { mob = mob, start = mob.transform.position });
-        }
+        var hit = new HashSet<Mob>();
 
         RunTelemetryRecorder.Active?.RecordShockwave();
         GameObject ringObject = new GameObject("Control Shockwave");
@@ -176,28 +176,61 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         ring.sortingOrder = 20;
 
         float duration = Calibration.Current.perks.shockwaveVisualDuration;
+        float pushDuration = Calibration.Current.perks.shockwavePushDuration;
         float elapsed = 0f;
-        while (elapsed < duration)
+        while (elapsed < duration + pushDuration)
         {
+            float previousElapsed = elapsed;
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
             float eased = Mathf.SmoothStep(0f, 1f, progress);
             float ringRadius = radius * eased;
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = i * Mathf.PI * 2f / segments;
-                ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
-            }
+            origin = transform.position;
+            ringObject.transform.position = origin;
 
-            Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress * .7f));
-            ring.startColor = ring.endColor = ringColor;
+            if (previousElapsed < duration)
+            {
+                for (int i = 0; i <= segments; i++)
+                {
+                    float angle = i * Mathf.PI * 2f / segments;
+                    ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
+                }
+
+                Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress * .7f));
+                ring.startColor = ring.endColor = ringColor;
+                foreach (Mob mob in FindObjectsOfType<Mob>())
+                {
+                    if (!mob || !mob.enabled || hit.Contains(mob) ||
+                        !ControlEffects.RingHasReached(Vector2.Distance(origin, mob.transform.position), ringRadius))
+                        continue;
+                    hit.Add(mob);
+                    pushed.Add(new PushedMob
+                    {
+                        mob = mob,
+                        start = mob.transform.position,
+                        origin = origin,
+                        startedAt = elapsed
+                    });
+                }
+            }
+            else
+                ring.enabled = false;
+
             foreach (PushedMob target in pushed)
             {
                 if (target.mob)
                     target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
-                        origin, Calibration.Current.perks.shockwavePush, progress));
+                        target.origin, Calibration.Current.perks.shockwavePush,
+                        (elapsed - target.startedAt) / Mathf.Max(.01f, pushDuration)));
             }
             yield return null;
+        }
+
+        foreach (PushedMob target in pushed)
+        {
+            if (target.mob)
+                target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
+                    target.origin, Calibration.Current.perks.shockwavePush, 1f));
         }
 
         Material material = ring.sharedMaterial;

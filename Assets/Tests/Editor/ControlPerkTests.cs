@@ -56,6 +56,8 @@ public class ControlPerkTests
         Assert.That(clock.Tick(22f), Is.True);
         Assert.That(ControlEffects.PushDestination(Vector2.right * 2f, Vector2.zero, 3f),
             Is.EqualTo(Vector2.right * 5f));
+        Assert.That(ControlEffects.RingHasReached(2.01f, 2f), Is.False);
+        Assert.That(ControlEffects.RingHasReached(2f, 2f), Is.True);
         Vector2 halfway = ControlEffects.AnimatedPushPosition(Vector2.right * 2f,
             Vector2.zero, 3f, .5f);
         Assert.That(halfway.x, Is.EqualTo(3.5f).Within(.001f));
@@ -63,6 +65,8 @@ public class ControlPerkTests
         Assert.That(Calibration.Current.perks.shockwavePush, Is.EqualTo(3f));
         Assert.That(Calibration.Current.perks.shockwaveVisualDuration,
             Is.InRange(.5f, 1f));
+        Assert.That(Calibration.Current.perks.shockwavePushDuration,
+            Is.GreaterThan(0f).And.LessThan(Calibration.Current.perks.shockwaveVisualDuration));
     }
 
     [Test]

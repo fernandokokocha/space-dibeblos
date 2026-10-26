@@ -104,6 +104,7 @@ public class CalibrationTests
         Assert.That(data.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(data.perks.shockwavePush, Is.EqualTo(3f));
         Assert.That(data.perks.shockwaveVisualDuration, Is.EqualTo(.65f));
+        Assert.That(data.perks.shockwavePushDuration, Is.EqualTo(.18f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
