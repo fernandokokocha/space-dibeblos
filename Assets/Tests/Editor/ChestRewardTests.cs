@@ -11,7 +11,7 @@ public class ChestRewardTests
     }
 
     [Test]
-    public void LockedPool_ContainsPlasmaAndSixPassivesButNeverStartingItems()
+    public void LockedPool_ContainsLaserPlasmaAndSixPassivesButNeverStartingItems()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         try
@@ -19,12 +19,12 @@ public class ChestRewardTests
             setup.LockAllItems();
             string[] locked = ChestRewards.LockedItems(setup).ToArray();
 
-            Assert.That(locked, Has.Length.EqualTo(7));
+            Assert.That(locked, Has.Length.EqualTo(8));
+            Assert.That(locked, Does.Contain(Loadout.Laser));
             Assert.That(locked, Does.Contain(Loadout.PlasmaGrenade));
             CollectionAssert.IsSubsetOf(Loadout.PassiveItems, locked);
             Assert.That(locked, Does.Not.Contain(Loadout.Beam));
             Assert.That(locked, Does.Not.Contain(Loadout.DogLauncher));
-            Assert.That(locked, Does.Not.Contain(Loadout.Laser));
         }
         finally
         {

@@ -37,6 +37,7 @@ public class ProgressPersistenceTests
         gameSetup.upgradeHP = 3;
         gameSetup.upgradeMovementSpeed = 1.5f;
         gameSetup.upgradeHpRegen = 2;
+        gameSetup.UnlockItem(Loadout.Laser);
         gameSetup.UnlockItem(Loadout.PlasmaGrenade);
         history.runs.Add(new Run(ended, "Dibeblos",
             new[] { Loadout.Laser, Loadout.GlassCannon }, 17, 321, 4, true, "Nothing"));
@@ -58,6 +59,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.upgradeHP, Is.EqualTo(3));
         Assert.That(gameSetup.upgradeMovementSpeed, Is.EqualTo(1.5f));
         Assert.That(gameSetup.upgradeHpRegen, Is.EqualTo(2));
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.Laser), Is.True);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.True);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.GlassCannon), Is.False);
         Assert.That(gameSetup.playerId, Is.Not.Null.And.Not.Empty);
@@ -96,7 +98,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.False);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.False);
         Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
-            Does.Contain("\"version\":7"));
+            Does.Contain("\"version\":8"));
 
         gameSetup.UnlockItem(Loadout.Thorns);
         ProgressPersistence.Save(gameSetup, history);
@@ -111,6 +113,23 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(gameSetup, history), Is.False);
 
         CollectionAssert.AreEquivalent(Loadout.StartingItems, gameSetup.UnlockedItems);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.Laser), Is.False);
+    }
+
+    [Test]
+    public void Load_PreLaserUnlockSaveDoesNotGrantFormerStartingLaser()
+    {
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":7,\"progression\":{\"upgrades\":0," +
+            "\"unlockedItems\":[\"Beam\",\"Dog Launcher\",\"Laser\",\"Armor Plate\"]},\"runs\":[]}");
+
+        Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.Beam), Is.True);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.DogLauncher), Is.True);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.True);
+        Assert.That(gameSetup.IsItemUnlocked(Loadout.Laser), Is.False);
+        Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
+            Does.Contain("\"version\":8"));
     }
 
     [Test]

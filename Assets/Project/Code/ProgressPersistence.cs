@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 7;
+    private const int CurrentVersion = 8;
 
     [Serializable]
     private class SaveData
@@ -65,6 +65,8 @@ public static class ProgressPersistence
             MigrateToVersion2(data.progression);
         if (loadedVersion < 5)
             data.progression.unlockedItems = new List<string>(Loadout.StartingItems);
+        if (loadedVersion < 8 && data.progression.unlockedItems != null)
+            data.progression.unlockedItems.RemoveAll(item => item == Loadout.Laser);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
 

@@ -26,12 +26,12 @@ public class RunSummaryTests
     {
         Run run = new Run(new DateTime(2026, 10, 24), "Virus",
             new[] { Loadout.Beam }, 4, 42, 1, false, "Blob",
-            new[] { Loadout.Thorns, Loadout.GreedyWig });
+            new[] { Loadout.Laser, Loadout.GreedyWig });
 
         string summary = RunSummaryView.SummaryText(run);
 
         Assert.That(summary, Does.Contain("NEW UNLOCKS"));
-        Assert.That(summary, Does.Contain("Thorns"));
+        Assert.That(summary, Does.Contain("Laser"));
         Assert.That(summary, Does.Contain("Greedy Wig"));
     }
 

@@ -98,7 +98,7 @@ public class GameSetup : ScriptableObject
     public bool UnlockItem(string item)
     {
         EnsureUnlocksInitialized();
-        if (!Loadout.IsKnownItem(item) || item == Loadout.Laser || unlockedItems.Contains(item))
+        if (!Loadout.IsKnownItem(item) || unlockedItems.Contains(item))
             return false;
 
         unlockedItems.Add(item);
@@ -117,7 +117,7 @@ public class GameSetup : ScriptableObject
         unlockedItems = new List<string>(Loadout.StartingItems);
         if (items != null)
             foreach (string item in items.Where(Loadout.IsKnownItem))
-                if (item != Loadout.Laser && !unlockedItems.Contains(item))
+                if (!unlockedItems.Contains(item))
                     unlockedItems.Add(item);
         newUnlocksThisRun.Clear();
     }

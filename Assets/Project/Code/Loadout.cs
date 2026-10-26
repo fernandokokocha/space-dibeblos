@@ -19,11 +19,11 @@ public static class Loadout
         ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
-    public static readonly string[] StartingItems = { Beam, DogLauncher, Laser };
+    public static readonly string[] StartingItems = { Beam, DogLauncher };
 
     public static readonly string[] UnlockableItems =
     {
-        PlasmaGrenade, ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Laser, PlasmaGrenade, ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
     public static string PassiveDescription(string item)
@@ -56,10 +56,7 @@ public static class Loadout
 
     public static bool CanEquip(string hero, string item)
     {
-        if (item == Beam || item == DogLauncher || item == PlasmaGrenade)
-            return true;
-
-        return hero == "Dibeblos" && item == Laser;
+        return item == Beam || item == DogLauncher || item == Laser || item == PlasmaGrenade;
     }
 
     public static bool CanEquip(string hero, string item, GameSetup gameSetup)

@@ -11,31 +11,34 @@ public class LoadoutTests
     [TestCase("Welder", Loadout.DogLauncher, true)]
     [TestCase("Virus", Loadout.DogLauncher, true)]
     [TestCase("Dibeblos", Loadout.Laser, true)]
-    [TestCase("Druid", Loadout.Laser, false)]
-    [TestCase("Welder", Loadout.Laser, false)]
-    [TestCase("Virus", Loadout.Laser, false)]
+    [TestCase("Druid", Loadout.Laser, true)]
+    [TestCase("Welder", Loadout.Laser, true)]
+    [TestCase("Virus", Loadout.Laser, true)]
     [TestCase("Dibeblos", Loadout.PlasmaGrenade, true)]
     [TestCase("Druid", Loadout.PlasmaGrenade, true)]
     [TestCase("Welder", Loadout.PlasmaGrenade, true)]
     [TestCase("Virus", Loadout.PlasmaGrenade, true)]
-    public void WeaponAvailability_MatchesHeroRestriction(string hero, string weapon, bool expected)
+    public void WeaponAvailability_AllowsEveryHeroToUseEveryWeapon(string hero, string weapon, bool expected)
     {
         Assert.That(Loadout.CanEquip(hero, weapon), Is.EqualTo(expected));
     }
 
     [Test]
-    public void ProgressionAvailability_RequiresUnlockAndStillHonorsDibeblosLaserRestriction()
+    public void Laser_IsLockedFreshThenUnlockableAndEquippableByEveryHero()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         try
         {
             setup.LockAllItems();
-            Assert.That(Loadout.CanEquip("Druid", Loadout.Beam, setup), Is.True);
-            Assert.That(Loadout.CanEquip("Druid", Loadout.PlasmaGrenade, setup), Is.False);
-            Assert.That(Loadout.CanEquip("Druid", Loadout.Laser, setup), Is.False);
-            Assert.That(Loadout.CanEquip("Dibeblos", Loadout.Laser, setup), Is.True);
-            setup.UnlockItem(Loadout.PlasmaGrenade);
-            Assert.That(Loadout.CanEquip("Druid", Loadout.PlasmaGrenade, setup), Is.True);
+            string[] heroes = { "Dibeblos", "Druid", "Welder", "Virus" };
+            foreach (string hero in heroes)
+                Assert.That(Loadout.CanEquip(hero, Loadout.Laser, setup), Is.False, hero);
+
+            Assert.That(setup.UnlockItem(Loadout.Laser), Is.True);
+            CollectionAssert.Contains(setup.NewUnlocksThisRun, Loadout.Laser);
+
+            foreach (string hero in heroes)
+                Assert.That(Loadout.CanEquip(hero, Loadout.Laser, setup), Is.True, hero);
         }
         finally
         {

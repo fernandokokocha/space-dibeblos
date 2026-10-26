@@ -58,7 +58,7 @@ public class RunTelemetryTests
         time = 27.5f;
         recorder.RecordChestDropped("Brute");
         recorder.RecordChestOpened("Brute");
-        recorder.RecordUnlock(Loadout.Thorns);
+        recorder.RecordUnlock(Loadout.Laser);
         time = 25.5f;
         recorder.BeginLevelUp(new IPerk[] { common, epic });
         time = 27f;
@@ -78,8 +78,8 @@ public class RunTelemetryTests
         Assert.That(result.chestReadyTime, Is.EqualTo(25.5f));
         Assert.That(result.chestDropTime, Is.EqualTo(27.5f));
         Assert.That(result.chestDroppedBy, Is.EqualTo("Brute"));
-        Assert.That(result.chestReward, Is.EqualTo(Loadout.Thorns));
-        CollectionAssert.AreEqual(new[] { Loadout.Thorns }, result.unlocks);
+        Assert.That(result.chestReward, Is.EqualTo(Loadout.Laser));
+        CollectionAssert.AreEqual(new[] { Loadout.Laser }, result.unlocks);
         Assert.That(result.levelUps, Has.Count.EqualTo(1));
         Assert.That(result.levelUps[0].time, Is.EqualTo(25.5f));
         Assert.That(result.levelUps[0].offers[1].rarity, Is.EqualTo("Epic"));
