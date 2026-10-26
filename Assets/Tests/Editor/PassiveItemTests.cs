@@ -59,6 +59,31 @@ public class PassiveItemTests
     }
 
     [Test]
+    public void TwoPassiveItems_ApplyTogether()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Player");
+        try
+        {
+            setup.passiveItem = Loadout.ArmorPlate;
+            setup.passiveItemSlot3 = Loadout.GlassCannon;
+            Stats stats = player.AddComponent<Stats>();
+
+            stats.Setup(setup);
+
+            Assert.That(stats.armor, Is.EqualTo(Calibration.Current.passives.armorPlateArmor));
+            Assert.That(stats.damage, Is.EqualTo(Calibration.Current.passives.glassCannonDamage));
+            Assert.That(stats.incomingDamageMultiplier,
+                Is.EqualTo(Calibration.Current.passives.glassCannonIncomingDamage));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
     public void PlotArmor_SavesExactlyOneLethalHit()
     {
         GameObject player = PlayerWithHealth(out Health health, out Stats stats);

@@ -105,7 +105,14 @@ public class Stats : MonoBehaviour
 
         rerollsLeft = gameSetup.rerolls;
 
-        switch (gameSetup.passiveItem)
+        ApplyPassive(gameSetup.passiveItem);
+        if (gameSetup.passiveItemSlot3 != gameSetup.passiveItem)
+            ApplyPassive(gameSetup.passiveItemSlot3);
+    }
+
+    private void ApplyPassive(string passiveItem)
+    {
+        switch (passiveItem)
         {
             case Loadout.ArmorPlate:
                 armor += Calibration.Current.passives.armorPlateArmor;
@@ -122,12 +129,12 @@ public class Stats : MonoBehaviour
                 break;
             case Loadout.GreedyWig:
                 baseHP = Mathf.Max(1, baseHP - Calibration.Current.passives.greedyWigHp);
-                xpGain = Calibration.Current.passives.greedyWigXp;
+                xpGain *= Calibration.Current.passives.greedyWigXp;
                 break;
             case Loadout.GlassCannon:
                 baseDamage *= Calibration.Current.passives.glassCannonDamage;
                 damage *= Calibration.Current.passives.glassCannonDamage;
-                incomingDamageMultiplier = Calibration.Current.passives.glassCannonIncomingDamage;
+                incomingDamageMultiplier *= Calibration.Current.passives.glassCannonIncomingDamage;
                 break;
         }
     }

@@ -7,7 +7,7 @@ public class RunSummaryTests
     public void Summary_IncludesEveryRecordedRunField()
     {
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Welder",
-            new[] { Loadout.DogLauncher, Loadout.Thorns }, 13, 125, 4, false, "Leakwalker");
+            new[] { Loadout.DogLauncher, Loadout.Thorns, Loadout.ArmorPlate }, 13, 125, 4, false, "Leakwalker");
 
         string summary = RunSummaryView.SummaryText(run);
 
@@ -15,6 +15,7 @@ public class RunSummaryTests
         Assert.That(summary, Does.Contain("Welder"));
         Assert.That(summary, Does.Contain("Dog Launcher"));
         Assert.That(summary, Does.Contain("Thorns"));
+        Assert.That(summary, Does.Contain("Armor Plate"));
         Assert.That(summary, Does.Contain("2:05"));
         Assert.That(summary, Does.Contain("13"));
         Assert.That(summary, Does.Contain("Leakwalker"));

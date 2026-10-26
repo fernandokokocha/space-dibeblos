@@ -6,6 +6,88 @@ using UnityEngine.UI;
 
 public class LoadoutTests
 {
+    [Test]
+    public void ThirdPassiveSlot_UnlocksOnlyAfterEveryUnlockableItem()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.LockAllItems();
+            Assert.That(setup.IsThirdPassiveSlotUnlocked, Is.False);
+
+            for (int i = 0; i < Loadout.UnlockableItems.Length - 1; i++)
+                setup.UnlockItem(Loadout.UnlockableItems[i]);
+            Assert.That(setup.IsThirdPassiveSlotUnlocked, Is.False);
+
+            setup.UnlockItem(Loadout.UnlockableItems[Loadout.UnlockableItems.Length - 1]);
+            Assert.That(setup.IsThirdPassiveSlotUnlocked, Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
+    public void EquippedItems_ListsWeaponAndBothDifferentPassives()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.weapon = Loadout.Beam;
+            setup.passiveItem = Loadout.ArmorPlate;
+            setup.passiveItemSlot3 = Loadout.GlassCannon;
+
+            CollectionAssert.AreEqual(new[]
+            {
+                Loadout.Beam, Loadout.ArmorPlate, Loadout.GlassCannon
+            }, setup.EquippedItems());
+        }
+        finally
+        {
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
+    public void LoadoutPicker_WhenEverythingIsUnlocked_ConfirmsTwoDifferentPassives()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
+        try
+        {
+            setup.SetUnlockedItems(Loadout.UnlockableItems);
+            PickHero picker = instance.GetComponent<PickHero>();
+            picker.Setup(null);
+            picker.Pick("Druid");
+            picker.SelectWeapon(Loadout.Beam);
+            picker.SelectPassive(Loadout.ArmorPlate);
+            picker.SelectPassive(Loadout.GlassCannon);
+
+            string confirmedSlot2 = null;
+            string confirmedSlot3 = null;
+            picker.OnLoadoutConfirmed += (_, __, slot2, slot3) =>
+            {
+                confirmedSlot2 = slot2;
+                confirmedSlot3 = slot3;
+            };
+            picker.ConfirmLoadout();
+
+            Assert.That(confirmedSlot2, Is.EqualTo(Loadout.ArmorPlate));
+            Assert.That(confirmedSlot3, Is.EqualTo(Loadout.GlassCannon));
+            Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text.Contains("SLOT 3  —  OPTIONAL")), Is.True);
+        }
+        finally
+        {
+            setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
     [TestCase("Dibeblos", Loadout.Beam, true)]
     [TestCase("Druid", Loadout.Beam, true)]
     [TestCase("Welder", Loadout.DogLauncher, true)]
@@ -141,7 +223,7 @@ public class LoadoutTests
             RectTransform content = viewport.Find("Rows").GetComponent<RectTransform>();
             Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
             Assert.That(content.rect.height, Is.GreaterThan(viewport.rect.height));
-            Assert.That(content.childCount, Is.EqualTo(20));
+            Assert.That(content.childCount, Is.EqualTo(21));
             Assert.That(content.GetChild(0).name, Is.EqualTo("HERO"));
             Assert.That(content.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y, Is.EqualTo(0));
             Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(), text => text.text == "HP"), Is.True);

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
 {
-    public event Action<string, string, string> OnLoadoutConfirmed;
+    public event Action<string, string, string, string> OnLoadoutConfirmed;
 
     public GameObject beamProjectilePrefab;
     public GameObject dogProjectilePrefab;
@@ -30,6 +30,7 @@ public class PickHero : MonoBehaviour
     private string hero;
     private string weapon;
     private string passiveItem;
+    private string passiveItemSlot3;
     private string previewHero;
     private string previewWeapon;
     private int step;
@@ -49,8 +50,10 @@ public class PickHero : MonoBehaviour
     private Button[] heroButtons;
     private Button[] weaponButtons;
     private Button[] passiveButtons;
+    private TMP_Text[] passiveSlotLabels;
     private GameObject[] weaponLockLabels;
     private GameObject[] passiveLockLabels;
+    private TMP_Text passiveHeading;
     private float dockCursor;
 
     private sealed class DockRow
@@ -103,7 +106,7 @@ public class PickHero : MonoBehaviour
 
     public void ConfirmLoadout()
     {
-        if (CanEquip(weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon, passiveItem);
+        if (CanEquip(weapon)) OnLoadoutConfirmed?.Invoke(hero, weapon, passiveItem, passiveItemSlot3);
     }
 
     public void PreviousStep()
@@ -158,7 +161,27 @@ public class PickHero : MonoBehaviour
     {
         InitializeUi();
         if (!upgradesPanel.gameSetup.IsItemUnlocked(item)) return;
-        passiveItem = passiveItem == item ? null : item;
+        if (passiveItem == item)
+        {
+            passiveItem = passiveItemSlot3;
+            passiveItemSlot3 = null;
+        }
+        else if (passiveItemSlot3 == item)
+        {
+            passiveItemSlot3 = null;
+        }
+        else if (string.IsNullOrEmpty(passiveItem))
+        {
+            passiveItem = item;
+        }
+        else if (upgradesPanel.gameSetup.IsThirdPassiveSlotUnlocked)
+        {
+            passiveItemSlot3 = item;
+        }
+        else
+        {
+            passiveItem = item;
+        }
         RefreshUi();
     }
 
@@ -166,12 +189,13 @@ public class PickHero : MonoBehaviour
     {
         passivePanel = Rect("Passive item step", transform, new Vector2(-142, -8), new Vector2(500, 455));
         passivePanel.AddComponent<Image>().color = new Color32(18, 22, 40, 255);
-        Text("SLOT 2  —  OPTIONAL     SLOT 3  —  LOCKED", passivePanel.transform,
+        passiveHeading = Text("SLOT 2  —  OPTIONAL     SLOT 3  —  LOCKED", passivePanel.transform,
             new Vector2(0, 204), new Vector2(470, 34), 18, Color.white);
-        Text("Click the selected item again to leave the slot empty", passivePanel.transform,
+        Text("Click a selected item again to remove it", passivePanel.transform,
             new Vector2(0, 179), new Vector2(470, 22), 12, new Color32(160, 170, 195, 255));
 
         passiveButtons = new Button[Loadout.PassiveItems.Length];
+        passiveSlotLabels = new TMP_Text[Loadout.PassiveItems.Length];
         passiveLockLabels = new GameObject[Loadout.PassiveItems.Length];
         for (int i = 0; i < Loadout.PassiveItems.Length; i++)
         {
@@ -201,6 +225,10 @@ public class PickHero : MonoBehaviour
             TMP_Text locked = Text("LOCKED", button.transform, Vector2.zero, new Vector2(190, 48), 19,
                 new Color32(255, 235, 135, 255));
             locked.fontStyle = FontStyles.Bold;
+            TMP_Text slot = Text(string.Empty, button.transform, new Vector2(87, 39), new Vector2(28, 24),
+                14, Color.black);
+            slot.fontStyle = FontStyles.Bold;
+            passiveSlotLabels[i] = slot;
             passiveLockLabels[i] = locked.gameObject;
             passiveButtons[i] = button;
         }
@@ -363,6 +391,7 @@ public class PickHero : MonoBehaviour
         AddDockRow(content.transform, "effect", "Effect");
         AddSection(content.transform, "PASSIVE", passiveColor);
         AddDockRow(content.transform, "passive", "Slot 2");
+        AddDockRow(content.transform, "passive3", "Slot 3");
         AddSection(content.transform, "UPGRADES", upgradeColor);
         AddDockRow(content.transform, "projectiles", "Max projectiles");
         AddDockRow(content.transform, "withEffect", "With effect");
@@ -466,10 +495,19 @@ public class PickHero : MonoBehaviour
         {
             bool unlocked = upgradesPanel.gameSetup.IsItemUnlocked(Loadout.PassiveItems[i]);
             passiveButtons[i].interactable = unlocked;
-            passiveButtons[i].image.color = Loadout.PassiveItems[i] == passiveItem ? passiveColor : Color.white;
+            bool inSlot2 = Loadout.PassiveItems[i] == passiveItem;
+            bool inSlot3 = Loadout.PassiveItems[i] == passiveItemSlot3;
+            passiveButtons[i].image.color = inSlot2 ? passiveColor :
+                inSlot3 ? heroColor : Color.white;
+            passiveSlotLabels[i].text = inSlot2 ? "2" : inSlot3 ? "3" : string.Empty;
             passiveLockLabels[i].SetActive(!unlocked);
             FadeLockedCard(passiveButtons[i], unlocked);
         }
+        bool slot3Unlocked = upgradesPanel.gameSetup.IsThirdPassiveSlotUnlocked;
+        passiveHeading.text = slot3Unlocked
+            ? "SLOT 2  —  OPTIONAL     SLOT 3  —  OPTIONAL"
+            : "SLOT 2  —  OPTIONAL     SLOT 3  —  LOCKED";
+        if (!slot3Unlocked) passiveItemSlot3 = null;
         RefreshDock();
     }
 
@@ -504,6 +542,10 @@ public class PickHero : MonoBehaviour
         SetDock("effect", weaponProfile ? stats.Weapon.Effect : "-", weaponProfile ? ColorSource(stats.Weapon.Name, "#FFC24A") : "pick a weapon");
         SetDock("passive", string.IsNullOrEmpty(passiveItem) ? "Empty" : passiveItem,
             string.IsNullOrEmpty(passiveItem) ? "optional" : Loadout.PassiveDescription(passiveItem));
+        bool slot3Unlocked = upgradesPanel.gameSetup.IsThirdPassiveSlotUnlocked;
+        SetDock("passive3", !slot3Unlocked ? "LOCKED" : string.IsNullOrEmpty(passiveItemSlot3) ? "Empty" : passiveItemSlot3,
+            !slot3Unlocked ? "unlock every item" : string.IsNullOrEmpty(passiveItemSlot3)
+                ? "optional" : Loadout.PassiveDescription(passiveItemSlot3));
         SetDock("projectiles", Number(stats.Upgrades.MaxProjectiles.Total), Sources(stats.Upgrades.MaxProjectiles));
         SetDock("withEffect", Number(stats.Upgrades.ProjectilesWithEffect.Total), Sources(stats.Upgrades.ProjectilesWithEffect));
         SetDock("luck", Percent(stats.Upgrades.Luck.Total / 100f), Sources(stats.Upgrades.Luck));

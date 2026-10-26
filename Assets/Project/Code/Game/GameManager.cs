@@ -48,7 +48,7 @@ public class GameManager : MonoBehaviour
 
         isEnding = true;
         Run run = new Run(DateTime.Now, gameSetup.klass,
-            new[] { gameSetup.weapon, gameSetup.passiveItem }, xp.level, timer.playTime,
+            gameSetup.EquippedItems(), xp.level, timer.playTime,
             gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun,
             telemetryRecorder?.Finish(), BuildIdentity.Current(),
             ProgressPersistence.EnsurePlayerId(gameSetup));

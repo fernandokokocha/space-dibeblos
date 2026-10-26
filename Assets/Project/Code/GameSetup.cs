@@ -38,6 +38,7 @@ public class GameSetup : ScriptableObject
     public string klass;
     public string weapon;
     public string passiveItem;
+    public string passiveItemSlot3;
     public int bonusHP = 0;
     public float bonusMS = 0;
     public float bonusRange = 0;
@@ -68,11 +69,21 @@ public class GameSetup : ScriptableObject
 
     public IReadOnlyList<string> NewUnlocksThisRun => newUnlocksThisRun;
 
+    public bool IsThirdPassiveSlotUnlocked
+    {
+        get
+        {
+            EnsureUnlocksInitialized();
+            return Loadout.UnlockableItems.All(unlockedItems.Contains);
+        }
+    }
+
     public void Clear()
     {
         klass = "N/A";
         weapon = null;
         passiveItem = null;
+        passiveItemSlot3 = null;
         bonusHP = 0;
         bonusMS = 0;
         bonusRange = 0;
@@ -120,6 +131,21 @@ public class GameSetup : ScriptableObject
                 if (!unlockedItems.Contains(item))
                     unlockedItems.Add(item);
         newUnlocksThisRun.Clear();
+    }
+
+    public List<string> EquippedItems()
+    {
+        var items = new List<string>();
+        AddEquipped(items, weapon);
+        AddEquipped(items, passiveItem);
+        AddEquipped(items, passiveItemSlot3);
+        return items;
+    }
+
+    private static void AddEquipped(List<string> items, string item)
+    {
+        if (!string.IsNullOrWhiteSpace(item) && !items.Contains(item))
+            items.Add(item);
     }
 
     private void EnsureUnlocksInitialized()

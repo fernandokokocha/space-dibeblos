@@ -61,6 +61,23 @@ public class RunSubmissionTests
         Assert.That(document.telemetry.version, Is.EqualTo(RunTelemetry.CurrentVersion));
     }
 
+    [Test]
+    public void QueuedJsonCarriesWeaponAndBothPassives()
+    {
+        Run run = new Run(DateTime.UtcNow, "Welder",
+            new[] { Loadout.Beam, Loadout.ArmorPlate, Loadout.GlassCannon },
+            4, 60, 1, false, "Blob");
+
+        RunSubmissionQueue.Enqueue(run);
+        RunUploadDocument document = JsonUtility.FromJson<RunUploadDocument>(
+            RunSubmissionQueue.Peek().json);
+
+        CollectionAssert.AreEqual(new[]
+        {
+            Loadout.Beam, Loadout.ArmorPlate, Loadout.GlassCannon
+        }, document.items);
+    }
+
     private static Run RunAt(int minute)
     {
         return new Run(new DateTime(2026, 10, 25, 12, minute, 0, DateTimeKind.Utc), "Druid",
