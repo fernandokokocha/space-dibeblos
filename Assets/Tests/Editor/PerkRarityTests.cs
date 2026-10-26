@@ -45,7 +45,7 @@ public class PerkRarityTests
                 Assert.That(perk.rarity, Is.EqualTo(rarity), testCase.label);
                 Assert.That(perk.GetRarityMultiplier(), Is.EqualTo(multiplier), testCase.label);
                 Assert.That(perk.GetNameWithRarity(),
-                    Is.EqualTo(perk.name.Replace("X", (perk.baseBonus * multiplier).ToString())), testCase.label);
+                    Is.EqualTo(ExpectedName(perk, multiplier)), testCase.label);
                 Assert.That(testCase.appliedBonus(stats) - before,
                     Is.EqualTo(testCase.baseBonus() * multiplier).Within(0.0001f), testCase.label);
             }
@@ -54,6 +54,15 @@ public class PerkRarityTests
                 UnityEngine.Object.DestroyImmediate(player);
             }
         }
+    }
+
+    [Test]
+    public void XpGainPerk_KeepsXpAbbreviationInDisplayedName()
+    {
+        IPerk perk = new XpGainPerk(1);
+        perk.ApplyRarity(Rarity.Epic);
+
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("+60% XP gain"));
     }
 
     private static IEnumerable<PerkCase> Cases()
@@ -100,5 +109,12 @@ public class PerkRarityTests
             appliedBonus = appliedBonus,
             baseBonus = baseBonus
         };
+    }
+
+    private static string ExpectedName(IPerk perk, int multiplier)
+    {
+        int placeholder = perk.name.IndexOf('X');
+        return perk.name.Substring(0, placeholder) + perk.baseBonus * multiplier +
+            perk.name.Substring(placeholder + 1);
     }
 }

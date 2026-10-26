@@ -74,7 +74,13 @@ public class NormalPerk : IPerk
     public string GetNameWithRarity()
     {
         int bonus = baseBonus * GetRarityMultiplier();
-        return name.Replace("X", bonus.ToString());
+        return FormatBonus(name, bonus);
+    }
+    public static string FormatBonus(string template, int bonus)
+    {
+        int placeholder = template.IndexOf('X');
+        if (placeholder < 0) return template;
+        return template.Substring(0, placeholder) + bonus + template.Substring(placeholder + 1);
     }
     public void DisableIfNeeded(Stats stats) { }
 }
@@ -209,7 +215,7 @@ public class ProjectilesPerk : IPerk
     public string GetNameWithRarity()
     {
         int bonus = baseBonus * GetRarityMultiplier();
-        return name.Replace("X", bonus.ToString());
+        return NormalPerk.FormatBonus(name, bonus);
     }
     public void DisableIfNeeded(Stats stats)
     {
@@ -290,7 +296,7 @@ public class DodgePerk : IPerk
     public string GetNameWithRarity()
     {
         int bonus = baseBonus * GetRarityMultiplier();
-        return name.Replace("X", bonus.ToString());
+        return NormalPerk.FormatBonus(name, bonus);
     }
     public void DisableIfNeeded(Stats stats)
     {
@@ -319,7 +325,7 @@ public class MovementSpeedPerk : NormalPerk
 
 public class XpGainPerk : NormalPerk
 {
-    public XpGainPerk(float weight) : base("+X% XP",
+    public XpGainPerk(float weight) : base("+X% XP gain",
         Mathf.RoundToInt(Calibration.Current.perks.xpGain * 100), weight,
         new Color32(255, 215, 70, 255), Apply, PerkSchool.Greed)
     {
