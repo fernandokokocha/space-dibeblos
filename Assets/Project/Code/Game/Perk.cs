@@ -172,8 +172,10 @@ public class ProjectilesPerk : IPerk
         int projectilesSpace = stats.maxProjectiles - stats.projectiles;
 
         Rarity appliedRarity = Rarity.Common;
-        if (projectilesSpace >= 3 && rarity == Rarity.Epic) appliedRarity = Rarity.Epic;
-        else if (projectilesSpace >= 2 && rarity != Rarity.Common) appliedRarity = Rarity.Rare;
+        if (projectilesSpace >= baseBonus * Calibration.Current.rarity.epicMultiplier && rarity == Rarity.Epic)
+            appliedRarity = Rarity.Epic;
+        else if (projectilesSpace >= baseBonus * Calibration.Current.rarity.rareMultiplier && rarity != Rarity.Common)
+            appliedRarity = Rarity.Rare;
 
         this.rarity = appliedRarity;
     }
@@ -194,7 +196,7 @@ public class ProjectilesPerk : IPerk
     }
     public static void Apply (Stats stats, IPerk perk)
     {
-        int bonusProjectiles = perk.GetRarityMultiplier();
+        int bonusProjectiles = perk.baseBonus * perk.GetRarityMultiplier();
         stats.projectiles += bonusProjectiles;
     }
 }
@@ -229,8 +231,10 @@ public class DodgePerk : IPerk
         float dodgeSpace = maxDodge - stats.dodge;
 
         Rarity appliedRarity = Rarity.Common;
-        if (dodgeSpace >= Calibration.Current.perks.dodge * 3 && rarity == Rarity.Epic) appliedRarity = Rarity.Epic;
-        else if (dodgeSpace >= Calibration.Current.perks.dodge * 2 && rarity != Rarity.Common) appliedRarity = Rarity.Rare;
+        if (dodgeSpace >= Calibration.Current.perks.dodge * Calibration.Current.rarity.epicMultiplier && rarity == Rarity.Epic)
+            appliedRarity = Rarity.Epic;
+        else if (dodgeSpace >= Calibration.Current.perks.dodge * Calibration.Current.rarity.rareMultiplier && rarity != Rarity.Common)
+            appliedRarity = Rarity.Rare;
 
         this.rarity = appliedRarity;
     }

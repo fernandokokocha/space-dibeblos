@@ -1,0 +1,84 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+public class PerkRarityTests
+{
+    private sealed class PerkCase
+    {
+        public string label;
+        public Func<Stats, IPerk> create;
+        public Func<Stats, float> appliedBonus;
+        public Func<float> baseBonus;
+    }
+
+    [TestCase(Rarity.Common, 1)]
+    [TestCase(Rarity.Rare, 3)]
+    [TestCase(Rarity.Epic, 6)]
+    public void EveryPerk_DisplaysAndAppliesCalibratedRarityMultiplier(Rarity rarity, int multiplier)
+    {
+        foreach (PerkCase testCase in Cases())
+        {
+            GameObject player = new GameObject(testCase.label);
+
+            try
+            {
+                Stats stats = player.AddComponent<Stats>();
+                stats.maxProjectiles = 100;
+                IPerk perk = testCase.create(stats);
+                float before = testCase.appliedBonus(stats);
+
+                perk.ApplyRarity(rarity);
+                perk.callback(stats, perk);
+
+                Assert.That(perk.rarity, Is.EqualTo(rarity), testCase.label);
+                Assert.That(perk.GetRarityMultiplier(), Is.EqualTo(multiplier), testCase.label);
+                Assert.That(perk.GetNameWithRarity(),
+                    Is.EqualTo(perk.name.Replace("X", (perk.baseBonus * multiplier).ToString())), testCase.label);
+                Assert.That(testCase.appliedBonus(stats) - before,
+                    Is.EqualTo(testCase.baseBonus() * multiplier).Within(0.0001f), testCase.label);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(player);
+            }
+        }
+    }
+
+    private static IEnumerable<PerkCase> Cases()
+    {
+        yield return Case("attack speed", stats => new AttackSpeedPerk(1), stats => stats.attackSpeed,
+            () => Calibration.Current.perks.attackSpeed);
+        yield return Case("damage", stats => new DamagePerk(1), stats => stats.damage,
+            () => Calibration.Current.player.damage * Calibration.Current.perks.damage);
+        yield return Case("range", stats => new AttackRangePerk(1), stats => stats.range,
+            () => Calibration.Current.player.range * Calibration.Current.perks.range);
+        yield return Case("life steal", stats => new LifeStealPerk(1), stats => stats.lifesteal,
+            () => Calibration.Current.perks.lifesteal);
+        yield return Case("crit chance", stats => new CritChancePerk(1), stats => stats.critChance,
+            () => Calibration.Current.perks.critChance);
+        yield return Case("crit multiplier", stats => new CritMultiplierPerk(1), stats => stats.critMultiplier,
+            () => Calibration.Current.perks.critMultiplier);
+        yield return Case("armor", stats => new ArmorPerk(1), stats => stats.armor,
+            () => Mathf.RoundToInt(Calibration.Current.perks.armor));
+        yield return Case("HP regen", stats => new HPRegenPerk(1), stats => stats.hpRegenPerMinute,
+            () => Mathf.RoundToInt(Calibration.Current.perks.hpRegen));
+        yield return Case("projectiles", stats => new ProjectilesPerk(1, stats), stats => stats.projectiles,
+            () => Mathf.RoundToInt(Calibration.Current.perks.projectiles));
+        yield return Case("dodge", stats => new DodgePerk(1, stats), stats => stats.dodge,
+            () => Calibration.Current.perks.dodge);
+    }
+
+    private static PerkCase Case(string label, Func<Stats, IPerk> create,
+        Func<Stats, float> appliedBonus, Func<float> baseBonus)
+    {
+        return new PerkCase
+        {
+            label = label,
+            create = create,
+            appliedBonus = appliedBonus,
+            baseBonus = baseBonus
+        };
+    }
+}

@@ -7,7 +7,7 @@
     { "name": "Virus", "hpBonus": 0, "movementSpeedBonus": 0, "rangeBonus": 0, "armorBonus": 0, "dodgeBonus": 0.5, "hitboxScale": 0.5 }
   ],
   "xp": { "firstLevel": 2, "perLevel": 1 },
-  "rarity": { "rareAbove": 80, "epicAbove": 95, "rareMultiplier": 2, "epicMultiplier": 3 },
+  "rarity": { "rareAbove": 80, "epicAbove": 95, "rareMultiplier": 3, "epicMultiplier": 6 },
   "perks": { "attackSpeed": 0.04, "damage": 0.05, "range": 0.1, "lifesteal": 0.05, "critChance": 0.05, "critMultiplier": 0.25, "armor": 2, "hpRegen": 1, "projectiles": 1, "dodge": 0.03, "maxDodge": 0.9, "weights": [1,1,1,1,1,1,1,1,1,1] },
   "passives": { "armorPlateArmor": 25, "thorns": 0.5, "mirrorDamage": 0.5, "greedyWigHp": 1, "greedyWigXp": 1.3, "glassCannonDamage": 2, "glassCannonIncomingDamage": 2 },
   "mobs": [

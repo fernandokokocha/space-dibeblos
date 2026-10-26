@@ -4,8 +4,8 @@ using UnityEngine;
 public class HPRegenTests
 {
     [TestCase(Rarity.Common, 1f)]
-    [TestCase(Rarity.Rare, 2f)]
-    [TestCase(Rarity.Epic, 3f)]
+    [TestCase(Rarity.Rare, 3f)]
+    [TestCase(Rarity.Epic, 6f)]
     public void HPRegenPerk_AddsRarityScaledRegen(Rarity rarity, float expectedRegen)
     {
         GameObject player = new GameObject("Player");
