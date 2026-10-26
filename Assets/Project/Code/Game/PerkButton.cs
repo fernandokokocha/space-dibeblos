@@ -5,82 +5,192 @@ using UnityEngine.UI;
 
 public class PerkButton : MonoBehaviour
 {
+    private const float TabHeight = 30f;
+    private const float TabGap = 10f;
+    private const float PadlockSize = 16f;
+    private const float RarityCellHeight = 26f;
+    private const float OutlineThickness = 5f;
+    private const float GlowSpread = 24f;
+    private const float StarOffset = 48f;
+    private const float StarSize = 10f;
+
+    private Sprite glowSprite;
+    private Sprite starSprite;
+    private Sprite padlockSprite;
+
     private IPerk perk;
     private Stats stats;
     private Action<IPerk> Clean;
+
+    private void Awake()
+    {
+        glowSprite = Resources.Load<Sprite>("PerkCard/glow");
+        starSprite = Resources.Load<Sprite>("PerkCard/star");
+        padlockSprite = Resources.Load<Sprite>("PerkCard/padlock");
+    }
+
     public void Decorate(IPerk perk, Stats stats, Action<IPerk> Clean, bool schoolLocked = false)
     {
         this.perk = perk;
         this.stats = stats;
         this.Clean = Clean;
-        transform.Find("Desc").GetComponent<TMP_Text>().text = perk.GetNameWithRarity();
-        Color schoolColor = PerkSchoolVisuals.SchoolColor(perk.school);
-        GetComponent<Image>().color = PerkSchoolVisuals.PerkColor(perk);
-        DecorateSchoolBorder(schoolColor, schoolLocked);
 
-        string rarityLabel = string.Empty;
-        switch (perk.rarity)
-        {
-            case Rarity.Common:
-                rarityLabel = "<size=16>Common</size>";
-                transform.Find("Backdrop").GetComponent<Image>().color = Color.white;
-                break;
-            case Rarity.Rare:
-                rarityLabel = "<size=18><color=white>Rare</color></size>";
-                transform.Find("Backdrop").GetComponent<Image>().color = Color.blue;
-                break;
-            case Rarity.Epic:
-                rarityLabel = "<size=20>Epic</size>";
-                transform.Find("Backdrop").GetComponent<Image>().color = Color.magenta;
-                break;
-        }
-        TMP_Text rarityText = transform.Find("Rarity").GetComponent<TMP_Text>();
-        if (perk.isSpecial)
-        {
-            transform.Find("Backdrop").GetComponent<Image>().color = PerkSchoolVisuals.SpecialColor;
-            rarityText.text = $"<size=18><b><color=#FFF1A3>SPECIAL</color></b></size>\n" +
-                $"<size=13>{perk.school} · LOCKED</size>";
-        }
-        else
-        {
-            string state = schoolLocked ? "LOCKED" : "OPEN SCHOOL";
-            rarityText.text = $"<size=13>{perk.school} · {state}</size>\n{rarityLabel}";
-        }
+        Image card = GetComponent<Image>();
+        card.sprite = null;
+        card.color = PerkSchoolVisuals.PerkColor(perk);
+
+        DecorateDescription();
+        DecorateSchoolTab(schoolLocked);
+        DecorateRarityCell();
+        DecorateRarityOutline();
+        DecorateSpecialGlow();
     }
 
-    private void DecorateSchoolBorder(Color color, bool locked)
-    {
-        float thickness = locked ? 7f : 3f;
-        SetBorderPart("School border top", color, new Vector2(0f, 1f), Vector2.one,
-            new Vector2(0f, -thickness), Vector2.zero);
-        SetBorderPart("School border bottom", color, Vector2.zero, new Vector2(1f, 0f),
-            Vector2.zero, new Vector2(0f, thickness));
-        SetBorderPart("School border left", color, Vector2.zero, new Vector2(0f, 1f),
-            Vector2.zero, new Vector2(thickness, 0f));
-        SetBorderPart("School border right", color, new Vector2(1f, 0f), Vector2.one,
-            new Vector2(-thickness, 0f), Vector2.zero);
-    }
-
-    private void SetBorderPart(string name, Color color, Vector2 anchorMin, Vector2 anchorMax,
-        Vector2 offsetMin, Vector2 offsetMax)
-    {
-        Transform existing = transform.Find(name);
-        GameObject border = existing ? existing.gameObject : new GameObject(name,
-            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        if (!existing) border.transform.SetParent(transform, false);
-        RectTransform rect = border.GetComponent<RectTransform>();
-        rect.anchorMin = anchorMin;
-        rect.anchorMax = anchorMax;
-        rect.offsetMin = offsetMin;
-        rect.offsetMax = offsetMax;
-        Image image = border.GetComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        border.transform.SetAsLastSibling();
-    }
     public void Pick()
     {
         perk.callback(stats, perk);
         Clean(perk);
+    }
+
+    private void DecorateDescription()
+    {
+        TMP_Text description = transform.Find("Desc").GetComponent<TMP_Text>();
+        description.text = perk.GetNameWithRarity();
+        description.color = PerkSchoolVisuals.Ink;
+        description.fontSize = 17;
+        description.margin = Vector4.zero;
+        Place(description.rectTransform, Vector2.zero, Vector2.one,
+            new Vector2(8f, RarityCellHeight + 6f), new Vector2(-8f, -6f));
+    }
+
+    private void DecorateSchoolTab(bool schoolLocked)
+    {
+        RectTransform tab = Part(transform, "School tab", typeof(Image));
+        tab.GetComponent<Image>().color = PerkSchoolVisuals.SchoolColor(perk.school);
+        Place(tab, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, TabGap), new Vector2(0f, TabGap + TabHeight));
+
+        TMP_Text schoolName = Text(tab, "Name");
+        schoolName.text = perk.school.ToString();
+        schoolName.fontSize = 15;
+        schoolName.fontStyle = FontStyles.Bold;
+        schoolName.color = PerkSchoolVisuals.Ink;
+        schoolName.alignment = TextAlignmentOptions.MidlineLeft;
+        schoolName.margin = Vector4.zero;
+        Place(schoolName.rectTransform, Vector2.zero, Vector2.one,
+            new Vector2(8f, 0f), new Vector2(schoolLocked ? -TabHeight : 0f, 0f));
+
+        RectTransform lockCell = Part(tab, "Lock", typeof(Image));
+        lockCell.gameObject.SetActive(schoolLocked);
+        lockCell.GetComponent<Image>().color = PerkSchoolVisuals.Ink;
+        Place(lockCell, new Vector2(1f, 0f), Vector2.one, new Vector2(-TabHeight, 0f), Vector2.zero);
+
+        Image padlock = Icon(lockCell, "Icon", padlockSprite, Color.white);
+        Vector2 halfIcon = Vector2.one * PadlockSize / 2f;
+        Place(padlock.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, -halfIcon, halfIcon);
+    }
+
+    private void DecorateRarityCell()
+    {
+        (Color cellColor, Color textColor, string label) = RarityCellStyle();
+
+        RectTransform cell = (RectTransform)transform.Find("Backdrop");
+        Image cellImage = cell.GetComponent<Image>();
+        cellImage.sprite = null;
+        cellImage.color = cellColor;
+        Place(cell, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, RarityCellHeight));
+
+        TMP_Text rarity = transform.Find("Rarity").GetComponent<TMP_Text>();
+        rarity.text = label;
+        rarity.color = textColor;
+        rarity.fontSize = 12;
+        rarity.fontStyle = FontStyles.Bold;
+        rarity.characterSpacing = 10;
+        rarity.alignment = TextAlignmentOptions.Center;
+        rarity.margin = Vector4.zero;
+        Place(rarity.rectTransform, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, RarityCellHeight));
+
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Image star = Icon(cell, side < 0 ? "Star left" : "Star right", starSprite, PerkSchoolVisuals.SpecialColor);
+            star.gameObject.SetActive(perk.isSpecial);
+            Vector2 center = new Vector2(side * StarOffset, 0f);
+            Vector2 half = Vector2.one * StarSize / 2f;
+            Place(star.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, center - half, center + half);
+        }
+    }
+
+    private (Color cell, Color text, string label) RarityCellStyle()
+    {
+        if (perk.isSpecial) return (PerkSchoolVisuals.Ink, PerkSchoolVisuals.SpecialColor, "SPECIAL");
+        switch (perk.rarity)
+        {
+            case Rarity.Rare: return (PerkSchoolVisuals.RareColor, Color.white, "RARE");
+            case Rarity.Epic: return (PerkSchoolVisuals.EpicColor, Color.white, "EPIC");
+            default: return (PerkSchoolVisuals.CommonCellColor, PerkSchoolVisuals.Ink, "COMMON");
+        }
+    }
+
+    private void DecorateRarityOutline()
+    {
+        bool outlined = !perk.isSpecial && perk.rarity != Rarity.Common;
+        Color color = perk.rarity == Rarity.Epic ? PerkSchoolVisuals.EpicColor : PerkSchoolVisuals.RareColor;
+        float t = OutlineThickness;
+        SetOutlinePart("Rarity outline top", outlined, color, new Vector2(0f, 1f), Vector2.one, new Vector2(-t, 0f), new Vector2(t, t));
+        SetOutlinePart("Rarity outline bottom", outlined, color, Vector2.zero, new Vector2(1f, 0f), new Vector2(-t, -t), new Vector2(t, 0f));
+        SetOutlinePart("Rarity outline left", outlined, color, Vector2.zero, new Vector2(0f, 1f), new Vector2(-t, 0f), Vector2.zero);
+        SetOutlinePart("Rarity outline right", outlined, color, new Vector2(1f, 0f), Vector2.one, Vector2.zero, new Vector2(t, 0f));
+    }
+
+    private void SetOutlinePart(string name, bool visible, Color color, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 offsetMin, Vector2 offsetMax)
+    {
+        RectTransform part = Part(transform, name, typeof(Image));
+        part.gameObject.SetActive(visible);
+        part.GetComponent<Image>().color = color;
+        Place(part, anchorMin, anchorMax, offsetMin, offsetMax);
+    }
+
+    private void DecorateSpecialGlow()
+    {
+        RectTransform glow = Part(transform, "Special glow", typeof(Image));
+        glow.SetAsFirstSibling();
+        glow.gameObject.SetActive(perk.isSpecial);
+        Image image = glow.GetComponent<Image>();
+        image.sprite = glowSprite;
+        image.type = Image.Type.Sliced;
+        image.fillCenter = false;
+        image.color = PerkSchoolVisuals.SpecialColor;
+        Place(glow, Vector2.zero, Vector2.one, -Vector2.one * GlowSpread, Vector2.one * GlowSpread);
+    }
+
+    private static RectTransform Part(Transform parent, string name, Type graphic)
+    {
+        Transform existing = parent.Find(name);
+        if (existing) return (RectTransform)existing;
+
+        GameObject part = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), graphic);
+        part.transform.SetParent(parent, false);
+        part.GetComponent<Graphic>().raycastTarget = false;
+        return (RectTransform)part.transform;
+    }
+
+    private static TMP_Text Text(Transform parent, string name) =>
+        Part(parent, name, typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
+
+    private static Image Icon(Transform parent, string name, Sprite sprite, Color color)
+    {
+        Image icon = Part(parent, name, typeof(Image)).GetComponent<Image>();
+        icon.sprite = sprite;
+        icon.color = color;
+        icon.preserveAspect = true;
+        return icon;
+    }
+
+    private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+    {
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = offsetMin;
+        rect.offsetMax = offsetMax;
     }
 }
