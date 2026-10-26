@@ -24,6 +24,28 @@ public class ControlPerkTests
     }
 
     [Test]
+    public void NearbyAura_PickCreatesVisibleRadiusOnPlayer()
+    {
+        var player = new GameObject("Player");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            var perk = new SlowAuraPerk(1f);
+            perk.ApplyRarity(Rarity.Common);
+
+            SlowAuraPerk.Apply(stats, perk);
+
+            Assert.That(stats.nearbyMobSlow, Is.EqualTo(.1f).Within(.0001f));
+            Assert.That(player.GetComponent<SlowAuraRuntime>(), Is.Not.Null);
+            Assert.That(player.GetComponent<SlowAuraRuntime>().WorldRadius, Is.EqualTo(3f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
     public void Shockwave_FiresOnIntervalAndPushesDirectlyAway()
     {
         var clock = new ShockwaveClock(10f, 6f);
@@ -34,8 +56,13 @@ public class ControlPerkTests
         Assert.That(clock.Tick(22f), Is.True);
         Assert.That(ControlEffects.PushDestination(Vector2.right * 2f, Vector2.zero, 3f),
             Is.EqualTo(Vector2.right * 5f));
+        Vector2 halfway = ControlEffects.AnimatedPushPosition(Vector2.right * 2f,
+            Vector2.zero, 3f, .5f);
+        Assert.That(halfway.x, Is.EqualTo(3.5f).Within(.001f));
         Assert.That(Calibration.Current.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(Calibration.Current.perks.shockwavePush, Is.EqualTo(3f));
+        Assert.That(Calibration.Current.perks.shockwaveVisualDuration,
+            Is.InRange(.5f, 1f));
     }
 
     [Test]

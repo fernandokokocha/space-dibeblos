@@ -443,6 +443,8 @@ public class SlowAuraPerk : NormalPerk
     {
         stats.nearbyMobSlow = Mathf.Clamp01(stats.nearbyMobSlow +
             Calibration.Current.perks.slowAuraPerPick * perk.GetRarityMultiplier());
+        if (!stats.GetComponent<SlowAuraRuntime>())
+            stats.gameObject.AddComponent<SlowAuraRuntime>();
     }
 }
 

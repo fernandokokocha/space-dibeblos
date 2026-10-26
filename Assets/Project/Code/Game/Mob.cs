@@ -106,10 +106,12 @@ public class Mob : MonoBehaviour
     }
     public void PushAway(Vector2 origin, float distance)
     {
-        Vector2 destination = ControlEffects.PushDestination(rb ? rb.position : (Vector2)transform.position,
-            origin, distance);
-        if (rb) rb.position = destination;
-        else transform.position = destination;
+        SetWorldPosition(ControlEffects.PushDestination(transform.position, origin, distance));
+    }
+    public void SetWorldPosition(Vector2 position)
+    {
+        if (rb) rb.position = position;
+        transform.position = position;
     }
     private float MovementMultiplier()
     {

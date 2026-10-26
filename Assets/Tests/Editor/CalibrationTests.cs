@@ -99,9 +99,11 @@ public class CalibrationTests
         Assert.That(data.perks.freezeDuration, Is.EqualTo(1.5f));
         Assert.That(data.perks.slowAuraRadius, Is.EqualTo(3f));
         Assert.That(data.perks.slowAuraPerPick, Is.EqualTo(.1f));
+        Assert.That(data.perks.slowAuraVisualAlpha, Is.EqualTo(.16f));
         Assert.That(data.perks.shockwaveInterval, Is.EqualTo(6f));
         Assert.That(data.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(data.perks.shockwavePush, Is.EqualTo(3f));
+        Assert.That(data.perks.shockwaveVisualDuration, Is.EqualTo(.65f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));

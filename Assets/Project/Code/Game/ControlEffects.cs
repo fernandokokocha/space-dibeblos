@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class ControlEffects
@@ -28,6 +30,13 @@ public static class ControlEffects
         if (direction.sqrMagnitude < 0.0001f) direction = Vector2.right;
         return mobPosition + direction.normalized * Mathf.Max(0f, distance);
     }
+
+    public static Vector2 AnimatedPushPosition(Vector2 start, Vector2 origin, float distance,
+        float progress)
+    {
+        return Vector2.Lerp(start, PushDestination(start, origin, distance),
+            Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress)));
+    }
 }
 
 public sealed class ShockwaveClock
@@ -50,8 +59,81 @@ public sealed class ShockwaveClock
 }
 
 [DisallowMultipleComponent]
+public sealed class SlowAuraRuntime : MonoBehaviour
+{
+    private GameObject visual;
+    private Texture2D texture;
+    private Sprite sprite;
+
+    public float WorldRadius => Calibration.Current.perks.slowAuraRadius;
+
+    private void Awake()
+    {
+        CreateVisual();
+    }
+
+    private void LateUpdate()
+    {
+        if (visual) visual.transform.position = transform.position;
+    }
+
+    private void CreateVisual()
+    {
+        const int size = 64;
+        texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.name = "Control Slow Aura";
+        texture.filterMode = FilterMode.Bilinear;
+        texture.wrapMode = TextureWrapMode.Clamp;
+        Color fill = new Color(0.1f, 0.72f, 1f, Calibration.Current.perks.slowAuraVisualAlpha);
+        Color edge = new Color(0.2f, 0.9f, 1f, Mathf.Min(1f, fill.a * 3f));
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x, y), Vector2.one * (size - 1) * .5f) /
+                    (size * .5f);
+                Color color = distance <= .91f ? fill :
+                    distance <= 1f ? Color.Lerp(edge, Color.clear, (distance - .91f) / .09f) : Color.clear;
+                texture.SetPixel(x, y, color);
+            }
+        }
+        texture.Apply();
+
+        sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * .5f, size);
+        sprite.name = "Control Slow Aura";
+        visual = new GameObject("Control Slow Aura Radius");
+        visual.transform.position = transform.position;
+        visual.transform.localScale = Vector3.one * WorldRadius * 2f;
+        SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.sortingLayerName = "Bullet";
+        renderer.sortingOrder = -20;
+    }
+
+    private void OnDestroy()
+    {
+        DestroyOwned(visual);
+        DestroyOwned(sprite);
+        DestroyOwned(texture);
+    }
+
+    private static void DestroyOwned(Object owned)
+    {
+        if (!owned) return;
+        if (Application.isPlaying) Destroy(owned);
+        else DestroyImmediate(owned);
+    }
+}
+
+[DisallowMultipleComponent]
 public sealed class ShockwaveRuntime : MonoBehaviour
 {
+    private sealed class PushedMob
+    {
+        public Mob mob;
+        public Vector2 start;
+    }
+
     private ShockwaveClock clock;
 
     public void Initialize()
@@ -64,22 +146,24 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         if (clock == null) Initialize();
         if (!clock.Tick(Time.time)) return;
 
-        float radius = Calibration.Current.perks.shockwaveRadius;
-        foreach (Mob mob in FindObjectsOfType<Mob>())
-        {
-            if (!mob || !mob.enabled || Vector2.Distance(transform.position, mob.transform.position) > radius)
-                continue;
-            mob.PushAway(transform.position, Calibration.Current.perks.shockwavePush);
-        }
-
-        CreateRing();
-        RunTelemetryRecorder.Active?.RecordShockwave();
+        StartCoroutine(AnimateShockwave());
     }
 
-    private void CreateRing()
+    private IEnumerator AnimateShockwave()
     {
+        Vector2 origin = transform.position;
+        float radius = Calibration.Current.perks.shockwaveRadius;
+        var pushed = new List<PushedMob>();
+        foreach (Mob mob in FindObjectsOfType<Mob>())
+        {
+            if (!mob || !mob.enabled || Vector2.Distance(origin, mob.transform.position) > radius)
+                continue;
+            pushed.Add(new PushedMob { mob = mob, start = mob.transform.position });
+        }
+
+        RunTelemetryRecorder.Active?.RecordShockwave();
         GameObject ringObject = new GameObject("Control Shockwave");
-        ringObject.transform.position = transform.position;
+        ringObject.transform.position = origin;
         LineRenderer ring = ringObject.AddComponent<LineRenderer>();
         const int segments = 48;
         ring.positionCount = segments + 1;
@@ -88,13 +172,36 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         ring.startWidth = ring.endWidth = 0.14f;
         ring.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         ring.startColor = ring.endColor = new Color(0.2f, 0.86f, 1f, 0.9f);
-        float radius = Calibration.Current.perks.shockwaveRadius;
-        for (int i = 0; i <= segments; i++)
+        ring.sortingLayerName = "Bullet";
+        ring.sortingOrder = 20;
+
+        float duration = Calibration.Current.perks.shockwaveVisualDuration;
+        float elapsed = 0f;
+        while (elapsed < duration)
         {
-            float angle = i * Mathf.PI * 2f / segments;
-            ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+            elapsed += Time.deltaTime;
+            float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
+            float eased = Mathf.SmoothStep(0f, 1f, progress);
+            float ringRadius = radius * eased;
+            for (int i = 0; i <= segments; i++)
+            {
+                float angle = i * Mathf.PI * 2f / segments;
+                ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
+            }
+
+            Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress * .7f));
+            ring.startColor = ring.endColor = ringColor;
+            foreach (PushedMob target in pushed)
+            {
+                if (target.mob)
+                    target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
+                        origin, Calibration.Current.perks.shockwavePush, progress));
+            }
+            yield return null;
         }
-        Object.Destroy(ring.sharedMaterial, Calibration.Current.perks.shockwaveVisualDuration);
-        Object.Destroy(ringObject, Calibration.Current.perks.shockwaveVisualDuration);
+
+        Material material = ring.sharedMaterial;
+        Destroy(ringObject);
+        Destroy(material);
     }
 }
