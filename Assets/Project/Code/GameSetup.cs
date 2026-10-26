@@ -48,7 +48,9 @@ public class GameSetup : ScriptableObject
     public float upgradeHpRegen = HpRegenBase;
     [NonSerialized] public string playerId;
     [SerializeField] private List<string> unlockedItems = new List<string>(Loadout.StartingItems);
-    [NonSerialized] private readonly List<string> newUnlocksThisRun = new List<string>();
+    [NonSerialized] private List<string> newUnlocksThisRun;
+
+    private void OnEnable() => newUnlocksThisRun = new List<string>();
 
     public IReadOnlyList<string> UnlockedItems
     {
