@@ -23,7 +23,7 @@ and recorded in `Design/SoundPolish/sound-approval.json`.
 | DibeblosAttack | Blue Comet |
 | DruidAttack | Dog Bark |
 | PlasmaGrenadeBlast | generated plasma discharge (`generate_plasma_blast.py` beside the clip) |
-| Dash | generated passing-space-bolid “ziuuu” (`generate_dash.py` beside the clip) |
+| Dash | `jump.wav` (`generate_dash.py` beside the clip) |
 | BossAttack (Solbebid) | Doom Ring A, B, C |
 | BlobDeath | Jelly Bloop A, B, C |
 | RogueDeath | Spaceman Ugh A, B, C |

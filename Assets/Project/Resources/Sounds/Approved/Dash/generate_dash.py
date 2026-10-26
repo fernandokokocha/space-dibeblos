@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Regenerate ziuu_bolid.wav using only the Python standard library."""
+"""Regenerate jump.wav using only the Python standard library."""
 import math
 import random
 import struct
 import wave
 from pathlib import Path
 
-OUTPUT = Path(__file__).with_name("ziuu_bolid.wav")
+OUTPUT = Path(__file__).with_name("jump.wav")
 random.seed(7319)
 rate, duration = 44100, .36
 phase = 0.0
