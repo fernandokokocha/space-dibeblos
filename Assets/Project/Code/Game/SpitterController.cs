@@ -57,7 +57,8 @@ public sealed class SpitterStateMachine
         timer = Mathf.Max(0f, initialCooldown);
     }
 
-    public SpitterStep Step(Vector2 currentPosition, Vector2 targetPosition, float deltaTime)
+    public SpitterStep Step(Vector2 currentPosition, Vector2 targetPosition, float deltaTime,
+        float movementMultiplier = 1f)
     {
         float dt = Mathf.Max(0f, deltaTime);
         bool shouldFire = false;
@@ -74,7 +75,8 @@ public sealed class SpitterStateMachine
             return new SpitterStep(currentPosition, LockedDirection, LockedTarget, State, shouldFire);
         }
 
-        currentPosition = CalculatePosition(currentPosition, targetPosition, movementSpeed, minimumRange, maximumRange, dt);
+        currentPosition = CalculatePosition(currentPosition, targetPosition,
+            movementSpeed * Mathf.Clamp01(movementMultiplier), minimumRange, maximumRange, dt);
         timer -= dt;
 
         if (State == SpitterState.Cooldown)
@@ -165,10 +167,12 @@ public class SpitterController : MonoBehaviour
         CreateTelegraph();
     }
 
-    public void Move(Rigidbody2D body, Transform target, SpriteRenderer renderer, float deltaTime)
+    public void Move(Rigidbody2D body, Transform target, SpriteRenderer renderer, float deltaTime,
+        float movementMultiplier = 1f)
     {
         EnsureInitialized();
-        SpitterStep step = stateMachine.Step(body.position, target.position, deltaTime);
+        SpitterStep step = stateMachine.Step(body.position, target.position, deltaTime,
+            movementMultiplier);
         body.MovePosition(step.position);
         renderer.flipX = step.state == SpitterState.Warning
             ? step.lockedDirection.x < 0f

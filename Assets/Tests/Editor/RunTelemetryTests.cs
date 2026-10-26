@@ -19,6 +19,9 @@ public class RunTelemetryTests
         recorder.RecordXp(2.5f);
         recorder.RecordDash();
         recorder.RecordDash();
+        recorder.RecordPerkFreeze();
+        recorder.RecordPerkFreeze();
+        recorder.RecordShockwave();
         time = 61f;
         recorder.RecordXp(4f);
         recorder.RecordDamageDealt("Thorns", 1f);
@@ -37,6 +40,8 @@ public class RunTelemetryTests
         Assert.That(result.minutes[1].xp, Is.EqualTo(4f));
         Assert.That(result.minutes[1].damage, Is.EqualTo(1f));
         Assert.That(result.dashesUsed, Is.EqualTo(2));
+        Assert.That(result.perkFreezes, Is.EqualTo(2));
+        Assert.That(result.shockwavesFired, Is.EqualTo(1));
     }
 
     [Test]

@@ -68,6 +68,8 @@ public class Bullet : MonoBehaviour
             bittenMobs.Add(mob);
             float damageDealt = Mathf.Min(stats.DamageAgainst(damage, mob.GetComponent<Mob>()), mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt, null, damageSource);
+            if (mobHealth.currentHP > 0f)
+                ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
             playerHealth.Heal(damageDealt * lifesteal, damageSource);

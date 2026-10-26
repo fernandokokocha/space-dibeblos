@@ -26,6 +26,8 @@ public class Mob : MonoBehaviour
     private Rigidbody2D rb;
     private ChargerController charger;
     private SpitterController spitter;
+    private MobVisualFeedback visualFeedback;
+    private float perkFrozenUntil;
 
     void Awake()
     {
@@ -33,6 +35,7 @@ public class Mob : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         charger = GetComponent<ChargerController>();
         spitter = GetComponent<SpitterController>();
+        visualFeedback = GetComponent<MobVisualFeedback>();
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         myHealth = transform.GetChild(0).GetComponent<Health>();
@@ -57,7 +60,9 @@ public class Mob : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (ShrineEffectRuntime.IsFrozen)
+        bool frozen = ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
+        visualFeedback?.SetControlFrozen(frozen);
+        if (frozen)
         {
             rb.velocity = Vector2.zero;
             return;
@@ -72,27 +77,46 @@ public class Mob : MonoBehaviour
 
         if (player)
         {
+            float movementMultiplier = MovementMultiplier();
             if (charger)
             {
-                charger.Move(rb, player, sr, Time.fixedDeltaTime);
+                charger.Move(rb, player, sr, Time.fixedDeltaTime, movementMultiplier);
                 return;
             }
 
             if (spitter)
             {
-                spitter.Move(rb, player, sr, Time.fixedDeltaTime);
+                spitter.Move(rb, player, sr, Time.fixedDeltaTime, movementMultiplier);
                 return;
             }
 
             Vector2 newPosition = CalculateNextPosition(
                 rb.transform.position,
                 player.position,
-                speed,
+                speed * movementMultiplier,
                 Time.fixedDeltaTime
             );
             rb.MovePosition(newPosition);
             sr.flipX = transform.position.x > player.position.x;
         }
+    }
+    public void FreezeFor(float seconds)
+    {
+        perkFrozenUntil = Mathf.Max(perkFrozenUntil, Time.time + Mathf.Max(0f, seconds));
+    }
+    public void PushAway(Vector2 origin, float distance)
+    {
+        Vector2 destination = ControlEffects.PushDestination(rb ? rb.position : (Vector2)transform.position,
+            origin, distance);
+        if (rb) rb.position = destination;
+        else transform.position = destination;
+    }
+    private float MovementMultiplier()
+    {
+        Stats playerStats = player ? player.GetComponent<Stats>() : null;
+        if (!playerStats || playerStats.nearbyMobSlow <= 0f) return 1f;
+        return ControlEffects.MovementMultiplier(Vector2.Distance(transform.position, player.position),
+            Calibration.Current.perks.slowAuraRadius, playerStats.nearbyMobSlow);
     }
     public static Vector2 CalculateNextPosition(Vector2 currentPosition, Vector2 targetPosition, float speed, float deltaTime)
     {

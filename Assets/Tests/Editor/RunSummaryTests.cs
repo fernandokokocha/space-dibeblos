@@ -97,6 +97,19 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsControlPerkActivity()
+    {
+        var telemetry = new RunTelemetry { perkFreezes = 9, shockwavesFired = 4 };
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("Perk freezes\n9"));
+        Assert.That(summary, Does.Contain("Shockwaves fired\n4"));
+    }
+
+    [Test]
     public void Summary_ShowsGatheredCurrencyAndWhenTheRegularCapWasReached()
     {
         var telemetry = new RunTelemetry

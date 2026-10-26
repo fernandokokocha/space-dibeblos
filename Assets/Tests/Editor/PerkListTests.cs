@@ -98,14 +98,13 @@ public class PerkListTests
     public void EveryFifthLevel_WithoutEligibleSpecials_FallsBackToNormalOffer()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
-        var held = new[] { PerkSchool.Precision, PerkSchool.Control };
+        var held = new[] { PerkSchool.Precision };
 
         List<IPerk> offer = list.RollPerks(3, 0, 5, held, new System.Random(9));
 
         Assert.That(offer, Has.Count.EqualTo(3));
         Assert.That(offer.All(perk => !perk.isSpecial), Is.True);
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Precision), Is.True);
-        Assert.That(offer.Any(perk => perk.school == PerkSchool.Control), Is.True);
     }
 
     [Test]

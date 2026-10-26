@@ -82,7 +82,7 @@ public class NormalPerk : IPerk
         if (placeholder < 0) return template;
         return template.Substring(0, placeholder) + bonus + template.Substring(placeholder + 1);
     }
-    public void DisableIfNeeded(Stats stats) { }
+    public virtual void DisableIfNeeded(Stats stats) { }
 }
 
 public class AttackSpeedPerk : NormalPerk
@@ -412,5 +412,59 @@ public class BigMobDamagePerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.bigMobDamage += Calibration.Current.perks.bigMobDamage * perk.GetRarityMultiplier();
+    }
+}
+
+public class FreezeChancePerk : NormalPerk
+{
+    public FreezeChancePerk(float weight) : base(
+        $"X% chance to freeze mobs for {Calibration.Current.perks.freezeDuration:0.#} s on hit",
+        Mathf.RoundToInt(Calibration.Current.perks.freezeChance * 100f), weight,
+        new Color32(80, 220, 255, 255), Apply, PerkSchool.Control)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.freezeChance = Mathf.Clamp01(stats.freezeChance +
+            Calibration.Current.perks.freezeChance * perk.GetRarityMultiplier());
+    }
+}
+
+public class SlowAuraPerk : NormalPerk
+{
+    public SlowAuraPerk(float weight) : base("Nearby mobs move X% slower",
+        Mathf.RoundToInt(Calibration.Current.perks.slowAuraPerPick * 100f), weight,
+        new Color32(75, 175, 235, 255), Apply, PerkSchool.Control)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.nearbyMobSlow = Mathf.Clamp01(stats.nearbyMobSlow +
+            Calibration.Current.perks.slowAuraPerPick * perk.GetRarityMultiplier());
+    }
+}
+
+public class ShockwavePerk : NormalPerk
+{
+    public ShockwavePerk(float weight) : base("Shockwave pushes nearby mobs away every X s",
+        Mathf.RoundToInt(Calibration.Current.perks.shockwaveInterval), weight,
+        new Color32(45, 235, 245, 255), Apply, PerkSchool.Control, true)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        if (stats.shockwaveUnlocked) return;
+        stats.shockwaveUnlocked = true;
+        ShockwaveRuntime runtime = stats.GetComponent<ShockwaveRuntime>();
+        if (!runtime) runtime = stats.gameObject.AddComponent<ShockwaveRuntime>();
+        runtime.Initialize();
+    }
+
+    public override void DisableIfNeeded(Stats stats)
+    {
+        disabled = stats.shockwaveUnlocked;
     }
 }

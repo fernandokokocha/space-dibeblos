@@ -110,6 +110,8 @@ public class Run
     }
 
     public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();
+    public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
+    public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
 
     public bool CurrencyCapReached()
     {

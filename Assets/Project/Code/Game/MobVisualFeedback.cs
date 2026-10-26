@@ -51,6 +51,9 @@ public class MobVisualFeedback : MonoBehaviour
     private bool dying;
     private ChargerState chargerState = ChargerState.Approach;
     private Material paletteMaterial;
+    private bool controlFrozen;
+
+    public void SetControlFrozen(bool frozen) => controlFrozen = frozen;
 
     public static VisualPose EvaluateMovement(float phase, float bob, float squash)
     {
@@ -217,6 +220,9 @@ public class MobVisualFeedback : MonoBehaviour
         UpdateWalkFrame();
         UpdateHitFlash();
         ApplyChargerState();
+        if (controlFrozen)
+            visualRenderer.color = Color.Lerp(visualRenderer.color,
+                new Color(0.15f, 0.75f, 1f, baseColor.a), 0.78f);
         UpdateEliteHalo();
     }
 

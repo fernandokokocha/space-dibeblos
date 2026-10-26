@@ -45,7 +45,8 @@ public sealed class ChargerStateMachine
         State = ChargerState.Approach;
     }
 
-    public Vector2 Step(Vector2 currentPosition, Vector2 targetPosition, float deltaTime)
+    public Vector2 Step(Vector2 currentPosition, Vector2 targetPosition, float deltaTime,
+        float movementMultiplier = 1f)
     {
         float dt = Mathf.Max(0f, deltaTime);
 
@@ -59,7 +60,8 @@ public sealed class ChargerStateMachine
                     BeginWarning(currentPosition, targetPosition);
                     return currentPosition;
                 }
-                return Vector2.MoveTowards(currentPosition, targetPosition, approachSpeed * dt);
+                return Vector2.MoveTowards(currentPosition, targetPosition,
+                    approachSpeed * Mathf.Clamp01(movementMultiplier) * dt);
 
             case ChargerState.Warning:
                 stateElapsed += dt;
@@ -68,7 +70,8 @@ public sealed class ChargerStateMachine
                 return currentPosition;
 
             case ChargerState.Charge:
-                float distance = Mathf.Min(chargeRemaining, chargeSpeed * dt);
+                float distance = Mathf.Min(chargeRemaining,
+                    chargeSpeed * Mathf.Clamp01(movementMultiplier) * dt);
                 currentPosition += LockedDirection * distance;
                 chargeRemaining -= distance;
                 if (chargeRemaining <= 0.001f)
@@ -156,10 +159,12 @@ public class ChargerController : MonoBehaviour
         CreateTelegraph();
     }
 
-    public void Move(Rigidbody2D body, Transform target, SpriteRenderer renderer, float deltaTime)
+    public void Move(Rigidbody2D body, Transform target, SpriteRenderer renderer, float deltaTime,
+        float movementMultiplier = 1f)
     {
         EnsureInitialized();
-        Vector2 nextPosition = stateMachine.Step(body.position, target.position, deltaTime);
+        Vector2 nextPosition = stateMachine.Step(body.position, target.position, deltaTime,
+            movementMultiplier);
         body.MovePosition(nextPosition);
 
         bool facingLeft = State == ChargerState.Warning || State == ChargerState.Charge
