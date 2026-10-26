@@ -162,6 +162,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         var hit = new HashSet<Mob>();
 
         RunTelemetryRecorder.Active?.RecordShockwave();
+        PlaySound(origin);
         GameObject ringObject = new GameObject("Control Shockwave");
         ringObject.transform.position = origin;
         LineRenderer ring = ringObject.AddComponent<LineRenderer>();
@@ -236,5 +237,15 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         Material material = ring.sharedMaterial;
         Destroy(ringObject);
         Destroy(material);
+    }
+
+    private static void PlaySound(Vector2 position)
+    {
+        GameObject soundObject = new GameObject("Shockwave Sound");
+        soundObject.transform.position = position;
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        source.spatialBlend = 0f;
+        float duration = SoundEffectPlayer.PlayOneShot(source, SoundEffect.Shockwave);
+        Destroy(soundObject, Mathf.Max(0.1f, duration + 0.05f));
     }
 }
