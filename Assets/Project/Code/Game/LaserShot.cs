@@ -49,11 +49,9 @@ public static class LaserShot
         return hits.ToArray();
     }
 
-    public static float DamageForHit(float baseDamage, int hitIndex, bool isMainProjectile,
-        float sideDamagePercent, float damageMultiplier = 1f)
+    public static float DamageForHit(float baseDamage, int hitIndex, float damageMultiplier = 1f)
     {
-        float projectileFactor = isMainProjectile ? 1f : sideDamagePercent;
-        return baseDamage * projectileFactor * Mathf.Pow(PiercingFactor, hitIndex) * damageMultiplier;
+        return baseDamage * Mathf.Pow(PiercingFactor, hitIndex) * damageMultiplier;
     }
 
     public static void Fire(
@@ -61,7 +59,6 @@ public static class LaserShot
         Vector2 direction,
         Stats stats,
         bool isMainProjectile,
-        bool withEffect,
         Transform player,
         MessageManager messageManager,
         float damageMultiplier = 1f)
@@ -77,14 +74,13 @@ public static class LaserShot
                 mobHealth = hits[i].collider.transform.parent.GetComponentInChildren<Health>();
             if (!mobHealth) continue;
 
-            bool isCrit = withEffect && UnityEngine.Random.Range(0f, 1f) < stats.critChance;
-            float damage = DamageForHit(stats.damage, i, isMainProjectile, stats.projectileDamagePercent,
-                damageMultiplier);
+            bool isCrit = UnityEngine.Random.Range(0f, 1f) < stats.critChance;
+            float damage = DamageForHit(stats.damage, i, damageMultiplier);
             if (isCrit) damage *= stats.critMultiplier;
 
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt, null, Loadout.Laser);
-            if (withEffect) playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
+            playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
             if (isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
         }
 

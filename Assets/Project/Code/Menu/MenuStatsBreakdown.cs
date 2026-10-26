@@ -38,8 +38,6 @@ public sealed class MenuWeaponStats
 
 public sealed class MenuUpgradeStats
 {
-    public MenuStatValue MaxProjectiles;
-    public MenuStatValue ProjectilesWithEffect;
     public MenuStatValue Luck;
     public MenuStatValue PullRange;
     public MenuStatValue XpGain;
@@ -87,8 +85,6 @@ public static class MenuStatsBreakdown
             },
             Upgrades = new MenuUpgradeStats
             {
-                MaxProjectiles = Upgrade(GameSetup.MaxProjectilesBase, setup.maxProjectiles),
-                ProjectilesWithEffect = Upgrade(GameSetup.ProjectilesWithEffectBase, setup.maxProjectilesLifesteal),
                 Luck = Upgrade(GameSetup.LuckBase, setup.luck),
                 PullRange = Upgrade(GameSetup.PullRangeBase, setup.pullRange),
                 XpGain = Upgrade(GameSetup.XpGainBase, setup.xpGain),

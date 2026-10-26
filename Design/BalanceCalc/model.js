@@ -5,8 +5,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   const RUN_SECONDS = 600;
-  const PERK_COUNT = 11;
-  const OFFENSIVE = ["dmg", "as", "proj", "crit", "critm", "sec"];
+  const PERK_COUNT = 10;
+  const OFFENSIVE = ["dmg", "as", "proj", "crit", "critm"];
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
@@ -64,21 +64,19 @@
       return result;
     }
     crowdDps(w,st,phase,situation,frenzy=1) {
-      const side=st.projectiles-1, main=this.shotDamage(w,st.damage,phase,situation);
-      const secondary=side*this.shotDamage(w,st.damage*st.secPct,phase,situation);
-      const critBase=st.damage*(side>0?st.secPct:1);
-      const critBonus=(this.shotDamage(w,critBase*st.critMult,phase,situation)-this.shotDamage(w,critBase,phase,situation))*st.crit;
+      const base=st.projectiles*this.shotDamage(w,st.damage,phase,situation);
+      const critBonus=st.projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation)-this.shotDamage(w,st.damage,phase,situation))*st.crit;
       const mirror=this.passive==="Magic Mirror"?this.raw.passives.mirrorDamage:0;
-      return (main+secondary+critBonus)*st.attackSpeed*frenzy*(1+mirror);
+      return (base+critBonus)*st.attackSpeed*frenzy*(1+mirror);
     }
     singleDps(w,st,frenzy=1) {
-      const crit=st.projectiles>1?0:st.crit*(st.critMult-1);
+      const crit=st.crit*(st.critMult-1);
       return st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy;
     }
     startStats(w) {
       const p=this.raw.player, damage=p.damage*(this.passive==="Glass Cannon"?this.raw.passives.glassCannonDamage:1);
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
-        maxProjectiles:+p.maxProjectiles,secPct:+p.secondaryProjectileDamage,crit:0,critMult:+p.critMultiplier};
+        maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier};
     }
     apply(st,perk,amount) {
       const p=this.raw.perks;
@@ -87,7 +85,6 @@
       if(perk==="proj") st.projectiles=Math.min(st.projectiles+p.projectiles*amount,st.maxProjectiles);
       if(perk==="crit") st.crit+=p.critChance*amount;
       if(perk==="critm") st.critMult+=p.critMultiplier*amount;
-      if(perk==="sec") st.secPct+=p.secondaryProjectileDamage*amount;
     }
     levelUp(st,w,picker,phase,quantity=1) {
       if(picker==="random") { OFFENSIVE.forEach(p=>this.apply(st,p,this.meanRarity()/PERK_COUNT*quantity)); return; }

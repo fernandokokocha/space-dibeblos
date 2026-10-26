@@ -79,8 +79,6 @@ public class MenuStatsBreakdownTests
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         try
         {
-            setup.maxProjectiles = 7;
-            setup.maxProjectilesLifesteal = 4;
             setup.luck = 12;
             setup.pullRange = 11;
             setup.xpGain = 130;
@@ -88,9 +86,6 @@ public class MenuStatsBreakdownTests
 
             MenuStatsSnapshot snapshot = MenuStatsBreakdown.Build(setup, "Dibeblos", null);
 
-            Assert.That(snapshot.Upgrades.MaxProjectiles.Total, Is.EqualTo(7));
-            Assert.That(snapshot.Upgrades.MaxProjectiles.Upgrades, Is.EqualTo(4));
-            Assert.That(snapshot.Upgrades.ProjectilesWithEffect.Total, Is.EqualTo(4));
             Assert.That(snapshot.Upgrades.Luck.Total, Is.EqualTo(12));
             Assert.That(snapshot.Upgrades.PullRange.Total, Is.EqualTo(11));
             Assert.That(snapshot.Upgrades.XpGain.Total, Is.EqualTo(130));

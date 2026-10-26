@@ -52,7 +52,7 @@ public class BulletTests
     }
 
     [Test]
-    public void PiercingWeapon_GivesSecondaryProjectilePiercingWithoutVisualEffects()
+    public void SideProjectile_CanPierceCritAndLifestealWithoutVisualEffects()
     {
         GameObject playerObject = new GameObject("Player");
         GameObject statsObject = new GameObject("Stats");
@@ -64,14 +64,15 @@ public class BulletTests
             Stats stats = statsObject.AddComponent<Stats>();
             stats.range = 8f;
             stats.critChance = 1f;
+            stats.lifesteal = .25f;
 
             Bullet bullet = bulletObject.AddComponent<Bullet>();
-            bullet.Setup(stats, 10f, false, false, true, null);
+            bullet.Setup(stats, 10f, false, true, null);
 
             Assert.That(bullet.piercingsLeft, Is.EqualTo(2));
             Assert.That(bulletObject.GetComponent<TrailRenderer>().enabled, Is.False);
-            Assert.That(bullet.lifesteal, Is.Zero);
-            Assert.That(bullet.isCrit, Is.False);
+            Assert.That(bullet.lifesteal, Is.EqualTo(.25f));
+            Assert.That(bullet.isCrit, Is.True);
         }
         finally
         {
@@ -128,7 +129,7 @@ public class BulletTests
     }
 
     [Test]
-    public void PiercingSecondaryProjectile_AppliesProjectilePenaltyOnlyOnce()
+    public void PiercingSideProjectile_DealsFullDamageBeforePiercingFalloff()
     {
         GameObject statsObject = new GameObject("Stats");
         GameObject bulletObject = new GameObject("Bullet");
@@ -136,18 +137,14 @@ public class BulletTests
         try
         {
             Stats stats = statsObject.AddComponent<Stats>();
-            stats.projectileDamagePercent = 0.2f;
             stats.critChance = 0f;
 
             Bullet bullet = bulletObject.AddComponent<Bullet>();
             SetPrivateField(bullet, "stats", stats);
-            SetPrivateField(bullet, "isMainProjectile", false);
-            SetPrivateField(bullet, "withEffect", false);
-
             InvokePrivateMethod(bullet, "CalcDamage", 100f);
             InvokePrivateMethod(bullet, "ApplyPiercingDamage");
 
-            Assert.That(bullet.damage, Is.EqualTo(18f).Within(0.001f));
+            Assert.That(bullet.damage, Is.EqualTo(90f).Within(0.001f));
         }
         finally
         {

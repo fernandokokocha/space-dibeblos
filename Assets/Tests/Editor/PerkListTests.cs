@@ -17,7 +17,7 @@ public class PerkListTests
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
             Assert.That(method, Is.Not.Null, "Expected private method FindPerkIndex");
-            Assert.That(method.Invoke(perkList, new object[] { 11f }), Is.EqualTo(10));
+            Assert.That(method.Invoke(perkList, new object[] { 10f }), Is.EqualTo(9));
         }
         finally
         {

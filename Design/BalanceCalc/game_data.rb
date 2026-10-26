@@ -29,7 +29,7 @@ module GameData
   def player(source = raw)
     p = source.fetch('player')
     { hp: p['hp'], ms: p['movementSpeed'].to_f, damage: p['damage'].to_f, projectiles: p['projectiles'].to_f,
-      sec_pct: p['secondaryProjectileDamage'].to_f, crit_mult: p['critMultiplier'].to_f,
+      crit_mult: p['critMultiplier'].to_f,
       max_projectiles: p['maxProjectiles'].to_i }
   end
   def heroes(source = raw)

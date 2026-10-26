@@ -51,8 +51,6 @@ public class LevelUpTelemetry
 public class MetaUpgradeSnapshot
 {
     public int currencyOwned;
-    public int maxProjectiles;
-    public int projectilesWithEffects;
     public int luck;
     public int gemPullRange;
     public float xpGainPercent;
@@ -67,8 +65,6 @@ public class MetaUpgradeSnapshot
         return new MetaUpgradeSnapshot
         {
             currencyOwned = setup.upgrades,
-            maxProjectiles = setup.maxProjectiles,
-            projectilesWithEffects = setup.maxProjectilesLifesteal,
             luck = setup.luck,
             gemPullRange = setup.pullRange,
             xpGainPercent = setup.xpGain,
@@ -83,7 +79,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();

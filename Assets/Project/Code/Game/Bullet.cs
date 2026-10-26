@@ -15,8 +15,6 @@ public class Bullet : MonoBehaviour
     public int piercingsLeft;
     public float piercingFactor = 0.9f;
     private float TTL;
-    private bool isMainProjectile;
-    private bool withEffect;
     private Stats stats;
     private float baseDamage;
     private bool isDog;
@@ -25,18 +23,16 @@ public class Bullet : MonoBehaviour
     private readonly HashSet<Transform> bittenMobs = new HashSet<Transform>();
     private float lifetimeRemaining;
     private string damageSource = Loadout.Beam;
-    public void Setup(Stats stats, float speed, bool isMainProjectile, bool withEffect, bool hasPiercing,
+    public void Setup(Stats stats, float speed, bool isMainProjectile, bool hasPiercing,
         MessageManager messageManager, string weaponName = null, float damageMultiplier = 1f)
     {
         weaponName = weaponName ?? (hasPiercing ? Loadout.Laser : Loadout.Beam);
-        this.isMainProjectile = isMainProjectile;
-        this.withEffect = withEffect;
         this.messageManager = messageManager;
         this.stats = stats;
         isDog = weaponName == Loadout.DogLauncher;
         damageSource = weaponName;
         TTL = stats.range / speed;
-        lifesteal = withEffect ? stats.lifesteal : 0;
+        lifesteal = stats.lifesteal;
 
         this.hasPiercing = hasPiercing;
         WeaponCalibration weapon = Calibration.Current.Weapon(weaponName);
@@ -113,11 +109,9 @@ public class Bullet : MonoBehaviour
     private void CalcDamage(float damage)
     {
         baseDamage = damage;
-        float critChance = withEffect ? stats.critChance : 0;
-        isCrit = Random.Range(0f, 1f) < critChance;
+        isCrit = Random.Range(0f, 1f) < stats.critChance;
 
         this.damage = damage;
-        if (!isMainProjectile) this.damage *= stats.projectileDamagePercent;
         if (isCrit) this.damage *= stats.critMultiplier;
     }
     private void ApplyPiercingDamage()

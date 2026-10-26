@@ -257,7 +257,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 263500400570012497}
         m_TargetAssemblyTypeName: UpgradesPanel, Assembly-CSharp
-        m_MethodName: IncrementProjectilesWEffect
+        m_MethodName:
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -989,7 +989,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &150718867954354867
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2415,7 +2415,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 263500400570012497}
         m_TargetAssemblyTypeName: UpgradesPanel, Assembly-CSharp
-        m_MethodName: DecrementProjectilesWEffect
+        m_MethodName:
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3022,7 +3022,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 263500400570012497}
         m_TargetAssemblyTypeName: UpgradesPanel, Assembly-CSharp
-        m_MethodName: IncrementProjectiles
+        m_MethodName:
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4231,7 +4231,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4394794571411316881
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4635,7 +4635,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 263500400570012497}
         m_TargetAssemblyTypeName: UpgradesPanel, Assembly-CSharp
-        m_MethodName: DecrementProjectiles
+        m_MethodName:
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -5223,12 +5223,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   gameSetup: {fileID: 11400000, guid: b0e04d5985a3cfb42b2085456ad639df, type: 2}
   topText: {fileID: 9138760691069770267}
-  projectilesText: {fileID: 1221369879962465940}
-  buttonProjMinus: {fileID: 5049366036226694913}
-  buttonProjPlus: {fileID: 439879849598343518}
-  projectilesWEffectText: {fileID: 4265625241993944130}
-  buttonProjLifestealMinus: {fileID: 5147954532094386430}
-  buttonProjLifestealPlus: {fileID: 6615795421024870325}
   luckText: {fileID: 1943700958321916515}
   buttonLuckMinus: {fileID: 4522675537028542448}
   buttonLuckPlus: {fileID: 414332786320524918}

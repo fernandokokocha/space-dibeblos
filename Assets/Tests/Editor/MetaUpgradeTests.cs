@@ -11,24 +11,20 @@ public class MetaUpgradeTests
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
 
-        setup.maxProjectiles = 6;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(3));
-        setup.maxProjectilesLifesteal = 3;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(5));
         setup.luck = 9;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(8));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(3));
         setup.pullRange = 14;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(16));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(11));
         setup.xpGain = 120;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(18));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(13));
         setup.rerolls = 2;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(20));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(15));
         setup.upgradeHP = 3;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(23));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(18));
         setup.upgradeMovementSpeed = 1.5f;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(26));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(21));
         setup.upgradeHpRegen = 2;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(28));
+        Assert.That(setup.SpentPoints(), Is.EqualTo(23));
 
         Object.DestroyImmediate(setup);
     }
@@ -119,7 +115,7 @@ public class MetaUpgradeTests
 
         setup.ResetProgression();
         setup.upgrades = 2;
-        setup.maxProjectiles = 5;
+        setup.luck = 9;
         Refresh(panel);
         Assert.That(panel.buttonLuckPlus.interactable, Is.False);
         Assert.That(panel.xpGainPlus.interactable, Is.False);
@@ -138,8 +134,6 @@ public class MetaUpgradeTests
     private static void SetUpControls(UpgradesPanel panel, Transform parent)
     {
         panel.topText = Text(parent);
-        panel.projectilesText = Text(parent);
-        panel.projectilesWEffectText = Text(parent);
         panel.luckText = Text(parent);
         panel.pullRangeText = Text(parent);
         panel.xpGainText = Text(parent);
@@ -148,10 +142,6 @@ public class MetaUpgradeTests
         panel.movementSpeedText = Text(parent);
         panel.hpRegenText = Text(parent);
 
-        panel.buttonProjMinus = CreateButton(parent);
-        panel.buttonProjPlus = CreateButton(parent);
-        panel.buttonProjLifestealMinus = CreateButton(parent);
-        panel.buttonProjLifestealPlus = CreateButton(parent);
         panel.buttonLuckMinus = CreateButton(parent);
         panel.buttonLuckPlus = CreateButton(parent);
         panel.pullRangeMinus = CreateButton(parent);

@@ -145,7 +145,9 @@ public class RunTelemetryTests
             ProgressPersistence.Save(setup, history);
             string json = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
             Assert.That(json, Does.Contain("\"telemetry\""));
-            Assert.That(json, Does.Contain("\"version\":4"));
+            Assert.That(json, Does.Contain($"\"version\":{RunTelemetry.CurrentVersion}"));
+            Assert.That(json, Does.Not.Contain("maxProjectiles"));
+            Assert.That(json, Does.Not.Contain("projectilesWithEffects"));
 
             history.runs.Clear();
             Assert.That(ProgressPersistence.Load(setup, history), Is.True);

@@ -4,8 +4,8 @@ require_relative 'game_data'
 
 module Calc
   RUN_SECONDS = 600
-  PERK_COUNT = 11
-  OFFENSIVE_PERKS = %i[dmg as proj crit critm sec].freeze
+  PERK_COUNT = 10
+  OFFENSIVE_PERKS = %i[dmg as proj crit critm].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -63,18 +63,15 @@ module Calc
     end
 
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
-      side = st[:projectiles] - 1
-      main = shot_damage(weapon, st[:damage], phase, situation)
-      secondary = side * shot_damage(weapon, st[:damage] * st[:sec_pct], phase, situation)
-      crit_base = st[:damage] * (side.positive? ? st[:sec_pct] : 1)
-      crit_bonus = (shot_damage(weapon, crit_base * st[:crit_mult], phase, situation) -
-                    shot_damage(weapon, crit_base, phase, situation)) * st[:crit]
+      base = st[:projectiles] * shot_damage(weapon, st[:damage], phase, situation)
+      crit_bonus = st[:projectiles] * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation) -
+                    shot_damage(weapon, st[:damage], phase, situation)) * st[:crit]
       mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
-      (main + secondary + crit_bonus) * st[:attack_speed] * frenzy * (1 + mirror)
+      (base + crit_bonus) * st[:attack_speed] * frenzy * (1 + mirror)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
-      crit = st[:projectiles] > 1 ? 0 : st[:crit] * (st[:crit_mult] - 1)
+      crit = st[:crit] * (st[:crit_mult] - 1)
       st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy
     end
 
@@ -82,7 +79,7 @@ module Calc
       pl = data[:player]
       damage = pl[:damage] * (@passive == 'Glass Cannon' ? data[:passives]['glassCannonDamage'] : 1)
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
-        projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles], sec_pct: pl[:sec_pct],
+        projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles],
         crit: 0.0, crit_mult: pl[:crit_mult] }
     end
 
@@ -93,7 +90,6 @@ module Calc
       when :proj then st[:projectiles] = [st[:projectiles] + data[:perks]['projectiles'] * amount, st[:max_projectiles]].min
       when :crit then st[:crit] += data[:perks]['critChance'] * amount
       when :critm then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
-      when :sec then st[:sec_pct] += data[:perks]['secondaryProjectileDamage'] * amount
       end
     end
 

@@ -37,17 +37,17 @@ public class LaserShotTests
         Assert.That(hits[0].damageMultiplier, Is.EqualTo(1f));
         Assert.That(hits[1].damageMultiplier, Is.EqualTo(0.4f));
         Assert.That(hits[2].damageMultiplier, Is.EqualTo(0.16f).Within(0.0001f));
-        Assert.That(LaserShot.DamageForHit(100f, 0, true, 0.2f), Is.EqualTo(100f));
-        Assert.That(LaserShot.DamageForHit(100f, 1, true, 0.2f), Is.EqualTo(40f));
-        Assert.That(LaserShot.DamageForHit(100f, 2, true, 0.2f), Is.EqualTo(16f).Within(0.0001f));
+        Assert.That(LaserShot.DamageForHit(100f, 0), Is.EqualTo(100f));
+        Assert.That(LaserShot.DamageForHit(100f, 1), Is.EqualTo(40f));
+        Assert.That(LaserShot.DamageForHit(100f, 2), Is.EqualTo(16f).Within(0.0001f));
     }
 
     [Test]
-    public void DamageForHit_AppliesSideProjectilePenaltyWithoutChangingFalloff()
+    public void DamageForHit_SideProjectileUsesFullDamageWithNormalFalloff()
     {
-        Assert.That(LaserShot.DamageForHit(100f, 0, false, 0.2f), Is.EqualTo(20f));
-        Assert.That(LaserShot.DamageForHit(100f, 1, false, 0.2f), Is.EqualTo(8f));
-        Assert.That(LaserShot.DamageForHit(100f, 2, false, 0.2f), Is.EqualTo(3.2f).Within(0.0001f));
+        Assert.That(LaserShot.DamageForHit(100f, 0), Is.EqualTo(100f));
+        Assert.That(LaserShot.DamageForHit(100f, 1), Is.EqualTo(40f));
+        Assert.That(LaserShot.DamageForHit(100f, 2), Is.EqualTo(16f).Within(0.0001f));
     }
 
     [Test]

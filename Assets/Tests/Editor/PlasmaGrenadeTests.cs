@@ -25,8 +25,7 @@ public class PlasmaGrenadeTests
         stats.damage = 1f;
         Physics2D.SyncTransforms();
 
-        int hits = PlasmaGrenade.Blast(Vector2.zero, PlasmaGrenade.BlastRadius, stats,
-            true, true, player, null);
+        int hits = PlasmaGrenade.Blast(Vector2.zero, PlasmaGrenade.BlastRadius, stats, player, null);
 
         Assert.That(hits, Is.EqualTo(2));
         Assert.That(first.currentHP, Is.EqualTo(4f));
@@ -45,19 +44,22 @@ public class PlasmaGrenadeTests
     }
 
     [Test]
-    public void SideGrenade_UsesSideProjectileDamage()
+    public void SideGrenade_DealsFullDamageCritsAndHeals()
     {
         Transform player = CreatePlayer(5f);
         Health mob = CreateMob("Target", Vector2.zero, 5f);
         Stats stats = player.GetComponent<Stats>();
         stats.damage = 2f;
-        stats.projectileDamagePercent = 0.2f;
+        stats.critChance = 1f;
+        stats.critMultiplier = 2f;
+        stats.lifesteal = .5f;
+        player.GetChild(0).GetComponent<Health>().DealDamage(-2f);
         Physics2D.SyncTransforms();
 
-        PlasmaGrenade.Blast(Vector2.zero, PlasmaGrenade.BlastRadius, stats,
-            false, false, player, null);
+        PlasmaGrenade.Blast(Vector2.zero, PlasmaGrenade.BlastRadius, stats, player, null);
 
-        Assert.That(mob.currentHP, Is.EqualTo(4.6f).Within(0.001f));
+        Assert.That(mob.currentHP, Is.EqualTo(1f).Within(0.001f));
+        Assert.That(player.GetChild(0).GetComponent<Health>().currentHP, Is.EqualTo(5f));
     }
 
     private Transform CreatePlayer(float hp)

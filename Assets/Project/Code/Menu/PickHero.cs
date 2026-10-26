@@ -393,8 +393,6 @@ public class PickHero : MonoBehaviour
         AddDockRow(content.transform, "passive", "Slot 2");
         AddDockRow(content.transform, "passive3", "Slot 3");
         AddSection(content.transform, "UPGRADES", upgradeColor);
-        AddDockRow(content.transform, "projectiles", "Max projectiles");
-        AddDockRow(content.transform, "withEffect", "With effect");
         AddDockRow(content.transform, "luck", "Luck");
         AddDockRow(content.transform, "pull", "Pull range");
         AddDockRow(content.transform, "xp", "XP gain");
@@ -546,8 +544,6 @@ public class PickHero : MonoBehaviour
         SetDock("passive3", !slot3Unlocked ? "LOCKED" : string.IsNullOrEmpty(passiveItemSlot3) ? "Empty" : passiveItemSlot3,
             !slot3Unlocked ? "unlock every item" : string.IsNullOrEmpty(passiveItemSlot3)
                 ? "optional" : Loadout.PassiveDescription(passiveItemSlot3));
-        SetDock("projectiles", Number(stats.Upgrades.MaxProjectiles.Total), Sources(stats.Upgrades.MaxProjectiles));
-        SetDock("withEffect", Number(stats.Upgrades.ProjectilesWithEffect.Total), Sources(stats.Upgrades.ProjectilesWithEffect));
         SetDock("luck", Percent(stats.Upgrades.Luck.Total / 100f), Sources(stats.Upgrades.Luck));
         SetDock("pull", Number(stats.Upgrades.PullRange.Total), Sources(stats.Upgrades.PullRange));
         SetDock("xp", Number(stats.Upgrades.XpGain.Total) + "%", Sources(stats.Upgrades.XpGain));

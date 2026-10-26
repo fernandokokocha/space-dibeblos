@@ -11,14 +11,6 @@ public class UpgradesPanel : MonoBehaviour
     public GameSetup gameSetup;
     public TMP_Text topText;
 
-    public TMP_Text projectilesText;
-    public Button buttonProjMinus;
-    public Button buttonProjPlus;
-
-    public TMP_Text projectilesWEffectText;
-    public Button buttonProjLifestealMinus;
-    public Button buttonProjLifestealPlus;
-
     public TMP_Text luckText;
     public Button buttonLuckMinus;
     public Button buttonLuckPlus;
@@ -49,14 +41,14 @@ public class UpgradesPanel : MonoBehaviour
 
     private void Awake()
     {
+        HideRemovedRow("Row max projectiles");
+        HideRemovedRow("Row max projectiles lifesteal");
         EnsureNewRows();
         UpdatePanel();
     }
     void UpdatePanel()
     {
         topText.text = $"Upgrades ({gameSetup.SpentPoints()}/{gameSetup.upgrades})";
-        projectilesText.text = $"Max. projectiles: {gameSetup.maxProjectiles}";
-        projectilesWEffectText.text = $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}";
         luckText.text = $"Luck (rarity): {gameSetup.luck}%";
         pullRangeText.text = $"Pull range: {gameSetup.pullRange}";
         xpGainText.text = $"XP gain: {gameSetup.xpGain}%";
@@ -66,12 +58,6 @@ public class UpgradesPanel : MonoBehaviour
         hpRegenText.text = $"HP regen: {gameSetup.upgradeHpRegen.ToString("0.#", CultureInfo.InvariantCulture)}/min";
 
         bool limit = gameSetup.SpentPoints() >= gameSetup.upgrades;
-
-        buttonProjPlus.interactable = !limit && (gameSetup.maxProjectiles < GameSetup.MaxProjectilesCap);
-        buttonProjMinus.interactable = (gameSetup.maxProjectiles > GameSetup.MaxProjectilesBase);
-
-        buttonProjLifestealPlus.interactable = !limit && (gameSetup.maxProjectilesLifesteal < GameSetup.ProjectilesWithEffectCap);
-        buttonProjLifestealMinus.interactable = (gameSetup.maxProjectilesLifesteal > GameSetup.ProjectilesWithEffectBase);
 
         buttonLuckPlus.interactable = !limit && (gameSetup.luck < GameSetup.LuckCap);
         buttonLuckMinus.interactable = (gameSetup.luck > GameSetup.LuckBase);
@@ -91,30 +77,6 @@ public class UpgradesPanel : MonoBehaviour
         movementSpeedMinus.interactable = gameSetup.upgradeMovementSpeed > GameSetup.MovementSpeedBase;
         hpRegenPlus.interactable = !limit && gameSetup.upgradeHpRegen < GameSetup.HpRegenCap;
         hpRegenMinus.interactable = gameSetup.upgradeHpRegen > GameSetup.HpRegenBase;
-    }
-    public void IncrementProjectiles()
-    {
-        gameSetup.maxProjectiles += GameSetup.MaxProjectilesStep;
-        SaveAndUpdatePanel();
-    }
-    public void DecrementProjectiles()
-    {
-        gameSetup.maxProjectiles -= GameSetup.MaxProjectilesStep;
-        while (gameSetup.maxProjectilesLifesteal > gameSetup.maxProjectiles)
-        {
-            DecrementProjectilesWEffect();
-        }
-        SaveAndUpdatePanel();
-    }
-    public void IncrementProjectilesWEffect()
-    {
-        gameSetup.maxProjectilesLifesteal += GameSetup.ProjectilesWithEffectStep;
-        SaveAndUpdatePanel();
-    }
-    public void DecrementProjectilesWEffect()
-    {
-        gameSetup.maxProjectilesLifesteal -= GameSetup.ProjectilesWithEffectStep;
-        SaveAndUpdatePanel();
     }
     public void IncrementLuck()
     {
@@ -201,6 +163,12 @@ public class UpgradesPanel : MonoBehaviour
         CreateRow("Row max HP", -340f, IncrementMaxHP, DecrementMaxHP, out maxHPText, out maxHPMinus, out maxHPPlus);
         CreateRow("Row movement speed", -380f, IncrementMovementSpeed, DecrementMovementSpeed, out movementSpeedText, out movementSpeedMinus, out movementSpeedPlus);
         CreateRow("Row HP regen", -420f, IncrementHPRegen, DecrementHPRegen, out hpRegenText, out hpRegenMinus, out hpRegenPlus);
+    }
+
+    private void HideRemovedRow(string rowName)
+    {
+        Transform row = transform.Find(rowName);
+        if (row) row.gameObject.SetActive(false);
     }
 
     private void CreateRow(string rowName, float y, UnityEngine.Events.UnityAction increment,

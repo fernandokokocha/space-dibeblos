@@ -38,11 +38,11 @@ public sealed class CalibrationData
     }
 }
 
-[Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critMultiplier, secondaryProjectileDamage, pullRange, invulnerability; public int projectiles, maxProjectiles; }
+[Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critMultiplier, pullRange, invulnerability; public int projectiles, maxProjectiles; }
 [Serializable] public sealed class HeroCalibration { public string name; public int hpBonus, armorBonus; public float movementSpeedBonus, rangeBonus, dodgeBonus, hitboxScale; }
 [Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
-[Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, lifesteal, critChance, critMultiplier, secondaryProjectileDamage, armor, hpRegen, projectiles, dodge, maxDodge; public float[] weights; }
+[Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, lifesteal, critChance, critMultiplier, armor, hpRegen, projectiles, dodge, maxDodge; public float[] weights; }
 [Serializable] public sealed class PassiveCalibration { public int armorPlateArmor, greedyWigHp; public float thorns, mirrorDamage, greedyWigXp, glassCannonDamage, glassCannonIncomingDamage; }
 [Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
 [Serializable] public sealed class WeaponCalibration { public string name; public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback, fetchRadius, blastRadius, blastDuration; public int pierce; public bool piercing; }

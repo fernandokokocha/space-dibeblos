@@ -1,5 +1,5 @@
 {
-  "player": { "hp": 3, "movementSpeed": 6.0, "damage": 1.0, "range": 8.0, "critMultiplier": 2.0, "secondaryProjectileDamage": 0.2, "pullRange": 6.0, "invulnerability": 0.45, "projectiles": 1, "maxProjectiles": 3 },
+  "player": { "hp": 3, "movementSpeed": 6.0, "damage": 1.0, "range": 8.0, "critMultiplier": 2.0, "pullRange": 6.0, "invulnerability": 0.45, "projectiles": 1, "maxProjectiles": 5 },
   "heroes": [
     { "name": "Dibeblos", "hpBonus": 0, "movementSpeedBonus": 0, "rangeBonus": 0, "armorBonus": 0, "dodgeBonus": 0, "hitboxScale": 1.0 },
     { "name": "Druid", "hpBonus": 0, "movementSpeedBonus": 3, "rangeBonus": 0, "armorBonus": 0, "dodgeBonus": 0, "hitboxScale": 1.0 },
@@ -8,7 +8,7 @@
   ],
   "xp": { "firstLevel": 2, "perLevel": 1 },
   "rarity": { "rareAbove": 80, "epicAbove": 95, "rareMultiplier": 2, "epicMultiplier": 3 },
-  "perks": { "attackSpeed": 0.04, "damage": 0.05, "range": 0.1, "lifesteal": 0.05, "critChance": 0.05, "critMultiplier": 0.25, "secondaryProjectileDamage": 0.05, "armor": 2, "hpRegen": 1, "projectiles": 1, "dodge": 0.03, "maxDodge": 0.9, "weights": [1,1,1,1,1,1,1,1,1,1,1] },
+  "perks": { "attackSpeed": 0.04, "damage": 0.05, "range": 0.1, "lifesteal": 0.05, "critChance": 0.05, "critMultiplier": 0.25, "armor": 2, "hpRegen": 1, "projectiles": 1, "dodge": 0.03, "maxDodge": 0.9, "weights": [1,1,1,1,1,1,1,1,1,1] },
   "passives": { "armorPlateArmor": 25, "thorns": 0.5, "mirrorDamage": 0.5, "greedyWigHp": 1, "greedyWigXp": 1.3, "glassCannonDamage": 2, "glassCannonIncomingDamage": 2 },
   "mobs": [
     { "name":"Blob", "hp":1, "speed":2, "damage":1, "contactCooldown":0.3, "gemChance":0.6, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true },
@@ -43,8 +43,6 @@
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
   "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] },
   "upgrades": [
-    {"name":"maxProjectiles","baseValue":3,"step":1,"cap":12},
-    {"name":"projectilesWithEffect","baseValue":1,"step":1,"cap":12},
     {"name":"luck","baseValue":0,"step":3,"cap":30},
     {"name":"pullRange","baseValue":6,"step":1,"cap":25},
     {"name":"xpGain","baseValue":100,"step":10,"cap":150},

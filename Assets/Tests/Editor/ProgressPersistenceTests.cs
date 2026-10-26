@@ -28,8 +28,6 @@ public class ProgressPersistenceTests
     {
         DateTime ended = new DateTime(2026, 10, 20, 18, 30, 45, DateTimeKind.Utc);
         gameSetup.upgrades = 40;
-        gameSetup.maxProjectiles = 6;
-        gameSetup.maxProjectilesLifesteal = 3;
         gameSetup.luck = 9;
         gameSetup.pullRange = 14;
         gameSetup.xpGain = 120;
@@ -50,8 +48,6 @@ public class ProgressPersistenceTests
 
         Assert.That(loaded, Is.True);
         Assert.That(gameSetup.upgrades, Is.EqualTo(40));
-        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(6));
-        Assert.That(gameSetup.maxProjectilesLifesteal, Is.EqualTo(3));
         Assert.That(gameSetup.luck, Is.EqualTo(9));
         Assert.That(gameSetup.pullRange, Is.EqualTo(14));
         Assert.That(gameSetup.xpGain, Is.EqualTo(120));
@@ -98,7 +94,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.IsItemUnlocked(Loadout.PlasmaGrenade), Is.False);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.False);
         Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
-            Does.Contain("\"version\":8"));
+            Does.Contain("\"version\":9"));
 
         gameSetup.UnlockItem(Loadout.Thorns);
         ProgressPersistence.Save(gameSetup, history);
@@ -129,7 +125,7 @@ public class ProgressPersistenceTests
         Assert.That(gameSetup.IsItemUnlocked(Loadout.ArmorPlate), Is.True);
         Assert.That(gameSetup.IsItemUnlocked(Loadout.Laser), Is.False);
         Assert.That(PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey),
-            Does.Contain("\"version\":8"));
+            Does.Contain("\"version\":9"));
     }
 
     [Test]
@@ -155,7 +151,6 @@ public class ProgressPersistenceTests
         PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, brokenSave);
 
         Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
-        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(12));
         Assert.That(gameSetup.luck, Is.EqualTo(9));
         Assert.That(gameSetup.xpGain, Is.EqualTo(120));
 
@@ -189,25 +184,25 @@ public class ProgressPersistenceTests
 
         Assert.That(gameSetup.upgrades, Is.EqualTo(12));
         Assert.That(gameSetup.SpentPoints(), Is.Zero);
-        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(3));
-        Assert.That(gameSetup.maxProjectilesLifesteal, Is.EqualTo(1));
         Assert.That(gameSetup.luck, Is.Zero);
         Assert.That(gameSetup.pullRange, Is.EqualTo(6));
         Assert.That(gameSetup.xpGain, Is.EqualTo(100));
     }
 
     [Test]
-    public void Load_ValidSaveKeepsUpgradeValuesUnchanged()
+    public void Load_SaveWithRemovedProjectileUpgradesRefundsTheirPoints()
     {
-        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, SaveWithValues(12, 6, 1, 9, 6, 100, 0, 1, 0, 0));
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey, SaveWithValues(12, 6, 3, 9, 6, 100, 0, 1, 0, 0));
 
         Assert.That(ProgressPersistence.Load(gameSetup, history), Is.True);
 
         Assert.That(gameSetup.upgrades, Is.EqualTo(12));
-        Assert.That(gameSetup.SpentPoints(), Is.EqualTo(7));
-        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(6));
+        Assert.That(gameSetup.SpentPoints(), Is.EqualTo(4));
         Assert.That(gameSetup.luck, Is.EqualTo(9));
         Assert.That(gameSetup.upgradeHP, Is.EqualTo(1));
+        string migrated = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
+        Assert.That(migrated, Does.Not.Contain("maxProjectiles"));
+        Assert.That(migrated, Does.Not.Contain("maxProjectilesLifesteal"));
     }
 
     [TestCase(null)]
@@ -217,7 +212,6 @@ public class ProgressPersistenceTests
     public void Load_WhenSaveIsMissingOrInvalid_UsesCleanDefaults(string json)
     {
         gameSetup.upgrades = 99;
-        gameSetup.maxProjectiles = 10;
         history.runs.Add(new Run(DateTime.Now, "Virus", 3, 10, 1, false));
         if (json != null)
         {
@@ -228,8 +222,6 @@ public class ProgressPersistenceTests
 
         Assert.That(loaded, Is.False);
         Assert.That(gameSetup.upgrades, Is.Zero);
-        Assert.That(gameSetup.maxProjectiles, Is.EqualTo(3));
-        Assert.That(gameSetup.maxProjectilesLifesteal, Is.EqualTo(1));
         Assert.That(gameSetup.luck, Is.Zero);
         Assert.That(gameSetup.pullRange, Is.EqualTo(6));
         Assert.That(gameSetup.xpGain, Is.EqualTo(100));

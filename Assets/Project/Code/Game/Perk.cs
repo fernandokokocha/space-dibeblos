@@ -123,16 +123,6 @@ public class CritMultiplierPerk : NormalPerk
         stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetRarityMultiplier();
     }
 }
-public class ProjectilesDamagePerk : NormalPerk
-{
-    public ProjectilesDamagePerk(float weight) : base("+X% secondary projectiles damage", Mathf.RoundToInt(Calibration.Current.perks.secondaryProjectileDamage * 100), weight, new Color32(153, 247, 89, 255), Apply)
-    {
-    }
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.projectileDamagePercent += Calibration.Current.perks.secondaryProjectileDamage * perk.GetRarityMultiplier();
-    }
-}
 public class ArmorPerk : NormalPerk
 {
     public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply)

@@ -10,8 +10,8 @@ public class PerkList
         perks = new List<IPerk> {
             new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]), new AttackRangePerk(weight[2]),
             new LifeStealPerk(weight[3]), new CritChancePerk(weight[4]), new CritMultiplierPerk(weight[5]),
-            new ProjectilesDamagePerk(weight[6]), new ArmorPerk(weight[7]), new HPRegenPerk(weight[8]),
-            new ProjectilesPerk(weight[9], stats), new DodgePerk(weight[10], stats)
+            new ArmorPerk(weight[6]), new HPRegenPerk(weight[7]),
+            new ProjectilesPerk(weight[8], stats), new DodgePerk(weight[9], stats)
         };
     }
     public List<IPerk> RollPerks(int howMany, int luck)

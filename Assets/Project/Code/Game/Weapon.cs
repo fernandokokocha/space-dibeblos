@@ -84,19 +84,18 @@ public class Weapon : MonoBehaviour
         for (int i = 0; i < stats.projectiles; i++)
         {
             bool isMainProjectile = i == mainIndex;
-            bool withEffect = i < stats.maxProjectilesLifesteal;
             float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
-            FireProjectile(direction, targetPosition, isMainProjectile, withEffect, 1f);
+            FireProjectile(direction, targetPosition, isMainProjectile, 1f);
             if (stats.magicMirror)
-                FireProjectile(-direction, targetPosition, isMainProjectile, withEffect, MirrorDamageMultiplier);
+                FireProjectile(-direction, targetPosition, isMainProjectile, MirrorDamageMultiplier);
         }
 
         currentCooldown = ShrineEffects.AttackCooldown(stats.cooldown, ShrineEffectRuntime.FrenzyActive);
     }
 
     private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,
-        bool withEffect, float damageMultiplier)
+        float damageMultiplier)
     {
 
         if (itemName == Loadout.PlasmaGrenade)
@@ -105,13 +104,13 @@ public class Weapon : MonoBehaviour
                 player.position + direction * Vector3.Distance(player.position, targetPosition), stats.range);
             var grenadeObject = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             grenadeObject.GetComponent<PlasmaGrenade>().Setup(landingPoint, stats, speed,
-                isMainProjectile, withEffect, player, messageManager, damageMultiplier);
+                player, messageManager, damageMultiplier);
             return;
         }
 
         if (itemName == Loadout.Laser)
         {
-            LaserShot.Fire(player.position, direction, stats, isMainProjectile, withEffect, player,
+            LaserShot.Fire(player.position, direction, stats, isMainProjectile, player,
                 messageManager, damageMultiplier);
             return;
         }
@@ -119,7 +118,7 @@ public class Weapon : MonoBehaviour
         var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
         Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
         Bullet bullet = newBullet.GetComponent<Bullet>();
-        bullet.Setup(stats, speed, isMainProjectile, withEffect, hasPiercing, messageManager, itemName,
+        bullet.Setup(stats, speed, isMainProjectile, hasPiercing, messageManager, itemName,
             damageMultiplier);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         rb.velocity = direction * speed;

@@ -15,7 +15,7 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int baseProjectiles = 1;
     [System.NonSerialized] public int projectiles = 1;
-    [System.NonSerialized] public int maxProjectiles = 3;
+    [System.NonSerialized] public int maxProjectiles = 5;
 
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
@@ -42,11 +42,6 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float basePullGemsRange = 6;
     [System.NonSerialized] public float pullGemsRange = 6;
-
-    [System.NonSerialized] public int maxProjectilesLifesteal = 0;
-
-    [System.NonSerialized] public float projectileDamagePercent = 0.2f;
-    [System.NonSerialized] public float baseProjectileDamagePercent = 0.2f;
 
     [System.NonSerialized] public int armor = 0;
     [System.NonSerialized] public int baseArmor = 0;
@@ -75,7 +70,6 @@ public class Stats : MonoBehaviour
         baseCritMultiplier = critMultiplier = values.critMultiplier;
         baseHP = values.hp;
         basePullGemsRange = pullGemsRange = values.pullRange;
-        baseProjectileDamagePercent = projectileDamagePercent = values.secondaryProjectileDamage;
     }
 
     public void Setup(GameSetup gameSetup)
@@ -96,10 +90,6 @@ public class Stats : MonoBehaviour
         dodge += gameSetup.bonusDodge;
 
         range += gameSetup.bonusRange;
-
-        maxProjectiles = gameSetup.maxProjectiles;
-
-        maxProjectilesLifesteal = gameSetup.maxProjectilesLifesteal;
 
         luck = gameSetup.luck;
 

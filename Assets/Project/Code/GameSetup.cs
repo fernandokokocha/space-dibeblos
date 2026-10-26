@@ -7,12 +7,6 @@ using System.Linq;
 public class GameSetup : ScriptableObject
 {
     private static UpgradeCalibration Upgrade(string name) => Calibration.Current.Upgrade(name);
-    public static int MaxProjectilesBase => Mathf.RoundToInt(Upgrade("maxProjectiles").baseValue);
-    public static int MaxProjectilesStep => Mathf.RoundToInt(Upgrade("maxProjectiles").step);
-    public static int MaxProjectilesCap => Mathf.RoundToInt(Upgrade("maxProjectiles").cap);
-    public static int ProjectilesWithEffectBase => Mathf.RoundToInt(Upgrade("projectilesWithEffect").baseValue);
-    public static int ProjectilesWithEffectStep => Mathf.RoundToInt(Upgrade("projectilesWithEffect").step);
-    public static int ProjectilesWithEffectCap => Mathf.RoundToInt(Upgrade("projectilesWithEffect").cap);
     public static int LuckBase => Mathf.RoundToInt(Upgrade("luck").baseValue);
     public static int LuckStep => Mathf.RoundToInt(Upgrade("luck").step);
     public static int LuckCap => Mathf.RoundToInt(Upgrade("luck").cap);
@@ -45,8 +39,6 @@ public class GameSetup : ScriptableObject
     public int bonusArmor = 0;
     public float bonusDodge = 0;
     public int upgrades = 0;
-    public int maxProjectiles = MaxProjectilesBase;
-    public int maxProjectilesLifesteal = ProjectilesWithEffectBase;
     public int luck = LuckBase;
     public int pullRange = PullRangeBase;
     public float xpGain = XpGainBase;
@@ -159,8 +151,6 @@ public class GameSetup : ScriptableObject
 
     public void ResetUpgradeValues()
     {
-        maxProjectiles = MaxProjectilesBase;
-        maxProjectilesLifesteal = ProjectilesWithEffectBase;
         luck = LuckBase;
         pullRange = PullRangeBase;
         xpGain = XpGainBase;
@@ -172,9 +162,7 @@ public class GameSetup : ScriptableObject
 
     public int SpentPoints()
     {
-        return Points(maxProjectiles, MaxProjectilesBase, MaxProjectilesStep) +
-            Points(maxProjectilesLifesteal, ProjectilesWithEffectBase, ProjectilesWithEffectStep) +
-            Points(luck, LuckBase, LuckStep) +
+        return Points(luck, LuckBase, LuckStep) +
             Points(pullRange, PullRangeBase, PullRangeStep) +
             Points(xpGain, XpGainBase, XpGainStep) +
             Points(rerolls, RerollsBase, RerollsStep) +

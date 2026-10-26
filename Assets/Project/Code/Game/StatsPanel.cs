@@ -41,7 +41,6 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatFloat(stats.damage, stats.baseDamage)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.range, stats.baseRange)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.projectiles, stats.baseProjectiles)}\r\n";
-        rightTextRun.text += $"{AddStatPercent(stats.projectileDamagePercent, stats.baseProjectileDamagePercent)}\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.lifesteal, stats.baseLifesteal)}\r\n";
@@ -53,9 +52,7 @@ public class StatsPanel : MonoBehaviour
         topTextUpgrades.text = $"Upgrades ({gameSetup.SpentPoints()}/{gameSetup.upgrades})";
         topTextUpgrades.fontSize = 28f;
 
-        bottomTextUpgrades.text = $"Max. projectiles: {gameSetup.maxProjectiles}\r\n";
-        bottomTextUpgrades.text += $"Projectiles w/effect: {gameSetup.maxProjectilesLifesteal}\r\n";
-        bottomTextUpgrades.text += $"Luck (rarity): {gameSetup.luck}%\r\n";
+        bottomTextUpgrades.text = $"Luck (rarity): {gameSetup.luck}%\r\n";
         bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
         bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
         bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls}\r\n";

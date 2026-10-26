@@ -15,8 +15,6 @@ public class PlasmaGrenade : MonoBehaviour
     private float elapsed;
     private Vector3 baseScale;
     private Stats stats;
-    private bool isMainProjectile;
-    private bool withEffect;
     private Transform player;
     private MessageManager messageManager;
     private float damageMultiplier = 1f;
@@ -27,16 +25,14 @@ public class PlasmaGrenade : MonoBehaviour
         return origin + Vector2.ClampMagnitude(offset, Mathf.Max(0f, range));
     }
 
-    public void Setup(Vector2 target, Stats stats, float speed, bool isMainProjectile,
-        bool withEffect, Transform player, MessageManager messageManager, float damageMultiplier = 1f)
+    public void Setup(Vector2 target, Stats stats, float speed, Transform player,
+        MessageManager messageManager, float damageMultiplier = 1f)
     {
         start = transform.position;
         landingPoint = target;
         flightDuration = Vector2.Distance(start, landingPoint) / Mathf.Max(0.01f, speed);
         baseScale = transform.localScale;
         this.stats = stats;
-        this.isMainProjectile = isMainProjectile;
-        this.withEffect = withEffect;
         this.player = player;
         this.messageManager = messageManager;
         this.damageMultiplier = damageMultiplier;
@@ -57,8 +53,8 @@ public class PlasmaGrenade : MonoBehaviour
             Land();
     }
 
-    public static int Blast(Vector2 center, float radius, Stats stats, bool isMainProjectile,
-        bool withEffect, Transform player, MessageManager messageManager, float damageMultiplier = 1f)
+    public static int Blast(Vector2 center, float radius, Stats stats, Transform player,
+        MessageManager messageManager, float damageMultiplier = 1f)
     {
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
         var hitMobs = new HashSet<Transform>();
@@ -74,12 +70,12 @@ public class PlasmaGrenade : MonoBehaviour
             Health mobHealth = mob.GetComponentInChildren<Health>();
             if (!mobHealth) continue;
 
-            bool isCrit = withEffect && Random.Range(0f, 1f) < stats.critChance;
-            float damage = stats.damage * (isMainProjectile ? 1f : stats.projectileDamagePercent) * damageMultiplier;
+            bool isCrit = Random.Range(0f, 1f) < stats.critChance;
+            float damage = stats.damage * damageMultiplier;
             if (isCrit) damage *= stats.critMultiplier;
             float damageDealt = Mathf.Min(damage, mobHealth.currentHP);
             mobHealth.DealDamage(-damageDealt, null, Loadout.PlasmaGrenade);
-            if (withEffect && playerHealth)
+            if (playerHealth)
                 playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.PlasmaGrenade);
             if (isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
             hitCount++;
@@ -90,8 +86,7 @@ public class PlasmaGrenade : MonoBehaviour
 
     private void Land()
     {
-        Blast(landingPoint, BlastRadius, stats, isMainProjectile, withEffect, player, messageManager,
-            damageMultiplier);
+        Blast(landingPoint, BlastRadius, stats, player, messageManager, damageMultiplier);
         PlayBlastSound(landingPoint);
         CreateBlastVisual();
         Destroy(gameObject);

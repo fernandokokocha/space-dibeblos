@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 8;
+    private const int CurrentVersion = 9;
 
     [Serializable]
     private class SaveData
@@ -21,8 +21,6 @@ public static class ProgressPersistence
     private class ProgressionData
     {
         public int upgrades;
-        public int maxProjectiles;
-        public int maxProjectilesLifesteal;
         public int luck;
         public int pullRange;
         public float xpGain;
@@ -175,8 +173,6 @@ public static class ProgressPersistence
         return new ProgressionData
         {
             upgrades = gameSetup.upgrades,
-            maxProjectiles = gameSetup.maxProjectiles,
-            maxProjectilesLifesteal = gameSetup.maxProjectilesLifesteal,
             luck = gameSetup.luck,
             pullRange = gameSetup.pullRange,
             xpGain = gameSetup.xpGain,
@@ -212,11 +208,6 @@ public static class ProgressPersistence
     private static void ApplyProgression(ProgressionData data, GameSetup gameSetup)
     {
         gameSetup.upgrades = Math.Max(0, data.upgrades);
-        gameSetup.maxProjectiles = Snap(data.maxProjectiles, GameSetup.MaxProjectilesBase,
-            GameSetup.MaxProjectilesStep, GameSetup.MaxProjectilesCap);
-        gameSetup.maxProjectilesLifesteal = Snap(data.maxProjectilesLifesteal,
-            GameSetup.ProjectilesWithEffectBase, GameSetup.ProjectilesWithEffectStep,
-            GameSetup.ProjectilesWithEffectCap);
         gameSetup.luck = Snap(data.luck, GameSetup.LuckBase, GameSetup.LuckStep, GameSetup.LuckCap);
         gameSetup.pullRange = Snap(data.pullRange, GameSetup.PullRangeBase,
             GameSetup.PullRangeStep, GameSetup.PullRangeCap);

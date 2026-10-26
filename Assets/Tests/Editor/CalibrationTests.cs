@@ -14,7 +14,8 @@ public class CalibrationTests
         Assert.That(data.weapons, Has.Length.EqualTo(4));
         Assert.That(data.phases, Has.Length.EqualTo(5));
         Assert.That(data.events, Has.Length.EqualTo(5));
-        Assert.That(data.perks.weights, Has.Length.EqualTo(11));
+        Assert.That(data.perks.weights, Has.Length.EqualTo(10));
+        Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.chests, Is.Not.Null);

@@ -133,7 +133,7 @@ public class PassiveItemTests
     public void MagicMirror_CopyDealsHalfDamage()
     {
         Assert.That(Weapon.MirrorDamageMultiplier, Is.EqualTo(.5f));
-        Assert.That(LaserShot.DamageForHit(10f, 0, true, .2f, Weapon.MirrorDamageMultiplier), Is.EqualTo(5f));
+        Assert.That(LaserShot.DamageForHit(10f, 0, Weapon.MirrorDamageMultiplier), Is.EqualTo(5f));
     }
 
     private static GameObject PlayerWithHealth(out Health health, out Stats stats)
