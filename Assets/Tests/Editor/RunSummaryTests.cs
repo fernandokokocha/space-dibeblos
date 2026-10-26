@@ -75,6 +75,18 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsCommittedSchools()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.schools.Add(new SchoolCommitment { school = "Firepower", level = 2 });
+        telemetry.schools.Add(new SchoolCommitment { school = "Toughness", level = 3 });
+        Run run = new Run(new DateTime(2026, 10, 24), "Welder", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Schools\nFirepower, Toughness"));
+    }
+
+    [Test]
     public void Summary_ShowsGatheredCurrencyAndWhenTheRegularCapWasReached()
     {
         var telemetry = new RunTelemetry

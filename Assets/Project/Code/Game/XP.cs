@@ -33,7 +33,7 @@ public class XP : MonoBehaviour
         RunTelemetryRecorder.Active?.QueueLevelUps(levelsGained);
         OnXPChanged?.Invoke(level, xp, maxXPInLevel);
 
-        levelUp.EnqueueChoices(levelsGained);
+        levelUp.EnqueueChoices(level - levelsGained + 1, levelsGained);
     }
     public void AddUpgrade(int quantity)
     {
@@ -46,7 +46,7 @@ public class XP : MonoBehaviour
         int choices = ShrineEffects.ApplyFreeLevel(ref level);
         RunTelemetryRecorder.Active?.QueueLevelUps(choices);
         OnXPChanged?.Invoke(level, xp, maxXPInLevel);
-        levelUp.EnqueueChoices(choices);
+        levelUp.EnqueueChoices(level - choices + 1, choices);
     }
     public static int CalculateLevelUps(ref int level, ref float xp, ref int maxXPInLevel, int nextLevelDiff)
     {

@@ -42,8 +42,10 @@ public class RunTelemetryTests
         float time = 25.5f;
         var recorder = new RunTelemetryRecorder(() => time);
         var common = new NormalPerk("+X% damage", 5, 1, Color.red, null);
+        common.school = PerkSchool.Firepower;
         common.ApplyRarity(Rarity.Common);
         var epic = new NormalPerk("+X HP", 1, 1, Color.green, null);
+        epic.school = PerkSchool.Toughness;
         epic.ApplyRarity(Rarity.Epic);
 
         recorder.RecordXpGemsDropped(3);
@@ -85,6 +87,11 @@ public class RunTelemetryTests
         Assert.That(result.levelUps[0].offers[1].rarity, Is.EqualTo("Epic"));
         Assert.That(result.levelUps[0].rerolls, Has.Count.EqualTo(1));
         Assert.That(result.levelUps[0].picked.name, Is.EqualTo("+X HP"));
+        Assert.That(result.levelUps[0].offers[0].school, Is.EqualTo("Firepower"));
+        Assert.That(result.levelUps[0].picked.school, Is.EqualTo("Toughness"));
+        Assert.That(result.schools, Has.Count.EqualTo(1));
+        Assert.That(result.schools[0].school, Is.EqualTo("Toughness"));
+        Assert.That(result.schools[0].level, Is.EqualTo(1));
     }
 
     [Test]

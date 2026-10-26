@@ -2,6 +2,7 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.Assertions;
+using System.Collections.Generic;
 
 public class LevelUp : MonoBehaviour
 {
@@ -13,6 +14,7 @@ public class LevelUp : MonoBehaviour
     private PerkList perkList;
     private PerkButton[] choices;
     private LevelUpChoiceQueue choiceQueue;
+    private readonly List<PerkSchool> committedSchools = new List<PerkSchool>();
 
     void Awake()
     {
@@ -55,6 +57,10 @@ public class LevelUp : MonoBehaviour
     {
         choiceQueue.Enqueue(choiceCount);
     }
+    public void EnqueueChoices(int firstLevel, int choiceCount)
+    {
+        choiceQueue.EnqueueLevels(firstLevel, choiceCount);
+    }
     private void ShowChoice()
     {
         Assert.IsTrue(gameManager.paused, "LevelUp.ShowChoice: Expected game to be paused but it is not.");
@@ -65,7 +71,8 @@ public class LevelUp : MonoBehaviour
     }
     public void PreparePerks(bool isReroll = false)
     {
-        IPerk[] perksRolled = perkList.RollPerks(3, stats.luck).ToArray();
+        IPerk[] perksRolled = perkList.RollPerks(3, stats.luck, choiceQueue.CurrentLevel,
+            committedSchools, null).ToArray();
         if (isReroll)
             RunTelemetryRecorder.Active?.RecordReroll(perksRolled);
         else
@@ -80,7 +87,9 @@ public class LevelUp : MonoBehaviour
     }
     public void Clean(IPerk pickedPerk)
     {
-        RunTelemetryRecorder.Active?.RecordPerkPicked(pickedPerk);
+        if (!committedSchools.Contains(pickedPerk.school) && committedSchools.Count < 3)
+            committedSchools.Add(pickedPerk.school);
+        RunTelemetryRecorder.Active?.RecordPerkPicked(pickedPerk, choiceQueue.CurrentLevel);
         pickedPerk.DisableIfNeeded(stats);
         canvas.enabled = false;
         choiceQueue.CompleteChoice();

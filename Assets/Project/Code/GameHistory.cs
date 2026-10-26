@@ -102,6 +102,13 @@ public class Run
             TimeSpan.FromSeconds(value.time).ToString(@"m\:ss")));
     }
 
+    public string SchoolsText()
+    {
+        if (telemetry == null || telemetry.schools == null || telemetry.schools.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.schools.Select(value => value.school));
+    }
+
     public bool CurrencyCapReached()
     {
         return telemetry != null && telemetry.currencyPerRunCap > 0 &&

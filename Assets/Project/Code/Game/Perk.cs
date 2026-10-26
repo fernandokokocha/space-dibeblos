@@ -8,6 +8,16 @@ public enum Rarity
     Epic
 }
 
+public enum PerkSchool
+{
+    Firepower,
+    Precision,
+    Toughness,
+    Slippery,
+    Greed,
+    Control
+}
+
 public interface IPerk
 {
     string name { get; set; }
@@ -18,6 +28,8 @@ public interface IPerk
     bool picked { get; set; }
     bool disabled { get; set; }
     Rarity rarity { get; set; }
+    PerkSchool school { get; set; }
+    bool isSpecial { get; set; }
     public void ApplyRarity(Rarity rarity);
     public int GetRarityMultiplier();
     public string GetNameWithRarity();
@@ -33,8 +45,11 @@ public class NormalPerk : IPerk
     public bool picked { get; set; }
     public bool disabled { get; set; }
     public Rarity rarity { get; set; }
+    public PerkSchool school { get; set; }
+    public bool isSpecial { get; set; }
 
-    public NormalPerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback)
+    public NormalPerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback,
+        PerkSchool school = PerkSchool.Firepower, bool isSpecial = false)
     {
         this.picked = false;
         this.disabled = false;
@@ -43,6 +58,8 @@ public class NormalPerk : IPerk
         this.weight = weight;
         this.color = color;
         this.callback = callback;
+        this.school = school;
+        this.isSpecial = isSpecial;
     }
     public void ApplyRarity(Rarity rarity)
     {
@@ -64,7 +81,7 @@ public class NormalPerk : IPerk
 
 public class AttackSpeedPerk : NormalPerk
 {
-    public AttackSpeedPerk (float weight) : base("+X% attack speed", Mathf.RoundToInt(Calibration.Current.perks.attackSpeed * 100), weight, Color.green, Apply)
+    public AttackSpeedPerk (float weight) : base("+X% attack speed", Mathf.RoundToInt(Calibration.Current.perks.attackSpeed * 100), weight, Color.green, Apply, PerkSchool.Firepower)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -75,7 +92,7 @@ public class AttackSpeedPerk : NormalPerk
 }
 public class DamagePerk : NormalPerk
 {
-    public DamagePerk(float weight) : base("+X% damage", Mathf.RoundToInt(Calibration.Current.perks.damage * 100), weight, Color.red, Apply)
+    public DamagePerk(float weight) : base("+X% damage", Mathf.RoundToInt(Calibration.Current.perks.damage * 100), weight, Color.red, Apply, PerkSchool.Firepower)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -85,7 +102,7 @@ public class DamagePerk : NormalPerk
 }
 public class AttackRangePerk : NormalPerk
 {
-    public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply)
+    public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply, PerkSchool.Control)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -95,7 +112,7 @@ public class AttackRangePerk : NormalPerk
 }
 public class LifeStealPerk : NormalPerk
 {
-    public LifeStealPerk(float weight) : base("+X% life steal (effect)", Mathf.RoundToInt(Calibration.Current.perks.lifesteal * 100), weight, Color.white, Apply)
+    public LifeStealPerk(float weight) : base("+X% life steal (effect)", Mathf.RoundToInt(Calibration.Current.perks.lifesteal * 100), weight, Color.white, Apply, PerkSchool.Toughness)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -105,7 +122,7 @@ public class LifeStealPerk : NormalPerk
 }
 public class CritChancePerk : NormalPerk
 {
-    public CritChancePerk(float weight) : base("+X% crit chance (effect)", Mathf.RoundToInt(Calibration.Current.perks.critChance * 100), weight, Color.cyan, Apply)
+    public CritChancePerk(float weight) : base("+X% crit chance (effect)", Mathf.RoundToInt(Calibration.Current.perks.critChance * 100), weight, Color.cyan, Apply, PerkSchool.Precision)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -115,7 +132,7 @@ public class CritChancePerk : NormalPerk
 }
 public class CritMultiplierPerk : NormalPerk
 {
-    public CritMultiplierPerk(float weight) : base("+X% crit multiplier", Mathf.RoundToInt(Calibration.Current.perks.critMultiplier * 100), weight, new Color32(174, 138, 255, 255), Apply)
+    public CritMultiplierPerk(float weight) : base("+X% crit multiplier", Mathf.RoundToInt(Calibration.Current.perks.critMultiplier * 100), weight, new Color32(174, 138, 255, 255), Apply, PerkSchool.Precision)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -125,7 +142,7 @@ public class CritMultiplierPerk : NormalPerk
 }
 public class ArmorPerk : NormalPerk
 {
-    public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply)
+    public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply, PerkSchool.Toughness)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -136,7 +153,7 @@ public class ArmorPerk : NormalPerk
 }
 public class HPRegenPerk : NormalPerk
 {
-    public HPRegenPerk(float weight) : base("+X HP per minute", Mathf.RoundToInt(Calibration.Current.perks.hpRegen), weight, new Color32(255, 140, 170, 255), Apply)
+    public HPRegenPerk(float weight) : base("+X HP per minute", Mathf.RoundToInt(Calibration.Current.perks.hpRegen), weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Toughness)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -154,6 +171,8 @@ public class ProjectilesPerk : IPerk
     public bool picked { get; set; }
     public bool disabled { get; set; }
     public Rarity rarity { get; set; }
+    public PerkSchool school { get; set; }
+    public bool isSpecial { get; set; }
     public Stats stats { get; set; }
 
     public ProjectilesPerk(float weight, Stats stats)
@@ -166,6 +185,8 @@ public class ProjectilesPerk : IPerk
         this.color = Color.yellow;
         this.callback = Apply;
         this.stats = stats;
+        this.school = PerkSchool.Firepower;
+        this.isSpecial = true;
     }
     public void ApplyRarity(Rarity rarity)
     {
@@ -201,6 +222,24 @@ public class ProjectilesPerk : IPerk
     }
 }
 
+public class MaxHpPerk : NormalPerk
+{
+    public MaxHpPerk(float weight) : base("+X max HP", Mathf.RoundToInt(Calibration.Current.perks.maxHp),
+        weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Toughness, true)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        int bonus = perk.baseBonus * perk.GetRarityMultiplier();
+        stats.baseHP += bonus;
+        Health health = stats.GetComponentInChildren<Health>();
+        if (!health) return;
+        health.maxHP += bonus;
+        health.Heal(bonus, "Max HP perk");
+    }
+}
+
 public class DodgePerk : IPerk
 {
     public string name { get; set; }
@@ -211,6 +250,8 @@ public class DodgePerk : IPerk
     public bool picked { get; set; }
     public bool disabled { get; set; }
     public Rarity rarity { get; set; }
+    public PerkSchool school { get; set; }
+    public bool isSpecial { get; set; }
     public Stats stats { get; set; }
 
     private static float maxDodge => Calibration.Current.perks.maxDodge;
@@ -225,6 +266,8 @@ public class DodgePerk : IPerk
         this.color = new Color32(42, 119, 196, 255);
         this.callback = Apply;
         this.stats = stats;
+        this.school = PerkSchool.Slippery;
+        this.isSpecial = false;
     }
     public void ApplyRarity(Rarity rarity)
     {

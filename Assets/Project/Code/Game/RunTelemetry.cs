@@ -29,6 +29,14 @@ public class PerkOffer
 {
     public string name;
     public string rarity;
+    public string school;
+}
+
+[Serializable]
+public class SchoolCommitment
+{
+    public string school;
+    public int level;
 }
 
 [Serializable]
@@ -79,7 +87,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -105,6 +113,7 @@ public class RunTelemetry
     public List<SourceCount> shrinesClaimed = new List<SourceCount>();
     public List<string> unlocks = new List<string>();
     public List<LevelUpTelemetry> levelUps = new List<LevelUpTelemetry>();
+    public List<SchoolCommitment> schools = new List<SchoolCommitment>();
     public List<MinuteSample> minutes = new List<MinuteSample>();
     public MetaUpgradeSnapshot metaUpgrades = new MetaUpgradeSnapshot();
 }
@@ -208,10 +217,13 @@ public class RunTelemetryRecorder
         openLevelUp.rerolls.Add(new PerkOfferSet { time = Now(), offers = Offers(offers) });
     }
 
-    public void RecordPerkPicked(IPerk perk)
+    public void RecordPerkPicked(IPerk perk, int level = 1)
     {
         if (openLevelUp == null || perk == null) return;
         openLevelUp.picked = Offer(perk);
+        string school = perk.school.ToString();
+        if (result.schools.Count < 3 && !result.schools.Any(value => value.school == school))
+            result.schools.Add(new SchoolCommitment { school = school, level = Math.Max(1, level) });
         openLevelUp = null;
     }
 
@@ -279,6 +291,7 @@ public class RunTelemetryRecorder
     private static PerkOffer Offer(IPerk perk) => new PerkOffer
     {
         name = perk.name,
-        rarity = perk.rarity.ToString()
+        rarity = perk.rarity.ToString(),
+        school = perk.school.ToString()
     };
 }

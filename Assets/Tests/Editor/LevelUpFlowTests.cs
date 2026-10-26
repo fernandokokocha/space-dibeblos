@@ -84,4 +84,19 @@ public class LevelUpFlowTests
         Assert.That(shows, Is.EqualTo(2));
         Assert.That(resumes, Is.EqualTo(1));
     }
+
+    [Test]
+    public void ChoiceQueue_TracksTheLevelBelongingToEachQueuedChoice()
+    {
+        var levelsShown = new System.Collections.Generic.List<int>();
+        LevelUpChoiceQueue queue = null;
+        queue = new LevelUpChoiceQueue(() => { }, () => levelsShown.Add(queue.CurrentLevel), () => { });
+
+        queue.EnqueueLevels(4, 3);
+        queue.CompleteChoice();
+        queue.CompleteChoice();
+        queue.CompleteChoice();
+
+        CollectionAssert.AreEqual(new[] { 4, 5, 6 }, levelsShown);
+    }
 }

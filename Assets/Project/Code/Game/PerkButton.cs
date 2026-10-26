@@ -31,6 +31,8 @@ public class PerkButton : MonoBehaviour
                 transform.Find("Backdrop").GetComponent<Image>().color = Color.magenta;
                 break;
         }
+        TMP_Text rarityText = transform.Find("Rarity").GetComponent<TMP_Text>();
+        rarityText.text = $"<size=13>{perk.school}</size>\n" + rarityText.text;
     }
     public void Pick()
     {
