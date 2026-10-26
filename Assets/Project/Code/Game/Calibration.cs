@@ -10,6 +10,7 @@ public sealed class CalibrationData
     public XpCalibration xp;
     public RarityCalibration rarity;
     public PerkCalibration perks;
+    public DashCalibration dash;
     public PassiveCalibration passives;
     public MobCalibration[] mobs;
     public WeaponCalibration[] weapons;
@@ -43,6 +44,7 @@ public sealed class CalibrationData
 [Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
 [Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, lifesteal, critChance, critMultiplier, armor, hpRegen, projectiles, maxHp, dodge, maxDodge, movementSpeed, xpGain, pullRange, bigMobDamage; public int luck, specialLevelInterval; public float[] weights; }
+[Serializable] public sealed class DashCalibration { public float distance, recharge, rechargeReduction, indicatorOffsetX, indicatorOffsetY, indicatorRadius, indicatorWidth; public int indicatorSegments; }
 [Serializable] public sealed class PassiveCalibration { public int armorPlateArmor, greedyWigHp; public float thorns, mirrorDamage, greedyWigXp, glassCannonDamage, glassCannonIncomingDamage; }
 [Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
 [Serializable] public sealed class WeaponCalibration { public string name; public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback, fetchRadius, blastRadius, blastDuration; public int pierce; public bool piercing; }
@@ -74,7 +76,7 @@ public static class Calibration
         {
             CalibrationData data = JsonUtility.FromJson<CalibrationData>(asset.text);
             if (data == null || data.player == null || data.heroes == null || data.heroes.Length == 0 ||
-                data.xp == null || data.rarity == null || data.perks == null || data.perks.weights == null ||
+                data.xp == null || data.rarity == null || data.perks == null || data.perks.weights == null || data.dash == null ||
                 data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
                 data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
                 data.events == null || data.boss == null || data.shrines == null || data.chests == null || data.currency == null ||

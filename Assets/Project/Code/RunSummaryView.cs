@@ -32,6 +32,7 @@ public class RunSummaryView : MonoBehaviour
             $"Items\n{run.ItemsText()}\n\n" +
             $"Survival time\n{run.PlayTime()}\n\n" +
             $"Level\n{run.level}\n\n" +
+            $"Dashes used\n{run.DashesUsedText()}\n\n" +
             $"Schools\n{run.SchoolsText()}\n\n" +
             $"What killed you\n{run.killedBy}\n\n" +
             $"Upgrades gathered\n{run.UpgradesGatheredText()}\n\n" +
@@ -83,7 +84,8 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>HERO</color>  {run.klass}\n" +
             $"<color=#AAA6B8>ITEMS</color>  {run.ItemsText()}\n\n" +
             $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
-            $"<color=#AAA6B8>LEVEL</color>  {run.level}\n\n" +
+            $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +
+            $"<color=#AAA6B8>DASHES</color>  {run.DashesUsedText()}\n\n" +
             $"<color=#AAA6B8>SCHOOLS</color>  {run.SchoolsText()}\n\n" +
             $"<color=#AAA6B8>WHAT KILLED YOU</color>  {run.killedBy}\n" +
             $"<color=#AAA6B8>UPGRADES GATHERED</color>  {run.UpgradesGatheredText()}\n\n" +

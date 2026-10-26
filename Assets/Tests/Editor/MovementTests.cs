@@ -77,6 +77,56 @@ public class MovementTests
     }
 
     [Test]
+    public void Dash_MovesSetDistanceAndWaitsForRecharge()
+    {
+        GameObject player = new GameObject("Player");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.dashUnlocked = true;
+            stats.dashDistance = 3f;
+            stats.dashRecharge = 4f;
+            var dash = new DashAbility(stats);
+
+            Assert.That(dash.TryUse(Vector2.right, 10f, out Vector3 first), Is.True);
+            Assert.That(first, Is.EqualTo(Vector3.right * 3f));
+            Assert.That(dash.TryUse(Vector2.up, 13.99f, out _), Is.False);
+            Assert.That(dash.RechargeProgress(12f), Is.EqualTo(.5f).Within(.001f));
+            Assert.That(dash.TryUse(Vector2.up, 14f, out Vector3 second), Is.True);
+            Assert.That(second, Is.EqualTo(Vector3.up * 3f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void DashPerk_FirstPickUnlocksAndFurtherPickShortensRecharge()
+    {
+        GameObject player = new GameObject("Player");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            var perk = new DashPerk(1f, stats);
+            perk.ApplyRarity(Rarity.Common);
+
+            DashPerk.Apply(stats, perk);
+            Assert.That(stats.dashUnlocked, Is.True);
+            Assert.That(stats.dashDistance, Is.EqualTo(Calibration.Current.dash.distance));
+            Assert.That(stats.dashRecharge, Is.EqualTo(Calibration.Current.dash.recharge).Within(.001f));
+
+            DashPerk.Apply(stats, perk);
+            Assert.That(stats.dashRecharge, Is.EqualTo(Calibration.Current.dash.recharge *
+                (1f - Calibration.Current.dash.rechargeReduction)).Within(.001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
     public void SpecialistHealthBars_MatchRegularMobWorldScale()
     {
         float regularScale = HealthBarWorldScale("Assets/Project/Prefabs/Mob2.prefab");

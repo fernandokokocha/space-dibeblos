@@ -87,7 +87,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -114,6 +114,7 @@ public class RunTelemetry
     public List<string> unlocks = new List<string>();
     public List<LevelUpTelemetry> levelUps = new List<LevelUpTelemetry>();
     public List<SchoolCommitment> schools = new List<SchoolCommitment>();
+    public int dashesUsed;
     public List<MinuteSample> minutes = new List<MinuteSample>();
     public MetaUpgradeSnapshot metaUpgrades = new MetaUpgradeSnapshot();
 }
@@ -197,6 +198,8 @@ public class RunTelemetryRecorder
     {
         Minute().xp += Math.Max(0f, amount);
     }
+
+    public void RecordDash() => result.dashesUsed++;
 
     public void QueueLevelUps(int count)
     {

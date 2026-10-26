@@ -33,6 +33,9 @@ public class PlayerMovement : MonoBehaviour
     private Transform pullGems;
     private Color pullGemsColor;
     private Color transparent = new Color(0, 0, 0, 0);
+    private DashAbility dash;
+    private LineRenderer dashIndicator;
+    private Vector2 lastMovementDirection;
 
     public event Action<bool> OnAutoAttackToggle;
     public event Action<int, int> OnTileChange;
@@ -44,6 +47,8 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         ConfigureBodyForDirectMovement(rb);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        dash = new DashAbility(stats);
+        CreateDashIndicator();
 
         gameManager.OnTogglePause += TogglePaused;
         paused = gameManager.paused;
@@ -191,10 +196,19 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateMovement()
     {
-        float x = Input.GetAxis("Horizontal");
-        float y = Input.GetAxis("Vertical");
+        Vector2 input = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+        if (input.sqrMagnitude > 0f)
+            lastMovementDirection = input.normalized;
 
-        rb.transform.Translate(CalculateMovement(new Vector2(x, y), stats.movementSpeed, Time.deltaTime));
+        if (Input.GetKeyDown(KeyCode.Space) &&
+            dash.TryUse(lastMovementDirection, Time.time, out Vector3 dashMovement))
+        {
+            rb.transform.Translate(dashMovement, Space.World);
+            RunTelemetryRecorder.Active?.RecordDash();
+        }
+
+        rb.transform.Translate(CalculateMovement(input, stats.movementSpeed, Time.deltaTime));
+        UpdateDashIndicator(Time.time);
     }
 
     public static Vector3 CalculateMovement(Vector2 input, float speed, float deltaTime)
@@ -226,5 +240,75 @@ public class PlayerMovement : MonoBehaviour
     private void ToogleShowPull(bool newValue)
     {
         pullGems.GetComponent<SpriteRenderer>().color = newValue ? pullGemsColor : transparent;
+    }
+
+
+    private void CreateDashIndicator()
+    {
+        DashCalibration values = Calibration.Current.dash;
+        GameObject indicator = new GameObject("Dash recharge indicator");
+        indicator.transform.SetParent(transform, false);
+        indicator.transform.localPosition = new Vector3(values.indicatorOffsetX, values.indicatorOffsetY, 0f);
+        dashIndicator = indicator.AddComponent<LineRenderer>();
+        dashIndicator.useWorldSpace = false;
+        dashIndicator.loop = false;
+        dashIndicator.startWidth = dashIndicator.endWidth = values.indicatorWidth;
+        dashIndicator.numCapVertices = 2;
+        dashIndicator.sortingOrder = 20;
+        dashIndicator.material = new Material(Shader.Find("Sprites/Default"));
+        dashIndicator.enabled = false;
+    }
+
+    private void UpdateDashIndicator(float now)
+    {
+        dashIndicator.enabled = stats.dashUnlocked;
+        if (!stats.dashUnlocked) return;
+
+        DashCalibration values = Calibration.Current.dash;
+        float progress = dash.RechargeProgress(now);
+        int segmentCount = Mathf.Max(3, values.indicatorSegments);
+        int visibleSegments = Mathf.Max(1, Mathf.CeilToInt(segmentCount * progress));
+        dashIndicator.positionCount = visibleSegments + 1;
+        dashIndicator.startColor = dashIndicator.endColor = progress >= 1f
+            ? new Color32(75, 255, 135, 255)
+            : new Color32(35, 225, 205, 255);
+        for (int i = 0; i <= visibleSegments; i++)
+        {
+            float angle = (Mathf.PI * 2f * i / segmentCount) + Mathf.PI * .5f;
+            dashIndicator.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * values.indicatorRadius);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (dashIndicator && dashIndicator.material)
+            Destroy(dashIndicator.material);
+    }
+}
+
+public sealed class DashAbility
+{
+    private readonly Stats stats;
+    private float lastUsedAt = float.NegativeInfinity;
+
+    public DashAbility(Stats stats) => this.stats = stats;
+
+    public bool TryUse(Vector2 direction, float now, out Vector3 displacement)
+    {
+        displacement = Vector3.zero;
+        if (stats == null || !stats.dashUnlocked || direction.sqrMagnitude <= 0f ||
+            now < lastUsedAt + stats.dashRecharge)
+            return false;
+
+        displacement = direction.normalized * stats.dashDistance;
+        lastUsedAt = now;
+        return true;
+    }
+
+    public float RechargeProgress(float now)
+    {
+        if (stats == null || !stats.dashUnlocked || float.IsNegativeInfinity(lastUsedAt)) return 1f;
+        if (stats.dashRecharge <= 0f) return 1f;
+        return Mathf.Clamp01((now - lastUsedAt) / stats.dashRecharge);
     }
 }

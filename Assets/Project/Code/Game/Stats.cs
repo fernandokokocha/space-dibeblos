@@ -57,6 +57,11 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float bigMobDamage = 0f;
     [System.NonSerialized] public float baseBigMobDamage = 0f;
 
+    [System.NonSerialized] public bool dashUnlocked;
+    [System.NonSerialized] public int dashRanks;
+    [System.NonSerialized] public float dashDistance;
+    [System.NonSerialized] public float dashRecharge;
+
     [System.NonSerialized] public int rerollsLeft = 0;
 
     [System.NonSerialized] public float incomingDamageMultiplier = 1f;

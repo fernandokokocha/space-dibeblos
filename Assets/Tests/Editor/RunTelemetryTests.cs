@@ -17,6 +17,8 @@ public class RunTelemetryTests
         recorder.RecordHealing("Beam", .5f);
         recorder.RecordKill("Blob");
         recorder.RecordXp(2.5f);
+        recorder.RecordDash();
+        recorder.RecordDash();
         time = 61f;
         recorder.RecordXp(4f);
         recorder.RecordDamageDealt("Thorns", 1f);
@@ -34,6 +36,7 @@ public class RunTelemetryTests
         Assert.That(result.minutes[0].damage, Is.EqualTo(5f));
         Assert.That(result.minutes[1].xp, Is.EqualTo(4f));
         Assert.That(result.minutes[1].damage, Is.EqualTo(1f));
+        Assert.That(result.dashesUsed, Is.EqualTo(2));
     }
 
     [Test]

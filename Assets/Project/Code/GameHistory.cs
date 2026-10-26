@@ -109,6 +109,8 @@ public class Run
         return string.Join(", ", telemetry.schools.Select(value => value.school));
     }
 
+    public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();
+
     public bool CurrencyCapReached()
     {
         return telemetry != null && telemetry.currencyPerRunCap > 0 &&

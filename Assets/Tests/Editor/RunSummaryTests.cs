@@ -87,6 +87,16 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsDashesUsed()
+    {
+        var telemetry = new RunTelemetry { dashesUsed = 7 };
+        Run run = new Run(new DateTime(2026, 10, 24), "Virus", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Dashes used\n7"));
+    }
+
+    [Test]
     public void Summary_ShowsGatheredCurrencyAndWhenTheRegularCapWasReached()
     {
         var telemetry = new RunTelemetry
