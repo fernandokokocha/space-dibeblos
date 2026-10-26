@@ -13,10 +13,10 @@
   "mobs": [
     { "name":"Blob", "hp":1, "speed":2, "damage":1, "contactCooldown":0.3, "gemChance":0.6, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true },
     { "name":"Swarmer", "hp":0.75, "speed":4.6, "damage":0.35, "contactCooldown":0.8, "gemChance":0.25, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true },
-    { "name":"Rogue", "hp":2, "speed":4, "damage":1, "contactCooldown":0.2, "gemChance":0.8, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true },
-    { "name":"Leakwalker", "hp":4, "speed":2.2, "damage":0.4, "contactCooldown":0.9, "gemChance":0.55, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true },
-    { "name":"Brute", "hp":20, "speed":1.2, "damage":2, "contactCooldown":0.75, "gemChance":1, "gemsPerDrop":3, "upgradeGemChance":0.1, "upgradeReplacesGems":false },
-    { "name":"Charger", "hp":14, "speed":2.4, "damage":1, "contactCooldown":0.2, "gemChance":1, "gemsPerDrop":1, "upgradeGemChance":0.5, "upgradeReplacesGems":true },
+    { "name":"Rogue", "hp":2, "speed":4, "damage":1, "contactCooldown":0.2, "gemChance":0.8, "gemsPerDrop":1, "upgradeGemChance":0.04, "upgradeReplacesGems":false },
+    { "name":"Leakwalker", "hp":4, "speed":2.2, "damage":0.4, "contactCooldown":0.9, "gemChance":0.55, "gemsPerDrop":1, "upgradeGemChance":0.08, "upgradeReplacesGems":false },
+    { "name":"Brute", "hp":20, "speed":1.2, "damage":2, "contactCooldown":0.75, "gemChance":1, "gemsPerDrop":3, "upgradeGemChance":0.2, "upgradeReplacesGems":false },
+    { "name":"Charger", "hp":14, "speed":2.4, "damage":1, "contactCooldown":0.2, "gemChance":1, "gemsPerDrop":1, "upgradeGemChance":0.6, "upgradeReplacesGems":false },
     { "name":"Solbebid", "hp":100, "speed":1, "damage":2, "contactCooldown":0.1, "gemChance":0, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true }
   ],
   "weapons": [
@@ -38,6 +38,7 @@
   "boss": { "projectileSpeed":5, "projectileRange":50, "projectileDamage":2, "projectiles":18, "cooldown":5, "musicFadeStart":590, "musicFadeEnd":595 },
   "shrines": { "firstSpawnTime":180, "spawnInterval":120, "spawnCount":4, "spawnDistanceScreens":1.5, "guardHp":5, "guardRange":8, "guardDamage":0.6, "guardWarningDuration":0.85, "guardFireInterval":2.4, "guardInitialDelay":1.2, "guardProjectileSpeed":6, "guardProjectileRange":15, "frenzyAttackSpeedMultiplier":2, "frenzyDuration":10, "freezeDuration":5, "freeLevels":1 },
   "chests": { "mobDropChance":0.05 },
+  "currency": { "perRunCap":3, "guaranteeAfter":240, "bossDrops":2 },
   "charger": { "approachSpeed":2.4, "triggerDistance":6.5, "approachCooldown":0.8, "warningDuration":0.9, "chargeSpeed":15, "chargeDistance":9, "recoveryDuration":0.9 },
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
   "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] },

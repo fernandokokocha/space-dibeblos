@@ -18,16 +18,20 @@ public class CalibrationTests
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.chests, Is.Not.Null);
+        Assert.That(data.currency, Is.Not.Null);
+        Assert.That(data.currency.perRunCap, Is.EqualTo(3));
+        Assert.That(data.currency.guaranteeAfter, Is.EqualTo(240f));
+        Assert.That(data.currency.bossDrops, Is.EqualTo(2));
         Assert.That(data.balanceTargets, Is.Not.Null);
         Assert.That(data.balanceTargets.levelAtTenMinutes, Has.Length.EqualTo(2));
     }
 
     [TestCase("Blob", 1f, 2f, 1f, .6f, 1, 0f)]
     [TestCase("Swarmer", .75f, 4.6f, .35f, .25f, 1, 0f)]
-    [TestCase("Rogue", 2f, 4f, 1f, .8f, 1, 0f)]
-    [TestCase("Leakwalker", 4f, 2.2f, .4f, .55f, 1, 0f)]
-    [TestCase("Brute", 20f, 1.2f, 2f, 1f, 3, .1f)]
-    [TestCase("Charger", 14f, 2.4f, 1f, 1f, 1, .5f)]
+    [TestCase("Rogue", 2f, 4f, 1f, .8f, 1, .04f)]
+    [TestCase("Leakwalker", 4f, 2.2f, .4f, .55f, 1, .08f)]
+    [TestCase("Brute", 20f, 1.2f, 2f, 1f, 3, .2f)]
+    [TestCase("Charger", 14f, 2.4f, 1f, 1f, 1, .6f)]
     [TestCase("Solbebid", 100f, 1f, 2f, 0f, 1, 0f)]
     public void Mobs_MatchPreMigrationValues(string name, float hp, float speed, float damage,
         float gemChance, int gems, float upgradeChance)

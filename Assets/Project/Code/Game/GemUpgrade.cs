@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class GemUpgrade : MonoBehaviour
 {
+    [System.NonSerialized] public bool isBossDrop;
     private float speed = 15f;
     private Transform followObject;
     void Update()
@@ -21,7 +22,7 @@ public class GemUpgrade : MonoBehaviour
         if (collider.gameObject.tag == "Player")
         {
             XP xp = collider.gameObject.GetComponent<XP>();
-            RunTelemetryRecorder.Active?.RecordUpgradeGemPickedUp();
+            RunTelemetryRecorder.Active?.RecordUpgradeGemPickedUp(isBossDrop);
             xp.AddUpgrade(1);
             SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), SoundEffect.UpgradePickup);
             Destroy(gameObject);

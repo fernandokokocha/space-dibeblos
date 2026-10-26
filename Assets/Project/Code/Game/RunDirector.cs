@@ -5,20 +5,6 @@ using UnityEngine;
 [DefaultExecutionOrder(-1000)]
 public class RunDirector : MonoBehaviour
 {
-    public sealed class FirstUpgradeGuarantee
-    {
-        private bool claimed;
-
-        public bool TryClaim(int ownedUpgrades)
-        {
-            if (claimed || ownedUpgrades > 0)
-                return false;
-
-            claimed = true;
-            return true;
-        }
-    }
-
     [Serializable]
     public class EnemyWeight
     {
@@ -80,7 +66,7 @@ public class RunDirector : MonoBehaviour
     private int index;
     private AudioClip[] heroSongs = Array.Empty<AudioClip>();
     private int song;
-    private readonly FirstUpgradeGuarantee firstUpgradeGuarantee = new FirstUpgradeGuarantee();
+    private int regularUpgradeGemsDropped;
     private ChestRewards chestRewards;
 
     private void Awake()
@@ -226,14 +212,14 @@ public class RunDirector : MonoBehaviour
             int count = Mathf.Max(1, scheduled.count);
             for (int member = 0; member < count; member++)
             {
-                Mob mob = SpawnMob(scheduled.prefab, dibeblosCamera.GetOffCameraPoint(), !scheduled.isBoss);
+                Mob mob = SpawnMob(scheduled.prefab, dibeblosCamera.GetOffCameraPoint(), scheduled.isBoss);
                 if (scheduled.isBoss && mob)
                     SetupBoss(mob);
             }
         }
     }
 
-    private Mob SpawnMob(GameObject prefab, Vector3 position, bool guaranteedUpgrade)
+    private Mob SpawnMob(GameObject prefab, Vector3 position, bool isBoss)
     {
         if (!prefab)
             return null;
@@ -251,8 +237,13 @@ public class RunDirector : MonoBehaviour
         mob.gemsXPContainer = gemsXPContainer;
         mob.gemsUpgradeContainer = gemsUpgradeContainer;
         mob.dibeblosCamera = dibeblosCamera;
-        if (guaranteedUpgrade)
-            mob.guaranteeUpgradeOnDeath = ClaimFirstUpgradeOnDeath;
+        MobCalibration mobCalibration = mob.definition
+            ? Calibration.Current.Mob(mob.definition.displayName)
+            : null;
+        mob.upgradeDropsOnDeath = isBoss
+            ? (Func<float, int>)(_ => CurrencyDrops.BossDropCount(
+                regularUpgradeGemsDropped, Calibration.Current.currency))
+            : roll => DecideRegularUpgradeDrop(mobCalibration, roll);
         livingMobs.Add(mob);
         mob.SetOnDeath(() => livingMobs.Remove(mob));
         if (mob.definition && mob.definition.displayName == "Blob")
@@ -266,9 +257,15 @@ public class RunDirector : MonoBehaviour
         return mob;
     }
 
-    private bool ClaimFirstUpgradeOnDeath()
+    private int DecideRegularUpgradeDrop(MobCalibration mob, float roll)
     {
-        return gameSetup && firstUpgradeGuarantee.TryClaim(gameSetup.upgrades);
+        float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
+        if (!CurrencyDrops.ShouldDrop(mob, roll, regularUpgradeGemsDropped,
+                elapsed, Calibration.Current.currency))
+            return 0;
+
+        regularUpgradeGemsDropped++;
+        return 1;
     }
 
     private void StartMainMusic()

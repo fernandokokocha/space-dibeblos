@@ -50,6 +50,10 @@ public class RunTelemetryTests
         recorder.RecordXpGemPickedUp();
         recorder.RecordUpgradeGemDropped();
         recorder.RecordUpgradeGemPickedUp();
+        time = 26f;
+        recorder.RecordUpgradeGemDropped(true);
+        recorder.RecordUpgradeGemPickedUp(true);
+        time = 25.5f;
         recorder.RecordChestOpened("Blob chest");
         recorder.RecordUnlock(Loadout.Thorns);
         recorder.BeginLevelUp(new IPerk[] { common, epic });
@@ -61,8 +65,11 @@ public class RunTelemetryTests
 
         Assert.That(result.xpGemsDropped, Is.EqualTo(3));
         Assert.That(result.xpGemsPickedUp, Is.EqualTo(1));
-        Assert.That(result.upgradeGemsDropped, Is.EqualTo(1));
-        Assert.That(result.upgradeGemsPickedUp, Is.EqualTo(1));
+        Assert.That(result.upgradeGemsDropped, Is.EqualTo(2));
+        Assert.That(result.upgradeGemsPickedUp, Is.EqualTo(2));
+        Assert.That(result.bossUpgradeGemsDropped, Is.EqualTo(1));
+        Assert.That(result.bossUpgradeGemsPickedUp, Is.EqualTo(1));
+        CollectionAssert.AreEqual(new[] { 25.5f, 26f }, result.upgradeGemDropTimes);
         Assert.That(Count(result.chestsOpened, "Blob chest"), Is.EqualTo(1));
         CollectionAssert.AreEqual(new[] { Loadout.Thorns }, result.unlocks);
         Assert.That(result.levelUps, Has.Count.EqualTo(1));
@@ -90,7 +97,7 @@ public class RunTelemetryTests
             ProgressPersistence.Save(setup, history);
             string json = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
             Assert.That(json, Does.Contain("\"telemetry\""));
-            Assert.That(json, Does.Contain("\"version\":1"));
+            Assert.That(json, Does.Contain("\"version\":2"));
 
             history.runs.Clear();
             Assert.That(ProgressPersistence.Load(setup, history), Is.True);

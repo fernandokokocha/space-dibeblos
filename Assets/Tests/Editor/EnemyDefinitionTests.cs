@@ -26,7 +26,7 @@ public class EnemyDefinitionTests
         Assert.That(mob.speed, Is.EqualTo(1.2f));
         Assert.That(mob.pGemXP, Is.EqualTo(1f));
         Assert.That(mob.xpGemsPerDrop, Is.EqualTo(3));
-        Assert.That(mob.pGemUpgrade, Is.EqualTo(0.1f));
+        Assert.That(mob.pGemUpgrade, Is.EqualTo(0.2f));
         Assert.That(mob.upgradeReplacesXp, Is.False);
         Assert.That(health.maxHP, Is.EqualTo(20f));
         Assert.That(health.currentHP, Is.EqualTo(20f));

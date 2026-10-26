@@ -25,6 +25,7 @@ public class GameManager : MonoBehaviour
 
         telemetryRecorder = RunTelemetryRecorder.Begin(
             () => timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad, gameSetup);
+        telemetryRecorder.SetCurrencyCap(Calibration.Current.currency.perRunCap);
 
         xp = player.GetComponent<XP>();
         playerHealth = player.GetChild(0).GetComponent<Health>();

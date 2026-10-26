@@ -30,23 +30,37 @@ public class RunDirectorTests
     }
 
     [Test]
-    public void FirstUpgradeGuarantee_TwoEligibleChargerDeathsGuaranteeExactlyOneGem()
+    public void CurrencyDropDecision_BlobNeverDropsEvenAfterGuaranteeTime()
     {
-        RunDirector.FirstUpgradeGuarantee guarantee = new RunDirector.FirstUpgradeGuarantee();
+        CalibrationData data = Calibration.LoadRequired();
 
-        bool firstDrop = guarantee.TryClaim(0);
-        bool secondDrop = guarantee.TryClaim(0);
-
-        Assert.That(new[] { firstDrop, secondDrop }, Has.Exactly(1).True);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Blob"), 0f, 0, 300f, data.currency), Is.False);
     }
 
     [Test]
-    public void FirstUpgradeGuarantee_PlayerWhoOwnsUpgradesGetsNoGuarantee()
+    public void CurrencyDropDecision_StopsAtThePerRunCap()
     {
-        RunDirector.FirstUpgradeGuarantee guarantee = new RunDirector.FirstUpgradeGuarantee();
+        CalibrationData data = Calibration.LoadRequired();
 
-        Assert.That(guarantee.TryClaim(1), Is.False);
-        Assert.That(guarantee.TryClaim(7), Is.False);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 3, 120f, data.currency), Is.False);
+    }
+
+    [Test]
+    public void CurrencyDropDecision_GuaranteesNextEligibleKillAfterFourMinutes()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Rogue"), .99f, 0, 239.9f, data.currency), Is.False);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Rogue"), .99f, 0, 240f, data.currency), Is.True);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Rogue"), .99f, 1, 240f, data.currency), Is.False);
+    }
+
+    [Test]
+    public void CurrencyDropDecision_BossDropsIgnoreTheRegularCap()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(CurrencyDrops.BossDropCount(data.currency.perRunCap, data.currency), Is.EqualTo(2));
     }
 
     [Test]

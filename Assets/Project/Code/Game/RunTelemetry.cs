@@ -83,7 +83,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -94,6 +94,10 @@ public class RunTelemetry
     public int xpGemsPickedUp;
     public int upgradeGemsDropped;
     public int upgradeGemsPickedUp;
+    public int bossUpgradeGemsDropped;
+    public int bossUpgradeGemsPickedUp;
+    public int currencyPerRunCap;
+    public List<float> upgradeGemDropTimes = new List<float>();
     public List<SourceCount> chestsOpened = new List<SourceCount>();
     public List<SourceCount> shrinesSpawned = new List<SourceCount>();
     public List<SourceCount> shrinesClaimed = new List<SourceCount>();
@@ -145,8 +149,20 @@ public class RunTelemetryRecorder
     public void RecordKill(string mobType) => Add(kills, mobType, 1);
     public void RecordXpGemsDropped(int count) => result.xpGemsDropped += Math.Max(0, count);
     public void RecordXpGemPickedUp() => result.xpGemsPickedUp++;
-    public void RecordUpgradeGemDropped() => result.upgradeGemsDropped++;
-    public void RecordUpgradeGemPickedUp() => result.upgradeGemsPickedUp++;
+    public void SetCurrencyCap(int cap) => result.currencyPerRunCap = Math.Max(0, cap);
+
+    public void RecordUpgradeGemDropped(bool bossDrop = false)
+    {
+        result.upgradeGemsDropped++;
+        result.upgradeGemDropTimes.Add(Now());
+        if (bossDrop) result.bossUpgradeGemsDropped++;
+    }
+
+    public void RecordUpgradeGemPickedUp(bool bossDrop = false)
+    {
+        result.upgradeGemsPickedUp++;
+        if (bossDrop) result.bossUpgradeGemsPickedUp++;
+    }
     public void RecordChestOpened(string source) => Add(chests, source, 1);
     public void RecordShrineSpawned(ShrineType type) => Add(shrinesSpawned, type.ToString(), 1);
     public void RecordShrineClaimed(ShrineType type) => Add(shrinesClaimed, type.ToString(), 1);

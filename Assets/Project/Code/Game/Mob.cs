@@ -18,7 +18,7 @@ public class Mob : MonoBehaviour
     public bool upgradeReplacesXp = true;
     public GameObject gemXPPrefab;
     public GameObject gemUpgradePrefab;
-    [NonSerialized] public Func<bool> guaranteeUpgradeOnDeath;
+    [NonSerialized] public Func<float, int> upgradeDropsOnDeath;
     [System.NonSerialized] public Health myHealth;
     [System.NonSerialized] public bool isBoss;
 
@@ -95,13 +95,23 @@ public class Mob : MonoBehaviour
     }
     private void MaybeSpawnGems()
     {
-        bool guaranteedUpgrade = guaranteeUpgradeOnDeath != null && guaranteeUpgradeOnDeath();
         float r = UnityEngine.Random.Range(0f, 1f);
-        if (guaranteedUpgrade || r < pGemUpgrade)
+        int upgradeDropCount = upgradeDropsOnDeath != null
+            ? Mathf.Max(0, upgradeDropsOnDeath(r))
+            : (r < pGemUpgrade ? 1 : 0);
+        if (upgradeDropCount > 0)
         {
             Quaternion rotation = gemUpgradePrefab.transform.rotation;
-            Instantiate(gemUpgradePrefab, transform.position, rotation, gemsUpgradeContainer);
-            RunTelemetryRecorder.Active?.RecordUpgradeGemDropped();
+            for (int i = 0; i < upgradeDropCount; i++)
+            {
+                Vector3 spawnPosition = transform.position +
+                    (Vector3)CalculateGemOffset(i, upgradeDropCount, 0.35f);
+                GameObject gem = Instantiate(gemUpgradePrefab, spawnPosition, rotation, gemsUpgradeContainer);
+                GemUpgrade upgrade = gem.GetComponent<GemUpgrade>();
+                if (upgrade)
+                    upgrade.isBossDrop = isBoss;
+                RunTelemetryRecorder.Active?.RecordUpgradeGemDropped(isBoss);
+            }
             if (upgradeReplacesXp)
                 return;
         }

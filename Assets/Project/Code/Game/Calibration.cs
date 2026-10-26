@@ -18,6 +18,7 @@ public sealed class CalibrationData
     public BossCalibration boss;
     public ShrineCalibration shrines;
     public ChestCalibration chests;
+    public CurrencyCalibration currency;
     public UpgradeCalibration[] upgrades;
     public ChargerCalibration charger;
     public SpitterCalibration spitter;
@@ -51,6 +52,7 @@ public sealed class CalibrationData
 [Serializable] public sealed class BossCalibration { public float projectileSpeed, projectileRange, projectileDamage, cooldown; public int projectiles; public float musicFadeStart, musicFadeEnd; }
 [Serializable] public sealed class ShrineCalibration { public float firstSpawnTime, spawnInterval, spawnDistanceScreens, guardHp, guardRange, guardDamage, guardWarningDuration, guardFireInterval, guardInitialDelay, guardProjectileSpeed, guardProjectileRange, frenzyAttackSpeedMultiplier, frenzyDuration, freezeDuration; public int spawnCount, freeLevels; }
 [Serializable] public sealed class ChestCalibration { public float mobDropChance; }
+[Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter; }
 [Serializable] public sealed class UpgradeCalibration { public string name; public float baseValue, step, cap; }
 [Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }
 [Serializable] public sealed class SpitterCalibration { public float movementSpeed, minimumRange, preferredRange, maximumRange, warningDuration, shotCooldown, initialCooldown, projectileSpeed, projectileRange, projectileDamage; }
@@ -75,7 +77,7 @@ public static class Calibration
                 data.xp == null || data.rarity == null || data.perks == null || data.perks.weights == null ||
                 data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
                 data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
-                data.events == null || data.boss == null || data.shrines == null || data.chests == null ||
+                data.events == null || data.boss == null || data.shrines == null || data.chests == null || data.currency == null ||
                 data.upgrades == null || data.charger == null || data.spitter == null || data.balanceTargets == null)
                 throw new InvalidOperationException("required sections are missing");
             return data;

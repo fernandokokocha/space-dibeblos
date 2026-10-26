@@ -94,6 +94,18 @@ public class Run
         return string.Join(", ", telemetry.levelUps.Select(value =>
             TimeSpan.FromSeconds(value.time).ToString(@"m\:ss")));
     }
+
+    public bool CurrencyCapReached()
+    {
+        return telemetry != null && telemetry.currencyPerRunCap > 0 &&
+            telemetry.upgradeGemsDropped - telemetry.bossUpgradeGemsDropped >=
+            telemetry.currencyPerRunCap;
+    }
+
+    public string UpgradesGatheredText()
+    {
+        return CurrencyCapReached() ? $"{upgradesGathered} (cap reached)" : upgradesGathered.ToString();
+    }
 }
 
 [CreateAssetMenu(menuName = "Dibeblos/Game History")]

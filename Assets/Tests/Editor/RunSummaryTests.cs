@@ -61,6 +61,23 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsGatheredCurrencyAndWhenTheRegularCapWasReached()
+    {
+        var telemetry = new RunTelemetry
+        {
+            upgradeGemsDropped = 5,
+            bossUpgradeGemsDropped = 2,
+            currencyPerRunCap = 3
+        };
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 2, 70,
+            4, true, "Nobody", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("Upgrades gathered\n4 (cap reached)"));
+    }
+
+    [Test]
     public void KillerName_UsesEnemyDefinitionDisplayName()
     {
         UnityEngine.GameObject enemy = new UnityEngine.GameObject("Mob wrapper");
