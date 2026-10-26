@@ -34,15 +34,15 @@ public class LevelUp : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1))
         {
-            choices[0].Pick();
+            if (choices[0].gameObject.activeSelf) choices[0].Pick();
         }
         else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2))
         {
-            choices[1].Pick();
+            if (choices[1].gameObject.activeSelf) choices[1].Pick();
         }
         else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3))
         {
-            choices[2].Pick();
+            if (choices[2].gameObject.activeSelf) choices[2].Pick();
         }
     }
     public void Initialize(Transform player, GameManager gameManager)
@@ -77,10 +77,14 @@ public class LevelUp : MonoBehaviour
             RunTelemetryRecorder.Active?.RecordReroll(perksRolled);
         else
             RunTelemetryRecorder.Active?.BeginLevelUp(perksRolled);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < choices.Length; i++)
         {
-            choices[i].Decorate(perksRolled[i], stats, Clean);
-        };
+            bool hasOffer = i < perksRolled.Length;
+            choices[i].gameObject.SetActive(hasOffer);
+            if (hasOffer)
+                choices[i].Decorate(perksRolled[i], stats, Clean,
+                    committedSchools.Contains(perksRolled[i].school));
+        }
 
         rerollButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"Reroll ({stats.rerollsLeft}) left";
         rerollButton.gameObject.SetActive(stats.rerollsLeft > 0);

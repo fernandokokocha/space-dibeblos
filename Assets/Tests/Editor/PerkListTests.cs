@@ -41,6 +41,21 @@ public class PerkListTests
     }
 
     [Test]
+    public void NormalOffer_OpenSlotsOnlyIntroduceUncommittedSchools()
+    {
+        var list = new PerkList(statsObject.AddComponent<Stats>());
+
+        for (int seed = 0; seed < 30; seed++)
+        {
+            List<IPerk> offer = list.RollPerks(3, 0, 7,
+                new[] { PerkSchool.Firepower }, new System.Random(seed));
+
+            Assert.That(offer[0].school, Is.EqualTo(PerkSchool.Firepower));
+            Assert.That(offer.Skip(1).All(perk => perk.school != PerkSchool.Firepower), Is.True);
+        }
+    }
+
+    [Test]
     public void NormalOffer_WithThreeSchools_HasExactlyOneCardFromEach()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
@@ -59,11 +74,24 @@ public class PerkListTests
 
         List<IPerk> offer = list.RollPerks(3, 0, 10, held, new System.Random(2));
 
-        Assert.That(offer, Has.Count.EqualTo(3));
+        Assert.That(offer, Has.Count.EqualTo(2));
         Assert.That(offer.All(perk => perk.isSpecial), Is.True);
         Assert.That(offer.All(perk => perk.school == PerkSchool.Firepower || perk.school == PerkSchool.Toughness), Is.True);
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Firepower), Is.True);
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Toughness), Is.True);
+        Assert.That(offer.Select(perk => perk.GetType()).Distinct().Count(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void EveryFifthLevel_WithOneAvailableSpecial_ShowsOneOption()
+    {
+        var list = new PerkList(statsObject.AddComponent<Stats>());
+
+        List<IPerk> offer = list.RollPerks(3, 0, 5,
+            new[] { PerkSchool.Firepower }, new System.Random(2));
+
+        Assert.That(offer, Has.Count.EqualTo(1));
+        Assert.That(offer[0], Is.TypeOf<ProjectilesPerk>());
     }
 
     [Test]
@@ -91,5 +119,14 @@ public class PerkListTests
             new[] { PerkSchool.Firepower }, new System.Random(1));
 
         Assert.That(offer.All(perk => !perk.isSpecial), Is.True);
+    }
+
+    [Test]
+    public void EverySchoolHasADistinctVisualColor()
+    {
+        Color[] colors = System.Enum.GetValues(typeof(PerkSchool)).Cast<PerkSchool>()
+            .Select(PerkSchoolVisuals.SchoolColor).ToArray();
+
+        Assert.That(colors.Distinct().Count(), Is.EqualTo(colors.Length));
     }
 }

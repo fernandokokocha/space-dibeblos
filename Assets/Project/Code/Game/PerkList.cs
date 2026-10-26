@@ -66,7 +66,7 @@ public class PerkList
 
         IEnumerable<IPerk> allowed = held.Count >= 3
             ? normalPerks.Where(perk => held.Contains(perk.school))
-            : normalPerks;
+            : normalPerks.Where(perk => !held.Contains(perk.school));
         while (result.Count < howMany)
         {
             IPerk picked = PickWeighted(allowed, random);
@@ -82,14 +82,12 @@ public class PerkList
     private List<IPerk> RollSpecials(int howMany, List<IPerk> eligible, System.Random random)
     {
         List<IPerk> result = new List<IPerk>();
-        foreach (IPerk perk in eligible.OrderBy(perk => perk.school).Take(howMany))
+        List<IPerk> remaining = new List<IPerk>(eligible);
+        while (result.Count < howMany && remaining.Count > 0)
         {
-            perk.ApplyRarity(Rarity.Common);
-            result.Add(perk);
-        }
-        while (result.Count < howMany)
-        {
-            IPerk perk = eligible[NextIndex(eligible.Count, random)];
+            int index = NextIndex(remaining.Count, random);
+            IPerk perk = remaining[index];
+            remaining.RemoveAt(index);
             perk.ApplyRarity(Rarity.Common);
             result.Add(perk);
         }
