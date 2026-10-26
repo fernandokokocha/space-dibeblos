@@ -19,7 +19,8 @@ public enum SoundEffect
     LeakwalkerDeath,
     BruteDeath,
     ChargerDeath,
-    PlasmaGrenadeBlast
+    PlasmaGrenadeBlast,
+    Dash
 }
 
 public static class SoundEffectPlayer

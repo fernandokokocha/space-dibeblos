@@ -44,7 +44,7 @@ public sealed class CalibrationData
 [Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
 [Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, lifesteal, critChance, critMultiplier, armor, hpRegen, projectiles, maxHp, dodge, maxDodge, movementSpeed, xpGain, pullRange, bigMobDamage; public int luck, specialLevelInterval; public float[] weights; }
-[Serializable] public sealed class DashCalibration { public float distance, recharge, rechargeReduction, indicatorOffsetX, indicatorOffsetY, indicatorRadius, indicatorWidth; public int indicatorSegments; }
+[Serializable] public sealed class DashCalibration { public float distance, duration, recharge, rechargeReduction, indicatorOffsetX, indicatorOffsetY, indicatorWidth, indicatorHeight, indicatorDotSize, indicatorDotGap; }
 [Serializable] public sealed class PassiveCalibration { public int armorPlateArmor, greedyWigHp; public float thorns, mirrorDamage, greedyWigXp, glassCannonDamage, glassCannonIncomingDamage; }
 [Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
 [Serializable] public sealed class WeaponCalibration { public string name; public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback, fetchRadius, blastRadius, blastDuration; public int pierce; public bool piercing; }

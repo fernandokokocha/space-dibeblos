@@ -88,12 +88,18 @@ public class MovementTests
             stats.dashRecharge = 4f;
             var dash = new DashAbility(stats);
 
-            Assert.That(dash.TryUse(Vector2.right, 10f, out Vector3 first), Is.True);
-            Assert.That(first, Is.EqualTo(Vector3.right * 3f));
-            Assert.That(dash.TryUse(Vector2.up, 13.99f, out _), Is.False);
+            Assert.That(dash.TryStart(Vector2.right, 10f), Is.True);
+            Vector3 first = Vector3.zero;
+            Assert.That(dash.Advance(Calibration.Current.dash.duration * .5f, out Vector3 firstHalf), Is.True);
+            first += firstHalf;
+            Assert.That(first.magnitude, Is.GreaterThan(0f).And.LessThan(3f), "dash animates over several frames");
+            Assert.That(dash.Advance(Calibration.Current.dash.duration * .5f, out Vector3 secondHalf), Is.True);
+            first += secondHalf;
+            Assert.That(first.x, Is.EqualTo(3f).Within(.001f));
+            Assert.That(first.y, Is.EqualTo(0f).Within(.001f));
+            Assert.That(dash.TryStart(Vector2.up, 13.99f), Is.False);
             Assert.That(dash.RechargeProgress(12f), Is.EqualTo(.5f).Within(.001f));
-            Assert.That(dash.TryUse(Vector2.up, 14f, out Vector3 second), Is.True);
-            Assert.That(second, Is.EqualTo(Vector3.up * 3f));
+            Assert.That(dash.TryStart(Vector2.up, 14f), Is.True);
         }
         finally
         {
