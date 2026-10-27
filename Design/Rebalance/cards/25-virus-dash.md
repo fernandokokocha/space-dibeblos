@@ -10,7 +10,7 @@ The dash is the coolest move in the game; it is now only the Virus's, and it doe
 ## Build
 
 - The Virus starts every run with the dash card 10 built: ~3 units on Space, 4 s recharge, the recharge indicator near the hero. Fixed values; the per-pick upgrade is removed.
-- Other heroes have no dash (except one charge from the Zoomies shrine, card 28).
+- Other heroes have no dash (except one charge from the Swift Shrine, card 28).
 - Hero picker text: "Dash on Space".
 
 

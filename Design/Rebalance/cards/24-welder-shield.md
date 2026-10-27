@@ -5,7 +5,7 @@ Sections: "4. Heroes".
 
 ## Why
 
-The tank's identity, now that its HP and armor bonus are gone. Also builds the game's shield, which the Patch-up shrine reuses.
+The tank's identity, now that its HP and armor bonus are gone. Also builds the game's shield, which the Toughness Shrine reuses.
 
 ## Build
 
@@ -35,4 +35,4 @@ Record hits blocked by the shield.
 
 ## Not in this card
 
-The Patch-up shrine (27).
+The Toughness Shrine (27).

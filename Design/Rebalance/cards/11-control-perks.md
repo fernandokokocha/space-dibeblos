@@ -9,7 +9,7 @@ Holding the crowd instead of only running from it: kiting stays the core, but no
 
 ## Build
 
-- Freeze chance: each hit has a 5% chance to freeze the mob for 1.5 s (same freeze as the Freeze shrine).
+- Freeze chance: each hit has a 5% chance to freeze the mob for 1.5 s (same freeze as the Control Shrine).
 - Nearby mobs slower: mobs within 3 units move 10% slower per pick.
 - Special: a shockwave every 6 s pushing mobs within 4 units ~3 units away. No damage. Once per run.
 - Control school (normal, normal, special) if the game has schools; otherwise normal pool, with the shockwave on the 5th-level/special offer if one exists.

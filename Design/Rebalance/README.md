@@ -54,9 +54,10 @@ build or try something that just unlocked.
 another build. (Ideally a new biome would unlock; that is out of scope.)
 
 **Tone:** the game's own (see `AGENTS.md`). **Perks have no names**, in the game or in these
-docs: a perk card says only what the perk does (e.g. "Crits heal X HP"). Shockwave is the one
-exception. Shrines and heroes keep their in-game names, and each hero has one joke line about the
-school it can't take (section 4).
+docs: a perk card says only what the perk does (e.g. "Every crit heals X% of max HP"). Shockwave
+is the one exception. Shrines have no names either: each is just its school's shrine ("Toughness
+Shrine"). Heroes keep their in-game names, and each hero has one joke line about the school it
+can't take (section 4).
 
 ## Stage targets
 
@@ -138,8 +139,9 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
   card from each, and no other school appears.
 - **Every 5th level** is a special pick: the offer shows special perks from your schools only (if
   you have fewer than three schools, from the ones you have).
-- 3 cards per offer, as today. Normal perks stack. "+1 projectile", the dodge counter-shot and the
-  gem healing grow with repeat picks at later 5th levels; the other specials are once per run.
+- 3 cards per offer, as today. Normal perks stack. "+1 projectile", the dodge counter-shot, crit
+  healing and the gem healing grow with repeat picks at later 5th levels; the other specials are
+  once per run.
 - Each of every hero's 6 school builds has to be survivable; being cut off from Toughness must not
   doom a run.
 - Schools are mostly one job with a little of another: Precision heals a little, Toughness hurts a
@@ -148,7 +150,7 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
 | school | normal perks | special perk |
 |---|---|---|
 | **Firepower** | damage · attack speed · **damage left over from a kill jumps to the nearest mob** (more of it per pick; it adds to the Dog Launcher's second hit, on purpose) | +1 projectile |
-| **Precision** | crit chance · crit multiplier · a crit kill pops like a small grenade, damaging mobs around it (was the special; bigger per pick) | **crits heal X HP**, at most once every few seconds — the game's only lifesteal |
+| **Precision** | crit chance · crit multiplier · a crit kill pops like a small grenade, damaging mobs around it (was the special; bigger per pick) | **every crit heals a little of max HP**, no cooldown — the game's only lifesteal |
 | **Toughness** | armor · HP regen · +X max HP (was the special) | **every hit you take sprays sparks that burn the mobs around you** (was the Welder's signature perk) |
 | **Swift** (was Slippery) | dodge · movement speed · **a dodge leaves a copy of you that mobs chase for a few seconds** (longer per pick) | every dodged hit fires an instant counter-shot at the attacker, at ×2 your shot damage, +1× per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
 | **Greed** | +% XP · gem pull range · luck | **every N gems picked up heal 1 HP** (fewer gems per further pick) |
@@ -157,30 +159,41 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
 - Removed in the redesign: +% damage to Brutes, Chargers and the boss (boring); crits knock back;
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
   currency" special.
-- Healing outside Toughness: crit healing (Precision), gem healing (Greed), and the Patch-up shrine.
+- Healing outside Toughness: crit healing (Precision), gem healing (Greed), and the Toughness Shrine.
   Every hero can reach at least two sources of healing.
 - Dodge already applies to every hit the player takes (contact, Spitter, shrine guard, boss
   bullets).
-- The Freeze shrine is how players without Control get to freeze things.
+- The Control Shrine is how players without Control get to freeze things.
 
 ## 3. Shrines
 
-One shrine per school. Claiming one fires its **instant effect**, then opens a **level-up screen with
-that school's 3 normal perks** (at least Rare). This works even outside your three schools: it does
-not count as one of your schools and does not take a reserved card. **A hero's banned school's
-shrine never appears** for that hero.
+One shrine per school, named only after it: **Firepower Shrine**, **Toughness Shrine** and so on,
+everywhere the name shows (the map, the banner, the reward pop-up, the HUD, the run summary).
+**A hero's banned school's shrine never appears** for that hero.
+
+Claiming one fires its **instant effect**, then opens a **shrine level-up**, which has to read as
+different from a normal one:
+
+- its title names it: **"Toughness Shrine"**, with **"one free Toughness perk"** under it (a
+  normal level-up has no title);
+- its cards are **only that school's 3 normal perks** (at least Rare), never a special;
+- it is a one-off extra pick, not a level: the level number and XP bar don't move, so it never
+  lands on or shifts a special (5th) level;
+- no reroll button: the three cards are all that school has;
+- it works even outside your three schools: it does not count as one of your schools and does
+  not take a reserved card.
 
 Four shrines are a **taste of a hero perk** (section 4): the effect once, without the hero's
 lasting version.
 
 | school | shrine | instant effect |
 |---|---|---|
-| Firepower | Frenzy | 2× attack speed for 10 s (a taste of Dibeblos's standing-still fire rate) |
-| Precision | Bomb | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
-| Control | Freeze | every mob freezes for 5 s (a taste of the Druid's) |
-| Greed | Magnet | pulls in every gem |
-| Toughness | **Patch-up** (new) | full heal plus a shield that blocks one hit and doesn't come back (a taste of the Welder's) |
-| Swift | **Zoomies** (new) | one dash on Space, kept until used (a taste of the Virus's) |
+| Firepower | Firepower Shrine (was Frenzy) | 2× attack speed for 10 s (a taste of Dibeblos's standing-still fire rate) |
+| Precision | Precision Shrine (was Bomb) | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
+| Control | Control Shrine (was Freeze) | every mob freezes for 5 s (a taste of the Druid's) |
+| Greed | Greed Shrine (was Magnet) | pulls in every gem |
+| Toughness | **Toughness Shrine** (new) | full heal plus a shield that blocks one hit and doesn't come back (a taste of the Welder's) |
+| Swift | **Swift Shrine** (new) | one dash on Space, kept until used (a taste of the Virus's) |
 
 - The Free Level shrine is removed: every shrine now includes a level-up.
 - **Schedule:** 2:30, 4:30, 6:00, 7:30 — four of the hero's five types per run, without repeats.
@@ -268,9 +281,9 @@ planned +damage is never added). Seven upgrades to start:
 - Slow; naturally hides behind the crowd. Normal waves keep spawning during the fight, held at the
   last phase's level (possibly thinner; set in the rebalance). Boss events never involve mobs.
 - Dangerous: one attack can kill a hero who invested nothing in survival. Survival can come from a
-  hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, Patch-up's shield or
-  Zoomies' dash, so every hero's builds stay winnable. The shop no longer sells max HP; the
-  playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
+  hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, the Toughness Shrine's
+  shield or the Swift Shrine's dash, so every hero's builds stay winnable. The shop no longer sells
+  max HP; the playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
 - Plenty of HP: about 2–3 minutes for a decent run-12 build, about 1 minute for a strong one.
 - The bullet rings stay, but faster.
 - **Every 10% of HP lost**, Solbebid does a random event, never the same twice in a row:
