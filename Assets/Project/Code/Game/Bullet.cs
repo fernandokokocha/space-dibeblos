@@ -67,9 +67,12 @@ public class Bullet : MonoBehaviour
 
             bittenMobs.Add(mob);
             float hitDamage = damage;
-            float damageDealt = Mathf.Min(hitDamage, mobHealth.currentHP);
+            float hpBeforeHit = mobHealth.currentHP;
+            float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, damageSource);
             PrecisionEffects.AfterHit(stats, mob, isCrit, mobHealth.currentHP <= 0f, hitDamage);
+            if (mobHealth.currentHP <= 0f)
+                FirepowerEffects.AfterKill(stats, mob, hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
 

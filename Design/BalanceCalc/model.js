@@ -5,8 +5,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   const RUN_SECONDS = 600;
-  const PERK_COUNT = 16;
-  const OFFENSIVE = ["dmg", "as", "proj", "crit", "critm"];
+  const PERK_COUNT = 17;
+  const OFFENSIVE = ["dmg", "as", "proj", "crit", "critm", "leftover"];
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
@@ -55,17 +55,29 @@
       const reach=w.reach || (w.kind==="bullet" ? [1,1,1] : [1,2,w.factors.length]);
       return reach[SITUATIONS.indexOf(situation)];
     }
-    shotDamage(w,dmg,phase,situation) {
+    overflowDamage(dmg,phase,share) {
+      if(dmg<=0||share<=0)return 0;
+      const mix=this.mix(phase),total=mix.reduce((s,x)=>s+x[1],0);
+      const averageHp=mix.reduce((sum,[mob,n])=>sum+mob.hp*n,0)/total;
+      let result=0;
+      for(let i=0;i<12;i++){result+=Math.min(dmg,averageHp);if(dmg<=averageHp)break;dmg=(dmg-averageHp)*share;}
+      return result;
+    }
+    hitDamage(dmg,phase,leftoverShare) {
+      const mix=this.mix(phase),total=mix.reduce((s,x)=>s+x[1],0);
+      return this.effective(dmg,phase)+mix.reduce((sum,[mob,n])=>sum+(dmg>mob.hp?n/total*this.overflowDamage((dmg-mob.hp)*leftoverShare,phase,leftoverShare):0),0);
+    }
+    shotDamage(w,dmg,phase,situation,leftoverShare=0) {
       let n=this.hits(w,situation);
-      if(w.kind==="grenade") return n*this.effective(dmg,phase);
+      if(w.kind==="grenade") return n*this.hitDamage(dmg,phase,leftoverShare);
       n=Math.min(n,w.factors.length); const full=Math.floor(n);
-      let result=0; for(let i=0;i<full;i++) result+=this.effective(dmg*w.factors[i],phase);
-      if(n>full) result+=(n-full)*this.effective(dmg*w.factors[full],phase);
+      let result=0; for(let i=0;i<full;i++) result+=this.hitDamage(dmg*w.factors[i],phase,leftoverShare);
+      if(n>full) result+=(n-full)*this.hitDamage(dmg*w.factors[full],phase,leftoverShare);
       return result;
     }
     crowdDps(w,st,phase,situation,frenzy=1) {
-      const base=st.projectiles*this.shotDamage(w,st.damage,phase,situation);
-      const critBonus=st.projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation)-this.shotDamage(w,st.damage,phase,situation))*st.crit;
+      const base=st.projectiles*this.shotDamage(w,st.damage,phase,situation,st.leftoverShare);
+      const critBonus=st.projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation,st.leftoverShare)-this.shotDamage(w,st.damage,phase,situation,st.leftoverShare))*st.crit;
       const mirror=this.passive==="Magic Mirror"?this.raw.passives.mirrorDamage:0;
       return (base+critBonus)*st.attackSpeed*frenzy*(1+mirror);
     }
@@ -76,7 +88,7 @@
     startStats(w) {
       const p=this.raw.player, damage=p.damage*(this.passive==="Glass Cannon"?this.raw.passives.glassCannonDamage:1);
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
-        maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier,xpMultiplier:1};
+        maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier,leftoverShare:0,xpMultiplier:1};
     }
     apply(st,perk,amount) {
       const p=this.raw.perks;
@@ -85,6 +97,7 @@
       if(perk==="proj") st.projectiles=Math.min(st.projectiles+p.projectiles*amount,st.maxProjectiles);
       if(perk==="crit") st.crit+=p.critChance*amount;
       if(perk==="critm") st.critMult+=p.critMultiplier*amount;
+      if(perk==="leftover") st.leftoverShare+=p.leftoverDamageSharePerPick*amount;
       if(perk==="xp") st.xpMultiplier+=p.xpGain*amount;
     }
     levelUp(st,w,picker,phase,quantity=1) {

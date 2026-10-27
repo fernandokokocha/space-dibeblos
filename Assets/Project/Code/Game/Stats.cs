@@ -33,6 +33,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
     [System.NonSerialized] public float critKillPopRadius;
+    [System.NonSerialized] public float leftoverDamageShare;
 
     [System.NonSerialized] public float dodge = 0f;
     [System.NonSerialized] public float baseDodge = 0f;

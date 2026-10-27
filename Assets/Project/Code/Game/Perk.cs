@@ -106,6 +106,29 @@ public class DamagePerk : NormalPerk
         stats.damage += stats.baseDamage * Calibration.Current.perks.damage * perk.GetRarityMultiplier();
     }
 }
+public class LeftoverDamagePerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public LeftoverDamagePerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(255, 104, 48, 255), Apply, PerkSchool.Firepower)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.leftoverDamageShare += Calibration.Current.perks.leftoverDamageSharePerPick *
+            perk.GetRarityMultiplier();
+    }
+
+    public override string GetNameWithRarity()
+    {
+        float share = stats.leftoverDamageShare +
+            Calibration.Current.perks.leftoverDamageSharePerPick * GetRarityMultiplier();
+        return $"Damage left over from a kill jumps to the nearest mob ({Mathf.RoundToInt(share * 100f)}%)";
+    }
+}
 public class AttackRangePerk : NormalPerk
 {
     public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply, PerkSchool.Control)

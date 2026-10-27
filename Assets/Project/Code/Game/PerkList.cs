@@ -11,7 +11,8 @@ public class PerkList
     {
         float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
-            new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]), new AttackRangePerk(weight[2]),
+            new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]),
+            new LeftoverDamagePerk(weight[1], stats), new AttackRangePerk(weight[2]),
             new CritChancePerk(weight[3]), new CritMultiplierPerk(weight[4]),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
             new ProjectilesPerk(weight[7], stats), new DodgePerk(weight[8], stats),

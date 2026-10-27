@@ -90,6 +90,11 @@ public class CalibrationTests
         Assert.That(data.xp.firstLevel, Is.EqualTo(2));
         Assert.That(data.xp.perLevel, Is.EqualTo(1));
         Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
+        Assert.That(data.perks.leftoverDamageSharePerPick, Is.EqualTo(.3f));
+        Assert.That(data.perks.leftoverDamageRange, Is.EqualTo(3f));
+        Assert.That(data.perks.leftoverDamageVisualDuration, Is.EqualTo(.18f));
+        Assert.That(data.perks.leftoverDamageZapStartWidth, Is.EqualTo(.14f));
+        Assert.That(data.perks.leftoverDamageZapEndWidth, Is.EqualTo(.04f));
         Assert.That(data.perks.movementSpeed, Is.EqualTo(.05f));
         Assert.That(data.perks.xpGain, Is.EqualTo(.1f));
         Assert.That(data.perks.pullRange, Is.EqualTo(1f));

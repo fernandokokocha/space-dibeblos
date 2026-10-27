@@ -80,11 +80,17 @@ public static class LaserShot
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();
             float hitDamage = damage;
-            float damageDealt = Mathf.Min(hitDamage, mobHealth.currentHP);
+            float hpBeforeHit = mobHealth.currentHP;
+            if (hpBeforeHit <= 0f) continue;
+            float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, Loadout.Laser);
             PrecisionEffects.AfterHit(stats,
                 mobHealth.transform.parent ? mobHealth.transform.parent : mobHealth.transform,
                 isCrit, mobHealth.currentHP <= 0f, hitDamage);
+            if (mobHealth.currentHP <= 0f)
+                FirepowerEffects.AfterKill(stats,
+                    mobHealth.transform.parent ? mobHealth.transform.parent : mobHealth.transform,
+                    hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
             playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
