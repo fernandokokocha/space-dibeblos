@@ -95,6 +95,8 @@ public class CalibrationTests
         Assert.That(data.perks.pullRange, Is.EqualTo(1f));
         Assert.That(data.perks.luck, Is.EqualTo(3));
         Assert.That(data.perks.bigMobDamage, Is.EqualTo(.15f));
+        Assert.That(data.perks.greedCurrencyDropChanceMultiplier, Is.EqualTo(1.5f));
+        Assert.That(data.perks.greedCurrencyCapBonus, Is.EqualTo(1));
         Assert.That(data.perks.freezeChance, Is.EqualTo(.05f));
         Assert.That(data.perks.freezeDuration, Is.EqualTo(1.5f));
         Assert.That(data.perks.slowAuraRadius, Is.EqualTo(3f));

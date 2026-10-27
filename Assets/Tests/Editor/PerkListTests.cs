@@ -108,6 +108,43 @@ public class PerkListTests
     }
 
     [Test]
+    public void EveryFifthLevel_WithGreed_ShowsOncePerRunCurrencySpecial()
+    {
+        Stats stats = statsObject.AddComponent<Stats>();
+        var list = new PerkList(stats);
+        var recorder = RunTelemetryRecorder.Begin(() => 0f, null);
+
+        try
+        {
+            List<IPerk> offer = list.RollPerks(3, 0, 5,
+                new[] { PerkSchool.Greed }, new System.Random(3));
+
+            Assert.That(offer, Has.Count.EqualTo(1));
+            Assert.That(offer[0], Is.TypeOf<GreedCurrencyPerk>());
+            Assert.That(offer[0].GetNameWithRarity(), Does.Not.Contain("cap").IgnoreCase);
+
+            offer[0].callback(stats, offer[0]);
+            offer[0].DisableIfNeeded(stats);
+
+            Assert.That(stats.currencyDropChanceMultiplier,
+                Is.EqualTo(Calibration.Current.perks.greedCurrencyDropChanceMultiplier));
+            Assert.That(stats.currencyCapBonus,
+                Is.EqualTo(Calibration.Current.perks.greedCurrencyCapBonus));
+            Assert.That(recorder.Finish().currencyPerRunCap,
+                Is.EqualTo(Calibration.Current.currency.perRunCap +
+                    Calibration.Current.perks.greedCurrencyCapBonus));
+
+            List<IPerk> laterOffer = list.RollPerks(3, 0, 10,
+                new[] { PerkSchool.Greed }, new System.Random(4));
+            Assert.That(laterOffer.All(perk => !(perk is GreedCurrencyPerk)), Is.True);
+        }
+        finally
+        {
+            RunTelemetryRecorder.Active?.Finish();
+        }
+    }
+
+    [Test]
     public void ProjectileSpecial_AtProjectileCap_IsSkipped()
     {
         Stats stats = statsObject.AddComponent<Stats>();

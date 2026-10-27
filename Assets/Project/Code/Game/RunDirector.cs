@@ -68,6 +68,7 @@ public class RunDirector : MonoBehaviour
     private AudioClip[] heroSongs = Array.Empty<AudioClip>();
     private int song;
     private int regularUpgradeGemsDropped;
+    private Stats playerStats;
     private ChestRewards chestRewards;
     private VictoryLap victoryLap;
     private TMP_Text victoryLapCountdown;
@@ -80,6 +81,7 @@ public class RunDirector : MonoBehaviour
 
     private void Start()
     {
+        playerStats = player ? player.GetComponent<Stats>() : null;
         chestRewards = gameObject.GetComponent<ChestRewards>();
         if (!chestRewards)
             chestRewards = gameObject.AddComponent<ChestRewards>();
@@ -269,8 +271,10 @@ public class RunDirector : MonoBehaviour
     private int DecideRegularUpgradeDrop(MobCalibration mob, float roll)
     {
         float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
+        float chanceMultiplier = playerStats ? playerStats.currencyDropChanceMultiplier : 1f;
+        int capBonus = playerStats ? playerStats.currencyCapBonus : 0;
         if (!CurrencyDrops.ShouldDrop(mob, roll, regularUpgradeGemsDropped,
-                elapsed, Calibration.Current.currency))
+                elapsed, Calibration.Current.currency, chanceMultiplier, capBonus))
             return 0;
 
         regularUpgradeGemsDropped++;

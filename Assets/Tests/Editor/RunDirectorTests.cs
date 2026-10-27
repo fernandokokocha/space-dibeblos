@@ -93,6 +93,23 @@ public class RunDirectorTests
     }
 
     [Test]
+    public void CurrencyDropDecision_GreedSpecialScalesChanceAndRaisesCapByOne()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+        float multiplier = data.perks.greedCurrencyDropChanceMultiplier;
+        int capBonus = data.perks.greedCurrencyCapBonus;
+
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Rogue"), .05f, 0, 120f,
+            data.currency), Is.False);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Rogue"), .05f, 0, 120f,
+            data.currency, multiplier, capBonus), Is.True);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 3, 120f,
+            data.currency, multiplier, capBonus), Is.True);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 4, 120f,
+            data.currency, multiplier, capBonus), Is.False);
+    }
+
+    [Test]
     public void CurrencyDropDecision_GuaranteesNextEligibleKillAfterFourMinutes()
     {
         CalibrationData data = Calibration.LoadRequired();

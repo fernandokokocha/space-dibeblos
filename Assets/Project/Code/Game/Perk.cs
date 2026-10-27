@@ -460,6 +460,31 @@ public class LuckPerk : NormalPerk
     }
 }
 
+public class GreedCurrencyPerk : NormalPerk
+{
+    public GreedCurrencyPerk(float weight) : base(
+        $"Upgrade gems are {Mathf.RoundToInt((Calibration.Current.perks.greedCurrencyDropChanceMultiplier - 1f) * 100f)}% more likely to drop",
+        0, weight, new Color32(255, 205, 55, 255), Apply, PerkSchool.Greed, true)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        if (stats.greedCurrencyUnlocked) return;
+        stats.greedCurrencyUnlocked = true;
+        stats.currencyDropChanceMultiplier *=
+            Calibration.Current.perks.greedCurrencyDropChanceMultiplier;
+        stats.currencyCapBonus += Calibration.Current.perks.greedCurrencyCapBonus;
+        RunTelemetryRecorder.Active?.SetCurrencyCap(
+            Calibration.Current.currency.perRunCap + stats.currencyCapBonus);
+    }
+
+    public override void DisableIfNeeded(Stats stats)
+    {
+        disabled = stats.greedCurrencyUnlocked;
+    }
+}
+
 public class BigMobDamagePerk : NormalPerk
 {
     public BigMobDamagePerk(float weight) : base("+X% damage to Brutes, Chargers and boss",
