@@ -83,16 +83,17 @@ public class PerkListTests
     }
 
     [Test]
-    public void EveryFifthLevel_SkipsSchoolsWithoutSpecialsAndOffersTheOthers()
+    public void EveryFifthLevel_OffersSpecialsFromToughnessPrecisionAndFirepower()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Precision, PerkSchool.Toughness, PerkSchool.Firepower };
 
         List<IPerk> offer = list.RollPerks(3, 0, 5, held, new System.Random(9));
 
-        Assert.That(offer, Has.Count.EqualTo(2));
+        Assert.That(offer, Has.Count.EqualTo(3));
         Assert.That(offer.Any(perk => perk is ProjectilesPerk), Is.True);
         Assert.That(offer.Any(perk => perk is CritHealingPerk), Is.True);
+        Assert.That(offer.Any(perk => perk is ToughnessBurnPerk), Is.True);
     }
 
     [Test]

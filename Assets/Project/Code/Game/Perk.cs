@@ -225,6 +225,29 @@ public class HPRegenPerk : NormalPerk
         stats.hpRegenPerMinute += perk.baseBonus * perk.GetRarityMultiplier();
     }
 }
+public class ToughnessBurnPerk : NormalPerk
+{
+    public ToughnessBurnPerk(float weight) : base(
+        "Every hit you take burns the mobs around you", 0, weight,
+        new Color32(255, 132, 45, 255), Apply, PerkSchool.Toughness, true)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        if (stats.toughnessBurnUnlocked) return;
+        stats.toughnessBurnUnlocked = true;
+        perk.disabled = true;
+        ToughnessEffects runtime = stats.GetComponent<ToughnessEffects>();
+        if (!runtime) runtime = stats.gameObject.AddComponent<ToughnessEffects>();
+        runtime.Initialize(stats);
+    }
+
+    public override void DisableIfNeeded(Stats stats)
+    {
+        disabled = stats.toughnessBurnUnlocked;
+    }
+}
 public class ProjectilesPerk : IPerk
 {
     public string name { get; set; }

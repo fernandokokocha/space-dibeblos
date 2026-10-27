@@ -64,6 +64,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float freezeChance = 0f;
     [System.NonSerialized] public float nearbyMobSlow = 0f;
     [System.NonSerialized] public bool shockwaveUnlocked;
+    [System.NonSerialized] public bool toughnessBurnUnlocked;
 
     [System.NonSerialized] public bool dashUnlocked;
     [System.NonSerialized] public int dashRanks;

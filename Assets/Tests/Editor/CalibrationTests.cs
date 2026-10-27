@@ -117,6 +117,9 @@ public class CalibrationTests
         Assert.That(data.perks.critHealMaxHpSharePerLevel, Is.EqualTo(.0075f));
         Assert.That(data.perks.critHealPopupInterval, Is.EqualTo(1f));
         Assert.That(data.perks.critHealPopupMinimum, Is.EqualTo(.1f));
+        Assert.That(data.perks.toughnessBurnRadius, Is.EqualTo(2.5f));
+        Assert.That(data.perks.toughnessBurnDamage, Is.EqualTo(1f));
+        Assert.That(data.perks.toughnessBurnDuration, Is.EqualTo(2f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));

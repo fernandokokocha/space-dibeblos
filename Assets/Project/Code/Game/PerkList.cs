@@ -15,6 +15,7 @@ public class PerkList
             new LeftoverDamagePerk(weight[1], stats), new AttackRangePerk(weight[2]),
             new CritChancePerk(weight[3]), new CritMultiplierPerk(weight[4]),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
+            new ToughnessBurnPerk(weight[5]),
             new ProjectilesPerk(weight[7], stats), new DodgePerk(weight[8], stats),
             new MaxHpPerk(weight[7]),
             new MovementSpeedPerk(weight[9]), new SwiftCopyPerk(weight[8], stats),

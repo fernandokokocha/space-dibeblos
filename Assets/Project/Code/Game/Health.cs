@@ -13,6 +13,7 @@ public class Health : MonoBehaviour
     public event Action<float> OnHPChanged;
     public event Action OnDeath;
     public event Action OnDamageTaken;
+    public event Action OnDamageBlocked;
     public event Action<Health> OnDamageDodged;
 
     private bool isDead;
@@ -42,6 +43,13 @@ public class Health : MonoBehaviour
             RunTelemetryRecorder.Active?.RecordHealing(source, healed);
 
         return true;
+    }
+
+    // Shields live outside Health, but blocked hits still need to notify hit-driven perks.
+    public void NotifyDamageBlocked()
+    {
+        if (!isDead)
+            OnDamageBlocked?.Invoke();
     }
 
     public void ApplyRegeneration(float elapsedSeconds)
