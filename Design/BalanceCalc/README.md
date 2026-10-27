@@ -19,6 +19,9 @@ JSON without changing the project; export preserves every field and the editable
 - Damage ÷ spawned HP/s compares the build with each phase's weighted wave supply. Above 1× clears
   new spawns; below 1× grows the crowd.
 - Boss time is the 100 HP Solbebid at 10:00 under focused fire.
+- Crit healing reports expected HP restored per second at ranks 1–3 from the current crit chance,
+  attack speed, projectile count and typical weapon reach. It assumes the base 3 max HP and enough
+  missing health to accept every heal, so it is an upper bound rather than actual healing received.
 - Shaded areas are the editable `balanceTargets` in the calibration JSON.
 - `Design/Telemetry/runs/` is currently empty. **Overlay run JSONs** accepts all future files at once;
   level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
@@ -75,12 +78,12 @@ The Ruby command remains useful in reviews and headless comparisons:
     ruby game_data.rb
 
 The browser model is independently implemented in JavaScript. One command checks every second, every
-weapon, both perk strategies, all three reach situations, supply, boss DPS, shrine burst and chest
-forecast, and also verifies the page's embedded starting calibration:
+weapon, both perk strategies, all three reach situations, rank 1–3 crit healing, supply, boss DPS,
+shrine burst and chest forecast, and also verifies the page's embedded starting calibration:
 
     ruby check_parity.rb
 
-Today's result is 38,400 matching values with maximum floating-point error below `1.1e-14`.
+Today's result is 52,800 matching values with maximum floating-point error below `2.9e-14`.
 
 ## Model boundary
 

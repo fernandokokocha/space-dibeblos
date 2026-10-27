@@ -39,31 +39,51 @@ public class PrecisionPerkTests
     }
 
     [Test]
-    public void CritHealingSpecial_HealsOncePerCooldownAndNeverPastMaxHp()
+    public void CritHealingSpecial_TwoCritsInARowBothHealAndNeverPastMaxHp()
     {
         GameObject player = CreateObject("Player");
         Stats stats = player.AddComponent<Stats>();
         GameObject healthObject = CreateObject("Health");
         healthObject.transform.SetParent(player.transform);
         Health health = healthObject.AddComponent<Health>();
-        health.SetMaxHP(3f);
-        health.currentHP = 1f;
+        health.SetMaxHP(10f);
+        health.currentHP = 9.9f;
         var perk = new CritHealingPerk(1f, stats);
         perk.ApplyRarity(Rarity.Common);
         perk.callback(stats, perk);
+        Transform mob = CreateObject("Mob").transform;
 
-        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 10f), Is.True);
-        Assert.That(health.currentHP, Is.EqualTo(2f));
-        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 12.99f), Is.False);
-        Assert.That(health.currentHP, Is.EqualTo(2f));
-        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 13f), Is.True);
-        Assert.That(health.currentHP, Is.EqualTo(3f));
-        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 16f), Is.False);
-        Assert.That(health.currentHP, Is.EqualTo(3f));
+        PrecisionEffects.AfterHit(stats, mob, true, false, 1f);
+        Assert.That(health.currentHP, Is.EqualTo(9.975f).Within(.001f));
+        PrecisionEffects.AfterHit(stats, mob, true, false, 1f);
+        Assert.That(health.currentHP, Is.EqualTo(10f));
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats), Is.False);
+        Assert.That(health.currentHP, Is.EqualTo(10f));
     }
 
     [Test]
-    public void CritHealingSpecial_IsOfferedOnceAndUsesCalibratedCardText()
+    public void CritHealingSpecial_LevelTwoHealsTwiceAsMuchAsLevelOne()
+    {
+        GameObject player = CreateObject("Player");
+        Stats stats = player.AddComponent<Stats>();
+        GameObject healthObject = CreateObject("Health");
+        healthObject.transform.SetParent(player.transform);
+        Health health = healthObject.AddComponent<Health>();
+        health.SetMaxHP(100f);
+        health.currentHP = 50f;
+
+        stats.critHealingRanks = 1;
+        PrecisionEffects.TryHealFromCrit(stats);
+        float levelOneHealing = health.currentHP - 50f;
+        stats.critHealingRanks = 2;
+        PrecisionEffects.TryHealFromCrit(stats);
+        float levelTwoHealing = health.currentHP - 50f - levelOneHealing;
+
+        Assert.That(levelTwoHealing, Is.EqualTo(levelOneHealing * 2f).Within(.001f));
+    }
+
+    [Test]
+    public void CritHealingSpecial_IsOfferedAgainAndCardTextShowsNextLevel()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
@@ -73,13 +93,14 @@ public class PrecisionPerkTests
         CritHealingPerk perk = offer.Single() as CritHealingPerk;
 
         Assert.That(perk, Is.Not.Null);
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Crits heal 1 HP (at most once every 3 s)"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every crit heals 0.75% of max HP"));
         perk.callback(stats, perk);
-        perk.DisableIfNeeded(stats);
 
         List<IPerk> nextOffer = list.RollPerks(3, 0, 10,
             new[] { PerkSchool.Precision }, new System.Random(2));
-        Assert.That(nextOffer.Any(candidate => candidate is CritHealingPerk), Is.False);
+        CritHealingPerk nextPerk = nextOffer.Single() as CritHealingPerk;
+        Assert.That(nextPerk, Is.Not.Null);
+        Assert.That(nextPerk.GetNameWithRarity(), Is.EqualTo("Every crit heals 1.5% of max HP"));
     }
 
     [Test]
@@ -87,19 +108,27 @@ public class PrecisionPerkTests
     {
         GameObject player = CreateObject("Player");
         Stats stats = player.AddComponent<Stats>();
-        stats.critHealingUnlocked = true;
+        stats.critHealingRanks = 1;
         GameObject healthObject = CreateObject("Health");
         healthObject.transform.SetParent(player.transform);
         Health health = healthObject.AddComponent<Health>();
-        health.SetMaxHP(3f);
-        health.currentHP = 2.5f;
+        health.SetMaxHP(10f);
+        health.currentHP = 9.9f;
         var recorder = RunTelemetryRecorder.Begin(() => 10f, null);
 
-        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 10f), Is.True);
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats), Is.True);
 
         RunTelemetry telemetry = recorder.Finish();
         Assert.That(telemetry.healing.Single(value =>
-            value.source == PrecisionEffects.CritHealingSource).value, Is.EqualTo(.5f));
+            value.source == PrecisionEffects.CritHealingSource).value, Is.EqualTo(.075f).Within(.001f));
+    }
+
+    [Test]
+    public void CritHealingPopup_RoundsTheAccumulatedTotalAndSuppressesTinyTotals()
+    {
+        Assert.That(MessageManager.RoundedHealingPopupAmount(.04f), Is.Zero);
+        Assert.That(MessageManager.RoundedHealingPopupAmount(.0675f), Is.EqualTo(.1f));
+        Assert.That(MessageManager.RoundedHealingPopupAmount(.16f), Is.EqualTo(.2f));
     }
 
     [Test]

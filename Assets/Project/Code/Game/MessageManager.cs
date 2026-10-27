@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class MessageManager : MonoBehaviour
@@ -6,6 +7,8 @@ public class MessageManager : MonoBehaviour
     public GameObject messagePrefab;
     public GameObject critPrefab;
     public Canvas mainCanvas;
+    private float pendingCritHealing;
+    private Coroutine critHealingPopup;
     void Start()
     {
         player.OnAutoAttackToggle += SpawnAutoAttackMessage;
@@ -31,7 +34,32 @@ public class MessageManager : MonoBehaviour
         var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity, mainCanvas.transform);
         message.GetComponent<Message>().Show("PLOT SAYS: NOT YET!");
     }
-    public void SpawnHealingMessage(float amount)
+    public void AccumulateCritHealing(float amount)
+    {
+        pendingCritHealing += Mathf.Max(0f, amount);
+        if (critHealingPopup == null)
+            critHealingPopup = StartCoroutine(ShowAccumulatedCritHealing());
+    }
+
+    private IEnumerator ShowAccumulatedCritHealing()
+    {
+        yield return new WaitForSeconds(Calibration.Current.perks.critHealPopupInterval);
+        float rounded = RoundedHealingPopupAmount(pendingCritHealing);
+        pendingCritHealing = 0f;
+        critHealingPopup = null;
+        if (rounded <= 0f)
+            yield break;
+
+        SpawnHealingMessage(rounded);
+    }
+
+    public static float RoundedHealingPopupAmount(float amount)
+    {
+        float rounded = Mathf.Round(Mathf.Max(0f, amount) * 10f) / 10f;
+        return rounded >= Calibration.Current.perks.critHealPopupMinimum ? rounded : 0f;
+    }
+
+    private void SpawnHealingMessage(float amount)
     {
         var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity,
             mainCanvas.transform);

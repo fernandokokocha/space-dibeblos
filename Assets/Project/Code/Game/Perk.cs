@@ -184,26 +184,24 @@ public class CritKillPopPerk : NormalPerk
 }
 public class CritHealingPerk : NormalPerk
 {
+    private readonly Stats stats;
+
     public CritHealingPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
         new Color32(92, 225, 125, 255), Apply, PerkSchool.Precision, true)
     {
-        DisableIfNeeded(stats);
+        this.stats = stats;
     }
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.critHealingUnlocked = true;
+        stats.critHealingRanks++;
     }
 
     public override string GetNameWithRarity()
     {
-        return $"Crits heal {Calibration.Current.perks.critHeal:0.#} HP " +
-            $"(at most once every {Calibration.Current.perks.critHealCooldown:0.#} s)";
-    }
-
-    public override void DisableIfNeeded(Stats stats)
-    {
-        disabled = stats.critHealingUnlocked;
+        float percent = (stats.critHealingRanks + 1) *
+            Calibration.Current.perks.critHealMaxHpSharePerLevel * 100f;
+        return $"Every crit heals {percent:0.##}% of max HP";
     }
 }
 public class ArmorPerk : NormalPerk

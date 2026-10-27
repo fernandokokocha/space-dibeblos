@@ -31,6 +31,11 @@ ruby_result.each do |weapon, pickers|
         max_error = [max_error, error].max
         comparisons += 1
       end
+      point[:crit_healing].each_with_index do |value, rank|
+        error = (value.to_f - js_points[index]['crit_healing'][rank].to_f).abs
+        max_error = [max_error, error].max
+        comparisons += 1
+      end
       Calc::SITUATIONS.each do |situation|
         error = (point[:crowd].fetch(situation).to_f - js_points[index]['crowd'].fetch(situation.to_s).to_f).abs
         max_error = [max_error, error].max

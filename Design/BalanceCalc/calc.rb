@@ -100,12 +100,19 @@ module Calc
       st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy
     end
 
+    def crit_healing_hps(weapon, st, situation, ranks, frenzy = 1.0)
+      mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
+      crits_per_second = st[:projectiles] * hits(weapon, situation) * st[:attack_speed] *
+                         frenzy * (1 + mirror) * st[:crit]
+      st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
+    end
+
     def start_stats(weapon)
       pl = data[:player]
       damage = pl[:damage] * (@passive == 'Glass Cannon' ? data[:passives]['glassCannonDamage'] : 1)
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles], leftover_share: 0.0,
-        crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0 }
+        crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
     end
 
     def apply(st, perk, amount)
@@ -199,7 +206,9 @@ module Calc
         bomb = times.include?(t) ? phase[:population] * average_hp / 5.0 : 0
         points << { second: t + 1, level: level, level_gap: gap, supply: sup[:hp],
                     crowd: SITUATIONS.to_h { |sit| [sit, crowd_dps(weapon, st, phase, sit, frenzy)] },
-                    single: single_dps(weapon, st, frenzy), bomb: bomb, chests: chest_ready }
+                    single: single_dps(weapon, st, frenzy),
+                    crit_healing: (1..3).map { |ranks| crit_healing_hps(weapon, st, :typical, ranks, frenzy) },
+                    bomb: bomb, chests: chest_ready }
       end
       points
     end
@@ -255,6 +264,12 @@ if $PROGRAM_NAME == __FILE__
       end
       last = rows.last
       puts format('    boss (%d HP) at 10:00: %.0f s; chest ready chance: %.0f%%', boss, boss / last[:single], last[:chests] * 100)
+      puts '    crit healing HP/s (typical reach, 3 max HP)'
+      puts '    min   rank 1 / rank 2 / rank 3'
+      [1, 5, 10].each do |minute|
+        healing = rows[minute * 60 - 1][:crit_healing]
+        puts format('    %3d    %5.3f /  %5.3f /  %5.3f', minute, *healing)
+      end
     end
     puts
   end

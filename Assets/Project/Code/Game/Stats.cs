@@ -33,8 +33,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
     [System.NonSerialized] public float critKillPopRadius;
-    [System.NonSerialized] public bool critHealingUnlocked;
-    [System.NonSerialized] public float nextCritHealTime = float.NegativeInfinity;
+    [System.NonSerialized] public int critHealingRanks;
     [System.NonSerialized] public float leftoverDamageShare;
 
     [System.NonSerialized] public float dodge = 0f;

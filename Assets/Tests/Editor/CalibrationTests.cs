@@ -114,6 +114,9 @@ public class CalibrationTests
         Assert.That(data.perks.closeCallVisualDuration, Is.EqualTo(.2f));
         Assert.That(data.perks.closeCallZapStartWidth, Is.EqualTo(.16f));
         Assert.That(data.perks.closeCallZapEndWidth, Is.EqualTo(.05f));
+        Assert.That(data.perks.critHealMaxHpSharePerLevel, Is.EqualTo(.0075f));
+        Assert.That(data.perks.critHealPopupInterval, Is.EqualTo(1f));
+        Assert.That(data.perks.critHealPopupMinimum, Is.EqualTo(.1f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));

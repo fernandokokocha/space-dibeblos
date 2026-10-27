@@ -85,10 +85,15 @@
       const crit=st.crit*(st.critMult-1);
       return st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy;
     }
+    critHealingHps(w,st,situation,ranks,frenzy=1) {
+      const mirror=this.passive==="Magic Mirror"?this.raw.passives.mirrorDamage:0;
+      const critsPerSecond=st.projectiles*this.hits(w,situation)*st.attackSpeed*frenzy*(1+mirror)*st.crit;
+      return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
+    }
     startStats(w) {
       const p=this.raw.player, damage=p.damage*(this.passive==="Glass Cannon"?this.raw.passives.glassCannonDamage:1);
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
-        maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier,leftoverShare:0,xpMultiplier:1};
+        maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier,leftoverShare:0,xpMultiplier:1,maxHp:+p.hp};
     }
     apply(st,perk,amount) {
       const p=this.raw.perks;
@@ -135,6 +140,7 @@
         const averageHp=mix.reduce((s,x)=>s+x[0].hp*x[1],0)/mixCount;
         const crowd=Object.fromEntries(SITUATIONS.map(s=>[s,this.crowdDps(w,st,phase,s,frenzy)]));
         points.push({second:t+1,level,level_gap:levelGap,supply:sup.hp,crowd,single:this.singleDps(w,st,frenzy),
+          crit_healing:[1,2,3].map(ranks=>this.critHealingHps(w,st,"typical",ranks,frenzy)),
           bomb:times.includes(t)?phase.population*averageHp/5:0,chests});
       }
       return points;

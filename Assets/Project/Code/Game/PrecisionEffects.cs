@@ -12,7 +12,7 @@ public static class PrecisionEffects
     {
         if (!stats || !mob || !isCritical) return;
 
-        TryHealFromCrit(stats, Time.time);
+        TryHealFromCrit(stats);
 
         Vector2 hitPosition = mob.position;
 
@@ -21,9 +21,9 @@ public static class PrecisionEffects
             Calibration.Current.perks.critPopDamageFraction, stats.critKillPopRadius);
     }
 
-    public static bool TryHealFromCrit(Stats stats, float now)
+    public static bool TryHealFromCrit(Stats stats)
     {
-        if (!stats || !stats.critHealingUnlocked || now < stats.nextCritHealTime)
+        if (!stats || stats.critHealingRanks <= 0)
             return false;
 
         Health health = stats.GetComponentInChildren<Health>();
@@ -31,14 +31,15 @@ public static class PrecisionEffects
             return false;
 
         float before = health.currentHP;
-        health.Heal(Calibration.Current.perks.critHeal, CritHealingSource);
+        float amount = health.maxHP * Calibration.Current.perks.critHealMaxHpSharePerLevel *
+            stats.critHealingRanks;
+        health.Heal(amount, CritHealingSource);
         float healed = health.currentHP - before;
         if (healed <= 0f)
             return false;
 
-        stats.nextCritHealTime = now + Calibration.Current.perks.critHealCooldown;
         if (health.messageManager)
-            health.messageManager.SpawnHealingMessage(healed);
+            health.messageManager.AccumulateCritHealing(healed);
         return true;
     }
 
