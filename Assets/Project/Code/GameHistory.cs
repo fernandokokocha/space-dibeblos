@@ -110,6 +110,12 @@ public class Run
     }
 
     public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();
+    public string DodgesText()
+    {
+        if (telemetry == null || telemetry.dodges == null || telemetry.dodges.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.dodges.Select(value => $"{value.source}: {value.count}"));
+    }
     public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
     public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
 

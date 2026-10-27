@@ -74,7 +74,7 @@ public class PlayerHitProtectionTests
         health.stats = stats;
         health.SetMaxHP(6f);
         bool dodgeFeedbackRaised = false;
-        health.OnDamageDodged += () => dodgeFeedbackRaised = true;
+        health.OnDamageDodged += source => dodgeFeedbackRaised = true;
 
         Assert.That(health.DealDamage(-1f), Is.False);
         Assert.That(health.currentHP, Is.EqualTo(6f));

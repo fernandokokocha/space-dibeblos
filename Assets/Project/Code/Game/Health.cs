@@ -13,7 +13,7 @@ public class Health : MonoBehaviour
     public event Action<float> OnHPChanged;
     public event Action OnDeath;
     public event Action OnDamageTaken;
-    public event Action OnDamageDodged;
+    public event Action<Health> OnDamageDodged;
 
     private bool isDead;
     private float invulnerableUntil;
@@ -70,7 +70,9 @@ public class Health : MonoBehaviour
                 // dodge
                 if (messageManager)
                     messageManager.SpawnDodgeMessage();
-                OnDamageDodged?.Invoke();
+                RunTelemetryRecorder.Active?.RecordDodge(DescribeDamageSource(source));
+                OnDamageDodged?.Invoke(source);
+                CloseCallEffects.Trigger(stats, transform.position, source);
                 return false;
             }
 

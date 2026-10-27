@@ -16,6 +16,8 @@ public class RunTelemetryTests
         recorder.RecordDamageTaken("Blob", 1f);
         recorder.RecordHealing("Beam", .5f);
         recorder.RecordKill("Blob");
+        recorder.RecordDodge("Rogue");
+        recorder.RecordDodge("Rogue");
         recorder.RecordXp(2.5f);
         recorder.RecordDash();
         recorder.RecordDash();
@@ -34,6 +36,7 @@ public class RunTelemetryTests
         Assert.That(Value(result.damageTaken, "Blob"), Is.EqualTo(1f));
         Assert.That(Value(result.healing, "Beam"), Is.EqualTo(.5f));
         Assert.That(Count(result.kills, "Blob"), Is.EqualTo(1));
+        Assert.That(Count(result.dodges, "Rogue"), Is.EqualTo(2));
         Assert.That(result.minutes, Has.Count.EqualTo(2));
         Assert.That(result.minutes[0].xp, Is.EqualTo(2.5f));
         Assert.That(result.minutes[0].damage, Is.EqualTo(5f));

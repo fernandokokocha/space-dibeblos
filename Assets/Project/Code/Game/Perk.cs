@@ -357,6 +357,31 @@ public class MovementSpeedPerk : NormalPerk
     }
 }
 
+public class CloseCallPerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public CloseCallPerk(float weight, Stats stats) : base(
+        $"Dodges zap the attacker for X× shot damage",
+        Mathf.RoundToInt(Calibration.Current.perks.closeCallBaseMultiplier), weight,
+        new Color32(75, 235, 255, 255), Apply, PerkSchool.Slippery, true)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.closeCallRanks++;
+    }
+
+    public override string GetNameWithRarity()
+    {
+        int nextRank = stats.closeCallRanks + 1;
+        float multiplier = CloseCallEffects.DamageMultiplier(nextRank);
+        return $"Dodges zap the attacker for {multiplier:0.#}× shot damage";
+    }
+}
+
 public class DashPerk : NormalPerk
 {
     private readonly Stats stats;

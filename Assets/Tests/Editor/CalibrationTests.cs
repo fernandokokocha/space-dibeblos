@@ -105,6 +105,11 @@ public class CalibrationTests
         Assert.That(data.perks.shockwavePush, Is.EqualTo(3f));
         Assert.That(data.perks.shockwaveVisualDuration, Is.EqualTo(.65f));
         Assert.That(data.perks.shockwavePushDuration, Is.EqualTo(.18f));
+        Assert.That(data.perks.closeCallBaseMultiplier, Is.EqualTo(2f));
+        Assert.That(data.perks.closeCallMultiplierPerPick, Is.EqualTo(1f));
+        Assert.That(data.perks.closeCallVisualDuration, Is.EqualTo(.2f));
+        Assert.That(data.perks.closeCallZapStartWidth, Is.EqualTo(.16f));
+        Assert.That(data.perks.closeCallZapEndWidth, Is.EqualTo(.05f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));

@@ -31,7 +31,7 @@ public class PlayerHitFeedback : MonoBehaviour
         ShowFlash(hitColor, health.playerInvulnerabilityDuration);
     }
 
-    private void ShowDodge()
+    private void ShowDodge(Health source)
     {
         ShowFlash(dodgeColor, dodgeFlashDuration);
     }

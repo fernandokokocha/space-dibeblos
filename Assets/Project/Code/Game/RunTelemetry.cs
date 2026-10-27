@@ -87,13 +87,14 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 8;
+    public const int CurrentVersion = 9;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
     public List<SourceFloat> damageTaken = new List<SourceFloat>();
     public List<SourceFloat> healing = new List<SourceFloat>();
     public List<SourceCount> kills = new List<SourceCount>();
+    public List<SourceCount> dodges = new List<SourceCount>();
     public int xpGemsDropped;
     public int xpGemsPickedUp;
     public int upgradeGemsDropped;
@@ -132,6 +133,7 @@ public class RunTelemetryRecorder
     private readonly Dictionary<string, float> damageTaken = new Dictionary<string, float>();
     private readonly Dictionary<string, float> healing = new Dictionary<string, float>();
     private readonly Dictionary<string, int> kills = new Dictionary<string, int>();
+    private readonly Dictionary<string, int> dodges = new Dictionary<string, int>();
     private readonly Dictionary<string, int> chests = new Dictionary<string, int>();
     private readonly Dictionary<string, int> shrinesSpawned = new Dictionary<string, int>();
     private readonly Dictionary<string, int> shrinesClaimed = new Dictionary<string, int>();
@@ -161,6 +163,7 @@ public class RunTelemetryRecorder
     public void RecordDamageTaken(string source, float amount) => Add(damageTaken, source, amount);
     public void RecordHealing(string source, float amount) => Add(healing, source, amount);
     public void RecordKill(string mobType) => Add(kills, mobType, 1);
+    public void RecordDodge(string attacker) => Add(dodges, attacker, 1);
     public void RecordXpGemsDropped(int count) => result.xpGemsDropped += Math.Max(0, count);
     public void RecordXpGemPickedUp() => result.xpGemsPickedUp++;
     public void SetCurrencyCap(int cap) => result.currencyPerRunCap = Math.Max(0, cap);
@@ -248,6 +251,7 @@ public class RunTelemetryRecorder
         result.damageTaken = Floats(damageTaken);
         result.healing = Floats(healing);
         result.kills = Counts(kills);
+        result.dodges = Counts(dodges);
         result.chestsOpened = Counts(chests);
         result.shrinesSpawned = Counts(shrinesSpawned);
         result.shrinesClaimed = Counts(shrinesClaimed);

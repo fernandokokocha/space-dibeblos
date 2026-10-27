@@ -97,6 +97,18 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsDodgesByAttacker()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.dodges.Add(new SourceCount { source = "Rogue", count = 3 });
+        telemetry.dodges.Add(new SourceCount { source = "Spitter", count = 1 });
+        Run run = new Run(new DateTime(2026, 10, 24), "Virus", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Dodges\nRogue: 3, Spitter: 1"));
+    }
+
+    [Test]
     public void Summary_ShowsControlPerkActivity()
     {
         var telemetry = new RunTelemetry { perkFreezes = 9, shockwavesFired = 4 };
