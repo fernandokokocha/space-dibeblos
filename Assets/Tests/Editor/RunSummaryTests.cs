@@ -87,6 +87,18 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsHpHealedByGems()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.healing.Add(new SourceFloat
+            { source = GreedEffects.GemHealingSource, value = 2.5f });
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 2, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("HP healed by gems\n2.5"));
+    }
+
+    [Test]
     public void Summary_ShowsCommittedSchools()
     {
         var telemetry = new RunTelemetry();

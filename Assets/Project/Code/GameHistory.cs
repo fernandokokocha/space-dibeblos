@@ -128,6 +128,15 @@ public class Run
             .Sum(value => value.value).ToString("0.#");
     }
 
+    public string GemHealingText()
+    {
+        if (telemetry == null || telemetry.healing == null)
+            return "0";
+        return telemetry.healing
+            .Where(value => value.source == GreedEffects.GemHealingSource)
+            .Sum(value => value.value).ToString("0.#");
+    }
+
     public bool CurrencyCapReached()
     {
         return telemetry != null && telemetry.currencyPerRunCap > 0 &&

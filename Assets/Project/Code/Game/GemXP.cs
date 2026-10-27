@@ -28,6 +28,7 @@ public class GemXP : MonoBehaviour
         {
             XP xp = collider.gameObject.GetComponent<XP>();
             RunTelemetryRecorder.Active?.RecordXpGemPickedUp();
+            GreedEffects.OnGemPickedUp(collider.gameObject.GetComponent<Stats>());
             xp.Add(1);
             transform.parent.GetComponent<GemPickupAudio>().Play();
             Destroy(gameObject);

@@ -540,6 +540,43 @@ public class LuckPerk : NormalPerk
     }
 }
 
+public class GemHealingPerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public GemHealingPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(92, 225, 125, 255), Apply, PerkSchool.Greed, true)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        if (GreedEffects.HealingThreshold(stats.gemHealingRanks) <=
+            Calibration.Current.perks.gemHealingMinimumThreshold)
+        {
+            perk.disabled = true;
+            return;
+        }
+        stats.gemHealingRanks++;
+        perk.disabled = GreedEffects.HealingThreshold(stats.gemHealingRanks) <=
+            Calibration.Current.perks.gemHealingMinimumThreshold;
+    }
+
+    public override string GetNameWithRarity()
+    {
+        int threshold = GreedEffects.HealingThreshold(stats.gemHealingRanks + 1);
+        return $"Every {threshold} gems picked up heal {Calibration.Current.perks.gemHealingAmount:0.#} HP";
+    }
+
+    public override void DisableIfNeeded(Stats stats)
+    {
+        disabled = stats.gemHealingRanks > 0 &&
+            GreedEffects.HealingThreshold(stats.gemHealingRanks) <=
+            Calibration.Current.perks.gemHealingMinimumThreshold;
+    }
+}
+
 public class FreezeChancePerk : NormalPerk
 {
     public FreezeChancePerk(float weight) : base(

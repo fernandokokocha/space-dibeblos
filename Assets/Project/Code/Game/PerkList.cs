@@ -21,6 +21,7 @@ public class PerkList
             new MovementSpeedPerk(weight[9]), new SwiftCopyPerk(weight[8], stats),
             new XpGainPerk(weight[10]),
             new PullRangePerk(weight[11]), new LuckPerk(weight[12]),
+            new GemHealingPerk(weight[10], stats),
             new FreezeChancePerk(weight[2]), new SlowAuraPerk(weight[2]),
             new ShockwavePerk(weight[2]), new CritKillPopPerk(weight[3], stats),
             new CloseCallPerk(weight[8], stats), new CritHealingPerk(weight[3], stats)

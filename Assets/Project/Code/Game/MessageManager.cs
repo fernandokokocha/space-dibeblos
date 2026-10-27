@@ -59,7 +59,7 @@ public class MessageManager : MonoBehaviour
         return rounded >= Calibration.Current.perks.critHealPopupMinimum ? rounded : 0f;
     }
 
-    private void SpawnHealingMessage(float amount)
+    public void SpawnHealingMessage(float amount)
     {
         var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity,
             mainCanvas.transform);
