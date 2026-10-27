@@ -9,9 +9,9 @@ All the new systems need numbers that make the two curves work.
 
 ## Build
 
-- Revisit every value in `calibration.json`: XP drops and curve, perk values and weights, mob HP and spawn rates (stronger mobs, as the playtest feedback asks), elites, boss and its events, shrine timing and guards, currency and chest rates, hero traits, items, shop.
-- Tune toward "Stage targets" using `Design/BalanceCalc/` for what it models; extend the calculator only where a new mechanic is simple to model (equal projectiles, rarity, home bonus).
-- Check: weapons within 1.3× crowd / 1.5× boss; every hero can finish; every 3-school combination survivable; no dominant loadout; every item worth picking.
+- Revisit every value in `calibration.json`: XP drops and curve, perk values and weights, mob HP and spawn rates (stronger mobs, as the playtest feedback asks), elites, boss and its events, shrine timing and guards, currency and chest rates, hero perks, items, shop costs.
+- Tune toward "Stage targets" using `Design/BalanceCalc/` for what it models; extend the calculator only where a new mechanic is simple to model (equal projectiles, rarity, home bonus, leftover damage jumping).
+- Check: weapons within 1.3× crowd / 1.5× boss; every hero can finish; each of every hero's 6 school builds survivable; a slow player reaches a boss kill around run 30 without stat upgrades in the shop; Dibeblos and the Virus survive the boss's big hit; no dominant loadout; every item worth picking.
 - Report: before/after curves; every setting changed and every one deliberately left, with a reason per group; where the runs in `Design/Telemetry/runs/` disagree with the model; what to feel for in the playtest, minute by minute, for a run-1 save and a run-12 save.
 
 

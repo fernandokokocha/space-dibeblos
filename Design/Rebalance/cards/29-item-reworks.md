@@ -30,4 +30,4 @@ Thorns damage keeps its own damage source; the Wig's extra XP and gem chance nee
 
 ## Not in this card
 
-Other items (rebalance).
+Other items (rebalance); Toughness's special, which burns the crowd around you (card 19).

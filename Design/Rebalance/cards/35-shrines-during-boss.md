@@ -10,7 +10,7 @@ A positive choice mid-fight: stop damaging to claim a shrine, or keep going.
 ## Build
 
 - While the boss is alive, a shrine appears every 60 s (`shrines.bossFightInterval: 60`).
-- The shrine deck reshuffles when every type has appeared.
+- The shrine deck (the hero's allowed types) reshuffles when every type has appeared.
 - Guards use the last shrine's guard HP.
 
 

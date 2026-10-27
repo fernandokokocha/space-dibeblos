@@ -5,6 +5,11 @@ The design agreed with the user in one brainstorm session, starting from the Tre
 of it and points back here for context. This file is the source of truth; when a card and this
 file disagree, ask.
 
+**Redesign 2026-10-27.** Cards 01–14 were built when the schools, heroes and shop were redesigned
+(hero bans, hero perks instead of signature perks, Slippery renamed Swift, a new shop). This file
+describes the new design; cards 15 onward were rewritten for it, and the first of them change what
+01–14 built.
+
 ## The problem
 
 Playtest feedback from friends: the first 2–4 minutes are dynamic, then the run becomes a chore.
@@ -48,10 +53,10 @@ build or try something that just unlocked.
 **After the first win:** the run counts as a success and the player plays again with the same or
 another build. (Ideally a new biome would unlock; that is out of scope.)
 
-**Tone:** the game's own (see `AGENTS.md`). Perk *cards* stay plain: they show only what the perk
-does (e.g. "Every 25 kills: +3% damage for the rest of the run"). The names in this file
-("Body count", "Zoomies"…) are working labels, not display text. Shrines and heroes keep their
-in-game names.
+**Tone:** the game's own (see `AGENTS.md`). **Perks have no names**, in the game or in these
+docs: a perk card says only what the perk does (e.g. "Crits heal X HP"). Shockwave is the one
+exception. Shrines and heroes keep their in-game names, and each hero has one joke line about the
+school it can't take (section 4).
 
 ## Stage targets
 
@@ -67,8 +72,8 @@ level-up pace was within ~10% of the model's.
 
 "Decent build" = the calculator's focused perk picking. Balance checks: weapons within 1.3× of each
 other on crowd damage and 1.5× on boss time (the boss is one target, so splash may be slower);
-every hero can finish a run; every combination of 3 schools is survivable; no single loadout
-dominates.
+every hero can finish a run; each of every hero's 6 school builds (home school plus 2 of the 4 it
+may take) is survivable; no single loadout dominates.
 
 ## 1. Currency and unlocks
 
@@ -117,78 +122,96 @@ luck upgrade makes Epics commoner across runs.
 
 ### Simpler projectiles
 
-Every projectile hits equally hard and carries crit and lifesteal. The "secondary projectile
+Every projectile hits equally hard and can crit (and so heal, with Precision's special). The "secondary projectile
 damage" perk and the "projectiles with effect" meta upgrade are removed, and so is the "max
 projectiles" meta upgrade. Extra projectiles come only from Firepower's special perk; a fixed
 safety cap (~5 total) lives in the calibration file.
 
 ### Schools
 
-Perks are grouped into six schools, like the gods' boons in Hades.
+Perks are grouped into six schools, like the gods' boons in Hades. Each hero bans one school
+(section 4): its cards never appear for that hero, so a hero picks from five.
 
-- At the start of a run, level-up offers come from all six schools.
+- At the start of a run, level-up offers come from the hero's five schools.
 - **Each school you take a perk from reserves one of the 3 offer cards.** After your first school,
   1 card is always from it; after two, 2; once you have three schools, every offer has exactly one
   card from each, and no other school appears.
 - **Every 5th level** is a special pick: the offer shows special perks from your schools only (if
   you have fewer than three schools, from the ones you have).
-- 3 cards per offer, as today. Normal perks stack. "+1 projectile" and "+1 max HP" can be taken
-  again at later 5th levels; Close call grows with each pick; the other specials are once per run.
-- Every combination of 3 schools has to be survivable; being cut off from Toughness must not doom a
-  run.
+- 3 cards per offer, as today. Normal perks stack. "+1 projectile", the dodge counter-shot and the
+  gem healing grow with repeat picks at later 5th levels; the other specials are once per run.
+- Each of every hero's 6 school builds has to be survivable; being cut off from Toughness must not
+  doom a run.
+- Schools are mostly one job with a little of another: Precision heals a little, Toughness hurts a
+  little, Swift distracts.
 
 | school | normal perks | special perk |
 |---|---|---|
-| **Firepower** | damage · attack speed · +% damage to Brutes, Chargers and the boss | +1 projectile |
-| **Precision** | crit chance · crit multiplier · crits knock back | a crit kill pops like a small grenade, damaging mobs around it |
-| **Toughness** | armor · HP regen · lifesteal | +1 max HP (amount in the rebalance; repeat picks could also heal fully) |
-| **Slippery** | dodge · dash · movement speed | **Close call:** every dodged hit fires an instant counter-shot at the attacker, at ×2 your shot damage, +1× per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
-| **Greed** | +% XP · gem pull range · luck | more currency drops, and the per-run cap quietly rises (e.g. 3 → 4) |
-| **Control** | range · freeze chance · nearby mobs move slower | a shockwave every few seconds that pushes mobs away |
+| **Firepower** | damage · attack speed · **damage left over from a kill jumps to the nearest mob** (more of it per pick; it adds to the Dog Launcher's second hit, on purpose) | +1 projectile |
+| **Precision** | crit chance · crit multiplier · a crit kill pops like a small grenade, damaging mobs around it (was the special; bigger per pick) | **crits heal X HP**, at most once every few seconds — the game's only lifesteal |
+| **Toughness** | armor · HP regen · +X max HP (was the special) | **every hit you take sprays sparks that burn the mobs around you** (was the Welder's signature perk) |
+| **Swift** (was Slippery) | dodge · movement speed · **a dodge leaves a copy of you that mobs chase for a few seconds** (longer per pick) | every dodged hit fires an instant counter-shot at the attacker, at ×2 your shot damage, +1× per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
+| **Greed** | +% XP · gem pull range · luck | **every N gems picked up heal 1 HP** (fewer gems per further pick) |
+| **Control** | range · freeze chance · nearby mobs move slower | shockwave: every few seconds, pushes mobs away |
 
-- **Dash:** the first pick gives a dash; each further pick makes it recharge faster or go further.
-- Today's 11 perks map as: attack speed, damage → Firepower; crit chance, crit multiplier →
-  Precision; armor, HP regen, lifesteal → Toughness; dodge → Slippery; range → Control;
-  "+X projectile" → Firepower special; "secondary projectiles damage" → removed.
+- Removed in the redesign: +% damage to Brutes, Chargers and the boss (boring); crits knock back;
+  lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
+  currency" special.
+- Healing outside Toughness: crit healing (Precision), gem healing (Greed), and the Patch-up shrine.
+  Every hero can reach at least two sources of healing.
 - Dodge already applies to every hit the player takes (contact, Spitter, shrine guard, boss
-  bullets); today the game knows a dodge happened but not who caused it.
+  bullets).
 - The Freeze shrine is how players without Control get to freeze things.
 
 ## 3. Shrines
 
 One shrine per school. Claiming one fires its **instant effect**, then opens a **level-up screen with
 that school's 3 normal perks** (at least Rare). This works even outside your three schools: it does
-not count as one of your schools and does not take a reserved card.
+not count as one of your schools and does not take a reserved card. **A hero's banned school's
+shrine never appears** for that hero.
+
+Four shrines are a **taste of a hero perk** (section 4): the effect once, without the hero's
+lasting version.
 
 | school | shrine | instant effect |
 |---|---|---|
-| Firepower | Frenzy | 2× attack speed for 10 s |
+| Firepower | Frenzy | 2× attack speed for 10 s (a taste of Dibeblos's standing-still fire rate) |
 | Precision | Bomb | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
-| Control | Freeze | every mob freezes for 5 s |
+| Control | Freeze | every mob freezes for 5 s (a taste of the Druid's) |
 | Greed | Magnet | pulls in every gem |
-| Toughness | **Patch-up** (new) | full heal plus a shield that blocks the next 2 hits (a visible bubble; for now the only source of a shield) |
-| Slippery | **Zoomies** (new) | invulnerable for 10 s, with a countdown ring and the hero flashing in the last 1.5 s |
+| Toughness | **Patch-up** (new) | full heal plus a shield that blocks one hit and doesn't come back (a taste of the Welder's) |
+| Swift | **Zoomies** (new) | one dash on Space, kept until used (a taste of the Virus's) |
 
 - The Free Level shrine is removed: every shrine now includes a level-up.
-- **Schedule:** 2:30, 4:30, 6:00, 7:30 — four of the six types per run, without repeats.
+- **Schedule:** 2:30, 4:30, 6:00, 7:30 — four of the hero's five types per run, without repeats.
 - **Guards** stay static and shooting; their HP follows the run: 1st shrine a Blob's HP, 2nd a
   Charger's, 3rd a Brute's, 4th twice a Brute's (using whatever those HP values are).
 - First runs end before or near the first shrine, so shrines are naturally discovered in runs 2–3.
 
 ## 4. Heroes
 
-Each hero has: a starting trait, a **home school** that counts as one of their 3 from the start, a
-**+50% bonus** to their home school's perks, and a **signature perk** that only they are offered
-(in the home school's pool; it stacks with repeat picks).
+Each hero has:
 
-| hero | starting trait | home school | signature perk |
-|---|---|---|---|
-| **Dibeblos** | +damage (new; today none) | Firepower | **Body count:** every 25 kills give +X% damage for the rest of the run; a kill counter on the HUD |
-| **Druid** | +movement speed | Control | **Hay fever:** every mob on the map slowly loses HP. Start low (a Blob dies of it in ~20 s after the first pick). If off-screen kills waste too many gems, pollen stops at 1 HP. |
-| **Welder** | +HP, +armor | Toughness | **Sparks:** every hit the Welder takes sprays sparks that burn the mobs around |
-| **Virus** | dodge, small hitbox | Slippery | **Infection:** an attacker whose hit the Virus dodges gets infected and passes damage to the mobs next to it |
+- a **home school** that counts as one of their 3 from the start, with a **+50% bonus** to its
+  perks;
+- a **banned school** they can never take, and **one joke line** about it, shown in the hero picker;
+- a **hero perk**: theirs from the start of every run, never offered as a card, the same all run.
 
-Starting-trait sizes are set in the rebalance so every hero can finish a run.
+The old starting stat traits (Dibeblos's +damage, the Druid's +movement speed, the Welder's +HP and
++armor, the Virus's dodge) are gone: they repeated perks. The Virus keeps its small hitbox.
+Signature perks are gone too; the hero perk replaces them.
+
+| hero | home | bans | joke line | hero perk |
+|---|---|---|---|---|
+| **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots faster while standing still, up to 2× after ~1.5 s |
+| **Druid** | Control | Firepower | "Hates violence." | a mob that touches the Druid is stuck in place for ~1 s |
+| **Welder** | Toughness | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
+| **Virus** | Swift | Toughness | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
+
+- Greed and Control are never banned, so every hero can reach gem healing and freezing.
+- The Welder's shield comes back on a timer, not at full HP: a hurt Welder without regen would
+  otherwise lose it exactly when it is needed.
+- Hero-perk sizes are set in the rebalance so every hero can finish a run.
 
 ## 5. Items, weapons and shop
 
@@ -213,26 +236,41 @@ brings them inside the checks in "Stage targets".
 | Plot Armor | survive one lethal hit at 1 HP | keep |
 | Armor Plate | +25 armor | keep; value in the rebalance |
 | Greedy Wig | +30% XP / −1 max HP | **+50% XP and +50% currency drop chance (the cap still applies) / −1 max HP** |
-| Thorns | returns 50% of damage taken (≈ nothing: players take 3–10 damage per run) | **every mob that touches you takes 3× your shot damage** |
+| Thorns | returns 50% of damage taken (≈ nothing: players take 3–10 damage per run) | **every mob that touches you takes 3× your shot damage** (it hits the mob that touched you; Toughness's special burns the crowd around you) |
 
 ### Shop (meta upgrades)
 
-- Removed: "projectiles with effect", "max projectiles".
-- Added: **+damage %** — the plain raw-power upgrade that carries the slow player to a boss kill.
-- Kept: max HP, HP regen, movement speed, luck, XP gain, pull range, rerolls.
-- **Fewer, bigger steps** wherever one step can't be felt (pull range +3 per step instead of +1;
-  luck and rerolls in 5 steps instead of 10).
-- **Each upgrade has its own cost per step**; strong ones (max HP, +damage) cost more.
-- **Total ≈ 75 points**, so the shop fills around run 30. No head-start upgrade.
+**The shop never repeats a perk or a hero trait.** Every stat upgrade goes: max HP, HP regen,
+movement speed, luck, XP gain, pull range, "projectiles with effect", "max projectiles" (and the
+planned +damage is never added). Seven upgrades to start:
+
+| upgrade | what it does |
+|---|---|
+| **Rerolls** | kept as today |
+| **Head start** | each step: the run starts with one free pick from your home school |
+| **Choose your second school** | at the start of the run, pick your second school; it counts as held from level 1 |
+| **Two shrines at a time** | every shrine appears with a second one of another type beside it; claiming one makes the other vanish |
+| **Chest choice** | the chest offers two locked items to choose from, instead of a random one |
+| **Borrow a hero perk** | before a run, pick another hero's hero perk to bring along. Expensive. |
+| **Lift the ban** | one per hero: its banned school can be taken. Expensive; offered only after the first boss kill. Each one's text plays on the hero's joke (e.g. "Dibeblos learns to aim"). |
+
+- **Each upgrade has its own cost per step**; the total is sized to the currency (≈ 75 by run 30).
 - Points stay refundable in the panel, as today.
+- Without stat upgrades, nothing in the shop is plain raw power. The rebalance checks that a slow
+  player still reaches a boss kill around run 30; if not, this is the first thing to revisit.
+- Rejected in the redesign: banishing a perk and a 4th offer card (once you hold three schools,
+  each offers one card from 3 perks, so neither has room), forgetting a school mid-run (keeping its
+  perks is too strong, losing them too weak), and anything about wave timing (the phase plan is
+  secret, so the player can't value it).
 
 ## 6. Boss (Solbebid)
 
 - Slow; naturally hides behind the crowd. Normal waves keep spawning during the fight, held at the
   last phase's level (possibly thinner; set in the rebalance). Boss events never involve mobs.
 - Dangerous: one attack can kill a hero who invested nothing in survival. Survival can come from a
-  hero trait, shop HP, Plot Armor, the shield or Zoomies, so every school combination stays
-  winnable. The deadly attack is always telegraphed.
+  hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, Patch-up's shield or
+  Zoomies' dash, so every hero's builds stay winnable. The shop no longer sells max HP; the
+  playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
 - Plenty of HP: about 2–3 minutes for a decent run-12 build, about 1 minute for a strong one.
 - The bullet rings stay, but faster.
 - **Every 10% of HP lost**, Solbebid does a random event, never the same twice in a row:
