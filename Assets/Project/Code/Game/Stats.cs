@@ -38,6 +38,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float dodge = 0f;
     [System.NonSerialized] public float baseDodge = 0f;
     [System.NonSerialized] public int closeCallRanks;
+    [System.NonSerialized] public int swiftCopyRanks;
+    [System.NonSerialized] public float swiftCopyDuration;
 
     [System.NonSerialized] public int baseHP = 3;
 

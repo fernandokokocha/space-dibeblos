@@ -359,6 +359,39 @@ public class MovementSpeedPerk : NormalPerk
     }
 }
 
+public class SwiftCopyPerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public SwiftCopyPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(125, 225, 255, 255), Apply, PerkSchool.Swift)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.swiftCopyRanks += perk.GetRarityMultiplier();
+        stats.swiftCopyDuration = DurationForRanks(stats.swiftCopyRanks);
+        SwiftCopyRuntime runtime = stats.GetComponent<SwiftCopyRuntime>();
+        if (!runtime) runtime = stats.gameObject.AddComponent<SwiftCopyRuntime>();
+        runtime.Initialize(stats);
+    }
+
+    public override string GetNameWithRarity()
+    {
+        int ranksAfterPick = stats.swiftCopyRanks + GetRarityMultiplier();
+        return $"A dodge leaves a copy of you that mobs chase for {DurationForRanks(ranksAfterPick):0.#} s";
+    }
+
+    public static float DurationForRanks(int ranks)
+    {
+        if (ranks <= 0) return 0f;
+        return Calibration.Current.perks.swiftCopyBaseDuration +
+            (ranks - 1) * Calibration.Current.perks.swiftCopyDurationPerPick;
+    }
+}
+
 public class CloseCallPerk : NormalPerk
 {
     private readonly Stats stats;

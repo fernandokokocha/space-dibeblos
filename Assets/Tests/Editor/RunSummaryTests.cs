@@ -133,6 +133,16 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsCopiesMade()
+    {
+        var telemetry = new RunTelemetry { copiesMade = 6 };
+        Run run = new Run(new DateTime(2026, 10, 24), "Virus", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Copies made\n6"));
+    }
+
+    [Test]
     public void Summary_ShowsGatheredCurrencyAndWhenTheRegularCapWasReached()
     {
         var telemetry = new RunTelemetry

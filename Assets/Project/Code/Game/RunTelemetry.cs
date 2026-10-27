@@ -87,7 +87,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 10;
+    public const int CurrentVersion = 11;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -118,6 +118,7 @@ public class RunTelemetry
     public int dashesUsed;
     public int perkFreezes;
     public int shockwavesFired;
+    public int copiesMade;
     public List<MinuteSample> minutes = new List<MinuteSample>();
     public MetaUpgradeSnapshot metaUpgrades = new MetaUpgradeSnapshot();
 }
@@ -207,6 +208,7 @@ public class RunTelemetryRecorder
     public void RecordDash() => result.dashesUsed++;
     public void RecordPerkFreeze() => result.perkFreezes++;
     public void RecordShockwave() => result.shockwavesFired++;
+    public void RecordCopy() => result.copiesMade++;
 
     public void QueueLevelUps(int count)
     {

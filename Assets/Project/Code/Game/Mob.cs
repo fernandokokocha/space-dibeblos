@@ -77,27 +77,28 @@ public class Mob : MonoBehaviour
 
         if (player)
         {
+            Transform target = SwiftCopyRuntime.TargetFor(player, transform.position, Time.time);
             float movementMultiplier = MovementMultiplier();
             if (charger)
             {
-                charger.Move(rb, player, sr, Time.fixedDeltaTime, movementMultiplier);
+                charger.Move(rb, target, sr, Time.fixedDeltaTime, movementMultiplier);
                 return;
             }
 
             if (spitter)
             {
-                spitter.Move(rb, player, sr, Time.fixedDeltaTime, movementMultiplier);
+                spitter.Move(rb, target, sr, Time.fixedDeltaTime, movementMultiplier);
                 return;
             }
 
             Vector2 newPosition = CalculateNextPosition(
                 rb.transform.position,
-                player.position,
+                target.position,
                 speed * movementMultiplier,
                 Time.fixedDeltaTime
             );
             rb.MovePosition(newPosition);
-            sr.flipX = transform.position.x > player.position.x;
+            sr.flipX = transform.position.x > target.position.x;
         }
     }
     public void FreezeFor(float seconds)

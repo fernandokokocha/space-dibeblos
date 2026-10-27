@@ -24,6 +24,8 @@ public class RunTelemetryTests
         recorder.RecordPerkFreeze();
         recorder.RecordPerkFreeze();
         recorder.RecordShockwave();
+        recorder.RecordCopy();
+        recorder.RecordCopy();
         time = 61f;
         recorder.RecordXp(4f);
         recorder.RecordDamageDealt("Thorns", 1f);
@@ -45,6 +47,7 @@ public class RunTelemetryTests
         Assert.That(result.dashesUsed, Is.EqualTo(2));
         Assert.That(result.perkFreezes, Is.EqualTo(2));
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
+        Assert.That(result.copiesMade, Is.EqualTo(2));
     }
 
     [Test]
@@ -141,7 +144,7 @@ public class RunTelemetryTests
 
         RunTelemetry result = recorder.Finish();
 
-        Assert.That(result.version, Is.EqualTo(10));
+        Assert.That(result.version, Is.EqualTo(11));
         Assert.That(result.levelUps[0].picked.school, Is.EqualTo("Swift"));
         Assert.That(result.schools[0].school, Is.EqualTo("Swift"));
     }
