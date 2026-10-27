@@ -18,7 +18,7 @@ public static class PerkSchoolVisuals
             case PerkSchool.Firepower: return new Color32(210, 69, 58, 255);
             case PerkSchool.Precision: return new Color32(34, 167, 181, 255);
             case PerkSchool.Toughness: return new Color32(154, 120, 83, 255);
-            case PerkSchool.Slippery: return new Color32(79, 168, 74, 255);
+            case PerkSchool.Swift: return new Color32(79, 168, 74, 255);
             case PerkSchool.Greed: return new Color32(217, 174, 46, 255);
             case PerkSchool.Control: return new Color32(110, 127, 140, 255);
             default: return Color.white;

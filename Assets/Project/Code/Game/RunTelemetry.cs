@@ -87,7 +87,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();

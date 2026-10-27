@@ -6,26 +6,21 @@ public static class PrecisionEffects
 {
     public const string PopDamageSource = "Crit-kill Pop";
 
-    public static void AfterHit(Stats stats, Transform mob, Vector2 playerPosition,
-        bool isCritical, bool killed, float hitDamage)
+    public static void AfterHit(Stats stats, Transform mob, bool isCritical, bool killed,
+        float hitDamage)
     {
         if (!stats || !mob || !isCritical) return;
 
         Vector2 hitPosition = mob.position;
 
-        if (!killed && stats.critKnockback > 0f)
-            DogFetch.ApplyKnockback(mob, playerPosition, stats.critKnockback);
-
-        if (!killed || !stats.critKillPopAvailable) return;
-        stats.critKillPopAvailable = false;
+        if (!killed || stats.critKillPopRadius <= 0f) return;
         Pop(hitPosition, mob, Mathf.Max(0f, hitDamage) *
-            Calibration.Current.perks.critPopDamageFraction);
+            Calibration.Current.perks.critPopDamageFraction, stats.critKillPopRadius);
     }
 
-    public static int Pop(Vector2 center, Transform killedMob, float damage)
+    public static int Pop(Vector2 center, Transform killedMob, float damage, float radius)
     {
-        Collider2D[] colliders = Physics2D.OverlapCircleAll(center,
-            Calibration.Current.perks.critPopRadius);
+        Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
         var hitMobs = new HashSet<Transform>();
         int hitCount = 0;
 
@@ -42,15 +37,15 @@ public static class PrecisionEffects
         }
 
         if (Application.isPlaying)
-            CreateVisual(center);
+            CreateVisual(center, radius);
         return hitCount;
     }
 
-    private static void CreateVisual(Vector2 center)
+    private static void CreateVisual(Vector2 center, float radius)
     {
         GameObject visual = new GameObject("Crit-kill Pop");
         visual.transform.position = center;
-        visual.transform.localScale = Vector3.one * Calibration.Current.perks.critPopRadius * 2f;
+        visual.transform.localScale = Vector3.one * radius * 2f;
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = ShrineArt.CircleSprite;
         renderer.color = new Color(1f, .28f, .72f, .8f);

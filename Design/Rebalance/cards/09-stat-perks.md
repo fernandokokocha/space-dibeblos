@@ -10,7 +10,7 @@ Five perks built on stats the game already has, filling the schools.
 ## Build
 
 - Movement speed (+5%), +XP (+10%), gem pull range (+1), luck (+3 to the rarity roll), +damage to Brutes, Chargers and the boss (+15%). Values per Common pick; rarity multiplies them.
-- If the game has perk schools, they go to: Slippery (movement speed), Greed (XP, pull range, luck), Firepower (big-mob damage). Otherwise they join the normal pool.
+- If the game has perk schools, they go to: Swift (movement speed), Greed (XP, pull range, luck), Firepower (big-mob damage). Otherwise they join the normal pool.
 
 
 ## Telemetry and run summary

@@ -32,9 +32,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float critMultiplier = 2f;
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
-    [System.NonSerialized] public float critKnockback;
-    [System.NonSerialized] public bool critKillPopUnlocked;
-    [System.NonSerialized] public bool critKillPopAvailable;
+    [System.NonSerialized] public float critKillPopRadius;
 
     [System.NonSerialized] public float dodge = 0f;
     [System.NonSerialized] public float baseDodge = 0f;
@@ -58,13 +56,6 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float xpGain = 1;
     [System.NonSerialized] public float baseXpGain = 1;
-
-    [System.NonSerialized] public float currencyDropChanceMultiplier = 1f;
-    [System.NonSerialized] public int currencyCapBonus;
-    [System.NonSerialized] public bool greedCurrencyUnlocked;
-
-    [System.NonSerialized] public float bigMobDamage = 0f;
-    [System.NonSerialized] public float baseBigMobDamage = 0f;
 
     [System.NonSerialized] public float freezeChance = 0f;
     [System.NonSerialized] public float nearbyMobSlow = 0f;
@@ -123,19 +114,6 @@ public class Stats : MonoBehaviour
         ApplyPassive(gameSetup.passiveItem);
         if (gameSetup.passiveItemSlot3 != gameSetup.passiveItem)
             ApplyPassive(gameSetup.passiveItemSlot3);
-    }
-
-    public float DamageAgainst(float amount, Mob mob)
-    {
-        if (!mob) return amount;
-        string mobName = mob.definition ? mob.definition.displayName : mob.gameObject.name;
-        return DamageAgainst(amount, bigMobDamage, mobName, mob.isBoss);
-    }
-
-    public static float DamageAgainst(float amount, float bonus, string mobName, bool isBoss)
-    {
-        bool receivesBonus = isBoss || mobName == "Brute" || mobName == "Charger";
-        return receivesBonus ? amount * (1f + bonus) : amount;
     }
 
     private void ApplyPassive(string passiveItem)

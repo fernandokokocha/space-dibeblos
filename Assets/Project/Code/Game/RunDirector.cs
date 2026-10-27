@@ -271,10 +271,8 @@ public class RunDirector : MonoBehaviour
     private int DecideRegularUpgradeDrop(MobCalibration mob, float roll)
     {
         float elapsed = timer ? timer.PrecisePlayTime : Time.timeSinceLevelLoad;
-        float chanceMultiplier = playerStats ? playerStats.currencyDropChanceMultiplier : 1f;
-        int capBonus = playerStats ? playerStats.currencyCapBonus : 0;
         if (!CurrencyDrops.ShouldDrop(mob, roll, regularUpgradeGemsDropped,
-                elapsed, Calibration.Current.currency, chanceMultiplier, capBonus))
+                elapsed, Calibration.Current.currency))
             return 0;
 
         regularUpgradeGemsDropped++;
@@ -350,7 +348,7 @@ public class RunDirector : MonoBehaviour
         RunTelemetryRecorder.Active?.RecordBossDeath();
 
         IEnumerable<Mob> allMobs = mobsContainer
-            ? mobsContainer.GetComponentsInChildren<Mob>()
+            ? (IEnumerable<Mob>)mobsContainer.GetComponentsInChildren<Mob>()
             : livingMobs;
         ClearOtherMobs(allMobs, boss, mob => mob.RemoveWithoutDrops());
         livingMobs.Clear();

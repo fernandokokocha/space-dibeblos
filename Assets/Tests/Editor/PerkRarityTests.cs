@@ -16,11 +16,10 @@ public class PerkRarityTests
     [Test]
     public void NewStatPerks_BelongToTheirDesignedSchools()
     {
-        Assert.That(new MovementSpeedPerk(1).school, Is.EqualTo(PerkSchool.Slippery));
+        Assert.That(new MovementSpeedPerk(1).school, Is.EqualTo(PerkSchool.Swift));
         Assert.That(new XpGainPerk(1).school, Is.EqualTo(PerkSchool.Greed));
         Assert.That(new PullRangePerk(1).school, Is.EqualTo(PerkSchool.Greed));
         Assert.That(new LuckPerk(1).school, Is.EqualTo(PerkSchool.Greed));
-        Assert.That(new BigMobDamagePerk(1).school, Is.EqualTo(PerkSchool.Firepower));
     }
 
     [TestCase(Rarity.Common, 1)]
@@ -73,8 +72,6 @@ public class PerkRarityTests
             () => Calibration.Current.player.damage * Calibration.Current.perks.damage);
         yield return Case("range", stats => new AttackRangePerk(1), stats => stats.range,
             () => Calibration.Current.player.range * Calibration.Current.perks.range);
-        yield return Case("life steal", stats => new LifeStealPerk(1), stats => stats.lifesteal,
-            () => Calibration.Current.perks.lifesteal);
         yield return Case("crit chance", stats => new CritChancePerk(1), stats => stats.critChance,
             () => Calibration.Current.perks.critChance);
         yield return Case("crit multiplier", stats => new CritMultiplierPerk(1), stats => stats.critMultiplier,
@@ -95,8 +92,6 @@ public class PerkRarityTests
             () => Calibration.Current.perks.pullRange);
         yield return Case("luck", stats => new LuckPerk(1), stats => stats.luck,
             () => Calibration.Current.perks.luck);
-        yield return Case("big-mob damage", stats => new BigMobDamagePerk(1), stats => stats.bigMobDamage,
-            () => Calibration.Current.perks.bigMobDamage);
     }
 
     private static PerkCase Case(string label, Func<Stats, IPerk> create,

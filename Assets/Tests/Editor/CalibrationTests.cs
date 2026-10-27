@@ -14,7 +14,7 @@ public class CalibrationTests
         Assert.That(data.weapons, Has.Length.EqualTo(4));
         Assert.That(data.phases, Has.Length.EqualTo(5));
         Assert.That(data.events, Has.Length.EqualTo(5));
-        Assert.That(data.perks.weights, Has.Length.EqualTo(16));
+        Assert.That(data.perks.weights, Has.Length.EqualTo(13));
         Assert.That(data.dash, Is.Not.Null);
         Assert.That(data.dash.distance, Is.EqualTo(3f));
         Assert.That(data.dash.duration, Is.EqualTo(.16f));
@@ -94,9 +94,6 @@ public class CalibrationTests
         Assert.That(data.perks.xpGain, Is.EqualTo(.1f));
         Assert.That(data.perks.pullRange, Is.EqualTo(1f));
         Assert.That(data.perks.luck, Is.EqualTo(3));
-        Assert.That(data.perks.bigMobDamage, Is.EqualTo(.15f));
-        Assert.That(data.perks.greedCurrencyDropChanceMultiplier, Is.EqualTo(1.5f));
-        Assert.That(data.perks.greedCurrencyCapBonus, Is.EqualTo(1));
         Assert.That(data.perks.freezeChance, Is.EqualTo(.05f));
         Assert.That(data.perks.freezeDuration, Is.EqualTo(1.5f));
         Assert.That(data.perks.slowAuraRadius, Is.EqualTo(3f));

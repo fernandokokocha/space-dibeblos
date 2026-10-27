@@ -13,7 +13,7 @@ public enum PerkSchool
     Firepower,
     Precision,
     Toughness,
-    Slippery,
+    Swift,
     Greed,
     Control
 }
@@ -116,16 +116,6 @@ public class AttackRangePerk : NormalPerk
         stats.range += stats.baseRange * Calibration.Current.perks.range * perk.GetRarityMultiplier();
     }
 }
-public class LifeStealPerk : NormalPerk
-{
-    public LifeStealPerk(float weight) : base("+X% life steal (effect)", Mathf.RoundToInt(Calibration.Current.perks.lifesteal * 100), weight, Color.white, Apply, PerkSchool.Toughness)
-    {
-    }
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.lifesteal += Calibration.Current.perks.lifesteal * perk.GetRarityMultiplier();
-    }
-}
 public class CritChancePerk : NormalPerk
 {
     public CritChancePerk(float weight) : base("+X% crit chance (effect)", Mathf.RoundToInt(Calibration.Current.perks.critChance * 100), weight, Color.cyan, Apply, PerkSchool.Precision)
@@ -146,38 +136,27 @@ public class CritMultiplierPerk : NormalPerk
         stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetRarityMultiplier();
     }
 }
-public class CritKnockbackPerk : NormalPerk
-{
-    public CritKnockbackPerk(float weight) : base("Crits knock mobs back X units",
-        Mathf.RoundToInt(Calibration.Current.perks.critKnockbackPerPick), weight,
-        new Color32(77, 205, 220, 255), Apply, PerkSchool.Precision)
-    {
-    }
-
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.critKnockback += Calibration.Current.perks.critKnockbackPerPick *
-            perk.GetRarityMultiplier();
-    }
-}
 public class CritKillPopPerk : NormalPerk
 {
-    public CritKillPopPerk(float weight) : base(
-        $"Once per run, a crit kill pops for {Mathf.RoundToInt(Calibration.Current.perks.critPopDamageFraction * 100f)}% damage",
-        0, weight, new Color32(255, 125, 215, 255), Apply, PerkSchool.Precision, true)
+    private readonly Stats stats;
+
+    public CritKillPopPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(255, 125, 215, 255), Apply, PerkSchool.Precision)
     {
+        this.stats = stats;
     }
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        if (stats.critKillPopUnlocked) return;
-        stats.critKillPopUnlocked = true;
-        stats.critKillPopAvailable = true;
+        stats.critKillPopRadius += Calibration.Current.perks.critPopRadius *
+            perk.GetRarityMultiplier();
     }
 
-    public override void DisableIfNeeded(Stats stats)
+    public override string GetNameWithRarity()
     {
-        disabled = stats.critKillPopUnlocked;
+        float radius = stats.critKillPopRadius + Calibration.Current.perks.critPopRadius *
+            GetRarityMultiplier();
+        return $"Crit kills pop in a {radius:0.#}-unit radius";
     }
 }
 public class ArmorPerk : NormalPerk
@@ -265,7 +244,7 @@ public class ProjectilesPerk : IPerk
 public class MaxHpPerk : NormalPerk
 {
     public MaxHpPerk(float weight) : base("+X max HP", Mathf.RoundToInt(Calibration.Current.perks.maxHp),
-        weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Toughness, true)
+        weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Toughness)
     {
     }
 
@@ -306,7 +285,7 @@ public class DodgePerk : IPerk
         this.color = new Color32(42, 119, 196, 255);
         this.callback = Apply;
         this.stats = stats;
-        this.school = PerkSchool.Slippery;
+        this.school = PerkSchool.Swift;
         this.isSpecial = false;
     }
     public void ApplyRarity(Rarity rarity)
@@ -346,7 +325,7 @@ public class MovementSpeedPerk : NormalPerk
 {
     public MovementSpeedPerk(float weight) : base("+X% movement speed",
         Mathf.RoundToInt(Calibration.Current.perks.movementSpeed * 100), weight,
-        new Color32(66, 190, 255, 255), Apply, PerkSchool.Slippery)
+        new Color32(66, 190, 255, 255), Apply, PerkSchool.Swift)
     {
     }
 
@@ -364,7 +343,7 @@ public class CloseCallPerk : NormalPerk
     public CloseCallPerk(float weight, Stats stats) : base(
         $"Dodges zap the attacker for X× shot damage",
         Mathf.RoundToInt(Calibration.Current.perks.closeCallBaseMultiplier), weight,
-        new Color32(75, 235, 255, 255), Apply, PerkSchool.Slippery, true)
+        new Color32(75, 235, 255, 255), Apply, PerkSchool.Swift, true)
     {
         this.stats = stats;
     }
@@ -387,7 +366,7 @@ public class DashPerk : NormalPerk
     private readonly Stats stats;
 
     public DashPerk(float weight, Stats stats) : base("Dash X units on Space", 0, weight,
-        new Color32(35, 225, 205, 255), Apply, PerkSchool.Slippery)
+        new Color32(35, 225, 205, 255), Apply, PerkSchool.Swift)
     {
         this.stats = stats;
     }
@@ -457,45 +436,6 @@ public class LuckPerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.luck += Calibration.Current.perks.luck * perk.GetRarityMultiplier();
-    }
-}
-
-public class GreedCurrencyPerk : NormalPerk
-{
-    public GreedCurrencyPerk(float weight) : base(
-        $"Upgrade gems are {Mathf.RoundToInt((Calibration.Current.perks.greedCurrencyDropChanceMultiplier - 1f) * 100f)}% more likely to drop",
-        0, weight, new Color32(255, 205, 55, 255), Apply, PerkSchool.Greed, true)
-    {
-    }
-
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        if (stats.greedCurrencyUnlocked) return;
-        stats.greedCurrencyUnlocked = true;
-        stats.currencyDropChanceMultiplier *=
-            Calibration.Current.perks.greedCurrencyDropChanceMultiplier;
-        stats.currencyCapBonus += Calibration.Current.perks.greedCurrencyCapBonus;
-        RunTelemetryRecorder.Active?.SetCurrencyCap(
-            Calibration.Current.currency.perRunCap + stats.currencyCapBonus);
-    }
-
-    public override void DisableIfNeeded(Stats stats)
-    {
-        disabled = stats.greedCurrencyUnlocked;
-    }
-}
-
-public class BigMobDamagePerk : NormalPerk
-{
-    public BigMobDamagePerk(float weight) : base("+X% damage to Brutes, Chargers and boss",
-        Mathf.RoundToInt(Calibration.Current.perks.bigMobDamage * 100), weight,
-        new Color32(235, 75, 50, 255), Apply, PerkSchool.Firepower)
-    {
-    }
-
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.bigMobDamage += Calibration.Current.perks.bigMobDamage * perk.GetRarityMultiplier();
     }
 }
 

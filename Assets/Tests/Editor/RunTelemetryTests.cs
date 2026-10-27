@@ -131,6 +131,22 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void NewSchoolTelemetry_UsesSwift()
+    {
+        var recorder = new RunTelemetryRecorder(() => 5f);
+        var perk = new NormalPerk("+X% movement speed", 5, 1f, Color.green, null,
+            PerkSchool.Swift);
+        recorder.BeginLevelUp(new[] { perk });
+        recorder.RecordPerkPicked(perk, 2);
+
+        RunTelemetry result = recorder.Finish();
+
+        Assert.That(result.version, Is.EqualTo(10));
+        Assert.That(result.levelUps[0].picked.school, Is.EqualTo("Swift"));
+        Assert.That(result.schools[0].school, Is.EqualTo("Swift"));
+    }
+
+    [Test]
     public void Recorder_RequiresBossChestToBeOpenedWhenBossDroppedOne()
     {
         var missed = new RunTelemetryRecorder(() => 620f);

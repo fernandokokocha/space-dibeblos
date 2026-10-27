@@ -1,18 +1,18 @@
 # Dash perk
 
 Context: `Design/Rebalance/README.md` — read it first, especially the sections named below and "Conventions for every card". Numbers here are starting values; put every one in `calibration.json`.
-Sections: "2. Pace of a run and perks → Schools" (Slippery; Dash).
+Sections: "2. Pace of a run and perks → Schools" (Swift; Dash).
 
 ## Why
 
-Slippery players need an active way out of a pile-up.
+Swift players need an active way out of a pile-up.
 
 ## Build
 
 - First pick: a dash on Space — a quick burst of ~3 units in the movement direction, 4 s recharge. No invulnerability during it.
 - Each further pick: recharge −15% (or +1 unit distance; pick whichever feels better in the playtest and note it).
 - A small recharge indicator near the hero.
-- Slippery school if the game has schools; otherwise the normal pool.
+- Swift school if the game has schools; otherwise the normal pool.
 
 
 ## Telemetry and run summary
@@ -32,4 +32,4 @@ Record dashes used.
 
 ## Not in this card
 
-Close call; other Slippery perks.
+Close call; other Swift perks.

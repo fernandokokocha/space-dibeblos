@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -13,18 +12,6 @@ public class PerkListTests
 
     [TearDown]
     public void TearDown() => Object.DestroyImmediate(statsObject);
-
-    [Test]
-    public void FindPerkIndex_WhenRollEqualsTotalWeight_SelectsLastPerk()
-    {
-        PerkList perkList = new PerkList(statsObject.AddComponent<Stats>());
-        MethodInfo method = typeof(PerkList).GetMethod(
-            "FindPerkIndex",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-
-        Assert.That(method, Is.Not.Null, "Expected private method FindPerkIndex");
-        Assert.That(method.Invoke(perkList, new object[] { 17f }), Is.EqualTo(16));
-    }
 
     [Test]
     public void NormalOffer_ReservesOneCardForEveryCommittedSchool()
@@ -59,7 +46,7 @@ public class PerkListTests
     public void NormalOffer_WithThreeSchools_HasExactlyOneCardFromEach()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
-        var held = new[] { PerkSchool.Firepower, PerkSchool.Slippery, PerkSchool.Control };
+        var held = new[] { PerkSchool.Firepower, PerkSchool.Swift, PerkSchool.Control };
 
         List<IPerk> offer = list.RollPerks(3, 0, 8, held, new System.Random(4));
 
@@ -70,7 +57,7 @@ public class PerkListTests
     public void EveryFifthLevel_UsesOnlyEligibleSpecialsFromHeldSchools()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
-        var held = new[] { PerkSchool.Firepower, PerkSchool.Toughness, PerkSchool.Precision };
+        var held = new[] { PerkSchool.Firepower, PerkSchool.Swift, PerkSchool.Control };
 
         List<IPerk> offer = list.RollPerks(3, 0, 10, held, new System.Random(2));
 
@@ -78,8 +65,8 @@ public class PerkListTests
         Assert.That(offer.All(perk => perk.isSpecial), Is.True);
         CollectionAssert.AreEquivalent(held, offer.Select(perk => perk.school));
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Firepower), Is.True);
-        Assert.That(offer.Any(perk => perk.school == PerkSchool.Toughness), Is.True);
-        Assert.That(offer.Any(perk => perk.school == PerkSchool.Precision), Is.True);
+        Assert.That(offer.Any(perk => perk.school == PerkSchool.Swift), Is.True);
+        Assert.That(offer.Any(perk => perk.school == PerkSchool.Control), Is.True);
         Assert.That(offer.Select(perk => perk.GetType()).Distinct().Count(), Is.EqualTo(3));
     }
 
@@ -96,52 +83,52 @@ public class PerkListTests
     }
 
     [Test]
-    public void EveryFifthLevel_WithPrecision_ShowsCritKillPopSpecial()
+    public void EveryFifthLevel_SkipsSchoolsWithoutSpecialsAndOffersTheOthers()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
-        var held = new[] { PerkSchool.Precision };
+        var held = new[] { PerkSchool.Precision, PerkSchool.Toughness, PerkSchool.Firepower };
 
         List<IPerk> offer = list.RollPerks(3, 0, 5, held, new System.Random(9));
 
         Assert.That(offer, Has.Count.EqualTo(1));
-        Assert.That(offer[0], Is.TypeOf<CritKillPopPerk>());
+        Assert.That(offer[0], Is.TypeOf<ProjectilesPerk>());
     }
 
     [Test]
-    public void EveryFifthLevel_WithGreed_ShowsOncePerRunCurrencySpecial()
+    public void RemovedPerksAndDash_AreNeverOffered()
     {
         Stats stats = statsObject.AddComponent<Stats>();
         var list = new PerkList(stats);
-        var recorder = RunTelemetryRecorder.Begin(() => 0f, null);
-
-        try
+        var offeredTypes = new HashSet<System.Type>();
+        for (int seed = 0; seed < 200; seed++)
         {
-            List<IPerk> offer = list.RollPerks(3, 0, 5,
-                new[] { PerkSchool.Greed }, new System.Random(3));
-
-            Assert.That(offer, Has.Count.EqualTo(1));
-            Assert.That(offer[0], Is.TypeOf<GreedCurrencyPerk>());
-            Assert.That(offer[0].GetNameWithRarity(), Does.Not.Contain("cap").IgnoreCase);
-
-            offer[0].callback(stats, offer[0]);
-            offer[0].DisableIfNeeded(stats);
-
-            Assert.That(stats.currencyDropChanceMultiplier,
-                Is.EqualTo(Calibration.Current.perks.greedCurrencyDropChanceMultiplier));
-            Assert.That(stats.currencyCapBonus,
-                Is.EqualTo(Calibration.Current.perks.greedCurrencyCapBonus));
-            Assert.That(recorder.Finish().currencyPerRunCap,
-                Is.EqualTo(Calibration.Current.currency.perRunCap +
-                    Calibration.Current.perks.greedCurrencyCapBonus));
-
-            List<IPerk> laterOffer = list.RollPerks(3, 0, 10,
-                new[] { PerkSchool.Greed }, new System.Random(4));
-            Assert.That(laterOffer.All(perk => !(perk is GreedCurrencyPerk)), Is.True);
+            foreach (IPerk perk in list.RollPerks(3, 0, 7,
+                new PerkSchool[0], new System.Random(seed)))
+                offeredTypes.Add(perk.GetType());
         }
-        finally
+
+        Assert.That(offeredTypes.Contains(typeof(DashPerk)), Is.False);
+        Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("LifeSteal"));
+        Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("BigMob"));
+        Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("CritKnockback"));
+        Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("GreedCurrency"));
+    }
+
+    [Test]
+    public void CritPopAndMaxHp_AppearInNormalOffers()
+    {
+        var list = new PerkList(statsObject.AddComponent<Stats>());
+        var offeredTypes = new HashSet<System.Type>();
+
+        for (int seed = 0; seed < 200; seed++)
         {
-            RunTelemetryRecorder.Active?.Finish();
+            foreach (IPerk perk in list.RollPerks(3, 0, 7,
+                new[] { PerkSchool.Precision, PerkSchool.Toughness }, new System.Random(seed)))
+                offeredTypes.Add(perk.GetType());
         }
+
+        Assert.That(offeredTypes.Contains(typeof(CritKillPopPerk)), Is.True);
+        Assert.That(offeredTypes.Contains(typeof(MaxHpPerk)), Is.True);
     }
 
     [Test]

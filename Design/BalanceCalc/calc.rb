@@ -4,8 +4,8 @@ require_relative 'game_data'
 
 module Calc
   RUN_SECONDS = 600
-  PERK_COUNT = 15
-  OFFENSIVE_PERKS = %i[dmg as proj crit critm big].freeze
+  PERK_COUNT = 16
+  OFFENSIVE_PERKS = %i[dmg as proj crit critm].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -43,39 +43,38 @@ module Calc
 
     def xp_per_kill(m) = (1 - (m[:replace] ? m[:up] : 0)) * m[:xp] * m[:gems]
 
-    def effective(dmg, phase, big = 0.0)
+    def effective(dmg, phase)
       shares = mix(phase)
       total = shares.sum { |_, n| n }
       shares.sum do |m, n|
-        multiplier = %w[Brute Charger].include?(m[:name]) ? 1 + big : 1
-        n / total * [dmg * multiplier, m[:hp]].min
+        n / total * [dmg, m[:hp]].min
       end
     end
 
     def hits(weapon, situation) = SITUATIONS.zip(weapon[:reach] || default_reach(weapon)).to_h.fetch(situation)
     def default_reach(weapon) = weapon[:kind] == 'bullet' ? [1, 1, 1] : [1, 2, weapon[:factors].size]
 
-    def shot_damage(weapon, dmg, phase, situation, big = 0.0)
+    def shot_damage(weapon, dmg, phase, situation)
       n = hits(weapon, situation)
-      return n * effective(dmg, phase, big) if weapon[:kind] == 'grenade'
+      return n * effective(dmg, phase) if weapon[:kind] == 'grenade'
       n = [n, weapon[:factors].size].min
       full = n.floor
-      result = (0...full).sum { |i| effective(dmg * weapon[:factors][i], phase, big) }
-      result += (n - full) * effective(dmg * weapon[:factors][full], phase, big) if n > full
+      result = (0...full).sum { |i| effective(dmg * weapon[:factors][i], phase) }
+      result += (n - full) * effective(dmg * weapon[:factors][full], phase) if n > full
       result
     end
 
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
-      base = st[:projectiles] * shot_damage(weapon, st[:damage], phase, situation, st[:big])
-      crit_bonus = st[:projectiles] * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:big]) -
-                    shot_damage(weapon, st[:damage], phase, situation, st[:big])) * st[:crit]
+      base = st[:projectiles] * shot_damage(weapon, st[:damage], phase, situation)
+      crit_bonus = st[:projectiles] * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation) -
+                    shot_damage(weapon, st[:damage], phase, situation)) * st[:crit]
       mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
       (base + crit_bonus) * st[:attack_speed] * frenzy * (1 + mirror)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = st[:crit] * (st[:crit_mult] - 1)
-      st[:damage] * (1 + st[:big]) * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy
+      st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy
     end
 
     def start_stats(weapon)
@@ -83,7 +82,7 @@ module Calc
       damage = pl[:damage] * (@passive == 'Glass Cannon' ? data[:passives]['glassCannonDamage'] : 1)
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles],
-        crit: 0.0, crit_mult: pl[:crit_mult], big: 0.0, xp_multiplier: 1.0 }
+        crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0 }
     end
 
     def apply(st, perk, amount)
@@ -93,7 +92,6 @@ module Calc
       when :proj then st[:projectiles] = [st[:projectiles] + data[:perks]['projectiles'] * amount, st[:max_projectiles]].min
       when :crit then st[:crit] += data[:perks]['critChance'] * amount
       when :critm then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
-      when :big then st[:big] += data[:perks]['bigMobDamage'] * amount
       when :xp then st[:xp_multiplier] += data[:perks]['xpGain'] * amount
       end
     end

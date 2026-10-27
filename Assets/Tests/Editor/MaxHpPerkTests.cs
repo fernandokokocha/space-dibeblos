@@ -20,10 +20,12 @@ public class MaxHpPerkTests
             perk.ApplyRarity(Rarity.Common);
 
             perk.callback(stats, perk);
+            perk.callback(stats, perk);
 
-            Assert.That(health.maxHP, Is.EqualTo(4f));
-            Assert.That(health.currentHP, Is.EqualTo(3f));
-            Assert.That(stats.baseHP, Is.EqualTo(4));
+            Assert.That(perk.isSpecial, Is.False);
+            Assert.That(health.maxHP, Is.EqualTo(5f));
+            Assert.That(health.currentHP, Is.EqualTo(4f));
+            Assert.That(stats.baseHP, Is.EqualTo(5));
         }
         finally
         {

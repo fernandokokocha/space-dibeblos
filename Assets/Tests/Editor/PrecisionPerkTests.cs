@@ -17,7 +17,7 @@ public class PrecisionPerkTests
     }
 
     [Test]
-    public void PrecisionSchool_ContainsKnockbackNormalAndCritPopSpecial()
+    public void PrecisionSchool_ContainsCritPopAsARepeatableNormalPerk()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
@@ -25,54 +25,42 @@ public class PrecisionPerkTests
         var normals = list.RollPerks(3, 0, 7,
             new[] { PerkSchool.Precision, PerkSchool.Firepower, PerkSchool.Toughness },
             new System.Random(3));
-        var special = list.RollPerks(3, 0, 5,
-            new[] { PerkSchool.Precision }, new System.Random(1));
-
         Assert.That(normals.Single(perk => perk.school == PerkSchool.Precision).GetType(),
             Is.EqualTo(typeof(CritChancePerk)).Or.EqualTo(typeof(CritMultiplierPerk))
-                .Or.EqualTo(typeof(CritKnockbackPerk)));
-        Assert.That(special, Has.Count.EqualTo(1));
-        Assert.That(special[0], Is.TypeOf<CritKillPopPerk>());
-    }
+                .Or.EqualTo(typeof(CritKillPopPerk)));
 
-    [Test]
-    public void Knockback_AppliesOnlyToCriticalHitsAndStacksPerPick()
-    {
-        Stats stats = CreateObject("Stats").AddComponent<Stats>();
-        var perk = new CritKnockbackPerk(1f);
+        var perk = new CritKillPopPerk(1f, stats);
         perk.ApplyRarity(Rarity.Common);
-        CritKnockbackPerk.Apply(stats, perk);
-        CritKnockbackPerk.Apply(stats, perk);
-        Transform mob = CreateMob("Mob", new Vector2(2f, 0f), 10f).transform;
-
-        PrecisionEffects.AfterHit(stats, mob, Vector2.zero, false, false, 4f);
-        Assert.That(mob.position.x, Is.EqualTo(2f).Within(.001f));
-
-        PrecisionEffects.AfterHit(stats, mob, Vector2.zero, true, false, 4f);
-        Assert.That(mob.position.x, Is.EqualTo(4f).Within(.001f));
+        perk.callback(stats, perk);
+        perk.callback(stats, perk);
+        Assert.That(perk.isSpecial, Is.False);
+        Assert.That(stats.critKillPopRadius,
+            Is.EqualTo(Calibration.Current.perks.critPopRadius * 2f));
     }
 
     [Test]
-    public void Pop_TriggersOnlyOnCriticalKillOnceAndUsesConfiguredRadiusAndDamage()
+    public void Pop_TriggersOnEveryCriticalKillAndUsesStackedRadius()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
-        stats.critKillPopAvailable = true;
+        stats.critKillPopRadius = Calibration.Current.perks.critPopRadius;
         Health killed = CreateMob("Killed", Vector2.zero, 1f);
         Health inside = CreateMob("Inside", new Vector2(1.1f, 0f), 10f);
         Health outside = CreateMob("Outside", new Vector2(1.31f, 0f), 10f);
         Physics2D.SyncTransforms();
 
-        PrecisionEffects.AfterHit(stats, killed.transform, Vector2.left, false, true, 4f);
-        Assert.That(stats.critKillPopAvailable, Is.True);
+        PrecisionEffects.AfterHit(stats, killed.transform, false, true, 4f);
         Assert.That(inside.currentHP, Is.EqualTo(10f));
 
-        PrecisionEffects.AfterHit(stats, killed.transform, Vector2.left, true, true, 4f);
-        Assert.That(stats.critKillPopAvailable, Is.False);
+        PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
         Assert.That(inside.currentHP, Is.EqualTo(8f).Within(.001f));
         Assert.That(outside.currentHP, Is.EqualTo(10f));
 
-        PrecisionEffects.AfterHit(stats, killed.transform, Vector2.left, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(8f).Within(.001f));
+        PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
+        Assert.That(inside.currentHP, Is.EqualTo(6f).Within(.001f));
+
+        stats.critKillPopRadius += Calibration.Current.perks.critPopRadius;
+        PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
+        Assert.That(outside.currentHP, Is.EqualTo(8f).Within(.001f));
         Assert.That(Calibration.Current.perks.critPopRadius, Is.EqualTo(1.2f));
         Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.5f));
     }
@@ -81,13 +69,13 @@ public class PrecisionPerkTests
     public void PopDamage_HasItsOwnTelemetrySource()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
-        stats.critKillPopAvailable = true;
+        stats.critKillPopRadius = Calibration.Current.perks.critPopRadius;
         Health killed = CreateMob("Killed", Vector2.zero, 1f);
         CreateMob("Neighbour", new Vector2(.5f, 0f), 10f);
         Physics2D.SyncTransforms();
         var recorder = RunTelemetryRecorder.Begin(() => 10f, null);
 
-        PrecisionEffects.AfterHit(stats, killed.transform, Vector2.left, true, true, 4f);
+        PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
 
         Assert.That(recorder.Finish().damageDealt.Any(entry =>
             entry.source == PrecisionEffects.PopDamageSource && entry.value == 2f), Is.True);

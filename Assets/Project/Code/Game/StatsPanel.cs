@@ -42,7 +42,7 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += "\r\n";
         rightTextRun.text += $"{AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed)}\r\n";
         rightTextRun.text += $"{AddStatFloat(stats.damage, stats.baseDamage)}\r\n";
-        rightTextRun.text += $"{AddStatPercent(stats.bigMobDamage, stats.baseBigMobDamage)}\r\n";
+        rightTextRun.text += "\r\n";
         rightTextRun.text += $"{AddStatInt(stats.range, stats.baseRange)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.projectiles, stats.baseProjectiles)}\r\n";
         rightTextRun.text += "\r\n";

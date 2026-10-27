@@ -71,13 +71,13 @@ public class CloseCallTests
     }
 
     [Test]
-    public void SlipperySchool_ContainsRepeatableCloseCallSpecial()
+    public void SwiftSchool_ContainsRepeatableCloseCallSpecial()
     {
         GameObject player = new GameObject("Player");
         Stats stats = player.AddComponent<Stats>();
         var list = new PerkList(stats);
 
-        var offer = list.RollPerks(3, 0, 5, new[] { PerkSchool.Slippery }, new System.Random(4));
+        var offer = list.RollPerks(3, 0, 5, new[] { PerkSchool.Swift }, new System.Random(4));
         IPerk closeCall = offer.Single(perk => perk is CloseCallPerk);
         closeCall.callback(stats, closeCall);
         closeCall.callback(stats, closeCall);

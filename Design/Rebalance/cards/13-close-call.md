@@ -1,7 +1,7 @@
 # Close call: dodges fire back
 
 Context: `Design/Rebalance/README.md` — read it first, especially the sections named below and "Conventions for every card". Numbers here are starting values; put every one in `calibration.json`.
-Sections: "2. Pace of a run and perks → Schools" (Slippery; Close call).
+Sections: "2. Pace of a run and perks → Schools" (Swift; Close call).
 
 ## Why
 
@@ -11,7 +11,7 @@ Turns dodging into damage, and gives high-dodge builds (the Virus) an answer to 
 
 - The dodge event carries who caused the hit (mob, Spitter, shrine guard, boss bullet's owner).
 - On each dodge, an instant counter-zap hits that attacker for ×2 your shot damage; +1× per further pick. If the attacker is gone, it hits the nearest mob. A visible zap line.
-- Slippery's special if the game has schools; otherwise the special/normal offer.
+- Swift's special if the game has schools; otherwise the special/normal offer.
 
 
 ## Telemetry and run summary

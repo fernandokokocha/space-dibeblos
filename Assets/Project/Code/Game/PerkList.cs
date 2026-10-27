@@ -12,17 +12,15 @@ public class PerkList
         float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
             new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]), new AttackRangePerk(weight[2]),
-            new LifeStealPerk(weight[3]), new CritChancePerk(weight[4]), new CritMultiplierPerk(weight[5]),
-            new ArmorPerk(weight[6]), new HPRegenPerk(weight[7]),
-            new ProjectilesPerk(weight[8], stats), new DodgePerk(weight[9], stats),
-            new MaxHpPerk(weight[8]),
-            new MovementSpeedPerk(weight[10]), new XpGainPerk(weight[11]),
-            new PullRangePerk(weight[12]), new LuckPerk(weight[13]),
-            new GreedCurrencyPerk(weight[13]),
-            new BigMobDamagePerk(weight[14]), new DashPerk(weight[15], stats),
+            new CritChancePerk(weight[3]), new CritMultiplierPerk(weight[4]),
+            new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
+            new ProjectilesPerk(weight[7], stats), new DodgePerk(weight[8], stats),
+            new MaxHpPerk(weight[7]),
+            new MovementSpeedPerk(weight[9]), new XpGainPerk(weight[10]),
+            new PullRangePerk(weight[11]), new LuckPerk(weight[12]),
             new FreezeChancePerk(weight[2]), new SlowAuraPerk(weight[2]),
-            new ShockwavePerk(weight[2]), new CritKnockbackPerk(weight[4]),
-            new CritKillPopPerk(weight[4]), new CloseCallPerk(weight[9], stats)
+            new ShockwavePerk(weight[2]), new CritKillPopPerk(weight[3], stats),
+            new CloseCallPerk(weight[8], stats)
         };
         normalPerks = perks.Where(perk => !perk.isSpecial).ToList();
         specialPerks = perks.Where(perk => perk.isSpecial).ToList();
@@ -123,19 +121,6 @@ public class PerkList
     private static int NextIndex(int count, System.Random random) => random == null
         ? Random.Range(0, count)
         : random.Next(count);
-    private int FindPerkIndex(float rand)
-    {
-        float acc = 0.0f;
-        for (int i = 0; i < perks.Count; i++)
-        {
-            if (perks[i].picked || perks[i].disabled || perks[i].weight == 0.0f) continue;
-
-            acc += perks[i].weight;
-            if (acc >= rand) return i;
-        }
-
-        throw new System.InvalidOperationException("No eligible perk found for the rolled weight.");
-    }
     public Rarity RollRarity(int luck)
     {
         return RollRarity(luck, null);

@@ -1,16 +1,15 @@
 public static class CurrencyDrops
 {
     public static bool ShouldDrop(MobCalibration mob, float roll, int droppedSoFar,
-        float runTime, CurrencyCalibration currency, float chanceMultiplier = 1f,
-        int capBonus = 0)
+        float runTime, CurrencyCalibration currency)
     {
         if (mob == null || currency == null || mob.upgradeGemChance <= 0f)
             return false;
-        if (droppedSoFar >= currency.perRunCap + System.Math.Max(0, capBonus))
+        if (droppedSoFar >= currency.perRunCap)
             return false;
         if (droppedSoFar == 0 && runTime >= currency.guaranteeAfter)
             return true;
-        return roll < mob.upgradeGemChance * System.Math.Max(0f, chanceMultiplier);
+        return roll < mob.upgradeGemChance;
     }
 
     public static int BossDropCount(int droppedSoFar, CurrencyCalibration currency)

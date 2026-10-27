@@ -9,7 +9,7 @@ Picking from everything leaves no build decisions. Committing to three schools m
 
 ## Build
 
-- Six schools: Firepower, Precision, Toughness, Slippery, Greed, Control. Each perk declares its school; existing perks map as in the README table. Any existing perk not in that table goes to Firepower.
+- Six schools: Firepower, Precision, Toughness, Swift, Greed, Control. Each perk declares its school; existing perks map as in the README table. Any existing perk not in that table goes to Firepower.
 - Offers keep 3 cards. Each school you have taken a perk from reserves one card; with three schools, each offer has exactly one card per school and no other school appears.
 - Every 5th level the offer is special perks only, from your schools (or the ones you have, if fewer than three). A school with no special perk in the game yet is skipped; if none has one, the level is a normal offer.
 - "+X projectile" becomes Firepower's special; "+1 max HP" (new, `perks.maxHp: 1`) is Toughness's special. Both can be taken again at later 5th levels; the projectile one respects the max-projectiles cap.
