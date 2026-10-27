@@ -119,6 +119,14 @@ public class Run
     public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
     public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
     public string CopiesMadeText() => telemetry == null ? "0" : telemetry.copiesMade.ToString();
+    public string CritHealingText()
+    {
+        if (telemetry == null || telemetry.healing == null)
+            return "0";
+        return telemetry.healing
+            .Where(value => value.source == PrecisionEffects.CritHealingSource)
+            .Sum(value => value.value).ToString("0.#");
+    }
 
     public bool CurrencyCapReached()
     {

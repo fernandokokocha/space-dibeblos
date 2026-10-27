@@ -5,17 +5,41 @@ using UnityEngine;
 public static class PrecisionEffects
 {
     public const string PopDamageSource = "Crit-kill Pop";
+    public const string CritHealingSource = "Crit healing";
 
     public static void AfterHit(Stats stats, Transform mob, bool isCritical, bool killed,
         float hitDamage)
     {
         if (!stats || !mob || !isCritical) return;
 
+        TryHealFromCrit(stats, Time.time);
+
         Vector2 hitPosition = mob.position;
 
         if (!killed || stats.critKillPopRadius <= 0f) return;
         Pop(hitPosition, mob, Mathf.Max(0f, hitDamage) *
             Calibration.Current.perks.critPopDamageFraction, stats.critKillPopRadius);
+    }
+
+    public static bool TryHealFromCrit(Stats stats, float now)
+    {
+        if (!stats || !stats.critHealingUnlocked || now < stats.nextCritHealTime)
+            return false;
+
+        Health health = stats.GetComponentInChildren<Health>();
+        if (!health || health.currentHP >= health.maxHP)
+            return false;
+
+        float before = health.currentHP;
+        health.Heal(Calibration.Current.perks.critHeal, CritHealingSource);
+        float healed = health.currentHP - before;
+        if (healed <= 0f)
+            return false;
+
+        stats.nextCritHealTime = now + Calibration.Current.perks.critHealCooldown;
+        if (health.messageManager)
+            health.messageManager.SpawnHealingMessage(healed);
+        return true;
     }
 
     public static int Pop(Vector2 center, Transform killedMob, float damage, float radius)

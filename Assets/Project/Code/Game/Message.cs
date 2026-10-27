@@ -19,6 +19,12 @@ public class Message : MonoBehaviour
         StartCoroutine(DestroyAfter(1));
     }
 
+    public void Show(string s, Color color)
+    {
+        text.color = color;
+        Show(s);
+    }
+
     private IEnumerator DestroyAfter(float TTL)
     {
         yield return new WaitForSeconds(TTL);

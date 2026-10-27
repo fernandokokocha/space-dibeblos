@@ -39,6 +39,70 @@ public class PrecisionPerkTests
     }
 
     [Test]
+    public void CritHealingSpecial_HealsOncePerCooldownAndNeverPastMaxHp()
+    {
+        GameObject player = CreateObject("Player");
+        Stats stats = player.AddComponent<Stats>();
+        GameObject healthObject = CreateObject("Health");
+        healthObject.transform.SetParent(player.transform);
+        Health health = healthObject.AddComponent<Health>();
+        health.SetMaxHP(3f);
+        health.currentHP = 1f;
+        var perk = new CritHealingPerk(1f, stats);
+        perk.ApplyRarity(Rarity.Common);
+        perk.callback(stats, perk);
+
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 10f), Is.True);
+        Assert.That(health.currentHP, Is.EqualTo(2f));
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 12.99f), Is.False);
+        Assert.That(health.currentHP, Is.EqualTo(2f));
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 13f), Is.True);
+        Assert.That(health.currentHP, Is.EqualTo(3f));
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 16f), Is.False);
+        Assert.That(health.currentHP, Is.EqualTo(3f));
+    }
+
+    [Test]
+    public void CritHealingSpecial_IsOfferedOnceAndUsesCalibratedCardText()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        var list = new PerkList(stats);
+
+        List<IPerk> offer = list.RollPerks(3, 0, 5,
+            new[] { PerkSchool.Precision }, new System.Random(2));
+        CritHealingPerk perk = offer.Single() as CritHealingPerk;
+
+        Assert.That(perk, Is.Not.Null);
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Crits heal 1 HP (at most once every 3 s)"));
+        perk.callback(stats, perk);
+        perk.DisableIfNeeded(stats);
+
+        List<IPerk> nextOffer = list.RollPerks(3, 0, 10,
+            new[] { PerkSchool.Precision }, new System.Random(2));
+        Assert.That(nextOffer.Any(candidate => candidate is CritHealingPerk), Is.False);
+    }
+
+    [Test]
+    public void CritHealing_RecordsOnlyHpActuallyRestored()
+    {
+        GameObject player = CreateObject("Player");
+        Stats stats = player.AddComponent<Stats>();
+        stats.critHealingUnlocked = true;
+        GameObject healthObject = CreateObject("Health");
+        healthObject.transform.SetParent(player.transform);
+        Health health = healthObject.AddComponent<Health>();
+        health.SetMaxHP(3f);
+        health.currentHP = 2.5f;
+        var recorder = RunTelemetryRecorder.Begin(() => 10f, null);
+
+        Assert.That(PrecisionEffects.TryHealFromCrit(stats, 10f), Is.True);
+
+        RunTelemetry telemetry = recorder.Finish();
+        Assert.That(telemetry.healing.Single(value =>
+            value.source == PrecisionEffects.CritHealingSource).value, Is.EqualTo(.5f));
+    }
+
+    [Test]
     public void Pop_TriggersOnEveryCriticalKillAndUsesStackedRadius()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();

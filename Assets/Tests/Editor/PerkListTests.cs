@@ -90,8 +90,9 @@ public class PerkListTests
 
         List<IPerk> offer = list.RollPerks(3, 0, 5, held, new System.Random(9));
 
-        Assert.That(offer, Has.Count.EqualTo(1));
-        Assert.That(offer[0], Is.TypeOf<ProjectilesPerk>());
+        Assert.That(offer, Has.Count.EqualTo(2));
+        Assert.That(offer.Any(perk => perk is ProjectilesPerk), Is.True);
+        Assert.That(offer.Any(perk => perk is CritHealingPerk), Is.True);
     }
 
     [Test]

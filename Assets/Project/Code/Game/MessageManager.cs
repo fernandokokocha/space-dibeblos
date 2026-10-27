@@ -31,4 +31,10 @@ public class MessageManager : MonoBehaviour
         var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity, mainCanvas.transform);
         message.GetComponent<Message>().Show("PLOT SAYS: NOT YET!");
     }
+    public void SpawnHealingMessage(float amount)
+    {
+        var message = Instantiate(messagePrefab, player.transform.position, Quaternion.identity,
+            mainCanvas.transform);
+        message.GetComponent<Message>().Show($"+{amount:0.#}", new Color32(92, 225, 125, 255));
+    }
 }

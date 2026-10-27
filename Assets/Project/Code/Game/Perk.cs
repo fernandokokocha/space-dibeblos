@@ -182,6 +182,30 @@ public class CritKillPopPerk : NormalPerk
         return $"Crit kills pop in a {radius:0.#}-unit radius";
     }
 }
+public class CritHealingPerk : NormalPerk
+{
+    public CritHealingPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(92, 225, 125, 255), Apply, PerkSchool.Precision, true)
+    {
+        DisableIfNeeded(stats);
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.critHealingUnlocked = true;
+    }
+
+    public override string GetNameWithRarity()
+    {
+        return $"Crits heal {Calibration.Current.perks.critHeal:0.#} HP " +
+            $"(at most once every {Calibration.Current.perks.critHealCooldown:0.#} s)";
+    }
+
+    public override void DisableIfNeeded(Stats stats)
+    {
+        disabled = stats.critHealingUnlocked;
+    }
+}
 public class ArmorPerk : NormalPerk
 {
     public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply, PerkSchool.Toughness)
