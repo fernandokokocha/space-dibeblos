@@ -141,29 +141,39 @@ public class MovementTests
         }
     }
 
-    [Test]
-    public void DashPerk_FirstPickUnlocksAndFurtherPickShortensRecharge()
+    [TestCase("Virus", true)]
+    [TestCase("Dibeblos", false)]
+    [TestCase("Druid", false)]
+    [TestCase("Welder", false)]
+    public void FreshHero_OnlyVirusStartsWithDash(string hero, bool expectedDash)
     {
-        GameObject player = new GameObject("Player");
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Fresh " + hero);
         try
         {
+            setup.klass = hero;
+            setup.Setup();
             Stats stats = player.AddComponent<Stats>();
-            var perk = new DashPerk(1f, stats);
-            perk.ApplyRarity(Rarity.Common);
+            stats.Setup(setup);
 
-            DashPerk.Apply(stats, perk);
-            Assert.That(stats.dashUnlocked, Is.True);
-            Assert.That(stats.dashDistance, Is.EqualTo(Calibration.Current.dash.distance));
-            Assert.That(stats.dashRecharge, Is.EqualTo(Calibration.Current.dash.recharge).Within(.001f));
-
-            DashPerk.Apply(stats, perk);
-            Assert.That(stats.dashRecharge, Is.EqualTo(Calibration.Current.dash.recharge *
-                (1f - Calibration.Current.dash.rechargeReduction)).Within(.001f));
+            Assert.That(stats.dashUnlocked, Is.EqualTo(expectedDash));
+            Assert.That(stats.dashDistance, Is.EqualTo(expectedDash ? Calibration.Current.dash.distance : 0f));
+            Assert.That(stats.dashRecharge, Is.EqualTo(expectedDash ? Calibration.Current.dash.recharge : 0f));
+            Assert.That(new DashAbility(stats).TryStart(Vector2.right, 0f), Is.EqualTo(expectedDash));
         }
         finally
         {
             Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
         }
+    }
+
+    [Test]
+    public void VirusHeroPicker_SaysDashOnSpace()
+    {
+        string text = PickHero.HeroKitText(Calibration.Current.Hero("Virus"));
+
+        Assert.That(text, Does.Contain("<b>HERO PERK</b>  Dash on Space"));
     }
 
     [Test]

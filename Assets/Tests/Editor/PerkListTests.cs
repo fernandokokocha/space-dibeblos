@@ -203,7 +203,7 @@ public class PerkListTests
                 offeredTypes.Add(perk.GetType());
         }
 
-        Assert.That(offeredTypes.Contains(typeof(DashPerk)), Is.False);
+        Assert.That(offeredTypes.Select(type => type.Name), Does.Not.Contain("DashPerk"));
         Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("LifeSteal"));
         Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("BigMob"));
         Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("CritKnockback"));

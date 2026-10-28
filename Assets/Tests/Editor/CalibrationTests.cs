@@ -33,7 +33,7 @@ public class CalibrationTests
         Assert.That(data.dash.distance, Is.EqualTo(3f));
         Assert.That(data.dash.duration, Is.EqualTo(.16f));
         Assert.That(data.dash.recharge, Is.EqualTo(4f));
-        Assert.That(data.dash.rechargeReduction, Is.EqualTo(.15f));
+        Assert.That(data.Hero("Virus").heroPerkText, Is.EqualTo("Dash on Space"));
         Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);

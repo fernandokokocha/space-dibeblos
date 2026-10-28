@@ -74,7 +74,6 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float toughnessBurnStrengthMultiplier = 1f;
 
     [System.NonSerialized] public bool dashUnlocked;
-    [System.NonSerialized] public int dashRanks;
     [System.NonSerialized] public float dashDistance;
     [System.NonSerialized] public float dashRecharge;
 
@@ -117,6 +116,10 @@ public class Stats : MonoBehaviour
         baseLuck = luck = gameSetup.luck;
 
         rerollsLeft = gameSetup.rerolls;
+
+        dashUnlocked = klass == "Virus";
+        dashDistance = dashUnlocked ? Calibration.Current.dash.distance : 0f;
+        dashRecharge = dashUnlocked ? Calibration.Current.dash.recharge : 0f;
 
         ApplyPassive(gameSetup.passiveItem);
         if (gameSetup.passiveItemSlot3 != gameSetup.passiveItem)

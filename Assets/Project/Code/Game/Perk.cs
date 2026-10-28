@@ -475,40 +475,6 @@ public class CloseCallPerk : NormalPerk
     }
 }
 
-public class DashPerk : NormalPerk
-{
-    private readonly Stats stats;
-
-    public DashPerk(float weight, Stats stats) : base("Dash X units on Space", 0, weight,
-        new Color32(35, 225, 205, 255), Apply, PerkSchool.Swift)
-    {
-        this.stats = stats;
-    }
-
-    public override string GetNameWithRarity()
-    {
-        int ranks = GetRarityMultiplier();
-        if (!stats.dashUnlocked)
-        {
-            float recharge = Calibration.Current.dash.recharge *
-                Mathf.Pow(1f - Calibration.Current.dash.rechargeReduction, ranks - 1);
-            return $"Dash {Calibration.Current.dash.distance:0.#} units on Space ({recharge:0.##} s recharge)";
-        }
-        float reduction = 1f - Mathf.Pow(1f - Calibration.Current.dash.rechargeReduction, ranks);
-        int percent = Mathf.RoundToInt(reduction * 100f);
-        return $"Dash recharge -{percent}%";
-    }
-
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.dashRanks += perk.GetRarityMultiplier();
-        stats.dashUnlocked = true;
-        stats.dashDistance = Calibration.Current.dash.distance;
-        stats.dashRecharge = Calibration.Current.dash.recharge *
-            Mathf.Pow(1f - Calibration.Current.dash.rechargeReduction, stats.dashRanks - 1);
-    }
-}
-
 public class XpGainPerk : NormalPerk
 {
     public XpGainPerk(float weight) : base("+X% XP gain",
