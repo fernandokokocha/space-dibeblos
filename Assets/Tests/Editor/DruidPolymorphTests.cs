@@ -3,17 +3,36 @@ using UnityEngine;
 
 public class DruidPolymorphTests
 {
-    [TestCase(0, 3f)]
-    [TestCase(1, 4f)]
-    [TestCase(6, 9f)]
-    [TestCase(20, 12f)]
-    public void SheepDuration_GrowsPerControlPerkAndStopsAtTwelveSeconds(
-        int controlPerks, float expected)
+    [Test]
+    public void SheepDuration_IsFlatDuringTheRun()
     {
         HeroCalibration druid = Calibration.Current.Hero("Druid");
 
-        Assert.That(DruidPolymorphRuntime.SheepDuration(druid, controlPerks),
-            Is.EqualTo(expected));
+        Assert.That(DruidPolymorphRuntime.SheepDuration(druid), Is.EqualTo(4f));
+    }
+
+    [Test]
+    public void Burst_CatchesNearbyMobsButNeverTheBoss()
+    {
+        Mob center = CreateBareMob("Center", Vector2.zero);
+        Mob nearby = CreateBareMob("Nearby", new Vector2(1.49f, 0f));
+        Mob far = CreateBareMob("Far", new Vector2(1.51f, 0f));
+        Mob boss = CreateBareMob("Boss", new Vector2(.5f, 0f));
+        boss.isBoss = true;
+        try
+        {
+            Mob[] caught = DruidPolymorphRuntime.MobsInBurst(Vector2.zero, 1.5f,
+                new[] { center, nearby, far, boss });
+
+            CollectionAssert.AreEquivalent(new[] { center, nearby }, caught);
+        }
+        finally
+        {
+            Object.DestroyImmediate(center.gameObject);
+            Object.DestroyImmediate(nearby.gameObject);
+            Object.DestroyImmediate(far.gameObject);
+            Object.DestroyImmediate(boss.gameObject);
+        }
     }
 
     [Test]
@@ -21,7 +40,7 @@ public class DruidPolymorphTests
     {
         GameObject mobObject = new GameObject("Mob");
         new GameObject("Health").transform.SetParent(mobObject.transform);
-        mobObject.transform.GetChild(0).gameObject.AddComponent<Health>();
+        mobObject.transform.GetChild(0).gameObject.AddComponent<Health>().SetMaxHP(1f);
         mobObject.AddComponent<Rigidbody2D>();
         try
         {
@@ -34,10 +53,57 @@ public class DruidPolymorphTests
             mob.isBoss = false;
             mob.SetSheepStateForTests(true);
             Assert.That(DruidPolymorphRuntime.CanPolymorph(mob), Is.False);
+
+            mob.SetSheepStateForTests(false);
+            mob.enabled = false;
+            Assert.That(DruidPolymorphRuntime.CanPolymorph(mob), Is.False);
         }
         finally
         {
             Object.DestroyImmediate(mobObject);
+        }
+    }
+
+    [TestCase(.542857f)]
+    [TestCase(1.5f)]
+    [TestCase(2.142857f)]
+    public void SheepPicture_AlwaysUsesBlobWorldScale(float mobScale)
+    {
+        Assert.That(mobScale * Mob.SheepVisualScale(mobScale),
+            Is.EqualTo(1.5f).Within(.001f));
+    }
+
+    [Test]
+    public void SheepHitboxes_MatchBlobWorldSizeThenRestore()
+    {
+        Mob mob = CreateBareMob("Brute-sized", Vector2.zero, 2.142857f);
+        BoxCollider2D body = mob.gameObject.AddComponent<BoxCollider2D>();
+        body.size = new Vector2(1.45f, 1.65f);
+        body.offset = new Vector2(0f, -.08f);
+        CapsuleCollider2D contact = mob.transform.GetChild(0).gameObject
+            .AddComponent<CapsuleCollider2D>();
+        contact.size = new Vector2(1.45f, 1.65f);
+        contact.offset = new Vector2(0f, -.08f);
+        Vector2 originalBodySize = body.size;
+        Vector2 originalContactSize = contact.size;
+        try
+        {
+            mob.Polymorph(4f, null);
+
+            Assert.That(body.size.x * mob.transform.localScale.x,
+                Is.EqualTo(.55f * 1.5f).Within(.001f));
+            Assert.That(contact.size.y * mob.transform.localScale.y,
+                Is.EqualTo(.64f * 1.5f).Within(.001f));
+
+            mob.RestoreFromSheep();
+
+            Assert.That(body.size, Is.EqualTo(originalBodySize));
+            Assert.That(contact.size, Is.EqualTo(originalContactSize));
+            Assert.That(mob.transform.localScale.x, Is.EqualTo(2.142857f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(mob.gameObject);
         }
     }
 
@@ -46,8 +112,8 @@ public class DruidPolymorphTests
     {
         GameObject mobObject = new GameObject("Mob");
         GameObject healthObject = new GameObject("Health");
-        healthObject.transform.SetParent(mobObject.transform);
-        healthObject.AddComponent<Health>();
+        healthObject.transform.SetParent(mobObject.transform, false);
+        healthObject.AddComponent<Health>().SetMaxHP(1f);
         mobObject.AddComponent<Rigidbody2D>();
         try
         {
@@ -73,6 +139,18 @@ public class DruidPolymorphTests
         string text = PickHero.HeroKitText(Calibration.Current.Hero("Druid"));
 
         Assert.That(text, Does.Contain(
-            "Every 6 s, a random mob becomes a sheep for 3 s (+1 s per Control perk). Sheep take double damage."));
+            "Every 6 s, a random mob and mobs within 1.5 units become sheep for 4 s. Sheep take double damage."));
+    }
+
+    private static Mob CreateBareMob(string name, Vector2 position, float scale = 1f)
+    {
+        GameObject mobObject = new GameObject(name);
+        mobObject.transform.position = position;
+        mobObject.transform.localScale = new Vector3(scale, scale, 1f);
+        GameObject healthObject = new GameObject("Health");
+        healthObject.transform.SetParent(mobObject.transform, false);
+        healthObject.AddComponent<Health>().SetMaxHP(1f);
+        mobObject.AddComponent<Rigidbody2D>();
+        return mobObject.AddComponent<Mob>();
     }
 }

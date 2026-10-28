@@ -94,8 +94,6 @@ public class LevelUp : MonoBehaviour
     }
     public void Clean(IPerk pickedPerk)
     {
-        if (pickedPerk.school == PerkSchool.Control)
-            stats.controlPerksHeld++;
         if (!committedSchools.Contains(pickedPerk.school) && committedSchools.Count < 3)
             committedSchools.Add(pickedPerk.school);
         RunTelemetryRecorder.Active?.RecordPerkPicked(pickedPerk, choiceQueue.CurrentLevel);

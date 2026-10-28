@@ -55,12 +55,14 @@ public class MobVisualFeedback : MonoBehaviour
     private bool polymorphed;
     private Sprite normalSprite;
     private Material normalMaterial;
+    private float polymorphScale = 1f;
 
     public void SetControlFrozen(bool frozen) => controlFrozen = frozen;
 
-    public void SetPolymorphed(Sprite sheepSprite, bool sheep)
+    public void SetPolymorphed(Sprite sheepSprite, bool sheep, float scale)
     {
         polymorphed = sheep;
+        polymorphScale = sheep ? Mathf.Max(.01f, scale) : 1f;
         if (!visualRenderer)
             return;
 
@@ -239,8 +241,11 @@ public class MobVisualFeedback : MonoBehaviour
 
         if (polymorphed)
         {
-            ApplyPose(EvaluateMovement(Time.time * 3.5f + phaseOffset, bobAmount * .45f,
-                squashAmount * .5f));
+            VisualPose pose = EvaluateMovement(Time.time * 3.5f + phaseOffset,
+                bobAmount * .45f * polymorphScale, squashAmount * .5f);
+            pose.localScale = Vector3.Scale(pose.localScale,
+                new Vector3(polymorphScale, polymorphScale, 1f));
+            ApplyPose(pose);
             visualRenderer.color = Color.white;
             return;
         }

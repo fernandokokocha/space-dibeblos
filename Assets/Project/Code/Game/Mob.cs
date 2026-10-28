@@ -1,8 +1,21 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Mob : MonoBehaviour
 {
+    private const float BlobScale = 1.5f;
+    private static readonly Vector2 BlobColliderSize = new Vector2(.55f, .64f);
+    private static readonly Vector2 BlobBodyOffset = new Vector2(-.0039765835f, .037014246f);
+    private static readonly Vector2 BlobContactOffset = new Vector2(.004608631f, .013220251f);
+
+    private sealed class ColliderGeometry
+    {
+        public Collider2D collider;
+        public Vector2 size;
+        public Vector2 offset;
+    }
+
     public EnemyDefinition definition;
 
     // you can't set Transforms in Prefabs in the editor - these fields are public for other scripts
@@ -31,6 +44,7 @@ public class Mob : MonoBehaviour
     private float sheepUntil;
     private float nextWanderTurn;
     private Vector2 sheepWanderDirection;
+    private readonly List<ColliderGeometry> normalColliders = new List<ColliderGeometry>();
 
     public bool IsSheep { get; private set; }
     public bool CanAttack => !IsSheep;
@@ -123,16 +137,23 @@ public class Mob : MonoBehaviour
     }
     public bool Polymorph(float seconds, Sprite sheepSprite)
     {
-        if (isBoss || IsSheep || seconds <= 0f)
+        if (!enabled || isBoss || IsSheep || seconds <= 0f)
             return false;
 
         IsSheep = true;
         sheepUntil = Time.time + seconds;
         PickWanderDirection();
-        visualFeedback?.SetPolymorphed(sheepSprite, true);
+        NormalizeSheepColliders();
+        float visualScale = SheepVisualScale(transform.localScale.x);
+        visualFeedback?.SetPolymorphed(sheepSprite, true, visualScale);
         charger?.SetPolymorphed(true);
         spitter?.SetPolymorphed(true);
         return true;
+    }
+
+    public static float SheepVisualScale(float mobScale)
+    {
+        return BlobScale / Mathf.Max(.001f, Mathf.Abs(mobScale));
     }
 
     public void SetSheepStateForTests(bool sheep)
@@ -165,12 +186,71 @@ public class Mob : MonoBehaviour
         nextWanderTurn = Time.time + UnityEngine.Random.Range(.8f, 1.8f);
     }
 
-    private void RestoreFromSheep()
+    public void RestoreFromSheep()
     {
         IsSheep = false;
-        visualFeedback?.SetPolymorphed(null, false);
+        RestoreColliders();
+        visualFeedback?.SetPolymorphed(null, false, 1f);
         charger?.SetPolymorphed(false);
         spitter?.SetPolymorphed(false);
+    }
+
+    private void NormalizeSheepColliders()
+    {
+        normalColliders.Clear();
+        float rootLocalX = Mathf.Max(.001f, Mathf.Abs(transform.localScale.x));
+        float rootLocalY = Mathf.Max(.001f, Mathf.Abs(transform.localScale.y));
+        float containerScaleX = Mathf.Abs(transform.lossyScale.x) / rootLocalX;
+        float containerScaleY = Mathf.Abs(transform.lossyScale.y) / rootLocalY;
+        Vector2 targetWorldSize = new Vector2(BlobColliderSize.x * BlobScale * containerScaleX,
+            BlobColliderSize.y * BlobScale * containerScaleY);
+
+        foreach (Collider2D collider in GetComponentsInChildren<Collider2D>())
+        {
+            Vector2 size;
+            if (collider is BoxCollider2D box)
+                size = box.size;
+            else if (collider is CapsuleCollider2D capsule)
+                size = capsule.size;
+            else
+                continue;
+
+            normalColliders.Add(new ColliderGeometry
+            {
+                collider = collider,
+                size = size,
+                offset = collider.offset
+            });
+
+            float scaleX = Mathf.Max(.001f, Mathf.Abs(collider.transform.lossyScale.x));
+            float scaleY = Mathf.Max(.001f, Mathf.Abs(collider.transform.lossyScale.y));
+            Vector2 normalizedSize = new Vector2(targetWorldSize.x / scaleX,
+                targetWorldSize.y / scaleY);
+            Vector2 blobOffset = collider.GetComponent<DealDamage>()
+                ? BlobContactOffset
+                : BlobBodyOffset;
+            collider.offset = new Vector2(blobOffset.x * BlobScale * containerScaleX / scaleX,
+                blobOffset.y * BlobScale * containerScaleY / scaleY);
+            if (collider is BoxCollider2D normalizedBox)
+                normalizedBox.size = normalizedSize;
+            else if (collider is CapsuleCollider2D normalizedCapsule)
+                normalizedCapsule.size = normalizedSize;
+        }
+    }
+
+    private void RestoreColliders()
+    {
+        foreach (ColliderGeometry geometry in normalColliders)
+        {
+            if (!geometry.collider)
+                continue;
+            geometry.collider.offset = geometry.offset;
+            if (geometry.collider is BoxCollider2D box)
+                box.size = geometry.size;
+            else if (geometry.collider is CapsuleCollider2D capsule)
+                capsule.size = geometry.size;
+        }
+        normalColliders.Clear();
     }
     public void FreezeFor(float seconds)
     {

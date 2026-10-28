@@ -123,7 +123,7 @@ public class PlayerMovement : MonoBehaviour
         hitbox.size *= Calibration.Current.Hero(gameSetup.klass).hitboxScale;
 
         if (gameSetup.klass == "Druid")
-            gameObject.AddComponent<DruidPolymorphRuntime>().Initialize(stats);
+            gameObject.AddComponent<DruidPolymorphRuntime>().Initialize();
     }
 
     void Update()
