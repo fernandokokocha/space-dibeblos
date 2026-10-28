@@ -32,6 +32,7 @@ public class RunTelemetryTests
         recorder.RecordXp(2.5f);
         recorder.RecordDash();
         recorder.RecordDash();
+        recorder.RecordDash(true);
         recorder.RecordPerkFreeze();
         recorder.RecordPerkFreeze();
         recorder.RecordShockwave();
@@ -58,7 +59,8 @@ public class RunTelemetryTests
         Assert.That(result.minutes[0].damage, Is.EqualTo(5f));
         Assert.That(result.minutes[1].xp, Is.EqualTo(4f));
         Assert.That(result.minutes[1].damage, Is.EqualTo(1f));
-        Assert.That(result.dashesUsed, Is.EqualTo(2));
+        Assert.That(result.dashesUsed, Is.EqualTo(3));
+        Assert.That(result.swiftShrineDashesUsed, Is.EqualTo(1));
         Assert.That(result.perkFreezes, Is.EqualTo(2));
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
         Assert.That(result.copiesMade, Is.EqualTo(2));

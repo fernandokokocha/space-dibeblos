@@ -98,7 +98,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 16;
+    public const int CurrentVersion = 17;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -130,6 +130,7 @@ public class RunTelemetry
     public string heroHomeSchool;
     public string heroBannedSchool;
     public int dashesUsed;
+    public int swiftShrineDashesUsed;
     public int perkFreezes;
     public int shockwavesFired;
     public int copiesMade;
@@ -245,7 +246,11 @@ public class RunTelemetryRecorder
         Minute().xp += Math.Max(0f, amount);
     }
 
-    public void RecordDash() => result.dashesUsed++;
+    public void RecordDash(bool swiftShrine = false)
+    {
+        result.dashesUsed++;
+        if (swiftShrine) result.swiftShrineDashesUsed++;
+    }
     public void RecordPerkFreeze() => result.perkFreezes++;
     public void RecordShockwave() => result.shockwavesFired++;
     public void RecordCopy() => result.copiesMade++;

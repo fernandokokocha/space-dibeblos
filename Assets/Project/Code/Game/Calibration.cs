@@ -79,7 +79,7 @@ public sealed class HeroCalibration
     public float spawnDistanceScreens, guardRange, guardDamage, guardWarningDuration,
         guardFireInterval, guardInitialDelay, guardProjectileSpeed, guardProjectileRange,
         frenzyAttackSpeedMultiplier, frenzyDuration, freezeDuration;
-    public int toughnessShieldBlocks;
+    public int toughnessShieldBlocks, swiftDashCharges;
 }
 [Serializable] public sealed class ChestCalibration { public float readyAfter, readyGrowth; public string[] droppedBy; }
 [Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter; }

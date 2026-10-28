@@ -224,7 +224,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Space) && dash.TryStart(lastMovementDirection, Time.time))
         {
-            RunTelemetryRecorder.Active?.RecordDash();
+            RunTelemetryRecorder.Active?.RecordDash(dash.LastDashUsedShrineCharge);
             SoundEffectPlayer.PlayOneShot(dashAudio, SoundEffect.Dash);
         }
 
@@ -316,13 +316,19 @@ public class PlayerMovement : MonoBehaviour
         dashIndicator.SetActive(false);
     }
 
+    public void GrantSwiftShrineDash()
+    {
+        dash?.GrantShrineCharges(ShrineSettings.SwiftDashCharges);
+        UpdateDashIndicator(Time.time);
+    }
+
     private void UpdateDashIndicator(float now)
     {
-        dashIndicator.SetActive(stats.dashUnlocked);
-        if (!stats.dashUnlocked) return;
+        dashIndicator.SetActive(dash.IsAvailable);
+        if (!dash.IsAvailable) return;
 
         DashCalibration values = Calibration.Current.dash;
-        float progress = dash.RechargeProgress(now);
+        float progress = dash.ShrineCharges > 0 ? 1f : dash.RechargeProgress(now);
         dashIndicatorFill.localScale = new Vector3(values.indicatorWidth * progress,
             values.indicatorHeight, 1f);
         dashIndicatorFill.localPosition = new Vector3(-values.indicatorWidth * (1f - progress) * .5f,
@@ -390,20 +396,41 @@ public sealed class DashAbility
     private float lastUsedAt = float.NegativeInfinity;
     private float elapsed;
     private Vector2 direction;
+    private float distance;
 
     public bool IsDashing { get; private set; }
+    public bool IsAvailable => stats != null && (stats.dashUnlocked || ShrineCharges > 0);
+    public int ShrineCharges { get; private set; }
+    public bool LastDashUsedShrineCharge { get; private set; }
 
     public DashAbility(Stats stats) => this.stats = stats;
 
+    public void GrantShrineCharges(int charges)
+    {
+        ShrineCharges += Mathf.Max(0, charges);
+    }
+
     public bool TryStart(Vector2 requestedDirection, float now)
     {
-        if (stats == null || !stats.dashUnlocked || IsDashing || requestedDirection.sqrMagnitude <= 0f ||
-            now < lastUsedAt + stats.dashRecharge)
+        LastDashUsedShrineCharge = false;
+        bool useShrineCharge = ShrineCharges > 0;
+        if (stats == null || (!stats.dashUnlocked && !useShrineCharge) || IsDashing ||
+            requestedDirection.sqrMagnitude <= 0f ||
+            (!useShrineCharge && now < lastUsedAt + stats.dashRecharge))
             return false;
 
+        if (useShrineCharge)
+        {
+            ShrineCharges--;
+            LastDashUsedShrineCharge = true;
+        }
+        else
+        {
+            lastUsedAt = now;
+        }
         direction = requestedDirection.normalized;
+        distance = useShrineCharge ? Calibration.Current.dash.distance : stats.dashDistance;
         elapsed = 0f;
-        lastUsedAt = now;
         IsDashing = true;
         return true;
     }
@@ -417,7 +444,7 @@ public sealed class DashAbility
         float before = Mathf.Clamp01(elapsed / duration);
         elapsed = Mathf.Min(duration, elapsed + Mathf.Max(0f, deltaTime));
         float after = Mathf.Clamp01(elapsed / duration);
-        displacement = direction * stats.dashDistance * (EaseOut(after) - EaseOut(before));
+        displacement = direction * distance * (EaseOut(after) - EaseOut(before));
         if (elapsed >= duration) IsDashing = false;
         return true;
     }

@@ -33,6 +33,7 @@ public class RunSummaryView : MonoBehaviour
             $"Survival time\n{run.PlayTime()}\n\n" +
             $"Level\n{run.level}\n\n" +
             $"Dashes used\n{run.DashesUsedText()}\n\n" +
+            $"Swift Shrine dashes used\n{run.SwiftShrineDashesUsedText()}\n\n" +
             $"Hits blocked by shield\n{run.ShieldHitsBlockedText()}\n\n" +
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
@@ -97,6 +98,7 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
             $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +
             $"<color=#AAA6B8>DASHES</color>  {run.DashesUsedText()}     " +
+            $"<color=#AAA6B8>SWIFT SHRINE DASHES</color>  {run.SwiftShrineDashesUsedText()}     " +
             $"<color=#AAA6B8>SHIELD BLOCKS</color>  {run.ShieldHitsBlockedText()}     " +
             $"<color=#AAA6B8>DODGES</color>  {run.DodgesText()}     " +
             $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +

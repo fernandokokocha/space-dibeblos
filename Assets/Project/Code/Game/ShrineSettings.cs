@@ -8,7 +8,8 @@ public enum ShrineType
     Precision,
     Control,
     Greed,
-    Toughness
+    Toughness,
+    Swift
 }
 
 // Every shrine tuning value lives here so the whole feature can be balanced from one place.
@@ -40,6 +41,7 @@ public static class ShrineSettings
     public static float FrenzyDuration => Calibration.Current.shrines.frenzyDuration;
     public static float FreezeDuration => Calibration.Current.shrines.freezeDuration;
     public static int ToughnessShieldBlocks => Calibration.Current.shrines.toughnessShieldBlocks;
+    public static int SwiftDashCharges => Calibration.Current.shrines.swiftDashCharges;
     public const string BombDamageSource = "Precision Shrine";
 
     public static PerkSchool School(ShrineType type)
@@ -50,6 +52,7 @@ public static class ShrineSettings
             case ShrineType.Precision: return PerkSchool.Precision;
             case ShrineType.Control: return PerkSchool.Control;
             case ShrineType.Toughness: return PerkSchool.Toughness;
+            case ShrineType.Swift: return PerkSchool.Swift;
             default: return PerkSchool.Greed;
         }
     }

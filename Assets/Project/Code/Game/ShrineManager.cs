@@ -189,6 +189,10 @@ public sealed class ShrineManager : MonoBehaviour
             case ShrineType.Toughness:
                 ShrineEffects.GrantToughness(player.GetComponentInChildren<Health>());
                 break;
+            case ShrineType.Swift:
+                PlayerMovement movement = player.GetComponent<PlayerMovement>();
+                if (movement) movement.GrantSwiftShrineDash();
+                break;
         }
     }
 
@@ -556,6 +560,7 @@ public static class ShrineArt
             case ShrineType.Firepower: return new Color(1f, 0.35f, 0.12f);
             case ShrineType.Control: return new Color(0.2f, 0.86f, 1f);
             case ShrineType.Toughness: return new Color(0.18f, 0.75f, 0.85f);
+            case ShrineType.Swift: return new Color(0.65f, 1f, 0.1f);
             default: return new Color(0.7f, 0.28f, 1f);
         }
     }

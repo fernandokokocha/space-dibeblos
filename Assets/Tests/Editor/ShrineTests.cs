@@ -25,7 +25,7 @@ public class ShrineTests
         while (deck.Count > 0)
             Assert.That(seen.Add(deck.Draw(0)), Is.True);
 
-        Assert.That(seen, Has.Count.EqualTo(5));
+        Assert.That(seen, Has.Count.EqualTo(6));
     }
 
     [Test]
@@ -38,7 +38,7 @@ public class ShrineTests
             seen.Add(deck.Draw(0));
 
         Assert.That(seen.Contains(ShrineType.Firepower), Is.False);
-        Assert.That(seen, Has.Count.EqualTo(4));
+        Assert.That(seen, Has.Count.EqualTo(5));
     }
 
     [Test]
@@ -109,6 +109,60 @@ public class ShrineTests
         Assert.That(ShrineEffects.IsFrozen(14.99f, 15f), Is.True);
         Assert.That(ShrineEffects.IsFrozen(15f, 15f), Is.False);
         Assert.That(ShrineSettings.FreezeDuration, Is.EqualTo(5f));
+    }
+
+    [Test]
+    public void Swift_GrantsOneDashThenNoneToAHeroWithoutADash()
+    {
+        var player = new GameObject("Dibeblos");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            var dash = new DashAbility(stats);
+            dash.GrantShrineCharges(ShrineSettings.SwiftDashCharges);
+
+            Assert.That(dash.TryStart(Vector2.right, 10f), Is.True);
+            Assert.That(dash.LastDashUsedShrineCharge, Is.True);
+            Assert.That(dash.Advance(Calibration.Current.dash.duration, out Vector3 movement), Is.True);
+            Assert.That(movement.x, Is.EqualTo(Calibration.Current.dash.distance).Within(.001f));
+            Assert.That(dash.TryStart(Vector2.right, 11f), Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void Swift_GivesVirusAnExtraDashUsedBeforeItsRechargingDash()
+    {
+        var player = new GameObject("Virus");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.dashUnlocked = true;
+            stats.dashDistance = Calibration.Current.dash.distance;
+            stats.dashRecharge = Calibration.Current.dash.recharge;
+            var dash = new DashAbility(stats);
+            dash.GrantShrineCharges(ShrineSettings.SwiftDashCharges);
+
+            Assert.That(dash.TryStart(Vector2.right, 10f), Is.True);
+            Assert.That(dash.LastDashUsedShrineCharge, Is.True);
+            dash.Advance(Calibration.Current.dash.duration, out _);
+
+            float secondDashAt = 10f + Calibration.Current.dash.duration;
+            Assert.That(dash.TryStart(Vector2.right, secondDashAt), Is.True);
+            Assert.That(dash.LastDashUsedShrineCharge, Is.False);
+            dash.Advance(Calibration.Current.dash.duration, out _);
+            Assert.That(dash.TryStart(Vector2.right,
+                secondDashAt + Calibration.Current.dash.recharge - .01f), Is.False);
+            Assert.That(dash.TryStart(Vector2.right,
+                secondDashAt + Calibration.Current.dash.recharge), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
     }
 
     [Test]
