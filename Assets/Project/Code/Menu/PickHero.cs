@@ -249,6 +249,23 @@ public class PickHero : MonoBehaviour
             RectTransform rect = card.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(220, 178);
             rect.anchoredPosition = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 82 : -108);
+
+            RectTransform portrait = card.Find("Pic").GetComponent<RectTransform>();
+            portrait.anchorMin = portrait.anchorMax = portrait.pivot = new Vector2(.5f, .5f);
+            portrait.anchoredPosition = new Vector2(0f, 49f);
+            portrait.sizeDelta = new Vector2(70f, 70f);
+
+            TMP_Text heroName = card.Find("Class").GetComponent<TMP_Text>();
+            RectTransform nameRect = heroName.rectTransform;
+            nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(.5f, .5f);
+            nameRect.anchoredPosition = new Vector2(0f, 3f);
+            nameRect.sizeDelta = new Vector2(202f, 28f);
+            heroName.fontSize = 21f;
+            heroName.enableAutoSizing = true;
+            heroName.fontSizeMin = 17f;
+            heroName.fontSizeMax = 21f;
+            heroName.alignment = TextAlignmentOptions.Center;
+
             Transform tagline = card.Find("Desc");
             if (tagline)
             {
@@ -257,16 +274,17 @@ public class PickHero : MonoBehaviour
                 text.text = HeroKitText(values);
                 text.fontSize = 11f;
                 text.enableAutoSizing = true;
-                text.fontSizeMin = 8f;
+                text.fontSizeMin = 9f;
                 text.fontSizeMax = 11f;
-                text.fontStyle = FontStyles.Bold;
+                text.fontStyle = FontStyles.Normal;
                 text.alignment = TextAlignmentOptions.TopLeft;
-                text.lineSpacing = -8f;
+                text.lineSpacing = 2f;
                 text.enableWordWrapping = false;
                 text.color = new Color32(35, 38, 50, 255);
                 RectTransform taglineRect = tagline.GetComponent<RectTransform>();
-                taglineRect.anchoredPosition = new Vector2(0f, -43f);
-                taglineRect.sizeDelta = new Vector2(202f, 78f);
+                taglineRect.anchorMin = taglineRect.anchorMax = taglineRect.pivot = new Vector2(.5f, .5f);
+                taglineRect.anchoredPosition = new Vector2(0f, -51f);
+                taglineRect.sizeDelta = new Vector2(202f, 64f);
                 tagline.gameObject.SetActive(true);
             }
             string captured = names[i];
@@ -279,9 +297,9 @@ public class PickHero : MonoBehaviour
     {
         string perk = string.IsNullOrWhiteSpace(hero.heroPerkText) ? "—" : hero.heroPerkText;
         int bonus = Mathf.RoundToInt(hero.homeSchoolBonus * 100f);
-        return $"HOME  {hero.homeSchool}  +{bonus}%\n" +
-            $"BANNED  {hero.bannedSchool} — {hero.jokeLine}\n" +
-            $"HERO PERK  {perk}";
+        return $"<b>HOME</b>  {hero.homeSchool} +{bonus}%\n" +
+            $"<b>BANNED</b>  {hero.bannedSchool} — {hero.jokeLine}\n" +
+            $"<b>HERO PERK</b>  {perk}";
     }
 
     private void CreateWeaponPanel()
