@@ -87,7 +87,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 11;
+    public const int CurrentVersion = 12;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -115,6 +115,8 @@ public class RunTelemetry
     public List<string> unlocks = new List<string>();
     public List<LevelUpTelemetry> levelUps = new List<LevelUpTelemetry>();
     public List<SchoolCommitment> schools = new List<SchoolCommitment>();
+    public string heroHomeSchool;
+    public string heroBannedSchool;
     public int dashesUsed;
     public int perkFreezes;
     public int shockwavesFired;
@@ -147,6 +149,14 @@ public class RunTelemetryRecorder
     {
         this.elapsedSeconds = elapsedSeconds ?? (() => 0f);
         result.metaUpgrades = MetaUpgradeSnapshot.From(setup);
+        HeroCalibration hero = setup == null ? null : Calibration.Current.heroes
+            .FirstOrDefault(value => value.name == setup.klass);
+        if (hero != null)
+        {
+            result.heroHomeSchool = hero.homeSchool;
+            result.heroBannedSchool = hero.bannedSchool;
+            result.schools.Add(new SchoolCommitment { school = hero.homeSchool, level = 1 });
+        }
     }
 
     public static RunTelemetryRecorder Begin(Func<float> elapsedSeconds, GameSetup setup)

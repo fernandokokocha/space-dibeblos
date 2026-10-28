@@ -41,8 +41,9 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public int closeCallRanks;
     [System.NonSerialized] public int swiftCopyRanks;
     [System.NonSerialized] public float swiftCopyDuration;
+    [System.NonSerialized] public float closeCallStrengthMultiplier = 1f;
 
-    [System.NonSerialized] public int baseHP = 3;
+    [System.NonSerialized] public float baseHP = 3;
 
     [System.NonSerialized] public float baseHpRegenPerMinute = 0f;
     [System.NonSerialized] public float hpRegenPerMinute = 0f;
@@ -68,6 +69,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float nearbyMobSlow = 0f;
     [System.NonSerialized] public bool shockwaveUnlocked;
     [System.NonSerialized] public bool toughnessBurnUnlocked;
+    [System.NonSerialized] public float shockwaveStrengthMultiplier = 1f;
+    [System.NonSerialized] public float toughnessBurnStrengthMultiplier = 1f;
 
     [System.NonSerialized] public bool dashUnlocked;
     [System.NonSerialized] public int dashRanks;
@@ -98,20 +101,15 @@ public class Stats : MonoBehaviour
     {
         klass = gameSetup.klass;
 
-        baseHP += gameSetup.bonusHP + gameSetup.upgradeHP;
+        baseHP += gameSetup.upgradeHP;
 
-        baseMovementSpeed += gameSetup.bonusMS + gameSetup.upgradeMovementSpeed;
+        baseMovementSpeed += gameSetup.upgradeMovementSpeed;
         movementSpeed = baseMovementSpeed;
 
         baseHpRegenPerMinute += gameSetup.upgradeHpRegen;
         hpRegenPerMinute = baseHpRegenPerMinute;
 
-        armor += gameSetup.bonusArmor;
         damageReduction = Rules.ArmorToDamageReduction(armor);
-
-        dodge += gameSetup.bonusDodge;
-
-        range += gameSetup.bonusRange;
 
         basePullGemsRange = pullGemsRange = gameSetup.pullRange;
 

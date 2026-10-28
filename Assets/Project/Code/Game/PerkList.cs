@@ -7,6 +7,8 @@ public class PerkList
     private List<IPerk> perks;
     private List<IPerk> normalPerks;
     private List<IPerk> specialPerks;
+    private readonly PerkSchool? homeSchool;
+    private readonly PerkSchool? bannedSchool;
     public PerkList (Stats stats)
     {
         float[] weight = Calibration.Current.perks.weights;
@@ -28,6 +30,15 @@ public class PerkList
         };
         normalPerks = perks.Where(perk => !perk.isSpecial).ToList();
         specialPerks = perks.Where(perk => perk.isSpecial).ToList();
+        HeroCalibration hero = Calibration.Current.heroes
+            .FirstOrDefault(value => value.name == stats.klass);
+        if (hero != null)
+        {
+            homeSchool = hero.HomeSchool;
+            bannedSchool = hero.BannedSchool;
+            foreach (IPerk perk in perks.Where(perk => perk.school == homeSchool.Value))
+                perk.strengthMultiplier = 1f + hero.homeSchoolBonus;
+        }
         foreach (IPerk perk in perks)
             perk.DisableIfNeeded(stats);
     }
@@ -41,12 +52,20 @@ public class PerkList
     {
         List<PerkSchool> held = committedSchools == null
             ? new List<PerkSchool>()
-            : committedSchools.Distinct().Take(3).ToList();
+            : committedSchools.Where(school => !bannedSchool.HasValue || school != bannedSchool.Value)
+                .Distinct().ToList();
+        if (homeSchool.HasValue)
+        {
+            held.Remove(homeSchool.Value);
+            held.Insert(0, homeSchool.Value);
+        }
+        held = held.Take(3).ToList();
 
         if (level > 0 && level % Calibration.Current.perks.specialLevelInterval == 0)
         {
             List<IPerk> eligibleSpecials = specialPerks
-                .Where(perk => held.Contains(perk.school) && !perk.disabled)
+                .Where(perk => held.Contains(perk.school) && !perk.disabled &&
+                    (!bannedSchool.HasValue || perk.school != bannedSchool.Value))
                 .ToList();
             if (eligibleSpecials.Count > 0)
                 return RollSpecials(howMany, eligibleSpecials, random);
@@ -64,7 +83,8 @@ public class PerkList
 
         foreach (PerkSchool school in held.Take(howMany))
         {
-            IPerk reserved = PickWeighted(normalPerks.Where(perk => perk.school == school), random);
+            IPerk reserved = PickWeighted(normalPerks.Where(perk => perk.school == school &&
+                (!bannedSchool.HasValue || perk.school != bannedSchool.Value)), random);
             if (reserved != null)
             {
                 reserved.picked = true;
@@ -74,8 +94,10 @@ public class PerkList
         }
 
         IEnumerable<IPerk> allowed = held.Count >= 3
-            ? normalPerks.Where(perk => held.Contains(perk.school))
-            : normalPerks.Where(perk => !held.Contains(perk.school));
+            ? normalPerks.Where(perk => held.Contains(perk.school) &&
+                (!bannedSchool.HasValue || perk.school != bannedSchool.Value))
+            : normalPerks.Where(perk => !held.Contains(perk.school) &&
+                (!bannedSchool.HasValue || perk.school != bannedSchool.Value));
         while (result.Count < howMany)
         {
             IPerk picked = PickWeighted(allowed, random);

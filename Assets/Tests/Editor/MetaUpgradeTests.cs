@@ -30,7 +30,7 @@ public class MetaUpgradeTests
     }
 
     [Test]
-    public void StatsSetup_StacksMetaUpgradesOnHeroBonuses()
+    public void StatsSetup_AppliesMetaUpgradesWithoutOldHeroStatBonuses()
     {
         GameObject owner = new GameObject("stats test");
         Stats stats = owner.AddComponent<Stats>();
@@ -43,7 +43,7 @@ public class MetaUpgradeTests
 
         stats.Setup(setup);
 
-        Assert.That(stats.baseHP, Is.EqualTo(9));
+        Assert.That(stats.baseHP, Is.EqualTo(6));
         Assert.That(stats.movementSpeed, Is.EqualTo(7.5f));
         Assert.That(stats.baseMovementSpeed, Is.EqualTo(7.5f));
         Assert.That(stats.hpRegenPerMinute, Is.EqualTo(3f));
@@ -53,7 +53,7 @@ public class MetaUpgradeTests
     }
 
     [Test]
-    public void StatsSetup_DruidMovementUpgradeReachesTenPointFive()
+    public void StatsSetup_DruidHasOnlyTheMetaMovementUpgrade()
     {
         GameObject owner = new GameObject("stats test");
         Stats stats = owner.AddComponent<Stats>();
@@ -64,8 +64,8 @@ public class MetaUpgradeTests
 
         stats.Setup(setup);
 
-        Assert.That(stats.movementSpeed, Is.EqualTo(10.5f));
-        Assert.That(stats.baseMovementSpeed, Is.EqualTo(10.5f));
+        Assert.That(stats.movementSpeed, Is.EqualTo(7.5f));
+        Assert.That(stats.baseMovementSpeed, Is.EqualTo(7.5f));
         Object.DestroyImmediate(owner);
         Object.DestroyImmediate(setup);
     }

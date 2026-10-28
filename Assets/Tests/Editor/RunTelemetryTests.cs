@@ -144,9 +144,31 @@ public class RunTelemetryTests
 
         RunTelemetry result = recorder.Finish();
 
-        Assert.That(result.version, Is.EqualTo(11));
+        Assert.That(result.version, Is.EqualTo(RunTelemetry.CurrentVersion));
         Assert.That(result.levelUps[0].picked.school, Is.EqualTo("Swift"));
         Assert.That(result.schools[0].school, Is.EqualTo("Swift"));
+    }
+
+    [Test]
+    public void Recorder_RecordsHeroHomeAndBannedSchoolsFromRunStart()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.klass = "Welder";
+            var recorder = new RunTelemetryRecorder(() => 0f, setup);
+
+            RunTelemetry result = recorder.Finish();
+
+            Assert.That(result.heroHomeSchool, Is.EqualTo("Toughness"));
+            Assert.That(result.heroBannedSchool, Is.EqualTo("Swift"));
+            Assert.That(result.schools.Single().school, Is.EqualTo("Toughness"));
+            Assert.That(result.schools.Single().level, Is.EqualTo(1));
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(setup);
+        }
     }
 
     [Test]

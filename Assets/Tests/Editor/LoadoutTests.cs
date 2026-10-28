@@ -136,7 +136,6 @@ public class LoadoutTests
         {
             setup.klass = "Dibeblos";
             setup.Setup();
-            Assert.That(setup.bonusRange, Is.Zero);
         }
         finally
         {

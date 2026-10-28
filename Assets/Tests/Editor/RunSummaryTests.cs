@@ -111,6 +111,19 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_MarksTheHeroHomeSchoolAmongSchools()
+    {
+        var telemetry = new RunTelemetry { heroHomeSchool = "Toughness" };
+        telemetry.schools.Add(new SchoolCommitment { school = "Toughness", level = 1 });
+        telemetry.schools.Add(new SchoolCommitment { school = "Greed", level = 3 });
+        Run run = new Run(new DateTime(2026, 10, 24), "Welder", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run),
+            Does.Contain("Schools\nToughness (home), Greed"));
+    }
+
+    [Test]
     public void Summary_KeepsHistoricalSlipperySchoolName()
     {
         var telemetry = new RunTelemetry { version = 9 };

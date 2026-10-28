@@ -50,6 +50,9 @@ public class LevelUp : MonoBehaviour
         this.stats = player.GetComponent<Stats>();
         this.gameManager = gameManager;
         perkList = new PerkList(stats);
+        HeroCalibration hero = Calibration.Current.Hero(stats.klass);
+        committedSchools.Clear();
+        committedSchools.Add(hero.HomeSchool);
         choiceQueue = new LevelUpChoiceQueue(gameManager.PauseGame, ShowChoice, gameManager.ResumeGame);
         canvas.enabled = false;
     }

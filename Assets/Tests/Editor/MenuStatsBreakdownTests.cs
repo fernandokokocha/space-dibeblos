@@ -15,13 +15,13 @@ public class MenuStatsBreakdownTests
 
             MenuStatsSnapshot snapshot = MenuStatsBreakdown.Build(setup, "Welder", null);
 
-            Assert.That(snapshot.Hero.HitPoints.Total, Is.EqualTo(8f));
+            Assert.That(snapshot.Hero.HitPoints.Total, Is.EqualTo(5f));
             Assert.That(snapshot.Hero.HitPoints.Base, Is.EqualTo(3f));
             Assert.That(snapshot.Hero.HitPoints.Upgrades, Is.EqualTo(2f));
-            Assert.That(snapshot.Hero.HitPoints.Hero, Is.EqualTo(3f));
+            Assert.That(snapshot.Hero.HitPoints.Hero, Is.EqualTo(0f));
             Assert.That(snapshot.Hero.MoveSpeed.Total, Is.EqualTo(6.5f));
-            Assert.That(snapshot.Hero.Armor.Total, Is.EqualTo(20f));
-            Assert.That(snapshot.Hero.DamageReduction, Is.EqualTo(Rules.ArmorToDamageReduction(20)));
+            Assert.That(snapshot.Hero.Armor.Total, Is.EqualTo(0f));
+            Assert.That(snapshot.Hero.DamageReduction, Is.EqualTo(0f));
         }
         finally
         {
@@ -30,14 +30,14 @@ public class MenuStatsBreakdownTests
     }
 
     [Test]
-    public void VirusBreakdown_ReportsSmallerHitboxAndDodge()
+    public void VirusBreakdown_ReportsSmallerHitboxWithoutStartingDodge()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         try
         {
             MenuStatsSnapshot snapshot = MenuStatsBreakdown.Build(setup, "Virus", null);
 
-            Assert.That(snapshot.Hero.Dodge.Total, Is.EqualTo(.5f));
+            Assert.That(snapshot.Hero.Dodge.Total, Is.EqualTo(0f));
             Assert.That(snapshot.Hero.Hitbox.Total, Is.EqualTo(.5f));
             Assert.That(snapshot.Hero.Hitbox.Hero, Is.EqualTo(-.5f));
         }

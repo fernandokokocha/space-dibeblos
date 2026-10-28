@@ -10,6 +10,12 @@ public class CalibrationTests
 
         Assert.That(data.player, Is.Not.Null);
         Assert.That(data.heroes, Has.Length.EqualTo(4));
+        Assert.That(data.Hero("Dibeblos").homeSchool, Is.EqualTo("Firepower"));
+        Assert.That(data.Hero("Dibeblos").bannedSchool, Is.EqualTo("Precision"));
+        Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));
+        Assert.That(data.Hero("Dibeblos").jokeLine, Is.EqualTo("Doesn't aim."));
+        Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
+            Does.Contain("BANNED  Firepower — Hates violence."));
         Assert.That(data.mobs, Has.Length.EqualTo(7));
         Assert.That(data.weapons, Has.Length.EqualTo(4));
         Assert.That(data.phases, Has.Length.EqualTo(5));

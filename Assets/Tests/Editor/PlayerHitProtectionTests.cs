@@ -6,7 +6,7 @@ public class PlayerHitProtectionTests
     [TestCase("Dibeblos", 3)]
     [TestCase("Druid", 3)]
     [TestCase("Virus", 3)]
-    [TestCase("Welder", 6)]
+    [TestCase("Welder", 3)]
     public void Hero_MaxHPIsHalfOfPreviousTotal(string heroClass, int expectedHP)
     {
         GameSetup gameSetup = ScriptableObject.CreateInstance<GameSetup>();

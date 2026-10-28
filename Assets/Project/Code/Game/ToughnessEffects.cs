@@ -22,10 +22,10 @@ public sealed class ToughnessEffects : MonoBehaviour
     public void Trigger()
     {
         if (!stats || !stats.toughnessBurnUnlocked) return;
-        BurnMobs(transform.position);
+        BurnMobs(transform.position, stats.toughnessBurnStrengthMultiplier);
     }
 
-    public static int BurnMobs(Vector2 center)
+    public static int BurnMobs(Vector2 center, float strengthMultiplier = 1f)
     {
         float radius = Calibration.Current.perks.toughnessBurnRadius;
         var seen = new HashSet<Health>();
@@ -43,7 +43,7 @@ public sealed class ToughnessEffects : MonoBehaviour
         {
             ToughnessBurnStatus burn = target.GetComponent<ToughnessBurnStatus>();
             if (!burn) burn = target.gameObject.AddComponent<ToughnessBurnStatus>();
-            burn.AddBurn(Calibration.Current.perks.toughnessBurnDamage,
+            burn.AddBurn(Calibration.Current.perks.toughnessBurnDamage * strengthMultiplier,
                 Calibration.Current.perks.toughnessBurnDuration);
         }
 

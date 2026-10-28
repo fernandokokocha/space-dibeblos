@@ -30,8 +30,10 @@ public interface IPerk
     Rarity rarity { get; set; }
     PerkSchool school { get; set; }
     bool isSpecial { get; set; }
+    float strengthMultiplier { get; set; }
     public void ApplyRarity(Rarity rarity);
     public int GetRarityMultiplier();
+    public float GetStrengthMultiplier();
     public string GetNameWithRarity();
     public void DisableIfNeeded(Stats stats);
 }
@@ -47,6 +49,7 @@ public class NormalPerk : IPerk
     public Rarity rarity { get; set; }
     public PerkSchool school { get; set; }
     public bool isSpecial { get; set; }
+    public float strengthMultiplier { get; set; } = 1f;
 
     public NormalPerk(string name, int baseBonus, float weight, Color color, Action<Stats, IPerk> callback,
         PerkSchool school = PerkSchool.Firepower, bool isSpecial = false)
@@ -71,16 +74,17 @@ public class NormalPerk : IPerk
         if (rarity == Rarity.Rare) return Calibration.Current.rarity.rareMultiplier;
         return 1;
     }
+    public float GetStrengthMultiplier() => GetRarityMultiplier() * strengthMultiplier;
     public virtual string GetNameWithRarity()
     {
-        int bonus = baseBonus * GetRarityMultiplier();
+        float bonus = baseBonus * GetStrengthMultiplier();
         return FormatBonus(name, bonus);
     }
-    public static string FormatBonus(string template, int bonus)
+    public static string FormatBonus(string template, float bonus)
     {
         int placeholder = template.IndexOf('X');
         if (placeholder < 0) return template;
-        return template.Substring(0, placeholder) + bonus + template.Substring(placeholder + 1);
+        return template.Substring(0, placeholder) + bonus.ToString("0.##") + template.Substring(placeholder + 1);
     }
     public virtual void DisableIfNeeded(Stats stats) { }
 }
@@ -92,7 +96,7 @@ public class AttackSpeedPerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.attackSpeed += stats.baseAttackSpeed * Calibration.Current.perks.attackSpeed * perk.GetRarityMultiplier();
+        stats.attackSpeed += stats.baseAttackSpeed * Calibration.Current.perks.attackSpeed * perk.GetStrengthMultiplier();
         stats.cooldown = 1 / stats.attackSpeed;
     }
 }
@@ -103,7 +107,7 @@ public class DamagePerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.damage += stats.baseDamage * Calibration.Current.perks.damage * perk.GetRarityMultiplier();
+        stats.damage += stats.baseDamage * Calibration.Current.perks.damage * perk.GetStrengthMultiplier();
     }
 }
 public class LeftoverDamagePerk : NormalPerk
@@ -119,13 +123,13 @@ public class LeftoverDamagePerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.leftoverDamageShare += Calibration.Current.perks.leftoverDamageSharePerPick *
-            perk.GetRarityMultiplier();
+            perk.GetStrengthMultiplier();
     }
 
     public override string GetNameWithRarity()
     {
         float share = stats.leftoverDamageShare +
-            Calibration.Current.perks.leftoverDamageSharePerPick * GetRarityMultiplier();
+            Calibration.Current.perks.leftoverDamageSharePerPick * GetStrengthMultiplier();
         return $"Damage left over from a kill jumps to the nearest mob ({Mathf.RoundToInt(share * 100f)}%)";
     }
 }
@@ -136,7 +140,7 @@ public class AttackRangePerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.range += stats.baseRange * Calibration.Current.perks.range * perk.GetRarityMultiplier();
+        stats.range += stats.baseRange * Calibration.Current.perks.range * perk.GetStrengthMultiplier();
     }
 }
 public class CritChancePerk : NormalPerk
@@ -146,7 +150,7 @@ public class CritChancePerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.critChance += Calibration.Current.perks.critChance * perk.GetRarityMultiplier();
+        stats.critChance += Calibration.Current.perks.critChance * perk.GetStrengthMultiplier();
     }
 }
 public class CritMultiplierPerk : NormalPerk
@@ -156,7 +160,7 @@ public class CritMultiplierPerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetRarityMultiplier();
+        stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetStrengthMultiplier();
     }
 }
 public class CritKillPopPerk : NormalPerk
@@ -172,13 +176,13 @@ public class CritKillPopPerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.critKillPopRadius += Calibration.Current.perks.critPopRadius *
-            perk.GetRarityMultiplier();
+            perk.GetStrengthMultiplier();
     }
 
     public override string GetNameWithRarity()
     {
         float radius = stats.critKillPopRadius + Calibration.Current.perks.critPopRadius *
-            GetRarityMultiplier();
+            GetStrengthMultiplier();
         return $"Crit kills pop in a {radius:0.#}-unit radius";
     }
 }
@@ -211,7 +215,7 @@ public class ArmorPerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.armor += Mathf.RoundToInt(Calibration.Current.perks.armor) * perk.GetRarityMultiplier();
+        stats.armor += Mathf.RoundToInt(Calibration.Current.perks.armor * perk.GetStrengthMultiplier());
         stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
     }
 }
@@ -222,7 +226,7 @@ public class HPRegenPerk : NormalPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.hpRegenPerMinute += perk.baseBonus * perk.GetRarityMultiplier();
+        stats.hpRegenPerMinute += perk.baseBonus * perk.GetStrengthMultiplier();
     }
 }
 public class ToughnessBurnPerk : NormalPerk
@@ -237,6 +241,7 @@ public class ToughnessBurnPerk : NormalPerk
     {
         if (stats.toughnessBurnUnlocked) return;
         stats.toughnessBurnUnlocked = true;
+        stats.toughnessBurnStrengthMultiplier = perk.strengthMultiplier;
         perk.disabled = true;
         ToughnessEffects runtime = stats.GetComponent<ToughnessEffects>();
         if (!runtime) runtime = stats.gameObject.AddComponent<ToughnessEffects>();
@@ -260,6 +265,7 @@ public class ProjectilesPerk : IPerk
     public Rarity rarity { get; set; }
     public PerkSchool school { get; set; }
     public bool isSpecial { get; set; }
+    public float strengthMultiplier { get; set; } = 1f;
     public Stats stats { get; set; }
 
     public ProjectilesPerk(float weight, Stats stats)
@@ -293,9 +299,11 @@ public class ProjectilesPerk : IPerk
         if (rarity == Rarity.Rare) return Calibration.Current.rarity.rareMultiplier;
         return 1;
     }
+    public float GetStrengthMultiplier() => GetRarityMultiplier() * strengthMultiplier;
     public string GetNameWithRarity()
     {
-        int bonus = baseBonus * GetRarityMultiplier();
+        int bonus = Mathf.Min(stats.maxProjectiles - stats.projectiles,
+            Mathf.RoundToInt(baseBonus * GetStrengthMultiplier()));
         return NormalPerk.FormatBonus(name, bonus);
     }
     public void DisableIfNeeded(Stats stats)
@@ -304,7 +312,8 @@ public class ProjectilesPerk : IPerk
     }
     public static void Apply (Stats stats, IPerk perk)
     {
-        int bonusProjectiles = perk.baseBonus * perk.GetRarityMultiplier();
+        int bonusProjectiles = Mathf.Min(stats.maxProjectiles - stats.projectiles,
+            Mathf.RoundToInt(perk.baseBonus * perk.GetStrengthMultiplier()));
         stats.projectiles += bonusProjectiles;
     }
 }
@@ -318,7 +327,7 @@ public class MaxHpPerk : NormalPerk
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        int bonus = perk.baseBonus * perk.GetRarityMultiplier();
+        float bonus = perk.baseBonus * perk.GetStrengthMultiplier();
         stats.baseHP += bonus;
         Health health = stats.GetComponentInChildren<Health>();
         if (!health) return;
@@ -339,6 +348,7 @@ public class DodgePerk : IPerk
     public Rarity rarity { get; set; }
     public PerkSchool school { get; set; }
     public bool isSpecial { get; set; }
+    public float strengthMultiplier { get; set; } = 1f;
     public Stats stats { get; set; }
 
     private static float maxDodge => Calibration.Current.perks.maxDodge;
@@ -374,9 +384,10 @@ public class DodgePerk : IPerk
         if (rarity == Rarity.Rare) return Calibration.Current.rarity.rareMultiplier;
         return 1;
     }
+    public float GetStrengthMultiplier() => GetRarityMultiplier() * strengthMultiplier;
     public string GetNameWithRarity()
     {
-        int bonus = baseBonus * GetRarityMultiplier();
+        float bonus = baseBonus * GetStrengthMultiplier();
         return NormalPerk.FormatBonus(name, bonus);
     }
     public void DisableIfNeeded(Stats stats)
@@ -385,7 +396,8 @@ public class DodgePerk : IPerk
     }
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.dodge += Calibration.Current.perks.dodge * perk.GetRarityMultiplier();
+        stats.dodge = Mathf.Min(maxDodge,
+            stats.dodge + Calibration.Current.perks.dodge * perk.GetStrengthMultiplier());
     }
 }
 
@@ -400,7 +412,7 @@ public class MovementSpeedPerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.movementSpeed += stats.baseMovementSpeed * Calibration.Current.perks.movementSpeed *
-            perk.GetRarityMultiplier();
+            perk.GetStrengthMultiplier();
     }
 }
 
@@ -417,7 +429,7 @@ public class SwiftCopyPerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.swiftCopyRanks += perk.GetRarityMultiplier();
-        stats.swiftCopyDuration = DurationForRanks(stats.swiftCopyRanks);
+        stats.swiftCopyDuration = DurationForRanks(stats.swiftCopyRanks) * perk.strengthMultiplier;
         SwiftCopyRuntime runtime = stats.GetComponent<SwiftCopyRuntime>();
         if (!runtime) runtime = stats.gameObject.AddComponent<SwiftCopyRuntime>();
         runtime.Initialize(stats);
@@ -426,7 +438,7 @@ public class SwiftCopyPerk : NormalPerk
     public override string GetNameWithRarity()
     {
         int ranksAfterPick = stats.swiftCopyRanks + GetRarityMultiplier();
-        return $"A dodge leaves a copy of you that mobs chase for {DurationForRanks(ranksAfterPick):0.#} s";
+        return $"A dodge leaves a copy of you that mobs chase for {DurationForRanks(ranksAfterPick) * strengthMultiplier:0.#} s";
     }
 
     public static float DurationForRanks(int ranks)
@@ -452,12 +464,13 @@ public class CloseCallPerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.closeCallRanks++;
+        stats.closeCallStrengthMultiplier = perk.strengthMultiplier;
     }
 
     public override string GetNameWithRarity()
     {
         int nextRank = stats.closeCallRanks + 1;
-        float multiplier = CloseCallEffects.DamageMultiplier(nextRank);
+        float multiplier = CloseCallEffects.DamageMultiplier(nextRank) * strengthMultiplier;
         return $"Dodges zap the attacker for {multiplier:0.#}× shot damage";
     }
 }
@@ -506,7 +519,7 @@ public class XpGainPerk : NormalPerk
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.xpGain += Calibration.Current.perks.xpGain * perk.GetRarityMultiplier();
+        stats.xpGain += Calibration.Current.perks.xpGain * perk.GetStrengthMultiplier();
     }
 }
 
@@ -520,7 +533,7 @@ public class PullRangePerk : NormalPerk
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.pullGemsRange += Calibration.Current.perks.pullRange * perk.GetRarityMultiplier();
+        stats.pullGemsRange += Calibration.Current.perks.pullRange * perk.GetStrengthMultiplier();
         PlayerMovement movement = stats.GetComponent<PlayerMovement>();
         if (movement) movement.RescalePullGems();
     }
@@ -536,7 +549,7 @@ public class LuckPerk : NormalPerk
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.luck += Calibration.Current.perks.luck * perk.GetRarityMultiplier();
+        stats.luck += Mathf.RoundToInt(Calibration.Current.perks.luck * perk.GetStrengthMultiplier());
     }
 }
 
@@ -589,7 +602,7 @@ public class FreezeChancePerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.freezeChance = Mathf.Clamp01(stats.freezeChance +
-            Calibration.Current.perks.freezeChance * perk.GetRarityMultiplier());
+            Calibration.Current.perks.freezeChance * perk.GetStrengthMultiplier());
     }
 }
 
@@ -604,7 +617,7 @@ public class SlowAuraPerk : NormalPerk
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.nearbyMobSlow = Mathf.Clamp01(stats.nearbyMobSlow +
-            Calibration.Current.perks.slowAuraPerPick * perk.GetRarityMultiplier());
+            Calibration.Current.perks.slowAuraPerPick * perk.GetStrengthMultiplier());
         if (!stats.GetComponent<SlowAuraRuntime>())
             stats.gameObject.AddComponent<SlowAuraRuntime>();
     }
@@ -622,9 +635,10 @@ public class ShockwavePerk : NormalPerk
     {
         if (stats.shockwaveUnlocked) return;
         stats.shockwaveUnlocked = true;
+        stats.shockwaveStrengthMultiplier = perk.strengthMultiplier;
         ShockwaveRuntime runtime = stats.GetComponent<ShockwaveRuntime>();
         if (!runtime) runtime = stats.gameObject.AddComponent<ShockwaveRuntime>();
-        runtime.Initialize();
+        runtime.Initialize(stats.shockwaveStrengthMultiplier);
     }
 
     public override void DisableIfNeeded(Stats stats)

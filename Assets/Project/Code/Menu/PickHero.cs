@@ -250,11 +250,38 @@ public class PickHero : MonoBehaviour
             rect.sizeDelta = new Vector2(220, 178);
             rect.anchoredPosition = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 82 : -108);
             Transform tagline = card.Find("Desc");
-            if (tagline) tagline.gameObject.SetActive(false);
+            if (tagline)
+            {
+                HeroCalibration values = Calibration.Current.Hero(names[i]);
+                TMP_Text text = tagline.GetComponent<TMP_Text>();
+                text.text = HeroKitText(values);
+                text.fontSize = 11f;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 8f;
+                text.fontSizeMax = 11f;
+                text.fontStyle = FontStyles.Bold;
+                text.alignment = TextAlignmentOptions.TopLeft;
+                text.lineSpacing = -8f;
+                text.enableWordWrapping = false;
+                text.color = new Color32(35, 38, 50, 255);
+                RectTransform taglineRect = tagline.GetComponent<RectTransform>();
+                taglineRect.anchoredPosition = new Vector2(0f, -43f);
+                taglineRect.sizeDelta = new Vector2(202f, 78f);
+                tagline.gameObject.SetActive(true);
+            }
             string captured = names[i];
             AddHover(card.gameObject, () => { previewHero = captured; RefreshDock(); },
                 () => { previewHero = null; RefreshDock(); });
         }
+    }
+
+    public static string HeroKitText(HeroCalibration hero)
+    {
+        string perk = string.IsNullOrWhiteSpace(hero.heroPerkText) ? "—" : hero.heroPerkText;
+        int bonus = Mathf.RoundToInt(hero.homeSchoolBonus * 100f);
+        return $"HOME  {hero.homeSchool}  +{bonus}%\n" +
+            $"BANNED  {hero.bannedSchool} — {hero.jokeLine}\n" +
+            $"HERO PERK  {perk}";
     }
 
     private void CreateWeaponPanel()

@@ -106,7 +106,8 @@ public class Run
     {
         if (telemetry == null || telemetry.schools == null || telemetry.schools.Count == 0)
             return "None";
-        return string.Join(", ", telemetry.schools.Select(value => value.school));
+        return string.Join(", ", telemetry.schools.Select(value =>
+            value.school == telemetry.heroHomeSchool ? $"{value.school} (home)" : value.school));
     }
 
     public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();

@@ -40,7 +40,21 @@ public sealed class CalibrationData
 }
 
 [Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critMultiplier, pullRange, invulnerability; public int projectiles, maxProjectiles; }
-[Serializable] public sealed class HeroCalibration { public string name; public int hpBonus, armorBonus; public float movementSpeedBonus, rangeBonus, dodgeBonus, hitboxScale; }
+[Serializable]
+public sealed class HeroCalibration
+{
+    public string name, homeSchool, bannedSchool, jokeLine, heroPerkText;
+    public float homeSchoolBonus, hitboxScale;
+
+    public PerkSchool HomeSchool => ParseSchool(homeSchool, "home");
+    public PerkSchool BannedSchool => ParseSchool(bannedSchool, "banned");
+
+    private PerkSchool ParseSchool(string value, string kind)
+    {
+        if (Enum.TryParse(value, out PerkSchool school)) return school;
+        throw new InvalidOperationException($"Hero '{name}' has invalid {kind} school '{value}'.");
+    }
+}
 [Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
 [Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, leftoverDamageSharePerPick, leftoverDamageRange, leftoverDamageVisualDuration, leftoverDamageZapStartWidth, leftoverDamageZapEndWidth, range, critChance, critMultiplier, critPopDamageFraction, critPopRadius, critPopVisualDuration, critHealMaxHpSharePerLevel, critHealPopupInterval, critHealPopupMinimum, armor, hpRegen, toughnessBurnRadius, toughnessBurnDamage, toughnessBurnDuration, toughnessSparkLifetime, toughnessSparkSpeed, toughnessSparkSize, projectiles, maxHp, dodge, maxDodge, movementSpeed, swiftCopyBaseDuration, swiftCopyDurationPerPick, swiftCopyAttractionRadius, swiftCopyOpacity, xpGain, pullRange, gemHealingAmount, freezeChance, freezeDuration, slowAuraRadius, slowAuraPerPick, slowAuraVisualAlpha, shockwaveInterval, shockwaveRadius, shockwavePush, shockwaveVisualDuration, shockwavePushDuration, closeCallBaseMultiplier, closeCallMultiplierPerPick, closeCallVisualDuration, closeCallZapStartWidth, closeCallZapEndWidth; public int luck, gemHealingBaseThreshold, gemHealingThresholdReduction, gemHealingMinimumThreshold, specialLevelInterval, toughnessSparkCount; public float[] weights; }

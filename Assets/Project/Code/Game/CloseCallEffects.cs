@@ -25,7 +25,8 @@ public static class CloseCallEffects
             return;
 
         Mob mob = target.GetComponentInParent<Mob>();
-        float damage = stats.damage * DamageMultiplier(stats.closeCallRanks);
+        float damage = stats.damage * DamageMultiplier(stats.closeCallRanks) *
+            stats.closeCallStrengthMultiplier;
         target.DealDamage(-Mathf.Min(damage, target.currentHP), null, DamageSource);
         CreateZap(playerPosition, target.transform.position);
     }

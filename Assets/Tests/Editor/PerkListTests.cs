@@ -5,6 +5,76 @@ using UnityEngine;
 
 public class PerkListTests
 {
+    [Test]
+    public void Welder_HomeSchoolIsReservedAndOnlyHomePerksGetTheBonus()
+    {
+        GameObject player = new GameObject("Welder");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = "Welder";
+            var list = new PerkList(stats);
+
+            List<IPerk> offer = list.RollPerks(3, 0, 1, new PerkSchool[0], new System.Random(12));
+
+            IPerk home = offer.Single(perk => perk.school == PerkSchool.Toughness);
+            Assert.That(home.strengthMultiplier, Is.EqualTo(1.5f));
+            Assert.That(home.GetNameWithRarity(),
+                Is.EqualTo(NormalPerk.FormatBonus(home.name, home.baseBonus * 1.5f)));
+            float before = ToughnessValue(stats, home);
+            home.callback(stats, home);
+            Assert.That(ToughnessValue(stats, home) - before,
+                Is.EqualTo(home.baseBonus * 1.5f).Within(.0001f));
+            Assert.That(offer.Where(perk => perk.school != PerkSchool.Toughness)
+                .All(perk => perk.strengthMultiplier == 1f), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    private static float ToughnessValue(Stats stats, IPerk perk)
+    {
+        if (perk is ArmorPerk) return stats.armor;
+        if (perk is HPRegenPerk) return stats.hpRegenPerMinute;
+        if (perk is MaxHpPerk) return stats.baseHP;
+        Assert.Fail($"Unexpected Welder home perk {perk.GetType().Name}");
+        return 0f;
+    }
+
+    [TestCase("Dibeblos", PerkSchool.Precision)]
+    [TestCase("Druid", PerkSchool.Firepower)]
+    [TestCase("Welder", PerkSchool.Swift)]
+    [TestCase("Virus", PerkSchool.Toughness)]
+    public void HeroBan_NeverAppearsBeforeThreeSchoolsOrInSpecialOffers(
+        string hero, PerkSchool bannedSchool)
+    {
+        GameObject player = new GameObject(hero);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = hero;
+            var list = new PerkList(stats);
+
+            for (int seed = 0; seed < 100; seed++)
+            {
+                List<IPerk> normal = list.RollPerks(3, 0, 1,
+                    new PerkSchool[0], new System.Random(seed));
+                List<IPerk> special = list.RollPerks(3, 0, 5,
+                    new[] { PerkSchool.Firepower, PerkSchool.Precision, PerkSchool.Toughness,
+                        PerkSchool.Swift, PerkSchool.Greed, PerkSchool.Control },
+                    new System.Random(seed));
+                Assert.That(normal.All(perk => perk.school != bannedSchool), Is.True);
+                Assert.That(special.All(perk => perk.school != bannedSchool), Is.True);
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
     private GameObject statsObject;
 
     [SetUp]

@@ -57,10 +57,6 @@ public static class MenuStatsBreakdown
     {
         HeroCalibration heroValues = string.IsNullOrWhiteSpace(hero) ? null : Calibration.Current.Hero(hero);
         PlayerCalibration player = Calibration.Current.player;
-        float heroHp = heroValues == null ? 0f : heroValues.hpBonus;
-        float heroSpeed = heroValues == null ? 0f : heroValues.movementSpeedBonus;
-        float heroArmor = heroValues == null ? 0f : heroValues.armorBonus;
-        float heroDodge = heroValues == null ? 0f : heroValues.dodgeBonus;
         float heroHitbox = heroValues == null ? 0f : heroValues.hitboxScale - 1f;
         WeaponCalibration weaponValues = weapon ? Calibration.Current.Weapon(weapon.itemName) : null;
 
@@ -68,12 +64,12 @@ public static class MenuStatsBreakdown
         {
             Hero = new MenuHeroStats
             {
-                HitPoints = new MenuStatValue(player.hp, setup.upgradeHP, heroHp),
-                MoveSpeed = new MenuStatValue(player.movementSpeed, setup.upgradeMovementSpeed, heroSpeed),
+                HitPoints = new MenuStatValue(player.hp, setup.upgradeHP),
+                MoveSpeed = new MenuStatValue(player.movementSpeed, setup.upgradeMovementSpeed),
                 HpRegen = new MenuStatValue(0f, setup.upgradeHpRegen),
-                Armor = new MenuStatValue(0f, 0f, heroArmor),
-                DamageReduction = Rules.ArmorToDamageReduction(Mathf.RoundToInt(heroArmor)),
-                Dodge = new MenuStatValue(0f, 0f, heroDodge),
+                Armor = new MenuStatValue(0f),
+                DamageReduction = 0f,
+                Dodge = new MenuStatValue(0f),
                 Hitbox = new MenuStatValue(1f, 0f, heroHitbox)
             },
             Weapon = new MenuWeaponStats

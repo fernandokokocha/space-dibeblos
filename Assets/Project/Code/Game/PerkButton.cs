@@ -70,7 +70,9 @@ public class PerkButton : MonoBehaviour
         Place(tab, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, TabGap), new Vector2(0f, TabGap + TabHeight));
 
         TMP_Text schoolName = Text(tab, "Name");
-        schoolName.text = perk.school.ToString();
+        schoolName.text = perk.strengthMultiplier > 1f
+            ? $"{perk.school}  HOME +{Mathf.RoundToInt((perk.strengthMultiplier - 1f) * 100f)}%"
+            : perk.school.ToString();
         schoolName.fontSize = 15;
         schoolName.fontStyle = FontStyles.Bold;
         schoolName.color = PerkSchoolVisuals.Ink;

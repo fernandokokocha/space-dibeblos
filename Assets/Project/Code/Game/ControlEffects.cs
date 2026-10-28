@@ -140,9 +140,11 @@ public sealed class ShockwaveRuntime : MonoBehaviour
     }
 
     private ShockwaveClock clock;
+    private float strengthMultiplier = 1f;
 
-    public void Initialize()
+    public void Initialize(float multiplier = 1f)
     {
+        strengthMultiplier = Mathf.Max(1f, multiplier);
         clock = new ShockwaveClock(Time.time, Calibration.Current.perks.shockwaveInterval);
     }
 
@@ -221,7 +223,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
             {
                 if (target.mob)
                     target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
-                        target.origin, Calibration.Current.perks.shockwavePush,
+                        target.origin, Calibration.Current.perks.shockwavePush * strengthMultiplier,
                         (elapsed - target.startedAt) / Mathf.Max(.01f, pushDuration)));
             }
             yield return null;
@@ -231,7 +233,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         {
             if (target.mob)
                 target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
-                    target.origin, Calibration.Current.perks.shockwavePush, 1f));
+                    target.origin, Calibration.Current.perks.shockwavePush * strengthMultiplier, 1f));
         }
 
         Material material = ring.sharedMaterial;

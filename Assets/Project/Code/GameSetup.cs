@@ -33,11 +33,6 @@ public class GameSetup : ScriptableObject
     public string weapon;
     public string passiveItem;
     public string passiveItemSlot3;
-    public int bonusHP = 0;
-    public float bonusMS = 0;
-    public float bonusRange = 0;
-    public int bonusArmor = 0;
-    public float bonusDodge = 0;
     public int upgrades = 0;
     public int luck = LuckBase;
     public int pullRange = PullRangeBase;
@@ -78,11 +73,6 @@ public class GameSetup : ScriptableObject
         weapon = null;
         passiveItem = null;
         passiveItemSlot3 = null;
-        bonusHP = 0;
-        bonusMS = 0;
-        bonusRange = 0;
-        bonusArmor = 0;
-        bonusDodge = 0;
         newUnlocksThisRun.Clear();
     }
 
@@ -179,11 +169,6 @@ public class GameSetup : ScriptableObject
     }
     public void Setup()
     {
-        HeroCalibration hero = Calibration.Current.Hero(klass);
-        bonusHP = hero.hpBonus;
-        bonusMS = hero.movementSpeedBonus;
-        bonusRange = hero.rangeBonus;
-        bonusArmor = hero.armorBonus;
-        bonusDodge = hero.dodgeBonus;
+        Calibration.Current.Hero(klass);
     }
 }
