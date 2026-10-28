@@ -52,3 +52,13 @@ write_png(File.join(dir, 'padlock.png'), 32) do |x, y|
     body || shackle
   end
 end
+
+HOUSE_ROOF = [[2, 15], [16, 2], [30, 15], [26, 19], [16, 10], [6, 19]]
+write_png(File.join(dir, 'house.png'), 32) do |x, y|
+  supersampled(x, y) do |px, py|
+    roof = inside_polygon?(px, py, HOUSE_ROOF)
+    walls = px.between?(7, 25) && py.between?(15, 29)
+    door = px.between?(13, 19) && py.between?(21, 30)
+    roof || walls && !door
+  end
+end

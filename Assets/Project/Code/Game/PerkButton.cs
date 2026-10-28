@@ -8,6 +8,7 @@ public class PerkButton : MonoBehaviour
     private const float TabHeight = 30f;
     private const float TabGap = 10f;
     private const float PadlockSize = 16f;
+    private const float HomeSize = 17f;
     private const float RarityCellHeight = 26f;
     private const float OutlineThickness = 5f;
     private const float GlowSpread = 24f;
@@ -17,6 +18,7 @@ public class PerkButton : MonoBehaviour
     private Sprite glowSprite;
     private Sprite starSprite;
     private Sprite padlockSprite;
+    private Sprite homeSprite;
 
     private IPerk perk;
     private Stats stats;
@@ -27,6 +29,7 @@ public class PerkButton : MonoBehaviour
         glowSprite = Resources.Load<Sprite>("PerkCard/glow");
         starSprite = Resources.Load<Sprite>("PerkCard/star");
         padlockSprite = Resources.Load<Sprite>("PerkCard/padlock");
+        homeSprite = Resources.Load<Sprite>("PerkCard/house");
     }
 
     public void Decorate(IPerk perk, Stats stats, Action<IPerk> Clean, bool schoolLocked = false)
@@ -70,16 +73,27 @@ public class PerkButton : MonoBehaviour
         Place(tab, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, TabGap), new Vector2(0f, TabGap + TabHeight));
 
         TMP_Text schoolName = Text(tab, "Name");
-        schoolName.text = perk.strengthMultiplier > 1f
-            ? $"{perk.school}  HOME +{Mathf.RoundToInt((perk.strengthMultiplier - 1f) * 100f)}%"
-            : perk.school.ToString();
+        bool isHome = perk.strengthMultiplier > 1f;
+        schoolName.text = perk.school.ToString();
         schoolName.fontSize = 15;
         schoolName.fontStyle = FontStyles.Bold;
         schoolName.color = PerkSchoolVisuals.Ink;
         schoolName.alignment = TextAlignmentOptions.MidlineLeft;
         schoolName.margin = Vector4.zero;
+        int badgeCount = (isHome ? 1 : 0) + (schoolLocked ? 1 : 0);
         Place(schoolName.rectTransform, Vector2.zero, Vector2.one,
-            new Vector2(8f, 0f), new Vector2(schoolLocked ? -TabHeight : 0f, 0f));
+            new Vector2(8f, 0f), new Vector2(-badgeCount * TabHeight, 0f));
+
+        RectTransform homeCell = Part(tab, "Home", typeof(Image));
+        homeCell.gameObject.SetActive(isHome);
+        homeCell.GetComponent<Image>().color = PerkSchoolVisuals.Ink;
+        float homeRight = schoolLocked ? -TabHeight : 0f;
+        Place(homeCell, new Vector2(1f, 0f), Vector2.one,
+            new Vector2(homeRight - TabHeight, 0f), new Vector2(homeRight, 0f));
+
+        Image home = Icon(homeCell, "Icon", homeSprite, Color.white);
+        Vector2 halfHome = Vector2.one * HomeSize / 2f;
+        Place(home.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, -halfHome, halfHome);
 
         RectTransform lockCell = Part(tab, "Lock", typeof(Image));
         lockCell.gameObject.SetActive(schoolLocked);

@@ -5,6 +5,13 @@ using UnityEngine;
 
 public class PerkSchoolVisualsTests
 {
+    [Test]
+    public void PerkCardBadges_HaveImportedSprites()
+    {
+        Assert.That(Resources.Load<Sprite>("PerkCard/house"), Is.Not.Null);
+        Assert.That(Resources.Load<Sprite>("PerkCard/padlock"), Is.Not.Null);
+    }
+
     private static IEnumerable<PerkSchool> Schools =>
         System.Enum.GetValues(typeof(PerkSchool)).Cast<PerkSchool>();
 
