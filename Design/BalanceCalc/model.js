@@ -79,16 +79,21 @@
       const base=st.projectiles*this.shotDamage(w,st.damage,phase,situation,st.leftoverShare);
       const critBonus=st.projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation,st.leftoverShare)-this.shotDamage(w,st.damage,phase,situation,st.leftoverShare))*st.crit;
       const mirror=this.passive==="Magic Mirror"?this.raw.passives.mirrorDamage:0;
-      return (base+critBonus)*st.attackSpeed*frenzy*(1+mirror);
+      return (base+critBonus)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*(1+mirror);
     }
     singleDps(w,st,frenzy=1) {
       const crit=st.crit*(st.critMult-1);
-      return st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy;
+      return st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
     }
     critHealingHps(w,st,situation,ranks,frenzy=1) {
       const mirror=this.passive==="Magic Mirror"?this.raw.passives.mirrorDamage:0;
-      const critsPerSecond=st.projectiles*this.hits(w,situation)*st.attackSpeed*frenzy*(1+mirror)*st.crit;
+      const critsPerSecond=st.projectiles*this.hits(w,situation)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*(1+mirror)*st.crit;
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
+    }
+    heroAttackMultiplier() {
+      const hero=this.raw.heroes.find(h=>h.name==="Dibeblos")||{};
+      const fraction=+(hero.standingStillModelFraction||0), maximum=+(hero.standingStillMaxAttackSpeedMultiplier||1);
+      return 1+fraction*(maximum-1);
     }
     startStats(w) {
       const p=this.raw.player, damage=p.damage*(this.passive==="Glass Cannon"?this.raw.passives.glassCannonDamage:1);

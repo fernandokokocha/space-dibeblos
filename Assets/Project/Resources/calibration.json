@@ -1,7 +1,7 @@
 {
   "player": { "hp": 3, "movementSpeed": 6.0, "damage": 1.0, "range": 8.0, "critMultiplier": 2.0, "pullRange": 6.0, "invulnerability": 0.45, "projectiles": 1, "maxProjectiles": 5 },
   "heroes": [
-    { "name": "Dibeblos", "homeSchool": "Firepower", "bannedSchool": "Precision", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't aim.", "heroPerkText": "", "hitboxScale": 1.0 },
+    { "name": "Dibeblos", "homeSchool": "Firepower", "bannedSchool": "Precision", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't aim.", "heroPerkText": "Shoots faster while standing still", "hitboxScale": 1.0, "standingStillRampSeconds": 1.5, "standingStillMaxAttackSpeedMultiplier": 2.0, "standingStillModelFraction": 0.5, "fullSpeedGlowRed": 255, "fullSpeedGlowGreen": 210, "fullSpeedGlowBlue": 80, "fullSpeedGlowScale": 1.15, "fullSpeedGlowAlpha": 0.65 },
     { "name": "Druid", "homeSchool": "Control", "bannedSchool": "Firepower", "homeSchoolBonus": 0.5, "jokeLine": "Hates violence.", "heroPerkText": "", "hitboxScale": 1.0 },
     { "name": "Welder", "homeSchool": "Toughness", "bannedSchool": "Swift", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't do cardio.", "heroPerkText": "", "hitboxScale": 1.0 },
     { "name": "Virus", "homeSchool": "Swift", "bannedSchool": "Toughness", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't bulk.", "heroPerkText": "", "hitboxScale": 0.5 }

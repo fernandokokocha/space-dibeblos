@@ -145,6 +145,16 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsDibeblosTimeAtFullSpeed()
+    {
+        var telemetry = new RunTelemetry { dibeblosFullSpeedSeconds = 12.6f };
+        Run run = new Run(new DateTime(2026, 10, 24), "Dibeblos", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Time at full speed\n0:13"));
+    }
+
+    [Test]
     public void Summary_ShowsDodgesByAttacker()
     {
         var telemetry = new RunTelemetry();

@@ -9,6 +9,7 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float baseAttackSpeed = 1.0f;
     [System.NonSerialized] public float attackSpeed = 1.0f;
+    [System.NonSerialized] public float heroAttackSpeedMultiplier = 1.0f;
 
     [System.NonSerialized] public float baseDamage = 1.0f;
     [System.NonSerialized] public float damage = 1.0f;

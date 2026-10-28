@@ -5,6 +5,40 @@ using UnityEngine;
 public class MovementTests
 {
     [Test]
+    public void DibeblosStandingStill_RampsToFullSpeedThenMovementResetsImmediately()
+    {
+        HeroCalibration values = Calibration.Current.Hero("Dibeblos");
+        var perk = new StandingStillAttackSpeed("Dibeblos", values);
+
+        perk.Advance(values.standingStillRampSeconds * .5f, false);
+        Assert.That(perk.AttackSpeedMultiplier,
+            Is.EqualTo(1f + (values.standingStillMaxAttackSpeedMultiplier - 1f) * .5f).Within(.001f));
+        Assert.That(perk.AtFullSpeed, Is.False);
+
+        perk.Advance(values.standingStillRampSeconds * .5f, false);
+        Assert.That(perk.AttackSpeedMultiplier,
+            Is.EqualTo(values.standingStillMaxAttackSpeedMultiplier).Within(.001f));
+        Assert.That(perk.AtFullSpeed, Is.True);
+
+        perk.Advance(.01f, true);
+        Assert.That(perk.AttackSpeedMultiplier, Is.EqualTo(1f));
+        Assert.That(perk.AtFullSpeed, Is.False);
+    }
+
+    [TestCase("Druid")]
+    [TestCase("Welder")]
+    [TestCase("Virus")]
+    public void StandingStillAttackSpeed_DoesNotApplyToOtherHeroes(string hero)
+    {
+        var perk = new StandingStillAttackSpeed(hero, Calibration.Current.Hero(hero));
+
+        perk.Advance(30f, false);
+
+        Assert.That(perk.AttackSpeedMultiplier, Is.EqualTo(1f));
+        Assert.That(perk.AtFullSpeed, Is.False);
+    }
+
+    [Test]
     public void PlayerMovement_DiagonalInputHasSameSpeedAsCardinalInput()
     {
         Vector3 cardinal = PlayerMovement.CalculateMovement(Vector2.right, 9f, 1f);

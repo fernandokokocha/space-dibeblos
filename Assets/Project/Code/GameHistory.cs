@@ -120,6 +120,11 @@ public class Run
     public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
     public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
     public string CopiesMadeText() => telemetry == null ? "0" : telemetry.copiesMade.ToString();
+    public string DibeblosFullSpeedTimeText()
+    {
+        float seconds = telemetry == null ? 0f : telemetry.dibeblosFullSpeedSeconds;
+        return TimeSpan.FromSeconds(Math.Round(seconds)).ToString(@"m\:ss");
+    }
     public string CritHealingText()
     {
         if (telemetry == null || telemetry.healing == null)

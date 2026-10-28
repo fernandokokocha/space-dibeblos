@@ -44,7 +44,10 @@ public sealed class CalibrationData
 public sealed class HeroCalibration
 {
     public string name, homeSchool, bannedSchool, jokeLine, heroPerkText;
-    public float homeSchoolBonus, hitboxScale;
+    public float homeSchoolBonus, hitboxScale, standingStillRampSeconds,
+        standingStillMaxAttackSpeedMultiplier, standingStillModelFraction, fullSpeedGlowScale,
+        fullSpeedGlowAlpha;
+    public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue;
 
     public PerkSchool HomeSchool => ParseSchool(homeSchool, "home");
     public PerkSchool BannedSchool => ParseSchool(bannedSchool, "banned");

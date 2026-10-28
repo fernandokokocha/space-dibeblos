@@ -92,19 +92,26 @@ module Calc
       crit_bonus = st[:projectiles] * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:leftover_share]) -
                     shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])) * st[:crit]
       mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
-      (base + crit_bonus) * st[:attack_speed] * frenzy * (1 + mirror)
+      (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier * (1 + mirror)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = st[:crit] * (st[:crit_mult] - 1)
-      st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy
+      st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy * hero_attack_multiplier
     end
 
     def crit_healing_hps(weapon, st, situation, ranks, frenzy = 1.0)
       mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
       crits_per_second = st[:projectiles] * hits(weapon, situation) * st[:attack_speed] *
-                         frenzy * (1 + mirror) * st[:crit]
+                         frenzy * hero_attack_multiplier * (1 + mirror) * st[:crit]
       st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
+    end
+
+    def hero_attack_multiplier
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Dibeblos' }
+      fraction = hero.fetch('standingStillModelFraction', 0).to_f
+      maximum = hero.fetch('standingStillMaxAttackSpeedMultiplier', 1).to_f
+      1 + fraction * (maximum - 1)
     end
 
     def start_stats(weapon)
@@ -246,6 +253,7 @@ if $PROGRAM_NAME == __FILE__
   end
   boss = model.data[:events].find { |event| event[:boss] }[:mob][:hp]
   puts 'Upper bound: every gem and shrine is collected; kills are limited by the weapon.'
+  puts "Hero model: Dibeblos stands still #{(GameData.raw.dig('heroes', 0, 'standingStillModelFraction').to_f * 100).round}% of the time."
   puts "Passive: #{options[:passive]}"
   puts 'crowd damage/s = worst / typical / best reach; supply = mob HP spawned per second'
   puts

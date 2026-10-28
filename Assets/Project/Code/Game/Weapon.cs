@@ -38,7 +38,11 @@ public class Weapon : MonoBehaviour
         if (paused) return;
         if (currentCooldown > 0)
         {
-            currentCooldown -= Time.deltaTime;
+            float shrineMultiplier = ShrineEffectRuntime.FrenzyActive
+                ? ShrineSettings.FrenzyAttackSpeedMultiplier
+                : 1f;
+            currentCooldown -= Time.deltaTime * Mathf.Max(1f, stats.heroAttackSpeedMultiplier) *
+                shrineMultiplier;
         }
 
         if (currentCooldown <= 0)
@@ -91,7 +95,7 @@ public class Weapon : MonoBehaviour
                 FireProjectile(-direction, targetPosition, isMainProjectile, MirrorDamageMultiplier);
         }
 
-        currentCooldown = ShrineEffects.AttackCooldown(stats.cooldown, ShrineEffectRuntime.FrenzyActive);
+        currentCooldown = stats.cooldown;
     }
 
     private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,

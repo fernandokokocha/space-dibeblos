@@ -6,6 +6,17 @@ using UnityEngine;
 public class RunTelemetryTests
 {
     [Test]
+    public void Recorder_AccumulatesTimeAtFullStandingSpeed()
+    {
+        var recorder = new RunTelemetryRecorder(() => 0f);
+
+        recorder.RecordDibeblosFullSpeedTime(.4f);
+        recorder.RecordDibeblosFullSpeedTime(.6f);
+
+        Assert.That(recorder.Finish().dibeblosFullSpeedSeconds, Is.EqualTo(1f).Within(.001f));
+    }
+
+    [Test]
     public void Recorder_CountsSourcesAndBuildsMinuteCurve()
     {
         float time = 12f;

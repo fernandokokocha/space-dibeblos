@@ -14,6 +14,10 @@ public class CalibrationTests
         Assert.That(data.Hero("Dibeblos").bannedSchool, Is.EqualTo("Precision"));
         Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));
         Assert.That(data.Hero("Dibeblos").jokeLine, Is.EqualTo("Doesn't aim."));
+        Assert.That(data.Hero("Dibeblos").heroPerkText,
+            Is.EqualTo("Shoots faster while standing still"));
+        Assert.That(data.Hero("Dibeblos").standingStillRampSeconds, Is.EqualTo(1.5f));
+        Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplier, Is.EqualTo(2f));
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
         Assert.That(data.mobs, Has.Length.EqualTo(7));

@@ -37,6 +37,7 @@ public class RunSummaryView : MonoBehaviour
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
             $"Shockwaves fired\n{run.ShockwavesFiredText()}\n\n" +
             $"Copies made\n{run.CopiesMadeText()}\n\n" +
+            $"Time at full speed\n{run.DibeblosFullSpeedTimeText()}\n\n" +
             $"HP healed by crits\n{run.CritHealingText()}\n\n" +
             $"HP healed by gems\n{run.GemHealingText()}\n\n" +
             $"Schools\n{run.SchoolsText()}\n\n" +
@@ -96,6 +97,7 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +
             $"<color=#AAA6B8>SHOCKWAVES</color>  {run.ShockwavesFiredText()}     " +
             $"<color=#AAA6B8>COPIES</color>  {run.CopiesMadeText()}     " +
+            $"<color=#AAA6B8>FULL SPEED</color>  {run.DibeblosFullSpeedTimeText()}     " +
             $"<color=#AAA6B8>CRIT HEALING</color>  {run.CritHealingText()}\n\n" +
             $"<color=#AAA6B8>GEM HEALING</color>  {run.GemHealingText()}\n" +
             $"<color=#AAA6B8>SCHOOLS</color>  {run.SchoolsText()}\n\n" +

@@ -39,6 +39,9 @@ public class PlayerMovement : MonoBehaviour
     private SpriteRenderer dashReadyDot;
     private AudioSource dashAudio;
     private Vector2 lastMovementDirection;
+    private StandingStillAttackSpeed standingStillAttackSpeed;
+    private SpriteRenderer heroRenderer;
+    private SpriteRenderer fullSpeedGlow;
 
     public event Action<bool> OnAutoAttackToggle;
     public event Action<int, int> OnTileChange;
@@ -93,8 +96,12 @@ public class PlayerMovement : MonoBehaviour
 
         GameObject appInstance = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         appearance = appInstance.GetComponent<Appearance>();
+        heroRenderer = appInstance.GetComponent<SpriteRenderer>();
+        standingStillAttackSpeed = new StandingStillAttackSpeed(gameSetup.klass,
+            Calibration.Current.Hero(gameSetup.klass));
+        CreateFullSpeedGlow(appInstance.transform);
         PlayerHitFeedback hitFeedback = gameObject.AddComponent<PlayerHitFeedback>();
-        hitFeedback.Setup(health, appInstance.GetComponent<SpriteRenderer>());
+        hitFeedback.Setup(health, heroRenderer);
 
         GameObject weaponPrefab;
         switch (gameSetup.weapon)
@@ -217,7 +224,34 @@ public class PlayerMovement : MonoBehaviour
             rb.transform.Translate(dashMovement, Space.World);
         else
             rb.transform.Translate(CalculateMovement(input, stats.movementSpeed, Time.deltaTime));
+        UpdateStandingStillAttackSpeed(input.sqrMagnitude > 0f || movedByDash);
         UpdateDashIndicator(Time.time);
+    }
+
+    private void UpdateStandingStillAttackSpeed(bool moved)
+    {
+        standingStillAttackSpeed.Advance(Time.deltaTime, moved);
+        stats.heroAttackSpeedMultiplier = standingStillAttackSpeed.AttackSpeedMultiplier;
+        fullSpeedGlow.enabled = standingStillAttackSpeed.AtFullSpeed;
+        fullSpeedGlow.sprite = heroRenderer.sprite;
+        fullSpeedGlow.flipX = heroRenderer.flipX;
+        RunTelemetryRecorder.Active?.RecordDibeblosFullSpeedTime(
+            standingStillAttackSpeed.FullSpeedSecondsLastAdvance);
+    }
+
+    private void CreateFullSpeedGlow(Transform hero)
+    {
+        HeroCalibration values = Calibration.Current.Hero(gameSetup.klass);
+        GameObject glow = new GameObject("Full speed glow");
+        glow.transform.SetParent(hero, false);
+        glow.transform.localScale = Vector3.one * values.fullSpeedGlowScale;
+        fullSpeedGlow = glow.AddComponent<SpriteRenderer>();
+        fullSpeedGlow.sortingLayerID = heroRenderer.sortingLayerID;
+        fullSpeedGlow.sortingOrder = heroRenderer.sortingOrder - 1;
+        fullSpeedGlow.color = new Color(values.fullSpeedGlowRed / 255f,
+            values.fullSpeedGlowGreen / 255f, values.fullSpeedGlowBlue / 255f,
+            values.fullSpeedGlowAlpha);
+        fullSpeedGlow.enabled = false;
     }
 
     public static Vector3 CalculateMovement(Vector2 input, float speed, float deltaTime)
@@ -299,6 +333,45 @@ public class PlayerMovement : MonoBehaviour
         renderer.color = color;
         renderer.sortingOrder = sortingOrder;
         return renderer;
+    }
+}
+
+public sealed class StandingStillAttackSpeed
+{
+    private readonly bool enabled;
+    private readonly float rampSeconds;
+    private readonly float maximumMultiplier;
+    private float standingSeconds;
+
+    public float AttackSpeedMultiplier { get; private set; } = 1f;
+    public float FullSpeedSecondsLastAdvance { get; private set; }
+    public bool AtFullSpeed => enabled && standingSeconds >= rampSeconds;
+
+    public StandingStillAttackSpeed(string heroName, HeroCalibration values)
+    {
+        enabled = heroName == "Dibeblos" && values != null &&
+            values.standingStillRampSeconds > 0f && values.standingStillMaxAttackSpeedMultiplier > 1f;
+        rampSeconds = enabled ? values.standingStillRampSeconds : 1f;
+        maximumMultiplier = enabled ? values.standingStillMaxAttackSpeedMultiplier : 1f;
+    }
+
+    public void Advance(float deltaTime, bool moved)
+    {
+        FullSpeedSecondsLastAdvance = 0f;
+        if (!enabled) return;
+        if (moved)
+        {
+            standingSeconds = 0f;
+        }
+        else
+        {
+            float before = standingSeconds;
+            standingSeconds += Mathf.Max(0f, deltaTime);
+            FullSpeedSecondsLastAdvance = Mathf.Max(0f,
+                standingSeconds - Mathf.Max(before, rampSeconds));
+        }
+        AttackSpeedMultiplier = Mathf.Lerp(1f, maximumMultiplier,
+            Mathf.Clamp01(standingSeconds / rampSeconds));
     }
 }
 
