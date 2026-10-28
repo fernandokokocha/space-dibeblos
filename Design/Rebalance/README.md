@@ -219,7 +219,7 @@ Signature perks are gone too; the hero perk replaces them.
 | hero | home | bans | joke line | hero perk |
 |---|---|---|---|---|
 | **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots faster while standing still, up to 2× after ~1.5 s |
-| **Druid** | Control | Firepower | "Hates violence." | a mob that touches the Druid is stuck in place for ~1 s |
+| **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (+1 s per Control perk, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
 | **Welder** | Toughness | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
 | **Virus** | Swift | Toughness | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
 | **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |
