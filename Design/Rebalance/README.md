@@ -128,7 +128,8 @@ luck upgrade makes Epics commoner across runs.
 Every projectile hits equally hard and can crit (and so heal, with Precision's special). The "secondary projectile
 damage" perk and the "projectiles with effect" meta upgrade are removed, and so is the "max
 projectiles" meta upgrade. Extra projectiles come only from Firepower's special perk; a fixed
-safety cap (~5 total) lives in the calibration file.
+safety cap (~5 total) lives in the calibration file. The Magic Mirror (section 5) doubles the count
+after the cap.
 
 ### Schools
 
@@ -152,7 +153,7 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
 | school | normal perks | special perk |
 |---|---|---|
 | **Firepower** | damage · attack speed · **damage left over from a kill jumps to the nearest mob** (more of it per pick; it adds to the Dog Launcher's second hit, on purpose) | +1 projectile |
-| **Precision** | crit chance · crit multiplier · a crit kill pops like a small grenade, damaging mobs around it (was the special; bigger per pick) | **every crit heals a little of max HP**, no cooldown — the game's only lifesteal |
+| **Precision** | crit chance · crit multiplier · a crit kill pops like a small grenade, damaging mobs around it (was the special; bigger per pick) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
 | **Toughness** | armor · HP regen · +X max HP (was the special) | **every hit you take sprays sparks that burn the mobs around you** (was the Welder's signature perk) |
 | **Swift** (was Slippery) | dodge · movement speed · **a dodge leaves a copy of you that mobs chase for a few seconds** (longer per pick) | every dodged hit fires an instant counter-shot at the attacker, at ×2 your shot damage, +1× per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
 | **Greed** | +% XP · gem pull range · luck | **every N gems picked up heal 1 HP** (fewer gems per further pick) |
@@ -162,7 +163,8 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
   currency" special.
 - Healing outside Toughness: crit healing (Precision), gem healing (Greed), and the Toughness Shrine.
-  Every hero can reach at least two sources of healing.
+  Every hero can reach at least two sources of healing. Vampire Fangs (section 5) replaces all of
+  them with its own.
 - Dodge already applies to every hit the player takes (contact, Spitter, shrine guard, boss
   bullets).
 - The Control Shrine is how players without Control get to freeze things.
@@ -268,14 +270,26 @@ brings them inside the checks in "Stage targets".
 
 ### Passive items
 
-| item | today | change |
-|---|---|---|
-| Glass Cannon | ×2 damage dealt / ×2 taken | keep the idea; likely ×1.6 dealt / ×2 taken |
-| Magic Mirror | backward copies at 50% | keep |
-| Plot Armor | survive one lethal hit at 1 HP | keep |
-| Armor Plate | +25 armor | keep; value in the rebalance |
-| Greedy Wig | +30% XP / −1 max HP | **+50% XP and +50% currency drop chance (the cap still applies) / −1 max HP** |
-| Thorns | returns 50% of damage taken (≈ nothing: players take 3–10 damage per run) | **every mob that touches you takes 3× your shot damage** (it hits the mob that touched you; Toughness's special burns the crowd around you) |
+**Redesign 2026-10-28: one item per school.** Six passive items, each loosely tied to one school
+and never clearly another's. **An item bends a rule; it never repeats a perk** (the reason Armor
+Plate and the old Wig went: each was a perk under another name). **Items ignore the hero's banned
+school**: Dibeblos may wear the Fangs.
+
+| school | item | what it does | card |
+|---|---|---|---|
+| Firepower | **Magic Mirror** | doubles your projectiles, after the ~5 cap; replaces the backward copies at 50% | 29 |
+| Toughness | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
+| Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's, a borrowed one, the Swift Shrine's); the description never says so | 36 |
+| Greed | **Greedy Wig** | hot gems: XP gems are worth ×2 but cool down and vanish 4 s after they drop (replaces +XP / −1 max HP) | 29 |
+| Precision | **Vampire Fangs** | every weapon hit heals 3% of the damage it dealt; every other healing is off | 43 |
+| Control | **Pet Rock** | a googly-eyed rock circles you; every mob it passes takes 1× your shot damage and is knocked outward | 44 |
+
+- **Cut:** Armor Plate (→ Feather), Thorns (→ Vampire Fangs), Glass Cannon (→ Pet Rock). A save
+  that had a cut item unlocked gets the item it maps to, so the unlock pool stays at 8 and slot 3
+  opens at about the same run.
+- Each replacement card cuts one item and adds one, so the game always has six.
+- Considered and kept for later: a Pool Cue weapon (shots knock mobs into each other like pool
+  balls).
 
 ### Shop (meta upgrades)
 
@@ -307,7 +321,7 @@ planned +damage is never added). Seven upgrades to start:
 - Slow; naturally hides behind the crowd. Normal waves keep spawning during the fight, held at the
   last phase's level (possibly thinner; set in the rebalance). Boss events never involve mobs.
 - Dangerous: one attack can kill a hero who invested nothing in survival. Survival can come from a
-  hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, the Toughness Shrine's
+  hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, Feather, the Toughness Shrine's
   shield or the Swift Shrine's dash, so every hero's builds stay winnable. The shop no longer sells
   max HP; the playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
 - Plenty of HP: about 2–3 minutes for a decent run-12 build, about 1 minute for a strong one.
