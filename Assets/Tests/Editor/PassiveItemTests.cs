@@ -23,14 +23,22 @@ public class PassiveItemTests
     {
         Assert.That(Resources.Load<Sprite>(Loadout.PassiveIcon(item)), Is.Not.Null);
         Assert.That(Loadout.PassiveDescription(item), Is.Not.Empty);
-        Assert.That(Loadout.PassiveDescription(item), Does.Match("[0-9]"));
+    }
+
+    [Test]
+    public void ReworkedItems_HaveExactDescriptions()
+    {
+        Assert.That(Loadout.PassiveDescription(Loadout.MagicMirror),
+            Is.EqualTo("Doubles your projectiles"));
+        Assert.That(Loadout.PassiveDescription(Loadout.GreedyWig),
+            Is.EqualTo("Gems are worth ×2 XP, but vanish after 4 s"));
     }
 
     [TestCase(Loadout.ArmorPlate, 25, 3, 1f, 1f, false, 0f, false)]
     [TestCase(Loadout.Thorns, 0, 3, 1f, 1f, false, .5f, false)]
     [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, 0f, false)]
     [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, 0f, true)]
-    [TestCase(Loadout.GreedyWig, 0, 2, 1f, 1.3f, false, 0f, false)]
+    [TestCase(Loadout.GreedyWig, 0, 3, 1f, 1f, false, 0f, false)]
     [TestCase(Loadout.GlassCannon, 0, 3, 2f, 1f, false, 0f, false)]
     public void PassiveItem_AppliesSharedRunStats(string item, int armor, int hp,
         float damage, float xp, bool mirror, float thorns, bool plotArmor)
@@ -130,10 +138,33 @@ public class PassiveItemTests
     }
 
     [Test]
-    public void MagicMirror_CopyDealsHalfDamage()
+    public void MagicMirror_DoublesProjectilesAfterTheCap_AtFullDamage()
     {
-        Assert.That(Weapon.MirrorDamageMultiplier, Is.EqualTo(.5f));
-        Assert.That(LaserShot.DamageForHit(10f, 0, Weapon.MirrorDamageMultiplier), Is.EqualTo(5f));
+        Assert.That(Weapon.ProjectileCount(1, true), Is.EqualTo(2));
+        Assert.That(Weapon.ProjectileCount(5, true), Is.EqualTo(10));
+        Assert.That(LaserShot.DamageForHit(10f, 0), Is.EqualTo(10f));
+    }
+
+    [Test]
+    public void GreedyWig_DoesNotReduceMaxHpOrRepeatTheXpPerk()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Player");
+        try
+        {
+            setup.passiveItem = Loadout.GreedyWig;
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+
+            Assert.That(stats.baseHP, Is.EqualTo(Calibration.Current.player.hp));
+            Assert.That(stats.xpGain, Is.EqualTo(1f));
+            Assert.That(stats.greedyWig, Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
     }
 
     private static GameObject PlayerWithHealth(out Health health, out Stats stats)

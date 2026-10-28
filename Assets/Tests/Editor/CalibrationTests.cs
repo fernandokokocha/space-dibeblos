@@ -138,6 +138,9 @@ public class CalibrationTests
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
+        Assert.That(data.passives.greedyWigXp, Is.EqualTo(2f));
+        Assert.That(data.passives.hotGemLifetime, Is.EqualTo(4f));
+        Assert.That(data.passives.hotGemBlinkDuration, Is.EqualTo(1f));
         Assert.That(data.boss.projectiles, Is.EqualTo(18));
         Assert.That(data.boss.victoryLap, Is.EqualTo(10f));
         CollectionAssert.AreEqual(new[] { 150f, 270f, 360f, 450f }, data.shrines.spawnTimes);

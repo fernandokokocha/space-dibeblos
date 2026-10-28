@@ -227,6 +227,20 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void Recorder_CountsVanishedHotGemsAndTheirXp()
+    {
+        var recorder = new RunTelemetryRecorder(() => 4f);
+
+        recorder.RecordHotGemVanished(2f);
+        recorder.RecordHotGemVanished(2f);
+        RunTelemetry result = recorder.Finish();
+
+        Assert.That(result.hotGemsVanished, Is.EqualTo(2));
+        Assert.That(result.hotGemXpVanished, Is.EqualTo(4f));
+        Assert.That(result.version, Is.EqualTo(RunTelemetry.CurrentVersion));
+    }
+
+    [Test]
     public void Telemetry_SurvivesSaveLoadAndAppearsAsJson()
     {
         string oldSave = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey, null);

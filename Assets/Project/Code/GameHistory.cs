@@ -163,6 +163,16 @@ public class Run
             .Sum(value => value.value).ToString("0.#");
     }
 
+    public bool WoreGreedyWig()
+    {
+        return (items != null && items.Contains(Loadout.GreedyWig)) || item == Loadout.GreedyWig;
+    }
+
+    public string CooledGemsText()
+    {
+        return telemetry == null ? "0" : telemetry.hotGemsVanished.ToString();
+    }
+
     public bool CurrencyCapReached()
     {
         return telemetry != null && telemetry.currencyPerRunCap > 0 &&

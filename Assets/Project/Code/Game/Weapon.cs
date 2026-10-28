@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class Weapon : MonoBehaviour
 {
-    public static float MirrorDamageMultiplier => Calibration.Current.passives.mirrorDamage;
     public GameObject bulletPrefab;
 
     private MessageManager messageManager;
@@ -83,16 +82,15 @@ public class Weapon : MonoBehaviour
             SoundEffectPlayer.PlayOneShot(audio, attackSound);
 
         Vector3 baseVelocity = (targetPosition - player.position).normalized;
-        int mainIndex = MainProjectileIndex(stats.projectiles);
+        int projectileCount = ProjectileCount(stats.projectiles, stats.magicMirror);
+        int mainIndex = MainProjectileIndex(projectileCount);
 
-        for (int i = 0; i < stats.projectiles; i++)
+        for (int i = 0; i < projectileCount; i++)
         {
             bool isMainProjectile = i == mainIndex;
-            float angle = SpreadAngle(i, stats.projectiles, SpreadStepDegrees);
+            float angle = SpreadAngle(i, projectileCount, SpreadStepDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
             FireProjectile(direction, targetPosition, isMainProjectile, 1f);
-            if (stats.magicMirror)
-                FireProjectile(-direction, targetPosition, isMainProjectile, MirrorDamageMultiplier);
         }
 
         currentCooldown = stats.cooldown;
@@ -129,6 +127,11 @@ public class Weapon : MonoBehaviour
     }
 
     private const float SpreadStepDegrees = 20.0f;
+
+    public static int ProjectileCount(int cappedProjectileCount, bool magicMirror)
+    {
+        return Mathf.Max(0, cappedProjectileCount) * (magicMirror ? 2 : 1);
+    }
 
     public static int MainProjectileIndex(int count)
     {

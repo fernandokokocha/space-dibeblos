@@ -127,6 +127,21 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsCooledGemsOnlyWhenGreedyWigWasWorn()
+    {
+        var telemetry = new RunTelemetry { hotGemsVanished = 7, hotGemXpVanished = 14f };
+        Run wigRun = new Run(new DateTime(2026, 10, 24), "Druid",
+            new[] { Loadout.Beam, Loadout.GreedyWig }, 2, 70, 0, false, "Blob", null, telemetry);
+        Run plainRun = new Run(new DateTime(2026, 10, 24), "Druid",
+            new[] { Loadout.Beam }, 2, 70, 0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(wigRun),
+            Does.Contain("Gems that cooled down: 7"));
+        Assert.That(RunSummaryView.SummaryText(plainRun),
+            Does.Not.Contain("Gems that cooled down"));
+    }
+
+    [Test]
     public void Summary_ShowsCommittedSchools()
     {
         var telemetry = new RunTelemetry();

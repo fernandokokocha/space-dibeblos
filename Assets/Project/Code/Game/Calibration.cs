@@ -64,7 +64,15 @@ public sealed class HeroCalibration
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
 [Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, leftoverDamageSharePerPick, leftoverDamageRange, leftoverDamageVisualDuration, leftoverDamageZapStartWidth, leftoverDamageZapEndWidth, range, critChance, critMultiplier, critPopDamageFraction, critPopRadius, critPopVisualDuration, critHealMaxHpSharePerLevel, critHealPopupInterval, critHealPopupMinimum, armor, hpRegen, toughnessBurnRadius, toughnessBurnDamage, toughnessBurnDuration, toughnessSparkLifetime, toughnessSparkSpeed, toughnessSparkSize, projectiles, maxHp, dodge, maxDodge, movementSpeed, swiftCopyBaseDuration, swiftCopyDurationPerPick, swiftCopyAttractionRadius, swiftCopyOpacity, xpGain, pullRange, gemHealingAmount, freezeChance, freezeDuration, slowAuraRadius, slowAuraPerPick, slowAuraVisualAlpha, shockwaveInterval, shockwaveRadius, shockwavePush, shockwaveVisualDuration, shockwavePushDuration, closeCallBaseMultiplier, closeCallMultiplierPerPick, closeCallVisualDuration, closeCallZapStartWidth, closeCallZapEndWidth; public int luck, gemHealingBaseThreshold, gemHealingThresholdReduction, gemHealingMinimumThreshold, specialLevelInterval, toughnessSparkCount; public float[] weights; }
 [Serializable] public sealed class DashCalibration { public float distance, duration, recharge, indicatorOffsetX, indicatorOffsetY, indicatorWidth, indicatorHeight, indicatorDotSize, indicatorDotGap; }
-[Serializable] public sealed class PassiveCalibration { public int armorPlateArmor, greedyWigHp; public float thorns, mirrorDamage, greedyWigXp, glassCannonDamage, glassCannonIncomingDamage; }
+[Serializable]
+public sealed class PassiveCalibration
+{
+    public int armorPlateArmor, hotGemRed, hotGemGreen, hotGemBlue, hotGemSteamCount,
+        hotGemSteamRed, hotGemSteamGreen, hotGemSteamBlue, hotGemSteamAlpha;
+    public float thorns, greedyWigXp, hotGemLifetime, hotGemBlinkDuration, hotGemBlinkHz,
+        hotGemGlowScale, hotGemGlowAlpha, hotGemSteamDuration, hotGemSteamSpeed,
+        hotGemSteamSize, hotGemSteamRadius, glassCannonDamage, glassCannonIncomingDamage;
+}
 [Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
 [Serializable] public sealed class WeaponCalibration { public string name; public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback, fetchRadius, blastRadius, blastDuration; public int pierce; public bool piercing; }
 [Serializable] public sealed class RunEnemyCalibration { public string mob; public int weight, groupSize; public float groupSpread; }

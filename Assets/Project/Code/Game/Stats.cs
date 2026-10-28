@@ -82,6 +82,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float incomingDamageMultiplier = 1f;
     [System.NonSerialized] public float thorns = 0f;
     [System.NonSerialized] public bool magicMirror;
+    [System.NonSerialized] public bool greedyWig;
     [System.NonSerialized] public bool plotArmorAvailable;
 
     private void Awake()
@@ -144,8 +145,7 @@ public class Stats : MonoBehaviour
                 plotArmorAvailable = true;
                 break;
             case Loadout.GreedyWig:
-                baseHP = Mathf.Max(1, baseHP - Calibration.Current.passives.greedyWigHp);
-                xpGain *= Calibration.Current.passives.greedyWigXp;
+                greedyWig = true;
                 break;
             case Loadout.GlassCannon:
                 baseDamage *= Calibration.Current.passives.glassCannonDamage;

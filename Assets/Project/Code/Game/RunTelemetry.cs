@@ -98,7 +98,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 17;
+    public const int CurrentVersion = 18;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -108,6 +108,8 @@ public class RunTelemetry
     public List<SourceCount> dodges = new List<SourceCount>();
     public int xpGemsDropped;
     public int xpGemsPickedUp;
+    public int hotGemsVanished;
+    public float hotGemXpVanished;
     public int upgradeGemsDropped;
     public int upgradeGemsPickedUp;
     public int bossUpgradeGemsDropped;
@@ -194,6 +196,11 @@ public class RunTelemetryRecorder
     public void RecordDodge(string attacker) => Add(dodges, attacker, 1);
     public void RecordXpGemsDropped(int count) => result.xpGemsDropped += Math.Max(0, count);
     public void RecordXpGemPickedUp() => result.xpGemsPickedUp++;
+    public void RecordHotGemVanished(float xp)
+    {
+        result.hotGemsVanished++;
+        result.hotGemXpVanished += Math.Max(0f, xp);
+    }
     public void SetCurrencyCap(int cap) => result.currencyPerRunCap = Math.Max(0, cap);
 
     public void RecordUpgradeGemDropped(bool bossDrop = false)

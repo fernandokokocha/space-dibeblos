@@ -27,6 +27,9 @@ public class RunSummaryView : MonoBehaviour
         string bossLoot = run.BossLootText() == null
             ? string.Empty
             : $"\n\nBoss loot\n{run.BossLootText()}";
+        string cooledGems = run.WoreGreedyWig()
+            ? $"\n\nGems that cooled down: {run.CooledGemsText()}"
+            : string.Empty;
         return $"{result}\n\n" +
             $"Hero\n{run.klass}\n\n" +
             $"Items\n{run.ItemsText()}\n\n" +
@@ -43,7 +46,7 @@ public class RunSummaryView : MonoBehaviour
             $"Sheep killed\n{run.SheepKilledText()}\n\n" +
             $"Time at full speed\n{run.DibeblosFullSpeedTimeText()}\n\n" +
             $"HP healed by crits\n{run.CritHealingText()}\n\n" +
-            $"HP healed by gems\n{run.GemHealingText()}\n\n" +
+            $"HP healed by gems\n{run.GemHealingText()}" + cooledGems + "\n\n" +
             $"Schools\n{run.SchoolsText()}\n\n" +
             $"Shrines\n{run.ShrinesText()}\n\n" +
             $"What killed you\n{run.killedBy}\n\n" +
@@ -109,6 +112,9 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>FULL SPEED</color>  {run.DibeblosFullSpeedTimeText()}     " +
             $"<color=#AAA6B8>CRIT HEALING</color>  {run.CritHealingText()}\n\n" +
             $"<color=#AAA6B8>GEM HEALING</color>  {run.GemHealingText()}\n" +
+            (run.WoreGreedyWig()
+                ? $"<color=#AAA6B8>GEMS THAT COOLED DOWN</color>  {run.CooledGemsText()}\n"
+                : string.Empty) +
             $"<color=#AAA6B8>SCHOOLS</color>  {run.SchoolsText()}\n\n" +
             $"<color=#AAA6B8>SHRINES</color>  {run.ShrinesText()}\n\n" +
             $"<color=#AAA6B8>WHAT KILLED YOU</color>  {run.killedBy}\n" +

@@ -88,23 +88,28 @@ module Calc
     end
 
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
-      base = st[:projectiles] * shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])
-      crit_bonus = st[:projectiles] * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:leftover_share]) -
+      projectiles = effective_projectiles(st)
+      base = projectiles * shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])
+      crit_bonus = projectiles * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:leftover_share]) -
                     shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])) * st[:crit]
-      mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
-      (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier * (1 + mirror)
+      (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = st[:crit] * (st[:crit_mult] - 1)
-      st[:damage] * weapon[:factors].first * (1 + crit) * st[:attack_speed] * frenzy * hero_attack_multiplier
+      mirror = @passive == 'Magic Mirror' ? 2 : 1
+      mirror * st[:damage] * weapon[:factors].first * (1 + crit) *
+        st[:attack_speed] * frenzy * hero_attack_multiplier
     end
 
     def crit_healing_hps(weapon, st, situation, ranks, frenzy = 1.0)
-      mirror = @passive == 'Magic Mirror' ? data[:passives]['mirrorDamage'] : 0.0
-      crits_per_second = st[:projectiles] * hits(weapon, situation) * st[:attack_speed] *
-                         frenzy * hero_attack_multiplier * (1 + mirror) * st[:crit]
+      crits_per_second = effective_projectiles(st) * hits(weapon, situation) * st[:attack_speed] *
+                         frenzy * hero_attack_multiplier * st[:crit]
       st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
+    end
+
+    def effective_projectiles(st)
+      st[:projectiles] * (@passive == 'Magic Mirror' ? 2 : 1)
     end
 
     def hero_attack_multiplier

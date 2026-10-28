@@ -25,8 +25,9 @@ JSON without changing the project; export preserves every field and the editable
 - Shaded areas are the editable `balanceTargets` in the calibration JSON.
 - `Design/Telemetry/runs/` is currently empty. **Overlay run JSONs** accepts all future files at once;
   level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
-- The passive selector models Greedy Wig's XP, Glass Cannon's damage and Magic Mirror's backwards
-  shots. Armor Plate, Thorns and Plot Armor are selectable but do not move offensive curves: their
+- The passive selector models Greedy Wig's doubled XP per collected gem, Glass Cannon's damage and
+  Magic Mirror's doubled full-damage projectiles after the five-projectile cap. Armor Plate, Thorns
+  and Plot Armor are selectable but do not move offensive curves: their
   survival value needs incoming-hit and lethal-hit data the current telemetry does not record.
 - The scheduled chest's cumulative readiness chance is reported. A chest unlocks a random locked
   item (or grants meta currency after all unlocks), so the model does not invent an equipped reward.
@@ -92,6 +93,8 @@ modeled damage versus HP supply. It does not guess missed shots, player movement
 population history, incoming damage, or whether a player reaches a shrine guard. Weapon reach remains
 the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch reaches 1 / 2 / 2;
 Plasma Grenade reaches 1 / 2 / 4 for worst / typical / best situations.
+Greedy Wig keeps that same 100% modeled collection share; hot gems expiring after four seconds will
+lower the real collection share in practice.
 
 ## 2026-10-25 baseline
 
