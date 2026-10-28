@@ -25,7 +25,7 @@ public class ShrineTests
         while (deck.Count > 0)
             Assert.That(seen.Add(deck.Draw(0)), Is.True);
 
-        Assert.That(seen, Has.Count.EqualTo(4));
+        Assert.That(seen, Has.Count.EqualTo(5));
     }
 
     [Test]
@@ -38,7 +38,7 @@ public class ShrineTests
             seen.Add(deck.Draw(0));
 
         Assert.That(seen.Contains(ShrineType.Firepower), Is.False);
-        Assert.That(seen, Has.Count.EqualTo(3));
+        Assert.That(seen, Has.Count.EqualTo(4));
     }
 
     [Test]
@@ -109,6 +109,62 @@ public class ShrineTests
         Assert.That(ShrineEffects.IsFrozen(14.99f, 15f), Is.True);
         Assert.That(ShrineEffects.IsFrozen(15f, 15f), Is.False);
         Assert.That(ShrineSettings.FreezeDuration, Is.EqualTo(5f));
+    }
+
+    [Test]
+    public void Toughness_FullyHealsAndGrantsOneShieldBlock()
+    {
+        var player = new GameObject("Player");
+        Stats stats = player.AddComponent<Stats>();
+        Health health = player.AddComponent<Health>();
+        health.stats = stats;
+        health.playerInvulnerabilityDuration = 0f;
+        health.SetMaxHP(3f);
+        try
+        {
+            health.DealDamage(-2f);
+
+            ShrineEffects.GrantToughness(health);
+
+            Assert.That(health.currentHP, Is.EqualTo(3f));
+            Assert.That(health.DealDamage(-1f), Is.False);
+            Assert.That(health.currentHP, Is.EqualTo(3f));
+            Assert.That(health.DealDamage(-1f), Is.True);
+            Assert.That(health.currentHP, Is.EqualTo(2f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void Toughness_AddsOneBlockOnTopOfChargedWelderShield()
+    {
+        var player = new GameObject("Welder");
+        Stats stats = player.AddComponent<Stats>();
+        Health health = player.AddComponent<Health>();
+        health.stats = stats;
+        health.playerInvulnerabilityDuration = 0f;
+        health.SetMaxHP(3f);
+        PlayerShield shield = player.AddComponent<PlayerShield>();
+        shield.Initialize(health, 8f, false);
+        try
+        {
+            ShrineEffects.GrantToughness(health);
+
+            Assert.That(health.DealDamage(-1f), Is.False);
+            Assert.That(shield.IsCharged, Is.True,
+                "the shrine's disposable block should be spent before the Welder's charge");
+            Assert.That(health.DealDamage(-1f), Is.False);
+            Assert.That(shield.IsCharged, Is.False);
+            Assert.That(health.DealDamage(-1f), Is.True);
+            Assert.That(health.currentHP, Is.EqualTo(2f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
     }
 
     [Test]

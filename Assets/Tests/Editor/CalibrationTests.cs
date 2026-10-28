@@ -37,6 +37,7 @@ public class CalibrationTests
         Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
+        Assert.That(data.shrines.toughnessShieldBlocks, Is.EqualTo(1));
         Assert.That(data.chests, Is.Not.Null);
         Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
         Assert.That(data.chests.readyGrowth, Is.EqualTo(.000171f));

@@ -7,7 +7,8 @@ public enum ShrineType
     Firepower,
     Precision,
     Control,
-    Greed
+    Greed,
+    Toughness
 }
 
 // Every shrine tuning value lives here so the whole feature can be balanced from one place.
@@ -38,6 +39,7 @@ public static class ShrineSettings
     public static float FrenzyAttackSpeedMultiplier => Calibration.Current.shrines.frenzyAttackSpeedMultiplier;
     public static float FrenzyDuration => Calibration.Current.shrines.frenzyDuration;
     public static float FreezeDuration => Calibration.Current.shrines.freezeDuration;
+    public static int ToughnessShieldBlocks => Calibration.Current.shrines.toughnessShieldBlocks;
     public const string BombDamageSource = "Precision Shrine";
 
     public static PerkSchool School(ShrineType type)
@@ -47,6 +49,7 @@ public static class ShrineSettings
             case ShrineType.Firepower: return PerkSchool.Firepower;
             case ShrineType.Precision: return PerkSchool.Precision;
             case ShrineType.Control: return PerkSchool.Control;
+            case ShrineType.Toughness: return PerkSchool.Toughness;
             default: return PerkSchool.Greed;
         }
     }
@@ -117,6 +120,23 @@ public static class ShrineEffects
     }
 
     public static bool IsFrozen(float now, float frozenUntil) => now < frozenUntil;
+
+    public static void GrantToughness(Health health)
+    {
+        if (!health) return;
+
+        health.Heal(health.maxHP, ShrineSettings.DisplayName(ShrineType.Toughness));
+        PlayerShield shield = health.GetComponentInParent<PlayerShield>();
+        if (shield)
+        {
+            shield.GrantOneShotBlocks(ShrineSettings.ToughnessShieldBlocks);
+            return;
+        }
+
+        shield = health.gameObject.AddComponent<PlayerShield>();
+        shield.Initialize(health, 0f);
+        shield.GrantOneShotBlocks(Mathf.Max(0, ShrineSettings.ToughnessShieldBlocks - 1));
+    }
 
     public static float Detonate(IEnumerable<Health> targets)
     {

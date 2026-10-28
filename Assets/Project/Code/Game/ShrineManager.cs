@@ -186,6 +186,9 @@ public sealed class ShrineManager : MonoBehaviour
             case ShrineType.Precision:
                 ShrineEffects.Detonate(VisibleMobHealth());
                 break;
+            case ShrineType.Toughness:
+                ShrineEffects.GrantToughness(player.GetComponentInChildren<Health>());
+                break;
         }
     }
 
@@ -552,6 +555,7 @@ public static class ShrineArt
             case ShrineType.Greed: return new Color(1f, 0.25f, 0.52f);
             case ShrineType.Firepower: return new Color(1f, 0.35f, 0.12f);
             case ShrineType.Control: return new Color(0.2f, 0.86f, 1f);
+            case ShrineType.Toughness: return new Color(0.18f, 0.75f, 0.85f);
             default: return new Color(0.7f, 0.28f, 1f);
         }
     }

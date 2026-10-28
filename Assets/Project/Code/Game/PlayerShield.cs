@@ -10,6 +10,7 @@ public sealed class PlayerShield : MonoBehaviour
     private Transform indicatorFill;
     private SpriteRenderer readyDot;
     private AudioSource breakAudio;
+    private int oneShotBlocks;
 
     public bool IsCharged { get; private set; }
     public float RechargeProgress => IsCharged || rechargeSeconds <= 0f
@@ -22,6 +23,7 @@ public sealed class PlayerShield : MonoBehaviour
         health = playerHealth;
         rechargeSeconds = Mathf.Max(0f, rechargeDelay);
         timeSinceHit = 0f;
+        oneShotBlocks = 0;
         IsCharged = true;
         if (health)
         {
@@ -40,7 +42,7 @@ public sealed class PlayerShield : MonoBehaviour
 
     public void Advance(float elapsedSeconds)
     {
-        if (IsCharged || elapsedSeconds <= 0f) return;
+        if (IsCharged || rechargeSeconds <= 0f || elapsedSeconds <= 0f) return;
         timeSinceHit += elapsedSeconds;
         if (timeSinceHit >= rechargeSeconds)
             IsCharged = true;
@@ -49,12 +51,27 @@ public sealed class PlayerShield : MonoBehaviour
 
     public bool TryBlockHit()
     {
+        if (oneShotBlocks > 0)
+        {
+            oneShotBlocks--;
+            timeSinceHit = 0f;
+            if (!IsCharged && oneShotBlocks == 0)
+                SoundEffectPlayer.PlayOneShot(breakAudio, SoundEffect.ShieldBreak);
+            RefreshVisual();
+            return true;
+        }
         if (!IsCharged) return false;
         IsCharged = false;
         timeSinceHit = 0f;
         SoundEffectPlayer.PlayOneShot(breakAudio, SoundEffect.ShieldBreak);
         RefreshVisual();
         return true;
+    }
+
+    public void GrantOneShotBlocks(int count)
+    {
+        oneShotBlocks += Mathf.Max(0, count);
+        RefreshVisual();
     }
 
     private void RestartRecharge()
@@ -88,7 +105,8 @@ public sealed class PlayerShield : MonoBehaviour
         breakAudio = gameObject.AddComponent<AudioSource>();
         breakAudio.playOnAwake = false;
         breakAudio.spatialBlend = 0f;
-        CreateRechargeIndicator();
+        if (rechargeSeconds > 0f)
+            CreateRechargeIndicator();
     }
 
     private void CreateRechargeIndicator()
@@ -117,7 +135,7 @@ public sealed class PlayerShield : MonoBehaviour
 
     private void RefreshVisual()
     {
-        if (bubble) bubble.enabled = IsCharged;
+        if (bubble) bubble.enabled = IsCharged || oneShotBlocks > 0;
         if (!indicatorFill) return;
         DashCalibration values = Calibration.Current.dash;
         float progress = RechargeProgress;
