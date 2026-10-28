@@ -48,6 +48,7 @@ public class SoundEffectPlayerTests
         [SoundEffect.DruidAttack] = new[] { "dog_bark" },
         [SoundEffect.PlasmaGrenadeBlast] = new[] { "plasma_blast" },
         [SoundEffect.Dash] = new[] { "jump" },
+        [SoundEffect.ShieldBreak] = new[] { "shield_pop" },
         [SoundEffect.Shockwave] = new[] { "shockwave" },
         [SoundEffect.SheepBaa] = new[] { "space_baa" },
         [SoundEffect.BossAttack] = new[] { "doom_ring_a", "doom_ring_b", "doom_ring_c" },

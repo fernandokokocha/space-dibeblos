@@ -82,6 +82,7 @@ public class Health : MonoBehaviour
 
             if (diff < 0f && shield && shield.TryBlockHit())
             {
+                invulnerableUntil = Time.time + playerInvulnerabilityDuration;
                 RunTelemetryRecorder.Active?.RecordShieldBlock();
                 NotifyDamageBlocked();
                 return false;

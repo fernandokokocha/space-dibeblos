@@ -30,8 +30,9 @@ public class WelderShieldTests
     }
 
     [Test]
-    public void FirstHit_IsCompletelyBlockedWithoutStartingHitInvulnerability()
+    public void FirstHit_IsCompletelyBlockedAndStartsHitInvulnerability()
     {
+        health.playerInvulnerabilityDuration = 1f;
         int blockedEffects = 0;
         health.OnDamageBlocked += () => blockedEffects++;
         var recorder = RunTelemetryRecorder.Begin(() => 0f, null);
@@ -41,10 +42,22 @@ public class WelderShieldTests
         Assert.That(shield.IsCharged, Is.False);
         Assert.That(blockedEffects, Is.EqualTo(1));
 
-        Assert.That(health.DealDamage(-1f), Is.True,
-            "the shield block must not create an invulnerability window");
-        Assert.That(health.currentHP, Is.EqualTo(2f));
+        Assert.That(health.DealDamage(-1f), Is.False,
+            "overlapping damage should be rejected by the shield break's invulnerability");
+        Assert.That(health.currentHP, Is.EqualTo(3f));
         Assert.That(recorder.Finish().shieldHitsBlocked, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void RechargeProgress_FillsFromEmptyToReady()
+    {
+        health.DealDamage(-1f);
+
+        Assert.That(shield.RechargeProgress, Is.Zero);
+        shield.Advance(2f);
+        Assert.That(shield.RechargeProgress, Is.EqualTo(.25f).Within(.001f));
+        shield.Advance(6f);
+        Assert.That(shield.RechargeProgress, Is.EqualTo(1f));
     }
 
     [Test]

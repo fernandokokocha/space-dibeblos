@@ -21,6 +21,7 @@ public enum SoundEffect
     ChargerDeath,
     PlasmaGrenadeBlast,
     Dash,
+    ShieldBreak,
     Shockwave,
     SheepBaa
 }
