@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public sealed class LevelUpChoiceQueue
 {
+    public const int ExtraChoiceLevel = -1;
     private readonly Action pause;
     private readonly Action showChoice;
     private readonly Action resume;
@@ -10,6 +11,7 @@ public sealed class LevelUpChoiceQueue
     public int PendingChoices { get; private set; }
     public int CurrentLevel { get; private set; }
     private readonly Queue<int> levels = new Queue<int>();
+    private int lastRealLevel;
 
     public LevelUpChoiceQueue(Action pause, Action showChoice, Action resume)
     {
@@ -20,8 +22,10 @@ public sealed class LevelUpChoiceQueue
 
     public void Enqueue(int choiceCount)
     {
-        EnqueueLevels(CurrentLevel + 1, choiceCount);
+        EnqueueLevels(lastRealLevel + 1, choiceCount);
     }
+
+    public void EnqueueExtra() => EnqueueLevels(ExtraChoiceLevel, 1);
 
     public void EnqueueLevels(int firstLevel, int choiceCount)
     {
@@ -29,7 +33,12 @@ public sealed class LevelUpChoiceQueue
             return;
 
         bool shouldStart = PendingChoices == 0;
-        for (int i = 0; i < choiceCount; i++) levels.Enqueue(firstLevel + i);
+        for (int i = 0; i < choiceCount; i++)
+        {
+            int level = firstLevel == ExtraChoiceLevel ? ExtraChoiceLevel : firstLevel + i;
+            levels.Enqueue(level);
+            if (level != ExtraChoiceLevel) lastRealLevel = Math.Max(lastRealLevel, level);
+        }
         PendingChoices += choiceCount;
 
         if (!shouldStart)

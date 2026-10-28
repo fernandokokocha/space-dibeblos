@@ -17,6 +17,7 @@ public sealed class ShrineManager : MonoBehaviour
     private GameObject activeShrine;
     private ShrineGuard activeGuard;
     private ShrineType activeType;
+    private float activeGuardHp;
     private TextMeshProUGUI banner;
     private TextMeshProUGUI reward;
     private TextMeshProUGUI arrow;
@@ -27,7 +28,7 @@ public sealed class ShrineManager : MonoBehaviour
     private GameObject[] guardPrefabs;
 
     public void Initialize(Transform player, Transform mobsContainer, Transform gemsXPContainer, Timer timer,
-        Canvas canvas, GameObject[] guardPrefabs)
+        Canvas canvas, GameObject[] guardPrefabs, HeroCalibration hero)
     {
         this.player = player;
         this.mobsContainer = mobsContainer;
@@ -37,7 +38,7 @@ public sealed class ShrineManager : MonoBehaviour
         this.guardPrefabs = guardPrefabs ?? new GameObject[0];
         worldCamera = canvas && canvas.worldCamera ? canvas.worldCamera : Camera.main;
         xp = player ? player.GetComponent<XP>() : null;
-        typeDeck = new ShrineTypeDeck();
+        typeDeck = new ShrineTypeDeck(hero == null ? (PerkSchool?)null : hero.BannedSchool);
         ShrineEffectRuntime.Reset();
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.spatialBlend = 0f;
@@ -51,7 +52,8 @@ public sealed class ShrineManager : MonoBehaviour
         while (spawnedThrough < due && spawnedThrough + 1 < ShrineSettings.SpawnCount)
         {
             spawnedThrough++;
-            SpawnShrine(typeDeck.Draw(Random.Range(0, int.MaxValue)));
+            if (typeDeck.Count > 0)
+                SpawnShrine(typeDeck.Draw(Random.Range(0, int.MaxValue)), spawnedThrough);
         }
 
         UpdateArrow();
@@ -63,29 +65,30 @@ public sealed class ShrineManager : MonoBehaviour
         ShrineEffectRuntime.Reset();
     }
 
-    private void SpawnShrine(ShrineType type)
+    private void SpawnShrine(ShrineType type, int spawnIndex)
     {
         if (activeShrine)
             Destroy(activeShrine);
 
         activeType = type;
+        activeGuardHp = 0f;
         Vector3 position = ShrineSpawnPosition(player.position, worldCamera, Random.insideUnitCircle.normalized);
-        activeShrine = new GameObject($"Shrine of {DisplayName(type)}");
+        activeShrine = new GameObject(ShrineSettings.DisplayName(type));
         activeShrine.transform.SetParent(mobsContainer, true);
         activeShrine.transform.position = position;
 
         ShrineModel model = activeShrine.AddComponent<ShrineModel>();
         model.Build(type);
-        activeGuard = CreateGuard(activeShrine.transform, type);
+        activeGuard = CreateGuard(activeShrine.transform, type, spawnIndex);
         if (activeGuard)
             activeGuard.OnDefeated += ClaimActiveShrine;
 
-        RunTelemetryRecorder.Active?.RecordShrineSpawned(type);
-        ShowBanner($"A Shrine of {DisplayName(type)} has appeared!");
+        RunTelemetryRecorder.Active?.RecordShrineSpawned(type, activeGuardHp);
+        ShowBanner($"A {ShrineSettings.DisplayName(type)} has appeared!");
         PlayChime(false);
     }
 
-    private ShrineGuard CreateGuard(Transform shrine, ShrineType type)
+    private ShrineGuard CreateGuard(Transform shrine, ShrineType type, int spawnIndex)
     {
         if (guardPrefabs.Length == 0)
         {
@@ -93,7 +96,18 @@ public sealed class ShrineManager : MonoBehaviour
             return null;
         }
 
-        GameObject prefab = guardPrefabs[Random.Range(0, guardPrefabs.Length)];
+        ShrineGuardCalibration guardValues = ShrineSettings.Guard(spawnIndex);
+        GameObject prefab = System.Array.Find(guardPrefabs, candidate =>
+        {
+            Mob candidateMob = candidate ? candidate.GetComponent<Mob>() : null;
+            return candidateMob && candidateMob.definition &&
+                candidateMob.definition.displayName == guardValues.mob;
+        });
+        if (!prefab)
+        {
+            Debug.LogError($"Shrine guard needs the {guardValues.mob} mob prefab.", this);
+            return null;
+        }
         GameObject guardObject = Instantiate(prefab, shrine.position, Quaternion.identity, shrine);
         guardObject.name = "Shrine Guard " + guardObject.name.Replace("(Clone)", "");
         guardObject.transform.SetParent(shrine, false);
@@ -123,8 +137,15 @@ public sealed class ShrineManager : MonoBehaviour
         foreach (DealDamage contact in guardObject.GetComponentsInChildren<DealDamage>()) contact.enabled = false;
 
         Health health = mob.myHealth ? mob.myHealth : guardObject.GetComponentInChildren<Health>();
+        if (!health)
+        {
+            Destroy(guardObject);
+            Debug.LogError("Shrine guard prefab needs Health.", this);
+            return null;
+        }
         health.deathDelay = 0f;
-        health.SetMaxHP(ShrineSettings.GuardHP);
+        activeGuardHp = ShrineSettings.GuardHP(spawnIndex);
+        health.SetMaxHP(activeGuardHp);
 
         ShrineGuard guard = guardObject.AddComponent<ShrineGuard>();
         guard.Setup(player, health, type);
@@ -139,32 +160,30 @@ public sealed class ShrineManager : MonoBehaviour
         RunTelemetryRecorder.Active?.RecordShrineClaimed(activeType);
         ApplyEffect(activeType);
         activeShrine.GetComponent<ShrineModel>().Spend();
-        ShowReward(DisplayName(activeType).ToUpperInvariant() + "!");
+        ShowReward(ShrineSettings.DisplayName(activeType).ToUpperInvariant() + "!");
         PlayChime(true);
         StartCoroutine(RewardBurst(activeShrine.transform.position, player.position));
         StartCoroutine(FadeSpentShrine(activeShrine));
         activeGuard = null;
+        if (xp) xp.GrantShrineLevelUp(activeType);
     }
 
     private void ApplyEffect(ShrineType type)
     {
         switch (type)
         {
-            case ShrineType.Magnet:
+            case ShrineType.Greed:
                 ShrineEffects.Magnetize(gemsXPContainer
                     ? gemsXPContainer.GetComponentsInChildren<GemXP>(true)
                     : FindObjectsOfType<GemXP>(), player);
                 break;
-            case ShrineType.FreeLevel:
-                if (xp) xp.GrantFreeLevelUp();
-                break;
-            case ShrineType.Frenzy:
+            case ShrineType.Firepower:
                 ShrineEffectRuntime.StartFrenzy();
                 break;
-            case ShrineType.Freeze:
+            case ShrineType.Control:
                 ShrineEffectRuntime.StartFreeze();
                 break;
-            case ShrineType.Bomb:
+            case ShrineType.Precision:
                 ShrineEffects.Detonate(VisibleMobHealth());
                 break;
         }
@@ -282,11 +301,11 @@ public sealed class ShrineManager : MonoBehaviour
         if (!effects) return;
         string text = "";
         if (ShrineEffectRuntime.FrenzyActive)
-            text += $"☕ FRENZY  {Mathf.CeilToInt(ShrineEffectRuntime.FrenzySecondsLeft)}s";
+            text += $"☕ FIREPOWER SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FrenzySecondsLeft)}s";
         if (ShrineEffectRuntime.IsFrozen)
         {
             if (text.Length > 0) text += "\n";
-            text += $"❄ FREEZE  {Mathf.CeilToInt(ShrineEffectRuntime.FreezeSecondsLeft)}s";
+            text += $"❄ CONTROL SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FreezeSecondsLeft)}s";
         }
         effects.text = text;
         effects.gameObject.SetActive(text.Length > 0);
@@ -341,8 +360,7 @@ public sealed class ShrineManager : MonoBehaviour
         Destroy(clip, clip.length + 0.1f);
     }
 
-    public static string DisplayName(ShrineType type) => type == ShrineType.FreeLevel ? "Free Level-Up" : type.ToString();
-    private static string IconLetter(ShrineType type) => type == ShrineType.FreeLevel ? "LV" : type.ToString().Substring(0, 1).ToUpperInvariant();
+    private static string IconLetter(ShrineType type) => type.ToString().Substring(0, 1).ToUpperInvariant();
 }
 
 public sealed class ShrineGuard : MonoBehaviour
@@ -531,10 +549,9 @@ public static class ShrineArt
     {
         switch (type)
         {
-            case ShrineType.Magnet: return new Color(1f, 0.25f, 0.52f);
-            case ShrineType.FreeLevel: return new Color(1f, 0.78f, 0.18f);
-            case ShrineType.Frenzy: return new Color(1f, 0.35f, 0.12f);
-            case ShrineType.Freeze: return new Color(0.2f, 0.86f, 1f);
+            case ShrineType.Greed: return new Color(1f, 0.25f, 0.52f);
+            case ShrineType.Firepower: return new Color(1f, 0.35f, 0.12f);
+            case ShrineType.Control: return new Color(0.2f, 0.86f, 1f);
             default: return new Color(0.7f, 0.28f, 1f);
         }
     }

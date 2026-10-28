@@ -3,6 +3,22 @@ using NUnit.Framework;
 public class LevelUpFlowTests
 {
     [Test]
+    public void ExtraChoice_DoesNotAdvanceTheRealLevelSequence()
+    {
+        var shown = new System.Collections.Generic.List<int>();
+        LevelUpChoiceQueue queue = null;
+        queue = new LevelUpChoiceQueue(() => { }, () => shown.Add(queue.CurrentLevel), () => { });
+
+        queue.EnqueueLevels(5, 1);
+        queue.EnqueueExtra();
+        queue.CompleteChoice();
+        queue.CompleteChoice();
+        queue.Enqueue(1);
+
+        CollectionAssert.AreEqual(new[] { 5, LevelUpChoiceQueue.ExtraChoiceLevel, 6 }, shown);
+    }
+
+    [Test]
     public void CalculateLevelUps_CarriesExperiencePastThreshold()
     {
         int level = 1;

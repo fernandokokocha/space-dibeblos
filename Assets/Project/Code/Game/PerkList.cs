@@ -74,6 +74,24 @@ public class PerkList
         return RollNormalPerks(howMany, luck, held, random);
     }
 
+    public List<IPerk> RollShrinePerks(PerkSchool school, System.Random random = null)
+    {
+        List<IPerk> remaining = normalPerks
+            .Where(perk => perk.school == school && !perk.disabled)
+            .ToList();
+        var result = new List<IPerk>();
+        while (remaining.Count > 0)
+        {
+            int index = NextIndex(remaining.Count, random);
+            IPerk perk = remaining[index];
+            remaining.RemoveAt(index);
+            Rarity rarity = RollRarity(0, random);
+            perk.ApplyRarity(rarity < Rarity.Rare ? Rarity.Rare : rarity);
+            result.Add(perk);
+        }
+        return result;
+    }
+
     private List<IPerk> RollNormalPerks(int howMany, int luck, List<PerkSchool> held,
         System.Random random)
     {

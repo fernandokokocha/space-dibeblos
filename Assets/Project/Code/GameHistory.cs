@@ -98,8 +98,22 @@ public class Run
     {
         if (telemetry == null || telemetry.levelUps == null || telemetry.levelUps.Count == 0)
             return "None";
-        return string.Join(", ", telemetry.levelUps.Select(value =>
+        List<LevelUpTelemetry> levels = telemetry.levelUps.Where(value => !value.isShrine).ToList();
+        return levels.Count == 0 ? "None" : string.Join(", ", levels.Select(value =>
             TimeSpan.FromSeconds(value.time).ToString(@"m\:ss")));
+    }
+
+    public string ShrinesText()
+    {
+        if (telemetry == null || telemetry.shrines == null || telemetry.shrines.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.shrines.Select(value =>
+        {
+            string guard = $"{value.type} ({value.guardHp:0.#} HP)";
+            if (!value.claimed) return guard + ": unclaimed";
+            if (value.perkPicked == null) return guard + ": claimed";
+            return $"{guard}: {value.perkPicked.name} [{value.perkPicked.rarity}]";
+        }));
     }
 
     public string SchoolsText()

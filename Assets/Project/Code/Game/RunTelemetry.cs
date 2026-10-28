@@ -50,9 +50,20 @@ public class PerkOfferSet
 public class LevelUpTelemetry
 {
     public float time;
+    public bool isShrine;
+    public string shrine;
     public List<PerkOffer> offers = new List<PerkOffer>();
     public List<PerkOfferSet> rerolls = new List<PerkOfferSet>();
     public PerkOffer picked;
+}
+
+[Serializable]
+public class ShrineTelemetry
+{
+    public string type;
+    public float guardHp;
+    public bool claimed;
+    public PerkOffer perkPicked;
 }
 
 [Serializable]
@@ -87,7 +98,7 @@ public class MetaUpgradeSnapshot
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 15;
+    public const int CurrentVersion = 16;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -112,6 +123,7 @@ public class RunTelemetry
     public string chestReward;
     public List<SourceCount> shrinesSpawned = new List<SourceCount>();
     public List<SourceCount> shrinesClaimed = new List<SourceCount>();
+    public List<ShrineTelemetry> shrines = new List<ShrineTelemetry>();
     public List<string> unlocks = new List<string>();
     public List<LevelUpTelemetry> levelUps = new List<LevelUpTelemetry>();
     public List<SchoolCommitment> schools = new List<SchoolCommitment>();
@@ -205,8 +217,22 @@ public class RunTelemetryRecorder
         result.chestDroppedBy = CleanSource(source);
     }
     public void RecordChestReward(string reward) => result.chestReward = reward;
-    public void RecordShrineSpawned(ShrineType type) => Add(shrinesSpawned, type.ToString(), 1);
-    public void RecordShrineClaimed(ShrineType type) => Add(shrinesClaimed, type.ToString(), 1);
+    public void RecordShrineSpawned(ShrineType type, float guardHp)
+    {
+        Add(shrinesSpawned, type.ToString(), 1);
+        result.shrines.Add(new ShrineTelemetry
+        {
+            type = ShrineSettings.DisplayName(type),
+            guardHp = Math.Max(0f, guardHp)
+        });
+    }
+    public void RecordShrineClaimed(ShrineType type)
+    {
+        Add(shrinesClaimed, type.ToString(), 1);
+        ShrineTelemetry shrine = result.shrines.LastOrDefault(value =>
+            value.type == ShrineSettings.DisplayName(type) && !value.claimed);
+        if (shrine != null) shrine.claimed = true;
+    }
 
     public void RecordUnlock(string item)
     {
@@ -242,16 +268,36 @@ public class RunTelemetryRecorder
         result.levelUps.Add(openLevelUp);
     }
 
+    public void BeginShrineLevelUp(ShrineType type, IEnumerable<IPerk> offers)
+    {
+        openLevelUp = new LevelUpTelemetry
+        {
+            time = Now(),
+            isShrine = true,
+            shrine = ShrineSettings.DisplayName(type),
+            offers = Offers(offers)
+        };
+        result.levelUps.Add(openLevelUp);
+    }
+
     public void RecordReroll(IEnumerable<IPerk> offers)
     {
         if (openLevelUp == null) return;
         openLevelUp.rerolls.Add(new PerkOfferSet { time = Now(), offers = Offers(offers) });
     }
 
-    public void RecordPerkPicked(IPerk perk, int level = 1)
+    public void RecordPerkPicked(IPerk perk, int level = 1, bool isShrine = false)
     {
         if (openLevelUp == null || perk == null) return;
         openLevelUp.picked = Offer(perk);
+        if (isShrine || openLevelUp.isShrine)
+        {
+            ShrineTelemetry shrine = result.shrines.LastOrDefault(value =>
+                value.type == openLevelUp.shrine && value.perkPicked == null);
+            if (shrine != null) shrine.perkPicked = openLevelUp.picked;
+            openLevelUp = null;
+            return;
+        }
         string school = perk.school.ToString();
         if (result.schools.Count < 3 && !result.schools.Any(value => value.school == school))
             result.schools.Add(new SchoolCommitment { school = school, level = Math.Max(1, level) });

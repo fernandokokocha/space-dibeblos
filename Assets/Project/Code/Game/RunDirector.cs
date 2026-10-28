@@ -92,7 +92,9 @@ public class RunDirector : MonoBehaviour
         ShrineManager shrineManager = gameObject.GetComponent<ShrineManager>();
         if (!shrineManager)
             shrineManager = gameObject.AddComponent<ShrineManager>();
-        shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui, ShrineGuardPrefabs());
+        HeroCalibration hero = gameSetup ? Calibration.Current.Hero(gameSetup.klass) : null;
+        shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui,
+            ShrineGuardPrefabs(), hero);
         StartMainMusic();
     }
 
@@ -152,6 +154,10 @@ public class RunDirector : MonoBehaviour
                 if (enemy.prefab && !prefabs.Contains(enemy.prefab))
                     prefabs.Add(enemy.prefab);
         }
+        if (events != null)
+            foreach (ScheduledEvent scheduled in events)
+                if (scheduled.prefab && !prefabs.Contains(scheduled.prefab))
+                    prefabs.Add(scheduled.prefab);
         return prefabs.ToArray();
     }
 

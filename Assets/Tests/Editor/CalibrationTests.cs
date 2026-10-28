@@ -139,7 +139,11 @@ public class CalibrationTests
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
         Assert.That(data.boss.projectiles, Is.EqualTo(18));
         Assert.That(data.boss.victoryLap, Is.EqualTo(10f));
-        Assert.That(data.shrines.firstSpawnTime, Is.EqualTo(180f));
+        CollectionAssert.AreEqual(new[] { 150f, 270f, 360f, 450f }, data.shrines.spawnTimes);
+        CollectionAssert.AreEqual(new[] { "Blob", "Charger", "Brute", "Brute" },
+            System.Array.ConvertAll(data.shrines.guardHp, value => value.mob));
+        CollectionAssert.AreEqual(new[] { 1f, 1f, 1f, 2f },
+            System.Array.ConvertAll(data.shrines.guardHp, value => value.times));
         Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
     }
 }

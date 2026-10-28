@@ -44,6 +44,7 @@ public class RunSummaryView : MonoBehaviour
             $"HP healed by crits\n{run.CritHealingText()}\n\n" +
             $"HP healed by gems\n{run.GemHealingText()}\n\n" +
             $"Schools\n{run.SchoolsText()}\n\n" +
+            $"Shrines\n{run.ShrinesText()}\n\n" +
             $"What killed you\n{run.killedBy}\n\n" +
             $"Upgrades gathered\n{run.UpgradesGatheredText()}\n\n" +
             $"Damage\n{run.DamageText()}\n\n" +
@@ -107,6 +108,7 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>CRIT HEALING</color>  {run.CritHealingText()}\n\n" +
             $"<color=#AAA6B8>GEM HEALING</color>  {run.GemHealingText()}\n" +
             $"<color=#AAA6B8>SCHOOLS</color>  {run.SchoolsText()}\n\n" +
+            $"<color=#AAA6B8>SHRINES</color>  {run.ShrinesText()}\n\n" +
             $"<color=#AAA6B8>WHAT KILLED YOU</color>  {run.killedBy}\n" +
             $"<color=#AAA6B8>UPGRADES GATHERED</color>  {run.UpgradesGatheredText()}\n\n" +
             $"<color=#AAA6B8>DAMAGE</color>  {run.DamageText()}\n" +

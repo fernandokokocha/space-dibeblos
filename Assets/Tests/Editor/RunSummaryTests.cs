@@ -75,6 +75,24 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsShrineNamesGuardHpAndFreePerk()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.shrines.Add(new ShrineTelemetry
+        {
+            type = "Firepower Shrine",
+            guardHp = 14f,
+            claimed = true,
+            perkPicked = new PerkOffer { name = "+X% damage", rarity = "Rare", school = "Firepower" }
+        });
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 4, 300,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run),
+            Does.Contain("Shrines\nFirepower Shrine (14 HP): +X% damage [Rare]"));
+    }
+
+    [Test]
     public void Summary_ShowsHitsBlockedByShield()
     {
         var telemetry = new RunTelemetry { shieldHitsBlocked = 3 };

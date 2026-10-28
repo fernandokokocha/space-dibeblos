@@ -125,6 +125,28 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void Recorder_MarksShrineLevelUpGuardHpAndPickedPerkWithoutCommittingSchool()
+    {
+        var recorder = new RunTelemetryRecorder(() => 150f);
+        var perk = new NormalPerk("+X% damage", 5, 1f, Color.red, null,
+            PerkSchool.Firepower);
+        perk.ApplyRarity(Rarity.Rare);
+
+        recorder.RecordShrineSpawned(ShrineType.Firepower, 1f);
+        recorder.RecordShrineClaimed(ShrineType.Firepower);
+        recorder.BeginShrineLevelUp(ShrineType.Firepower, new[] { perk });
+        recorder.RecordPerkPicked(perk, 4, true);
+
+        RunTelemetry result = recorder.Finish();
+
+        Assert.That(result.shrines.Single().guardHp, Is.EqualTo(1f));
+        Assert.That(result.shrines.Single().perkPicked.name, Is.EqualTo("+X% damage"));
+        Assert.That(result.levelUps.Single().isShrine, Is.True);
+        Assert.That(result.levelUps.Single().shrine, Is.EqualTo("Firepower Shrine"));
+        Assert.That(result.schools, Is.Empty);
+    }
+
+    [Test]
     public void Recorder_RecordsBossDeathAndWhetherAllBossDropsWereCollected()
     {
         float time = 612.5f;

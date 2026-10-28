@@ -4,26 +4,29 @@ using UnityEngine;
 
 public enum ShrineType
 {
-    Magnet,
-    FreeLevel,
-    Frenzy,
-    Freeze,
-    Bomb
+    Firepower,
+    Precision,
+    Control,
+    Greed
 }
 
 // Every shrine tuning value lives here so the whole feature can be balanced from one place.
 public static class ShrineSettings
 {
-    public static float FirstSpawnTime => Calibration.Current.shrines.firstSpawnTime;
-    public static float SpawnInterval => Calibration.Current.shrines.spawnInterval;
-    public static int SpawnCount => Calibration.Current.shrines.spawnCount;
+    public static float[] SpawnTimes => Calibration.Current.shrines.spawnTimes;
+    public static int SpawnCount => SpawnTimes == null ? 0 : SpawnTimes.Length;
     public static float SpawnDistanceScreens => Calibration.Current.shrines.spawnDistanceScreens;
     public const float BannerDuration = 3f;
     public const float RewardTextDuration = 2f;
     public const float SpentFadeDelay = 3.5f;
     public const float SpentFadeDuration = 1.5f;
 
-    public static float GuardHP => Calibration.Current.shrines.guardHp;
+    public static ShrineGuardCalibration Guard(int index) => Calibration.Current.shrines.guardHp[index];
+    public static float GuardHP(int index)
+    {
+        ShrineGuardCalibration guard = Guard(index);
+        return Calibration.Current.Mob(guard.mob).hp * guard.times;
+    }
     public static float GuardRange => Calibration.Current.shrines.guardRange;
     public static float GuardDamage => Calibration.Current.shrines.guardDamage;
     public static float GuardWarningDuration => Calibration.Current.shrines.guardWarningDuration;
@@ -35,32 +38,47 @@ public static class ShrineSettings
     public static float FrenzyAttackSpeedMultiplier => Calibration.Current.shrines.frenzyAttackSpeedMultiplier;
     public static float FrenzyDuration => Calibration.Current.shrines.frenzyDuration;
     public static float FreezeDuration => Calibration.Current.shrines.freezeDuration;
-    public static int FreeLevelsGranted => Calibration.Current.shrines.freeLevels;
-    public const string BombDamageSource = "Shrine Bomb";
+    public const string BombDamageSource = "Precision Shrine";
+
+    public static PerkSchool School(ShrineType type)
+    {
+        switch (type)
+        {
+            case ShrineType.Firepower: return PerkSchool.Firepower;
+            case ShrineType.Precision: return PerkSchool.Precision;
+            case ShrineType.Control: return PerkSchool.Control;
+            default: return PerkSchool.Greed;
+        }
+    }
+    public static string DisplayName(ShrineType type) => type + " Shrine";
 }
 
 public static class ShrineSchedule
 {
     public static int SpawnIndexAt(float elapsed)
     {
-        if (elapsed < ShrineSettings.FirstSpawnTime)
-            return -1;
-
-        int index = Mathf.FloorToInt((elapsed - ShrineSettings.FirstSpawnTime) / ShrineSettings.SpawnInterval);
-        return Mathf.Min(index, ShrineSettings.SpawnCount - 1);
+        int result = -1;
+        for (int i = 0; i < ShrineSettings.SpawnCount; i++)
+        {
+            if (elapsed < ShrineSettings.SpawnTimes[i]) break;
+            result = i;
+        }
+        return result;
     }
 }
 
 public sealed class ShrineTypeDeck
 {
-    private readonly List<ShrineType> remaining = new List<ShrineType>
+    private readonly List<ShrineType> remaining = new List<ShrineType>();
+
+    public int Count => remaining.Count;
+
+    public ShrineTypeDeck(PerkSchool? bannedSchool)
     {
-        ShrineType.Magnet,
-        ShrineType.FreeLevel,
-        ShrineType.Frenzy,
-        ShrineType.Freeze,
-        ShrineType.Bomb
-    };
+        foreach (ShrineType type in Enum.GetValues(typeof(ShrineType)))
+            if (!bannedSchool.HasValue || ShrineSettings.School(type) != bannedSchool.Value)
+                remaining.Add(type);
+    }
 
     public ShrineType Draw(int roll)
     {
@@ -89,12 +107,6 @@ public static class ShrineEffects
             count++;
         }
         return count;
-    }
-
-    public static int ApplyFreeLevel(ref int level)
-    {
-        level += ShrineSettings.FreeLevelsGranted;
-        return ShrineSettings.FreeLevelsGranted;
     }
 
     public static float AttackCooldown(float normalCooldown, bool frenzyActive)

@@ -5,27 +5,40 @@ using UnityEngine;
 public class ShrineTests
 {
     [Test]
-    public void Schedule_SpawnsAtThreeMinutesThenEveryTwoMinutes()
+    public void Schedule_UsesTheFourConfiguredSpawnTimes()
     {
-        Assert.That(ShrineSchedule.SpawnIndexAt(179.99f), Is.EqualTo(-1));
-        Assert.That(ShrineSchedule.SpawnIndexAt(180f), Is.EqualTo(0));
-        Assert.That(ShrineSchedule.SpawnIndexAt(299.99f), Is.EqualTo(0));
-        Assert.That(ShrineSchedule.SpawnIndexAt(300f), Is.EqualTo(1));
-        Assert.That(ShrineSchedule.SpawnIndexAt(420f), Is.EqualTo(2));
-        Assert.That(ShrineSchedule.SpawnIndexAt(540f), Is.EqualTo(3));
+        Assert.That(ShrineSchedule.SpawnIndexAt(149.99f), Is.EqualTo(-1));
+        Assert.That(ShrineSchedule.SpawnIndexAt(150f), Is.EqualTo(0));
+        Assert.That(ShrineSchedule.SpawnIndexAt(269.99f), Is.EqualTo(0));
+        Assert.That(ShrineSchedule.SpawnIndexAt(270f), Is.EqualTo(1));
+        Assert.That(ShrineSchedule.SpawnIndexAt(360f), Is.EqualTo(2));
+        Assert.That(ShrineSchedule.SpawnIndexAt(450f), Is.EqualTo(3));
         Assert.That(ShrineSchedule.SpawnIndexAt(900f), Is.EqualTo(3));
     }
 
     [Test]
     public void TypeDeck_NeverRepeatsATypeDuringTheRun()
     {
-        var deck = new ShrineTypeDeck();
+        var deck = new ShrineTypeDeck(null);
         var seen = new HashSet<ShrineType>();
 
-        for (int i = 0; i < ShrineSettings.SpawnCount; i++)
+        while (deck.Count > 0)
             Assert.That(seen.Add(deck.Draw(0)), Is.True);
 
         Assert.That(seen, Has.Count.EqualTo(4));
+    }
+
+    [Test]
+    public void TypeDeck_RemovesTheHeroBannedSchool()
+    {
+        var deck = new ShrineTypeDeck(PerkSchool.Firepower);
+        var seen = new HashSet<ShrineType>();
+
+        while (deck.Count > 0)
+            seen.Add(deck.Draw(0));
+
+        Assert.That(seen.Contains(ShrineType.Firepower), Is.False);
+        Assert.That(seen, Has.Count.EqualTo(3));
     }
 
     [Test]
@@ -51,16 +64,35 @@ public class ShrineTests
     }
 
     [Test]
-    public void FreeLevel_AddsExactlyOneLevelWithoutChangingXpProgress()
+    public void GuardHp_ComesFromConfiguredMobHpAndMultiplier()
     {
-        int level = 7;
-        float xp = 2.5f;
+        Assert.That(ShrineSettings.GuardHP(0), Is.EqualTo(Calibration.Current.Mob("Blob").hp));
+        Assert.That(ShrineSettings.GuardHP(1), Is.EqualTo(Calibration.Current.Mob("Charger").hp));
+        Assert.That(ShrineSettings.GuardHP(2), Is.EqualTo(Calibration.Current.Mob("Brute").hp));
+        Assert.That(ShrineSettings.GuardHP(3), Is.EqualTo(Calibration.Current.Mob("Brute").hp * 2f));
+    }
 
-        int choices = ShrineEffects.ApplyFreeLevel(ref level);
+    [Test]
+    public void ShrineLevelUp_OffersAllThreeNormalSchoolPerksAtRareOrBetter()
+    {
+        var player = new GameObject("Druid");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = "Druid";
+            var list = new PerkList(stats);
 
-        Assert.That(level, Is.EqualTo(8));
-        Assert.That(xp, Is.EqualTo(2.5f));
-        Assert.That(choices, Is.EqualTo(1));
+            List<IPerk> offer = list.RollShrinePerks(PerkSchool.Firepower, new System.Random(7));
+
+            Assert.That(offer, Has.Count.EqualTo(3));
+            Assert.That(offer.TrueForAll(perk => perk.school == PerkSchool.Firepower), Is.True);
+            Assert.That(offer.TrueForAll(perk => !perk.isSpecial), Is.True);
+            Assert.That(offer.TrueForAll(perk => perk.rarity >= Rarity.Rare), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
     }
 
     [Test]
@@ -124,14 +156,15 @@ public class ShrineTests
     public void Telemetry_CountsShrinesSpawnedAndClaimedByType()
     {
         var recorder = new RunTelemetryRecorder(() => 180f);
-        recorder.RecordShrineSpawned(ShrineType.Freeze);
-        recorder.RecordShrineSpawned(ShrineType.Bomb);
-        recorder.RecordShrineClaimed(ShrineType.Freeze);
+        recorder.RecordShrineSpawned(ShrineType.Control, 20f);
+        recorder.RecordShrineSpawned(ShrineType.Precision, 14f);
+        recorder.RecordShrineClaimed(ShrineType.Control);
 
         RunTelemetry telemetry = recorder.Finish();
 
-        Assert.That(telemetry.shrinesSpawned.Exists(entry => entry.source == "Freeze" && entry.count == 1), Is.True);
-        Assert.That(telemetry.shrinesSpawned.Exists(entry => entry.source == "Bomb" && entry.count == 1), Is.True);
-        Assert.That(telemetry.shrinesClaimed.Exists(entry => entry.source == "Freeze" && entry.count == 1), Is.True);
+        Assert.That(telemetry.shrinesSpawned.Exists(entry => entry.source == "Control" && entry.count == 1), Is.True);
+        Assert.That(telemetry.shrinesSpawned.Exists(entry => entry.source == "Precision" && entry.count == 1), Is.True);
+        Assert.That(telemetry.shrinesClaimed.Exists(entry => entry.source == "Control" && entry.count == 1), Is.True);
+        Assert.That(telemetry.shrines[0].guardHp, Is.EqualTo(20f));
     }
 }
