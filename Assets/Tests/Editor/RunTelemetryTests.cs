@@ -37,6 +37,9 @@ public class RunTelemetryTests
         recorder.RecordShockwave();
         recorder.RecordCopy();
         recorder.RecordCopy();
+        recorder.RecordMobTurnedIntoSheep();
+        recorder.RecordMobTurnedIntoSheep();
+        recorder.RecordSheepKilled();
         time = 61f;
         recorder.RecordXp(4f);
         recorder.RecordDamageDealt("Thorns", 1f);
@@ -59,6 +62,8 @@ public class RunTelemetryTests
         Assert.That(result.perkFreezes, Is.EqualTo(2));
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
         Assert.That(result.copiesMade, Is.EqualTo(2));
+        Assert.That(result.mobsTurnedIntoSheep, Is.EqualTo(2));
+        Assert.That(result.sheepKilled, Is.EqualTo(1));
     }
 
     [Test]

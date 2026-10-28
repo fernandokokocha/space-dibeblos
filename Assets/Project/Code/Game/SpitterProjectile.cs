@@ -44,7 +44,9 @@ public class SpitterProjectile : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collider)
     {
-        if (spent || ShrineEffectRuntime.IsFrozen || !collider.CompareTag("Player"))
+        Mob sourceMob = source ? source.GetComponentInParent<Mob>() : null;
+        if (spent || ShrineEffectRuntime.IsFrozen || (sourceMob && !sourceMob.CanAttack) ||
+            !collider.CompareTag("Player"))
             return;
 
         spent = true;

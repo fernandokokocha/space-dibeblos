@@ -144,6 +144,19 @@ public class ChargerController : MonoBehaviour
     public ChargerState State => stateMachine != null ? stateMachine.State : ChargerState.Approach;
     public bool AllowsCameraTeleport => State == ChargerState.Approach;
 
+    public void SetPolymorphed(bool polymorphed)
+    {
+        if (warningLane) warningLane.enabled = false;
+        if (targetRing) targetRing.enabled = false;
+        if (chargeTrail) chargeTrail.enabled = false;
+        if (!polymorphed)
+        {
+            stateMachine = null;
+            if (contactDamage)
+                contactDamage.damage = baseDamage;
+        }
+    }
+
     private void Awake()
     {
         ChargerCalibration values = Calibration.Current.charger;

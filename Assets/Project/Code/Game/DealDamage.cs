@@ -38,7 +38,8 @@ public class DealDamage : MonoBehaviour
 
     private void DealOneDmgRespectingCooldown(GameObject go)
     {
-        if (ShrineEffectRuntime.IsFrozen)
+        Mob sourceMob = GetComponentInParent<Mob>();
+        if (ShrineEffectRuntime.IsFrozen || (sourceMob && !sourceMob.CanAttack))
             return;
 
         if (currentCooldown <= 0)

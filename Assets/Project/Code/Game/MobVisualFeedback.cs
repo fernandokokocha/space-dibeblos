@@ -52,8 +52,27 @@ public class MobVisualFeedback : MonoBehaviour
     private ChargerState chargerState = ChargerState.Approach;
     private Material paletteMaterial;
     private bool controlFrozen;
+    private bool polymorphed;
+    private Sprite normalSprite;
+    private Material normalMaterial;
 
     public void SetControlFrozen(bool frozen) => controlFrozen = frozen;
+
+    public void SetPolymorphed(Sprite sheepSprite, bool sheep)
+    {
+        polymorphed = sheep;
+        if (!visualRenderer)
+            return;
+
+        visualRenderer.sprite = sheep && sheepSprite ? sheepSprite : normalSprite;
+        visualRenderer.sharedMaterial = sheep ? sourceRenderer.sharedMaterial : normalMaterial;
+        visualRenderer.color = Color.white;
+        visualRenderer.transform.localPosition = Vector3.zero;
+        visualRenderer.transform.localScale = Vector3.one;
+        visualRenderer.transform.localRotation = Quaternion.identity;
+        if (eliteHalo)
+            eliteHalo.enabled = !sheep;
+    }
 
     public static VisualPose EvaluateMovement(float phase, float bob, float squash)
     {
@@ -125,6 +144,8 @@ public class MobVisualFeedback : MonoBehaviour
         visualRenderer = visual.AddComponent<SpriteRenderer>();
         CopyRenderer(sourceRenderer, visualRenderer);
         ApplyPaletteMaterial();
+        normalSprite = visualRenderer.sprite;
+        normalMaterial = visualRenderer.sharedMaterial;
         baseColor = sourceRenderer.color;
         flashColor = baseColor.grayscale > 0.8f ? new Color(1f, 0.25f, 0.35f, baseColor.a) : Color.white;
         sourceRenderer.enabled = false;
@@ -213,6 +234,14 @@ public class MobVisualFeedback : MonoBehaviour
         {
             deathElapsed += Time.deltaTime;
             ApplyPose(EvaluateDeath(deathElapsed / deathDuration, deathDirection));
+            return;
+        }
+
+        if (polymorphed)
+        {
+            ApplyPose(EvaluateMovement(Time.time * 3.5f + phaseOffset, bobAmount * .45f,
+                squashAmount * .5f));
+            visualRenderer.color = Color.white;
             return;
         }
 

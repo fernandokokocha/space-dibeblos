@@ -1,0 +1,12 @@
+Built-in image generation prompt, 2026-10-28
+
+Use case: stylized-concept
+Asset type: 2D Unity game enemy transformation sprite
+Primary request: Create one funny, instantly readable sheep for Space Dibeblos, a goofy hand-painted 2D space survivor game.
+Subject: A compact side-view sheep facing right, fluffy cream wool shaped like a puffy cloud, tiny charcoal legs, oversized startled eyes, little curled dark horns, and one subtly cosmic teal tuft. It should look harmless, bewildered, and slightly ridiculous, like a dangerous space mob has abruptly become livestock.
+Style/medium: polished hand-painted cartoon game sprite with bold dark navy outline, soft painted highlights and shadows, matching a colorful whimsical sci-fi mobile/indie game; crisp silhouette at small size.
+Composition/framing: single full-body character centered, generous transparent padding, no ground shadow, no cropped parts.
+Color palette: warm cream wool, charcoal face and legs, small cyan/teal and violet accents consistent with a bright space game.
+Constraints: genuinely transparent background; one character only; no text, no watermark, no scenery, no frame, no sprite sheet; readable when displayed around 80 pixels tall.
+
+The generated transparent image was resized to 256 px for the game import.

@@ -120,6 +120,8 @@ public class Run
     public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
     public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
     public string CopiesMadeText() => telemetry == null ? "0" : telemetry.copiesMade.ToString();
+    public string MobsTurnedIntoSheepText() => telemetry == null ? "0" : telemetry.mobsTurnedIntoSheep.ToString();
+    public string SheepKilledText() => telemetry == null ? "0" : telemetry.sheepKilled.ToString();
     public string DibeblosFullSpeedTimeText()
     {
         float seconds = telemetry == null ? 0f : telemetry.dibeblosFullSpeedSeconds;

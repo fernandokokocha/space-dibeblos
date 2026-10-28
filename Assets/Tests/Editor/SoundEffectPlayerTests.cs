@@ -49,6 +49,7 @@ public class SoundEffectPlayerTests
         [SoundEffect.PlasmaGrenadeBlast] = new[] { "plasma_blast" },
         [SoundEffect.Dash] = new[] { "jump" },
         [SoundEffect.Shockwave] = new[] { "shockwave" },
+        [SoundEffect.SheepBaa] = new[] { "space_baa" },
         [SoundEffect.BossAttack] = new[] { "doom_ring_a", "doom_ring_b", "doom_ring_c" },
         [SoundEffect.BlobDeath] = new[] { "jelly_bloop_a", "jelly_bloop_b", "jelly_bloop_c" },
         [SoundEffect.RogueDeath] = new[] { "spaceman_ugh_a", "spaceman_ugh_b", "spaceman_ugh_c" },

@@ -21,7 +21,8 @@ public enum SoundEffect
     ChargerDeath,
     PlasmaGrenadeBlast,
     Dash,
-    Shockwave
+    Shockwave,
+    SheepBaa
 }
 
 public static class SoundEffectPlayer

@@ -149,6 +149,14 @@ public class SpitterController : MonoBehaviour
     public SpitterState State => stateMachine != null ? stateMachine.State : SpitterState.Positioning;
     public bool AllowsCameraTeleport => State != SpitterState.Warning;
 
+    public void SetPolymorphed(bool polymorphed)
+    {
+        if (aimLine) aimLine.enabled = false;
+        if (targetRing) targetRing.enabled = false;
+        if (!polymorphed)
+            stateMachine = null;
+    }
+
     private void Awake()
     {
         SpitterCalibration values = Calibration.Current.spitter;

@@ -180,6 +180,17 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsDruidPolymorphActivity()
+    {
+        var telemetry = new RunTelemetry { mobsTurnedIntoSheep = 7, sheepKilled = 4 };
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Mobs turned into sheep\n7"));
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Sheep killed\n4"));
+    }
+
+    [Test]
     public void Summary_ShowsCopiesMade()
     {
         var telemetry = new RunTelemetry { copiesMade = 6 };

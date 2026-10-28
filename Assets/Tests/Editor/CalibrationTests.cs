@@ -20,6 +20,10 @@ public class CalibrationTests
         Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplier, Is.EqualTo(2f));
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
+        Assert.That(data.Hero("Druid").polymorphInterval, Is.EqualTo(6f));
+        Assert.That(data.Hero("Druid").polymorphBaseDuration, Is.EqualTo(3f));
+        Assert.That(data.Hero("Druid").polymorphDurationPerControlPerk, Is.EqualTo(1f));
+        Assert.That(data.Hero("Druid").polymorphMaxDuration, Is.EqualTo(12f));
         Assert.That(data.mobs, Has.Length.EqualTo(7));
         Assert.That(data.weapons, Has.Length.EqualTo(4));
         Assert.That(data.phases, Has.Length.EqualTo(5));

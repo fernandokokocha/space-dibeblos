@@ -89,6 +89,10 @@ public class Health : MonoBehaviour
             invulnerableUntil = Time.time + playerInvulnerabilityDuration;
         }
 
+        Mob targetMob = GetComponentInParent<Mob>();
+        if (diff < 0f && targetMob)
+            diff *= targetMob.DamageTakenMultiplier;
+
         float previousHP = currentHP;
         float nextHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         if (stats && diff < 0f && nextHP <= 0f && stats.plotArmorAvailable)
@@ -108,7 +112,6 @@ public class Health : MonoBehaviour
                 LastDamageSource = DescribeDamageSource(source);
             if (damageTaken > 0f)
             {
-                Mob targetMob = GetComponentInParent<Mob>();
                 if (stats)
                     RunTelemetryRecorder.Active?.RecordDamageTaken(DescribeDamageSource(source), damageTaken);
                 else if (targetMob || !string.IsNullOrWhiteSpace(damageSource))
@@ -123,7 +126,11 @@ public class Health : MonoBehaviour
             isDead = true;
             Mob mob = GetComponentInParent<Mob>();
             if (mob)
+            {
                 RunTelemetryRecorder.Active?.RecordKill(MobName(mob));
+                if (mob.IsSheep)
+                    RunTelemetryRecorder.Active?.RecordSheepKilled();
+            }
             OnDeath?.Invoke();
             if (Application.isPlaying)
                 Destroy(transform.parent.gameObject, deathDelay);

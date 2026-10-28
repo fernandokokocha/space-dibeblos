@@ -121,6 +121,9 @@ public class PlayerMovement : MonoBehaviour
 
         BoxCollider2D hitbox = GetComponent<BoxCollider2D>();
         hitbox.size *= Calibration.Current.Hero(gameSetup.klass).hitboxScale;
+
+        if (gameSetup.klass == "Druid")
+            gameObject.AddComponent<DruidPolymorphRuntime>().Initialize(stats);
     }
 
     void Update()

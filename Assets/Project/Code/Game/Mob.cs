@@ -28,6 +28,13 @@ public class Mob : MonoBehaviour
     private SpitterController spitter;
     private MobVisualFeedback visualFeedback;
     private float perkFrozenUntil;
+    private float sheepUntil;
+    private float nextWanderTurn;
+    private Vector2 sheepWanderDirection;
+
+    public bool IsSheep { get; private set; }
+    public bool CanAttack => !IsSheep;
+    public float DamageTakenMultiplier => IsSheep ? 2f : 1f;
 
     void Awake()
     {
@@ -60,6 +67,19 @@ public class Mob : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (IsSheep)
+        {
+            if (Time.time >= sheepUntil)
+            {
+                RestoreFromSheep();
+            }
+            else
+            {
+                WanderAsSheep();
+                return;
+            }
+        }
+
         bool frozen = ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
         visualFeedback?.SetControlFrozen(frozen);
         if (frozen)
@@ -100,6 +120,57 @@ public class Mob : MonoBehaviour
             rb.MovePosition(newPosition);
             sr.flipX = transform.position.x > target.position.x;
         }
+    }
+    public bool Polymorph(float seconds, Sprite sheepSprite)
+    {
+        if (isBoss || IsSheep || seconds <= 0f)
+            return false;
+
+        IsSheep = true;
+        sheepUntil = Time.time + seconds;
+        PickWanderDirection();
+        visualFeedback?.SetPolymorphed(sheepSprite, true);
+        charger?.SetPolymorphed(true);
+        spitter?.SetPolymorphed(true);
+        return true;
+    }
+
+    public void SetSheepStateForTests(bool sheep)
+    {
+        IsSheep = sheep;
+    }
+
+    private void WanderAsSheep()
+    {
+        bool frozen = ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
+        visualFeedback?.SetControlFrozen(frozen);
+        if (frozen)
+        {
+            rb.velocity = Vector2.zero;
+            return;
+        }
+
+        if (Time.time >= nextWanderTurn)
+            PickWanderDirection();
+        float speed = Calibration.Current.Hero("Druid").sheepWanderSpeed;
+        rb.MovePosition(rb.position + sheepWanderDirection * speed * Time.fixedDeltaTime);
+        sr.flipX = sheepWanderDirection.x < 0f;
+    }
+
+    private void PickWanderDirection()
+    {
+        sheepWanderDirection = UnityEngine.Random.insideUnitCircle.normalized;
+        if (sheepWanderDirection.sqrMagnitude < .01f)
+            sheepWanderDirection = Vector2.right;
+        nextWanderTurn = Time.time + UnityEngine.Random.Range(.8f, 1.8f);
+    }
+
+    private void RestoreFromSheep()
+    {
+        IsSheep = false;
+        visualFeedback?.SetPolymorphed(null, false);
+        charger?.SetPolymorphed(false);
+        spitter?.SetPolymorphed(false);
     }
     public void FreezeFor(float seconds)
     {
