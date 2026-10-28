@@ -124,6 +124,12 @@ public class PlayerMovement : MonoBehaviour
 
         if (gameSetup.klass == "Druid")
             gameObject.AddComponent<DruidPolymorphRuntime>().Initialize();
+        else if (gameSetup.klass == "Welder")
+        {
+            HeroCalibration welder = Calibration.Current.Hero("Welder");
+            gameObject.AddComponent<PlayerShield>().Initialize(health,
+                welder.shieldRechargeSeconds);
+        }
     }
 
     void Update()

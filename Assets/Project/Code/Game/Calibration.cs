@@ -47,7 +47,8 @@ public sealed class HeroCalibration
     public float homeSchoolBonus, hitboxScale, standingStillRampSeconds,
         standingStillMaxAttackSpeedMultiplier, standingStillModelFraction, fullSpeedGlowScale,
         fullSpeedGlowAlpha, polymorphInterval, polymorphRadius, polymorphDuration,
-        polymorphVisualDuration, sheepWanderSpeed;
+        polymorphVisualDuration, sheepWanderSpeed, shieldRechargeSeconds, shieldVisualRadius,
+        shieldVisualWidth;
     public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue;
 
     public PerkSchool HomeSchool => ParseSchool(homeSchool, "home");

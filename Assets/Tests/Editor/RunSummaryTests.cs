@@ -75,6 +75,16 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsHitsBlockedByShield()
+    {
+        var telemetry = new RunTelemetry { shieldHitsBlocked = 3 };
+        Run run = new Run(new DateTime(2026, 10, 24), "Welder", new[] { Loadout.Beam }, 2, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Hits blocked by shield\n3"));
+    }
+
+    [Test]
     public void Summary_ShowsHpHealedByCrits()
     {
         var telemetry = new RunTelemetry();

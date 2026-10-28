@@ -18,6 +18,7 @@ public class Health : MonoBehaviour
 
     private bool isDead;
     private float invulnerableUntil;
+    private PlayerShield shield;
 
     public string LastDamageSource { get; private set; } = Run.UnknownKiller;
 
@@ -52,6 +53,13 @@ public class Health : MonoBehaviour
             OnDamageBlocked?.Invoke();
     }
 
+    public void AttachShield(PlayerShield playerShield) => shield = playerShield;
+
+    public void DetachShield(PlayerShield playerShield)
+    {
+        if (shield == playerShield) shield = null;
+    }
+
     public void ApplyRegeneration(float elapsedSeconds)
     {
         if (isDead || !stats || elapsedSeconds <= 0f || stats.hpRegenPerMinute <= 0f)
@@ -71,6 +79,13 @@ public class Health : MonoBehaviour
         {
             if (Time.time < invulnerableUntil)
                 return false;
+
+            if (diff < 0f && shield && shield.TryBlockHit())
+            {
+                RunTelemetryRecorder.Active?.RecordShieldBlock();
+                NotifyDamageBlocked();
+                return false;
+            }
 
             float r = UnityEngine.Random.Range(0f, 1f);
             if (r < stats.dodge)

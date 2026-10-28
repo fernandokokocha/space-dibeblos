@@ -111,6 +111,7 @@ public class Run
     }
 
     public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();
+    public string ShieldHitsBlockedText() => telemetry == null ? "0" : telemetry.shieldHitsBlocked.ToString();
     public string DodgesText()
     {
         if (telemetry == null || telemetry.dodges == null || telemetry.dodges.Count == 0)
