@@ -6,6 +6,30 @@ using UnityEngine;
 public class PerkListTests
 {
     [Test]
+    public void ExplicitHero_SeedsHomeSchoolBeforeStatsSetupRuns()
+    {
+        GameObject player = new GameObject("Player before Start");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            Assert.That(stats.klass, Is.EqualTo("N/A"));
+            var list = new PerkList(stats, Calibration.Current.Hero("Druid"));
+
+            List<IPerk> offer = list.RollPerks(3, 0, 1,
+                new PerkSchool[0], new System.Random(3));
+
+            Assert.That(offer.Count(perk => perk.school == PerkSchool.Control), Is.EqualTo(1));
+            Assert.That(offer.Single(perk => perk.school == PerkSchool.Control).strengthMultiplier,
+                Is.EqualTo(1.5f));
+            Assert.That(offer.All(perk => perk.school != PerkSchool.Firepower), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
     public void Welder_HomeSchoolIsReservedAndOnlyHomePerksGetTheBonus()
     {
         GameObject player = new GameObject("Welder");

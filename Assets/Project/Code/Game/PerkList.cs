@@ -9,7 +9,7 @@ public class PerkList
     private List<IPerk> specialPerks;
     private readonly PerkSchool? homeSchool;
     private readonly PerkSchool? bannedSchool;
-    public PerkList (Stats stats)
+    public PerkList(Stats stats, HeroCalibration hero = null)
     {
         float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
@@ -30,8 +30,8 @@ public class PerkList
         };
         normalPerks = perks.Where(perk => !perk.isSpecial).ToList();
         specialPerks = perks.Where(perk => perk.isSpecial).ToList();
-        HeroCalibration hero = Calibration.Current.heroes
-            .FirstOrDefault(value => value.name == stats.klass);
+        if (hero == null)
+            hero = Calibration.Current.heroes.FirstOrDefault(value => value.name == stats.klass);
         if (hero != null)
         {
             homeSchool = hero.HomeSchool;
