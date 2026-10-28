@@ -51,7 +51,8 @@ never reached; knowing which picks are stronger is part of the expert's edge.
 build or try something that just unlocked.
 
 **After the first win:** the run counts as a success and the player plays again with the same or
-another build. (Ideally a new biome would unlock; that is out of scope.)
+another build. Boss kills free the two hostage heroes (section 4), so a win opens new heroes to
+play. (Ideally a new biome would unlock too; that is out of scope.)
 
 **Tone:** the game's own (see `AGENTS.md`). **Perks have no names**, in the game or in these
 docs: a perk card says only what the perk does (e.g. "Every crit heals X% of max HP"). Shockwave
@@ -73,7 +74,7 @@ level-up pace was within ~10% of the model's.
 
 "Decent build" = the calculator's focused perk picking. Balance checks: weapons within 1.3× of each
 other on crowd damage and 1.5× on boss time (the boss is one target, so splash may be slower);
-every hero can finish a run; each of every hero's 6 school builds (home school plus 2 of the 4 it
+every hero (all six) can finish a run; each of every hero's 6 school builds (home school plus 2 of the 4 it
 may take) is survivable; no single loadout dominates.
 
 ## 1. Currency and unlocks
@@ -113,6 +114,7 @@ may take) is survivable; no single loadout dominates.
 
 When the boss dies: every mob dies without drops, the boss drops its 2 currency gems (and the chest
 if none dropped this run), and the player gets **10 seconds** to collect, then the summary.
+When the kill frees a hostage hero, its cage drops too (section 4).
 
 ## 2. Pace of a run and perks
 
@@ -220,11 +222,35 @@ Signature perks are gone too; the hero perk replaces them.
 | **Druid** | Control | Firepower | "Hates violence." | a mob that touches the Druid is stuck in place for ~1 s |
 | **Welder** | Toughness | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
 | **Virus** | Swift | Toughness | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
+| **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |
+| **Politician** | Greed | Control | "No self-control." | a mob that touches the Politician sometimes (~25%) switches sides for ~5 s: that touch doesn't hurt, and the mob chases and hurts other mobs |
 
-- Greed and Control are never banned, so every hero can reach gem healing and freezing.
+- Every school is home to one hero and banned by one. The bans form two loops: Firepower →
+  Precision → Greed → Control → Firepower (Dibeblos, Developer, Politician, Druid), and
+  Toughness ↔ Swift (Welder, Virus).
+- Every hero still reaches at least two sources of healing. The Politician is the one hero that
+  can never freeze anything (no Control perks, no Control Shrine); swinging mobs to its side is
+  its answer to the crowd.
+- The duck's worth grows with the crit multiplier and shrinks as crit chance rises (a mob that
+  would crit anyway gains nothing), so it scales with Precision's two stats in opposite ways. The
+  gun aims at the nearest mob, so the duck pays off when the player brings its mob close. Never
+  on the boss: there the duck would mean crits for the whole fight.
 - The Welder's shield comes back on a timer, not at full HP: a hurt Welder without regen would
   otherwise lose it exactly when it is needed.
 - Hero-perk sizes are set in the rebalance so every hero can finish a run.
+
+### Hostage heroes
+
+The first four heroes are there from the first run. **Solbebid holds the Developer and the
+Politician hostage**, and boss kills free them, in a random order:
+
+- the first boss kill, with any hero, frees one of them;
+- the other is freed by a boss kill with a hero that hasn't killed the boss before.
+
+The cage drops where the boss died, during the victory lap, with the hero's real sprite inside.
+Walking into it opens it; if the lap ends first, the hero is freed anyway. Until then the picker
+shows a locked "???" card ("Held by Solbebid"), and a locked hero's perk can't be borrowed.
+Heroes are their own kind of unlock: the chest stays items-only.
 
 ## 5. Items, weapons and shop
 
@@ -265,7 +291,7 @@ planned +damage is never added). Seven upgrades to start:
 | **Two shrines at a time** | every shrine appears with a second one of another type beside it; claiming one makes the other vanish |
 | **Chest choice** | the chest offers two locked items to choose from, instead of a random one |
 | **Borrow a hero perk** | before a run, pick another hero's hero perk to bring along. Expensive. |
-| **Lift the ban** | one per hero: its banned school can be taken. Expensive; offered only after the first boss kill. Each one's text plays on the hero's joke (e.g. "Dibeblos learns to aim"). |
+| **Lift the ban** | one upgrade, bought once: whichever hero you play, its banned school can be taken. Expensive; offered only after the first boss kill. |
 
 - **Each upgrade has its own cost per step**; the total is sized to the currency (≈ 75 by run 30).
 - Points stay refundable in the panel, as today.
