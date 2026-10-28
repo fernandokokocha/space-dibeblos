@@ -21,7 +21,7 @@ public class CalibrationTests
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
         Assert.That(data.Hero("Druid").polymorphInterval, Is.EqualTo(6f));
-        Assert.That(data.Hero("Druid").polymorphRadius, Is.EqualTo(1.5f));
+        Assert.That(data.Hero("Druid").polymorphRadius, Is.EqualTo(2.5f));
         Assert.That(data.Hero("Druid").polymorphDuration, Is.EqualTo(4f));
         Assert.That(data.Hero("Druid").polymorphVisualDuration, Is.EqualTo(.4f));
         Assert.That(data.mobs, Has.Length.EqualTo(7));

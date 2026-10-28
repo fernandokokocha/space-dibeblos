@@ -83,4 +83,13 @@ public class SoundEffectPlayerTests
         CollectionAssert.AreEquivalent(System.Enum.GetNames(typeof(SoundEffect)), folders);
         Assert.AreEqual(folders.Length, subfolders.Length, "no nested folders");
     }
+
+    [Test]
+    public void SheepBaa_IsAShortLambMeh()
+    {
+        AudioClip clip = Resources.Load<AudioClip>("Sounds/Approved/SheepBaa/space_baa");
+
+        Assert.That(clip, Is.Not.Null);
+        Assert.That(clip.length, Is.EqualTo(.45f).Within(.02f));
+    }
 }

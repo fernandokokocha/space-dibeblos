@@ -15,13 +15,13 @@ public class DruidPolymorphTests
     public void Burst_CatchesNearbyMobsButNeverTheBoss()
     {
         Mob center = CreateBareMob("Center", Vector2.zero);
-        Mob nearby = CreateBareMob("Nearby", new Vector2(1.49f, 0f));
-        Mob far = CreateBareMob("Far", new Vector2(1.51f, 0f));
+        Mob nearby = CreateBareMob("Nearby", new Vector2(2.49f, 0f));
+        Mob far = CreateBareMob("Far", new Vector2(2.51f, 0f));
         Mob boss = CreateBareMob("Boss", new Vector2(.5f, 0f));
         boss.isBoss = true;
         try
         {
-            Mob[] caught = DruidPolymorphRuntime.MobsInBurst(Vector2.zero, 1.5f,
+            Mob[] caught = DruidPolymorphRuntime.MobsInBurst(Vector2.zero, 2.5f,
                 new[] { center, nearby, far, boss });
 
             CollectionAssert.AreEquivalent(new[] { center, nearby }, caught);
@@ -139,7 +139,46 @@ public class DruidPolymorphTests
         string text = PickHero.HeroKitText(Calibration.Current.Hero("Druid"));
 
         Assert.That(text, Does.Contain(
-            "Every 6 s, a random mob and mobs within 1.5 units become sheep for 4 s. Sheep take double damage."));
+            "Every 6 s, a random mob and mobs within 2.5 units become sheep for 4 s. Sheep take double damage."));
+    }
+
+    [TestCase(1, 1)]
+    [TestCase(5, 5)]
+    [TestCase(12, 8)]
+    public void BaaVoices_GrowWithHerdAndCapAtEight(int sheep, int expected)
+    {
+        Assert.That(SheepBurstAudio.VoiceCount(sheep), Is.EqualTo(expected));
+    }
+
+    [TestCase(1)]
+    [TestCase(5)]
+    [TestCase(8)]
+    public void BaaChorus_KeepsTheSameSummedPeakVolume(int voices)
+    {
+        Assert.That(SheepBurstAudio.VoiceVolume(voices) * voices,
+            Is.EqualTo(SheepBurstAudio.PeakVolume).Within(.0001f));
+    }
+
+    [Test]
+    public void BaaVoices_UseRequestedPitchAndStaggerRanges()
+    {
+        Assert.That(SheepBurstAudio.PitchForRoll(0f), Is.EqualTo(.88f));
+        Assert.That(SheepBurstAudio.PitchForRoll(1f), Is.EqualTo(1.18f));
+        Assert.That(SheepBurstAudio.DelayForVoice(7), Is.EqualTo(.56f).Within(.0001f));
+    }
+
+    [Test]
+    public void RoboticEcho_HasFourRepeatsAtOneHundredThirtyMilliseconds()
+    {
+        float[] dry = { 1f };
+        float[] echo = SheepBurstAudio.BuildRoboticEcho(dry, 1000);
+
+        Assert.That(echo, Has.Length.EqualTo(521));
+        Assert.That(echo[0], Is.EqualTo(1f));
+        Assert.That(echo[130], Is.Not.Zero);
+        Assert.That(echo[260], Is.Not.Zero);
+        Assert.That(echo[390], Is.Not.Zero);
+        Assert.That(echo[520], Is.Not.Zero);
     }
 
     private static Mob CreateBareMob(string name, Vector2 position, float scale = 1f)

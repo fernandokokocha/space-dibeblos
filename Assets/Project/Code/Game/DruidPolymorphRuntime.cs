@@ -10,16 +10,12 @@ public class DruidPolymorphRuntime : MonoBehaviour
 
     private HeroCalibration values;
     private Sprite sheepSprite;
-    private AudioSource audioSource;
     private float elapsed;
 
     public void Initialize()
     {
         values = Calibration.Current.Hero("Druid");
         sheepSprite = Resources.Load<Sprite>(SheepSpriteResource);
-        audioSource = gameObject.AddComponent<AudioSource>();
-        audioSource.playOnAwake = false;
-        audioSource.spatialBlend = 0f;
     }
 
     private void Update()
@@ -78,8 +74,7 @@ public class DruidPolymorphRuntime : MonoBehaviour
 
         DruidPolymorphBurstVisual.Show(center, values.polymorphRadius,
             values.polymorphVisualDuration);
-        SoundEffectPlayer.PlayOneShot(audioSource, SoundEffect.SheepBaa,
-            Random.Range(0.92f, 1.09f));
+        StartCoroutine(SheepBurstAudio.PlayChorus(center, transformed));
     }
 
     private static bool IsOnScreen(Vector3 worldPosition, Camera camera)
@@ -90,6 +85,110 @@ public class DruidPolymorphRuntime : MonoBehaviour
         Vector3 viewport = camera.WorldToViewportPoint(worldPosition);
         return viewport.z > 0f && viewport.x >= 0f && viewport.x <= 1f &&
             viewport.y >= 0f && viewport.y <= 1f;
+    }
+}
+
+public static class SheepBurstAudio
+{
+    public const float PeakVolume = .5f;
+    public const float VoiceStagger = .08f;
+    public const float MinimumPitch = .88f;
+    public const float MaximumPitch = 1.18f;
+    public const int MaximumVoices = 8;
+    public const int RoboticHerdSize = 5;
+    public const int EchoRepeats = 4;
+    public const float EchoDelay = .13f;
+    public const float EchoDecay = .4f;
+    public const float RingModulationFrequency = 140f;
+
+    private const string BaaResource = "Sounds/Approved/SheepBaa/space_baa";
+    private static AudioClip roboticEcho;
+
+    public static int VoiceCount(int sheepCount) =>
+        Mathf.Clamp(sheepCount, 0, MaximumVoices);
+
+    public static float VoiceVolume(int voiceCount) =>
+        voiceCount > 0 ? PeakVolume / voiceCount : 0f;
+
+    public static float PitchForRoll(float roll) =>
+        Mathf.Lerp(MinimumPitch, MaximumPitch, Mathf.Clamp01(roll));
+
+    public static float DelayForVoice(int voiceIndex) =>
+        Mathf.Max(0, voiceIndex) * VoiceStagger;
+
+    public static IEnumerator PlayChorus(Vector2 position, int sheepCount)
+    {
+        int voices = VoiceCount(sheepCount);
+        if (voices == 0)
+            yield break;
+
+        AudioClip normal = Resources.Load<AudioClip>(BaaResource);
+        if (!normal)
+            yield break;
+        AudioClip clip = sheepCount >= RoboticHerdSize ? RoboticClip(normal) : normal;
+        float volume = VoiceVolume(voices);
+
+        for (int i = 0; i < voices; i++)
+        {
+            GameObject voice = new GameObject("Sheep Baa Voice");
+            voice.transform.position = position;
+            AudioSource source = voice.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.pitch = PitchForRoll(Random.value);
+            source.PlayOneShot(clip, volume);
+            Object.Destroy(voice, clip.length / MinimumPitch + .1f);
+            if (i + 1 < voices)
+                yield return new WaitForSeconds(VoiceStagger);
+        }
+    }
+
+    public static float[] BuildRoboticEcho(float[] dry, int sampleRate)
+    {
+        if (dry == null || dry.Length == 0 || sampleRate <= 0)
+            return new float[0];
+
+        int delaySamples = Mathf.Max(1, Mathf.RoundToInt(EchoDelay * sampleRate));
+        float[] result = new float[dry.Length + delaySamples * EchoRepeats];
+        System.Array.Copy(dry, result, dry.Length);
+        for (int repeat = 1; repeat <= EchoRepeats; repeat++)
+        {
+            int offset = repeat * delaySamples;
+            float repeatGain = Mathf.Pow(EchoDecay, repeat);
+            for (int i = 0; i < dry.Length; i++)
+            {
+                float ring = .82f + .18f * Mathf.Sin(2f * Mathf.PI *
+                    RingModulationFrequency * i / sampleRate);
+                result[offset + i] += dry[i] * repeatGain * ring;
+            }
+        }
+
+        float dryPeak = dry.Max(value => Mathf.Abs(value));
+        float resultPeak = result.Max(value => Mathf.Abs(value));
+        if (dryPeak > 0f && resultPeak > dryPeak)
+        {
+            float normalization = dryPeak / resultPeak;
+            for (int i = 0; i < result.Length; i++)
+                result[i] *= normalization;
+        }
+        return result;
+    }
+
+    private static AudioClip RoboticClip(AudioClip normal)
+    {
+        if (roboticEcho)
+            return roboticEcho;
+
+        if (normal.loadState == AudioDataLoadState.Unloaded)
+            normal.LoadAudioData();
+        float[] dry = new float[normal.samples * normal.channels];
+        if (!normal.GetData(dry, 0))
+            return normal;
+        float[] processed = BuildRoboticEcho(dry, normal.frequency);
+        roboticEcho = AudioClip.Create("space_baa_robotic_echo",
+            processed.Length / normal.channels, normal.channels, normal.frequency, false);
+        roboticEcho.SetData(processed, 0);
+        return roboticEcho;
     }
 }
 
