@@ -14,14 +14,13 @@ A first win should open something new. Solbebid has been holding two heroes in a
 - **The other** is freed by a boss kill with a hero that hasn't killed the boss before. Record which heroes have killed the boss on the save.
 - A freeing kill drops a cage where the boss died, during the victory lap, with the hero's real sprite inside (art from card 37). Walking into it opens it: the hero hops out and a banner says "The Developer is free!". If the lap ends first, the hero is freed anyway.
 - Hero picker: a locked hero is a "???" card with "Held by Solbebid", not selectable.
-- A locked hero's perk can't be borrowed (card 32).
 - Heroes are not in the chest's unlock pool; the chest stays items-only.
 - Saves from before this card: if the save has a boss kill, free one hero at random; otherwise both are locked.
 
 
 ## Requires in the game
 
-Victory lap (05) and the new heroes (38). Without the borrow upgrade (32), skip that rule.
+Victory lap (05) and the new heroes (38).
 
 ## Telemetry and run summary
 

@@ -1,7 +1,7 @@
 # Pet Rock replaces Glass Cannon
 
 Context: `Design/Rebalance/README.md` — read it first, especially the sections named below and "Conventions for every card". Numbers here are starting values; put every one in `calibration.json`.
-Sections: "5. Items, weapons and shop → Passive items".
+Sections: "5. Items, weapons and levels → Passive items".
 
 ## Why
 

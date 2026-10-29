@@ -1,7 +1,7 @@
 # Feather replaces Armor Plate
 
 Context: `Design/Rebalance/README.md` — read it first, especially the sections named below and "Conventions for every card". Numbers here are starting values; put every one in `calibration.json`.
-Sections: "5. Items, weapons and shop → Passive items"; "6. Boss (Solbebid)".
+Sections: "5. Items, weapons and levels → Passive items"; "6. Boss (Solbebid)".
 
 ## Why
 
@@ -11,7 +11,7 @@ Armor Plate is the armor perk under another name. Feather is Swift's item: you'r
 
 - **Feather**: no single hit takes more than ⅓ of your max HP. It applies after armor and every other modifier, to every hit (contact, Spitter, shrine guard, boss bullets, the slam).
   - At base HP 3 that leaves Blobs alone (1) and halves a Brute (2 → 1); more max HP raises the ceiling with it.
-- **Secret:** while wearing the Feather, every dash goes twice as far: the Virus's, a borrowed Virus perk (card 32) and the Swift Shrine's. Same recharge. The item description, picker and stats panel never mention it.
+- **Secret:** while wearing the Feather, every dash goes twice as far: the Virus's and the Swift Shrine's. Same recharge. The item description, picker and stats panel never mention it.
 - Item description: "No hit takes more than ⅓ of your max HP".
 - **Armor Plate is removed**: from the item list, the unlock pool, the picker, the calculator's passive selector, `calibration.json` (`armorPlateArmor`), and its icon (`PassiveItems/armor-plate.png` and its `.meta`).
 - **Saves:** a save with Armor Plate unlocked gets Feather unlocked instead; a loadout that had Armor Plate equipped starts with no passive in that slot. So slot 3 stays open for a save that had it open.
@@ -36,4 +36,4 @@ Record the damage the Feather absorbed (what hits would have taken minus what th
 
 ## Not in this card
 
-Other items (cards 29, 43, 44); the borrow upgrade itself (card 32) — if it isn't built yet, cover only the Virus's and the shrine's dash, and note it.
+Other items (cards 29, 43, 44); the Feather's levels (32).

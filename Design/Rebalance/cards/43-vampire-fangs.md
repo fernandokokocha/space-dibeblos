@@ -1,7 +1,7 @@
 # Vampire Fangs replace Thorns
 
 Context: `Design/Rebalance/README.md` — read it first, especially the sections named below and "Conventions for every card". Numbers here are starting values; put every one in `calibration.json`.
-Sections: "5. Items, weapons and shop → Passive items"; "2. Pace of a run and perks → Schools".
+Sections: "5. Items, weapons and levels → Passive items"; "2. Pace of a run and perks → Schools".
 
 ## Why
 

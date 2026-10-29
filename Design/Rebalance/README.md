@@ -44,7 +44,7 @@ around runs 10–15; a slow player around run 30, almost by accident.
 **The expert's edge is knowledge:** no wasted runs on poor builds, knowing what comes when, what to
 gather, and which final build suits their style. A little grind is expected for everyone.
 
-**No deliberate traps.** Every perk, item and upgrade should be worth picking. Perfect balance is
+**No deliberate traps.** Every perk, item and level should be worth picking. Perfect balance is
 never reached; knowing which picks are stronger is part of the expert's edge.
 
 **Between runs** the player wants to see their run stats, what they got, and either retry the
@@ -68,9 +68,9 @@ level-up pace was within ~10% of the model's.
 
 | stage | what a run should feel like |
 |---|---|
-| **Run 1** (no upgrades, nothing unlocked) | fast levels for two minutes, then the waves outgrow you; death between 2:00 and 4:00 |
-| **Run ~12** (about 30 currency spent, decent build) | a level every 20–30 s all run; power 4–6× by 8:00; a window 4:00–7:00 where a decent build pulls ahead of the waves; the waves catch up before the boss |
-| **Run ~30** (shop about full) | comfortably ahead; the boss dies almost by accident |
+| **Run 1** (all level 1, nothing unlocked) | fast levels for two minutes, then the waves outgrow you; death between 2:00 and 4:00 |
+| **Run ~12** (about 30 currency: a favourite hero, weapon and item near level 5; decent build) | a level every 20–30 s all run; power 4–6× by 8:00; a window 4:00–7:00 where a decent build pulls ahead of the waves; the waves catch up before the boss |
+| **Run ~30** (≈ 75 currency: several kits maxed) | comfortably ahead; the boss dies almost by accident |
 
 "Decent build" = the calculator's focused perk picking. Balance checks: weapons within 1.3× of each
 other on crowd damage and 1.5× on boss time (the boss is one target, so splash may be slower);
@@ -79,7 +79,7 @@ may take) is survivable; no single loadout dominates.
 
 ## 1. Currency and unlocks
 
-### Currency (meta upgrade points)
+### Currency (levels)
 
 - Dropped as upgrade gems by tougher mobs only. Chance per kill: **Rogue 4%, Leakwalker 8%,
   Brute 20%, Charger 60%.** Blob and Swarmer never drop currency.
@@ -87,7 +87,7 @@ may take) is survivable; no single loadout dominates.
 - **Guarantee:** if nothing has dropped by 4:00, the next eligible kill drops one.
 - **Boss:** drops 2 currency gems on death, on top of the cap.
 - Expected: a 3:00 run gets 1 most of the time (~80%), past 4:00 at least 1 and usually 2; about 3
-  from a ~5:00 run. Totals ≈ 10 by run 5, ≈ 30 by run 12, ≈ 75 by run 30 — the shop is sized to
+  from a ~5:00 run. Totals ≈ 10 by run 5, ≈ 30 by run 12, ≈ 75 by run 30 — the levels are sized to
   match (~75 points).
 - A first run that dies before ~2:30 may earn 0; if the playtest shows that too often, raise the
   Rogue chance rather than moving the guarantee earlier.
@@ -120,8 +120,7 @@ When the kill frees a hostage hero, its cage drops too (section 4).
 
 ### Rarity
 
-Common stays small; **Rare ×3, Epic ×6** (today ×2 and ×3). Luck already shifts the roll, so the
-luck upgrade makes Epics commoner across runs.
+Common stays small; **Rare ×3, Epic ×6** (today ×2 and ×3). Luck already shifts the roll.
 
 ### Simpler projectiles
 
@@ -251,10 +250,10 @@ Politician hostage**, and boss kills free them, in a random order:
 
 The cage drops where the boss died, during the victory lap, with the hero's real sprite inside.
 Walking into it opens it; if the lap ends first, the hero is freed anyway. Until then the picker
-shows a locked "???" card ("Held by Solbebid"), and a locked hero's perk can't be borrowed.
+shows a locked "???" card ("Held by Solbebid").
 Heroes are their own kind of unlock: the chest stays items-only.
 
-## 5. Items, weapons and shop
+## 5. Items, weapons and levels
 
 ### Weapons
 
@@ -279,7 +278,7 @@ school**: Dibeblos may wear the Fangs.
 |---|---|---|---|
 | Firepower | **Magic Mirror** | doubles your projectiles, after the ~5 cap; replaces the backward copies at 50% | 29 |
 | Toughness | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
-| Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's, a borrowed one, the Swift Shrine's); the description never says so | 36 |
+| Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's and the Swift Shrine's); the description never says so | 36 |
 | Greed | **Greedy Wig** | hot gems: XP gems are worth ×2 but cool down and vanish 4 s after they drop (replaces +XP / −1 max HP) | 29 |
 | Precision | **Vampire Fangs** | every weapon hit heals 3% of the damage it dealt; every other healing is off | 43 |
 | Control | **Pet Rock** | a googly-eyed rock circles you; every mob it passes takes 1× your shot damage and is knocked outward | 44 |
@@ -291,30 +290,51 @@ school**: Dibeblos may wear the Fangs.
 - Considered and kept for later: a Pool Cue weapon (shots knock mobs into each other like pool
   balls).
 
-### Shop (meta upgrades)
+### Levels (what currency buys)
 
-**The shop never repeats a perk or a hero trait.** Every stat upgrade goes: max HP, HP regen,
-movement speed, luck, XP gain, pull range, "projectiles with effect", "max projectiles" (and the
-planned +damage is never added). Seven upgrades to start:
+**Redesign 2026-10-28: the shop is gone.** Currency levels up heroes, weapons and items instead.
+The shop should make the next runs easier, and nothing it sold did that without repeating a perk
+or a hero trait; a level makes a thing more like itself, so it never does. Every shop upgrade
+goes, rerolls included.
 
-| upgrade | what it does |
-|---|---|
-| **Rerolls** | kept as today |
-| **Head start** | each step: the run starts with one free pick from your home school |
-| **Choose your second school** | at the start of the run, pick your second school; it counts as held from level 1 |
-| **Two shrines at a time** | every shrine appears with a second one of another type beside it; claiming one makes the other vanish |
-| **Chest choice** | the chest offers two locked items to choose from, instead of a random one |
-| **Borrow a hero perk** | before a run, pick another hero's hero perk to bring along. Expensive. |
-| **Lift the ban** | one upgrade, bought once: whichever hero you play, its banned school can be taken. Expensive; offered only after the first boss kill. |
+- **Rerolls:** every run has **3**, fixed.
+- **Levels:** every hero, weapon and item starts at **level 1** and goes up to **level 5**. A
+  level-up costs **1 / 2 / 3 / 4** (10 per thing, 160 for all 16), so by run 30 (≈ 75) a player has
+  maxed a favourite kit and spread the rest. Not everything can be maxed early: what to invest in
+  is a choice.
+- **Only unlocked things level:** items once the chest unlocked them, the Developer and the
+  Politician once freed.
+- **No refunds.** A level bought stays.
+- **Where:** a level-up button next to each hero in the picker and each weapon and item in the
+  loadout, with the level shown and what the next one gives. No separate shop panel.
+- Each level changes the thing's own number, never adds a perk. Starting values (level 1 → level 5,
+  evenly in between unless noted); the rebalance sets the final ones:
 
-- **Each upgrade has its own cost per step**; the total is sized to the currency (≈ 75 by run 30).
-- Points stay refundable in the panel, as today.
-- Without stat upgrades, nothing in the shop is plain raw power. The rebalance checks that a slow
-  player still reaches a boss kill around run 30; if not, this is the first thing to revisit.
-- Rejected in the redesign: banishing a perk and a 4th offer card (once you hold three schools,
-  each offers one card from 3 perks, so neither has room), forgetting a school mid-run (keeping its
-  perks is too strong, losing them too weak), and anything about wave timing (the phase plan is
-  secret, so the player can't value it).
+| | thing | level 1 → level 5 |
+|---|---|---|
+| hero | Dibeblos | standing-still fire rate up to 2× → 3× |
+| | Druid | a sheep every 6 s → 3 s |
+| | Welder | the shield comes back after 8 s → 4 s |
+| | Virus | dash recharge 4 s → 2 s |
+| | Developer | the duck's mob takes +0% → +50% damage, on top of the crit |
+| | Politician | switch chance 25% → 45%, for 5 s → 9 s |
+| weapon | Beam | hit damage +0% → +40% |
+| | Laser | each mob behind loses half as much of the hit per pierce at level 5 |
+| | Plasma Grenade | blast radius +0% → +40% |
+| | Dog Launcher | second hit +0% → +60% |
+| item | Magic Mirror | the mirrored shots hit at 50% → 100% |
+| | Plot Armor | 1 save → 2 from level 3, 3 at level 5 |
+| | Feather | no hit takes more than ⅓ → ⅕ of max HP |
+| | Greedy Wig | hot gems last 4 s → 8 s |
+| | Vampire Fangs | heals 3% → 6% of the damage dealt |
+| | Pet Rock | 1 rock → 2 from level 3, 3 at level 5 |
+
+- Rejected in this redesign: head start, choosing the second school (barely matters), two shrines
+  at a time, chest choice (it speeds up unlocks, not runs), borrowing a hero perk and lifting the
+  ban (even as a level-5 reward: too much). Earlier rejected: banishing a perk and a 4th offer card
+  (once you hold three schools, each offers one card from 3 perks, so neither has room), forgetting
+  a school mid-run (keeping its perks is too strong, losing them too weak), and anything about wave
+  timing (the phase plan is secret, so the player can't value it).
 
 ## 6. Boss (Solbebid)
 
@@ -322,7 +342,7 @@ planned +damage is never added). Seven upgrades to start:
   last phase's level (possibly thinner; set in the rebalance). Boss events never involve mobs.
 - Dangerous: one attack can kill a hero who invested nothing in survival. Survival can come from a
   hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, Feather, the Toughness Shrine's
-  shield or the Swift Shrine's dash, so every hero's builds stay winnable. The shop no longer sells
+  shield or the Swift Shrine's dash, so every hero's builds stay winnable. No level gives
   max HP; the playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
 - Plenty of HP: about 2–3 minutes for a decent run-12 build, about 1 minute for a strong one.
 - The bullet rings stay, but faster.
