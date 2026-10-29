@@ -32,7 +32,7 @@ public class RunSummaryView : MonoBehaviour
             : string.Empty;
         return $"{result}\n\n" +
             $"Hero\n{run.klass} · Level {run.heroLevel}\n\n" +
-            $"Items\n{run.ItemsText()}\n\n" +
+            $"Items\n{run.ItemsWithWeaponLevelText()}\n\n" +
             $"Survival time\n{run.PlayTime()}\n\n" +
             $"Level\n{run.level}\n\n" +
             $"Dashes used\n{run.DashesUsedText()}\n\n" +
@@ -97,7 +97,7 @@ public class RunSummaryView : MonoBehaviour
 
         TMP_Text details = CreateText("Details", card,
             $"<color=#AAA6B8>HERO</color>  {run.klass} · Level {run.heroLevel}\n" +
-            $"<color=#AAA6B8>ITEMS</color>  {run.ItemsText()}\n\n" +
+            $"<color=#AAA6B8>ITEMS</color>  {run.ItemsWithWeaponLevelText()}\n\n" +
             $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
             $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +
             $"<color=#AAA6B8>DASHES</color>  {run.DashesUsedText()}     " +

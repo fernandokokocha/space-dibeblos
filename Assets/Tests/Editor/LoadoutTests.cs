@@ -258,7 +258,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_ShowsWeaponNamesWithoutDescriptions()
+    public void LoadoutPicker_ShowsWeaponNamesAndLevelsWithoutDescriptions()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -271,10 +271,10 @@ public class LoadoutTests
 
             CollectionAssert.IsSubsetOf(new[]
             {
-                Loadout.Beam.ToUpperInvariant(),
-                Loadout.DogLauncher.ToUpperInvariant(),
-                Loadout.Laser.ToUpperInvariant(),
-                Loadout.PlasmaGrenade.ToUpperInvariant()
+                Loadout.Beam.ToUpperInvariant() + "  ·  LEVEL 1",
+                Loadout.DogLauncher.ToUpperInvariant() + "  ·  LEVEL 1",
+                Loadout.Laser.ToUpperInvariant() + "  ·  LEVEL 1",
+                Loadout.PlasmaGrenade.ToUpperInvariant() + "  ·  LEVEL 1"
             }, labels);
             Assert.That(System.Array.Exists(labels, label => label.Contains("•")), Is.False);
         }

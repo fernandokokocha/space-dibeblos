@@ -25,9 +25,11 @@ public static class LaserShot
     public const float FadeDuration = 0.1f;
 
     private static int MaxHits => Calibration.Current.Weapon(Loadout.Laser).pierce + 1;
-    private static float PiercingFactor => Calibration.Current.Weapon(Loadout.Laser).piercingFactor;
+    private static float PiercingFactor(int weaponLevel) =>
+        WeaponLevels.Value(Loadout.Laser, weaponLevel);
 
-    public static LaserHit[] FindHits(Vector2 origin, Vector2 direction, float range, float width)
+    public static LaserHit[] FindHits(Vector2 origin, Vector2 direction, float range, float width,
+        int weaponLevel = 1)
     {
         RaycastHit2D[] castHits = Physics2D.CircleCastAll(origin, width * 0.5f, direction.normalized, range);
         Array.Sort(castHits, (left, right) => left.distance.CompareTo(right.distance));
@@ -42,16 +44,18 @@ public static class LaserShot
             Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
             if (!seenMobs.Add(mob)) continue;
 
-            hits.Add(new LaserHit(collider, castHit.distance, Mathf.Pow(PiercingFactor, hits.Count)));
+            hits.Add(new LaserHit(collider, castHit.distance,
+                Mathf.Pow(PiercingFactor(weaponLevel), hits.Count)));
             if (hits.Count == MaxHits) break;
         }
 
         return hits.ToArray();
     }
 
-    public static float DamageForHit(float baseDamage, int hitIndex, float damageMultiplier = 1f)
+    public static float DamageForHit(float baseDamage, int hitIndex, float damageMultiplier = 1f,
+        int weaponLevel = 1)
     {
-        return baseDamage * Mathf.Pow(PiercingFactor, hitIndex) * damageMultiplier;
+        return baseDamage * Mathf.Pow(PiercingFactor(weaponLevel), hitIndex) * damageMultiplier;
     }
 
     public static void Fire(
@@ -61,10 +65,11 @@ public static class LaserShot
         bool isMainProjectile,
         Transform player,
         MessageManager messageManager,
-        float damageMultiplier = 1f)
+        float damageMultiplier = 1f,
+        int weaponLevel = 1)
     {
         float width = isMainProjectile ? MainWidth : SideWidth;
-        LaserHit[] hits = FindHits(origin, direction, stats.range, width);
+        LaserHit[] hits = FindHits(origin, direction, stats.range, width, weaponLevel);
         Health playerHealth = player.GetChild(0).GetComponent<Health>();
 
         for (int i = 0; i < hits.Length; i++)
@@ -75,7 +80,7 @@ public static class LaserShot
             if (!mobHealth) continue;
 
             bool isCrit = UnityEngine.Random.Range(0f, 1f) < stats.critChance;
-            float damage = DamageForHit(stats.damage, i, damageMultiplier);
+            float damage = DamageForHit(stats.damage, i, damageMultiplier, weaponLevel);
             if (isCrit) damage *= stats.critMultiplier;
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();

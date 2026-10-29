@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 10;
+    private const int CurrentVersion = 11;
 
     [Serializable]
     private class SaveData
@@ -43,6 +43,7 @@ public static class ProgressPersistence
         public BuildIdentity build;
         public string playerId;
         public int heroLevel;
+        public int weaponLevel;
     }
 
     public static bool Load(GameSetup gameSetup, GameHistory history)
@@ -91,7 +92,8 @@ public static class ProgressPersistence
                 savedRun.telemetry,
                 savedRun.build,
                 savedRun.playerId,
-                savedRun.heroLevel));
+                savedRun.heroLevel,
+                savedRun.weaponLevel));
         }
 
         data.progression = ToData(gameSetup);
@@ -190,7 +192,8 @@ public static class ProgressPersistence
             telemetry = run.telemetry,
             build = run.build,
             playerId = run.playerId,
-            heroLevel = run.heroLevel
+            heroLevel = run.heroLevel,
+            weaponLevel = run.weaponLevel
         };
     }
 

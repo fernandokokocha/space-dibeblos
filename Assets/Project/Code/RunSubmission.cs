@@ -41,6 +41,8 @@ public class RunUploadDocument
     public RunTelemetry telemetry;
     public BuildIdentity build;
     public string playerId;
+    public int heroLevel;
+    public int weaponLevel;
 
     public static RunUploadDocument From(Run run)
     {
@@ -59,7 +61,9 @@ public class RunUploadDocument
                 : new List<string>(run.newUnlocks),
             telemetry = run.telemetry ?? new RunTelemetry(),
             build = run.build ?? BuildIdentity.Current(),
-            playerId = run.playerId
+            playerId = run.playerId,
+            heroLevel = run.heroLevel,
+            weaponLevel = run.weaponLevel
         };
     }
 }

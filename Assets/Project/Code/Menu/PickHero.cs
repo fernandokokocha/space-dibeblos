@@ -52,6 +52,9 @@ public class PickHero : MonoBehaviour
     private TMP_Text[] heroLevelButtonTexts;
     private TMP_Text[] heroNameTexts;
     private Button[] weaponButtons;
+    private Button[] weaponLevelButtons;
+    private TMP_Text[] weaponLevelButtonTexts;
+    private TMP_Text[] weaponNameTexts;
     private Button[] passiveButtons;
     private TMP_Text[] passiveSlotLabels;
     private GameObject[] weaponLockLabels;
@@ -327,6 +330,9 @@ public class PickHero : MonoBehaviour
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         GameObject[] projectiles = { beamProjectilePrefab, dogProjectilePrefab, laserProjectilePrefab, plasmaGrenadeProjectilePrefab };
         weaponButtons = new Button[items.Length];
+        weaponLevelButtons = new Button[items.Length];
+        weaponLevelButtonTexts = new TMP_Text[items.Length];
+        weaponNameTexts = new TMP_Text[items.Length];
         weaponLockLabels = new GameObject[items.Length];
         for (int i = 0; i < items.Length; i++)
         {
@@ -334,7 +340,10 @@ public class PickHero : MonoBehaviour
             Vector2 position = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 82 : -108);
             Button button = CreateButton(items[i].ToUpperInvariant(), weaponPanel.transform, position,
                 new Vector2(220, 178), Color.white, Color.black);
-            button.GetComponentInChildren<TMP_Text>().fontSize = 18;
+            TMP_Text weaponName = button.GetComponentInChildren<TMP_Text>();
+            weaponName.fontSize = 18;
+            weaponName.rectTransform.anchoredPosition = new Vector2(0, 58);
+            weaponNameTexts[i] = weaponName;
             ProjectilePreview(button.transform, ProjectileSprite(projectiles[i]),
                 items[i] == Loadout.Laser ? (Color)new Color32(0, 225, 255, 255) : ProjectileColor(projectiles[i]));
             button.onClick.AddListener(() => SelectWeapon(items[index]));
@@ -342,11 +351,27 @@ public class PickHero : MonoBehaviour
             AddHover(button.gameObject, () => { previewWeapon = captured; RefreshDock(); },
                 () => { previewWeapon = null; RefreshDock(); });
             weaponButtons[i] = button;
-            TMP_Text locked = Text("LOCKED", button.transform, new Vector2(0, -45), new Vector2(175, 38),
+            Button levelButton = CreateButton(string.Empty, button.transform, new Vector2(0, -60),
+                new Vector2(194, 42), upgradeColor, Color.black);
+            levelButton.name = "Level up " + captured;
+            levelButton.onClick.AddListener(() => LevelWeapon(captured));
+            weaponLevelButtons[i] = levelButton;
+            weaponLevelButtonTexts[i] = levelButton.GetComponentInChildren<TMP_Text>();
+            weaponLevelButtonTexts[i].fontSize = 10;
+            weaponLevelButtonTexts[i].enableAutoSizing = true;
+            weaponLevelButtonTexts[i].fontSizeMin = 7;
+            TMP_Text locked = Text("LOCKED", button.transform, new Vector2(0, -48), new Vector2(175, 38),
                 18, new Color32(255, 235, 135, 255));
             locked.fontStyle = FontStyles.Bold;
             weaponLockLabels[i] = locked.gameObject;
         }
+    }
+
+    private void LevelWeapon(string weaponName)
+    {
+        if (!upgradesPanel.gameSetup.TryLevelUp(WeaponLevels.Kind, weaponName)) return;
+        ProgressPersistence.SaveProgression(upgradesPanel.gameSetup);
+        RefreshUi();
     }
 
     private void CreateChrome()
@@ -511,6 +536,14 @@ public class PickHero : MonoBehaviour
             weaponButtons[i].interactable = CanEquip(items[i]);
             weaponButtons[i].image.color = items[i] == weapon ? weaponColor : Color.white;
             bool unlocked = upgradesPanel.gameSetup.IsItemUnlocked(items[i]);
+            int level = upgradesPanel.gameSetup.LevelOf(WeaponLevels.Kind, items[i]);
+            weaponNameTexts[i].text = items[i].ToUpperInvariant() + "  ·  LEVEL " + level;
+            bool maxed = level >= Calibration.Current.levels.maximum;
+            int cost = HeroLevels.CostForLevel(level);
+            weaponLevelButtons[i].gameObject.SetActive(unlocked);
+            weaponLevelButtons[i].interactable = !maxed && upgradesPanel.gameSetup.upgrades >= cost;
+            weaponLevelButtonTexts[i].text = maxed ? "MAX LEVEL" :
+                WeaponLevels.NextDescription(items[i], level + 1) + $"  ·  {cost} currency";
             weaponLockLabels[i].SetActive(!unlocked);
             FadeLockedCard(weaponButtons[i], unlocked);
         }

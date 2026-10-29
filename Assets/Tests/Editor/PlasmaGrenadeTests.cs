@@ -44,6 +44,13 @@ public class PlasmaGrenadeTests
     }
 
     [Test]
+    public void LevelFive_BlastRadiusIsFortyPercentLarger()
+    {
+        Assert.That(PlasmaGrenade.BlastRadiusForLevel(5),
+            Is.EqualTo(PlasmaGrenade.BlastRadius * 1.4f).Within(.0001f));
+    }
+
+    [Test]
     public void SideGrenade_DealsFullDamageCritsAndHeals()
     {
         Transform player = CreatePlayer(5f);

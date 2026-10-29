@@ -21,10 +21,10 @@
     { "name":"Solbebid", "hp":100, "speed":1, "damage":2, "contactCooldown":0.1, "gemChance":0, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true }
   ],
   "weapons": [
-    { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9 },
-    { "name":"Dog Launcher", "speed":10, "range":6, "cooldown":1.5, "piercing":false, "pierce":0, "secondaryHitDamage":0.5, "knockback":2.0, "fetchRadius":4 },
-    { "name":"Laser", "speed":50, "range":14, "cooldown":1, "piercing":true, "pierce":2, "piercingFactor":0.4 },
-    { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":2, "piercing":false, "pierce":0, "blastRadius":1.2, "blastDuration":0.22 }
+    { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9, "hitDamageMultiplierAtLevel1":1.0, "hitDamageMultiplierAtLevel5":1.4 },
+    { "name":"Dog Launcher", "speed":10, "range":6, "cooldown":1.5, "piercing":false, "pierce":0, "secondaryHitDamage":0.5, "secondaryHitDamageMultiplierAtLevel1":1.0, "secondaryHitDamageMultiplierAtLevel5":1.6, "knockback":2.0, "fetchRadius":4 },
+    { "name":"Laser", "speed":50, "range":14, "cooldown":1, "piercing":true, "pierce":2, "piercingFactor":0.4, "piercingFactorAtLevel1":0.4, "piercingFactorAtLevel5":0.7 },
+    { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":2, "piercing":false, "pierce":0, "blastRadius":1.2, "blastDuration":0.22, "blastRadiusMultiplierAtLevel1":1.0, "blastRadiusMultiplierAtLevel5":1.4 }
   ],
   "phases": [
     { "title":"Dock Rats", "start":0, "end":120, "spawnInterval":1, "populationTarget":14, "enemies":[{"mob":"Blob","weight":9,"groupSize":1,"groupSpread":0},{"mob":"Swarmer","weight":1,"groupSize":3,"groupSpread":1.1}] },

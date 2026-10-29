@@ -75,7 +75,18 @@ public sealed class PassiveCalibration
         hotGemSteamSize, hotGemSteamRadius, glassCannonDamage, glassCannonIncomingDamage;
 }
 [Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
-[Serializable] public sealed class WeaponCalibration { public string name; public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback, fetchRadius, blastRadius, blastDuration; public int pierce; public bool piercing; }
+[Serializable]
+public sealed class WeaponCalibration
+{
+    public string name;
+    public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback,
+        fetchRadius, blastRadius, blastDuration, hitDamageMultiplierAtLevel1,
+        hitDamageMultiplierAtLevel5, piercingFactorAtLevel1, piercingFactorAtLevel5,
+        blastRadiusMultiplierAtLevel1, blastRadiusMultiplierAtLevel5,
+        secondaryHitDamageMultiplierAtLevel1, secondaryHitDamageMultiplierAtLevel5;
+    public int pierce;
+    public bool piercing;
+}
 [Serializable] public sealed class RunEnemyCalibration { public string mob; public int weight, groupSize; public float groupSpread; }
 [Serializable] public sealed class RunPhaseCalibration { public string title; public float start, end, spawnInterval; public bool continuesAfterEnd; public int populationTarget; public RunEnemyCalibration[] enemies; }
 [Serializable] public sealed class RunEventCalibration { public string label, mob; public float time; public int count; public bool boss; }

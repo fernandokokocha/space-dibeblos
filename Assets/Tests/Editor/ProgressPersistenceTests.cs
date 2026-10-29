@@ -27,17 +27,20 @@ public class ProgressPersistenceTests
         setup.upgrades = 10;
         Assert.That(setup.TryLevelUp(HeroLevels.Kind, "Welder"), Is.True);
         setup.UnlockItem(Loadout.Laser);
+        Assert.That(setup.TryLevelUp(WeaponLevels.Kind, Loadout.Laser), Is.True);
         history.runs.Add(new Run(DateTime.UtcNow, "Welder", new[] { Loadout.Beam }, 3, 20,
-            1, false, "Blob", null, null, null, "player", 2));
+            1, false, "Blob", null, null, null, "player", 2, 4));
         ProgressPersistence.Save(setup, history);
         setup.ResetProgression();
         history.runs.Clear();
 
         Assert.That(ProgressPersistence.Load(setup, history), Is.True);
-        Assert.That(setup.upgrades, Is.EqualTo(9));
+        Assert.That(setup.upgrades, Is.EqualTo(8));
         Assert.That(setup.LevelOf(HeroLevels.Kind, "Welder"), Is.EqualTo(2));
+        Assert.That(setup.LevelOf(WeaponLevels.Kind, Loadout.Laser), Is.EqualTo(2));
         Assert.That(setup.IsItemUnlocked(Loadout.Laser), Is.True);
         Assert.That(history.runs[0].heroLevel, Is.EqualTo(2));
+        Assert.That(history.runs[0].weaponLevel, Is.EqualTo(4));
     }
 
     [Test]
@@ -51,7 +54,7 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(setup, history), Is.True);
         Assert.That(setup.upgrades, Is.EqualTo(12));
         string migrated = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
-        Assert.That(migrated, Does.Contain("\"version\":10"));
+        Assert.That(migrated, Does.Contain("\"version\":11"));
         Assert.That(migrated, Does.Not.Contain("upgradeHP"));
 
         setup.upgrades = 9;

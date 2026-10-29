@@ -22,6 +22,7 @@ public class Run
     public BuildIdentity build;
     public string playerId;
     public int heroLevel;
+    public int weaponLevel;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
         : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
@@ -46,6 +47,15 @@ public class Run
         int secondsSurvived, int upgradesGathered, bool success, string killedBy,
         IEnumerable<string> newUnlocks, RunTelemetry telemetry,
         BuildIdentity build, string playerId, int heroLevel)
+        : this(ended, klass, items, level, secondsSurvived, upgradesGathered, success, killedBy,
+            newUnlocks, telemetry, build, playerId, heroLevel, 1)
+    {
+    }
+
+    public Run(DateTime ended, string klass, IEnumerable<string> items, int level,
+        int secondsSurvived, int upgradesGathered, bool success, string killedBy,
+        IEnumerable<string> newUnlocks, RunTelemetry telemetry,
+        BuildIdentity build, string playerId, int heroLevel, int weaponLevel)
     {
         this.ended = ended;
         this.klass = klass;
@@ -65,6 +75,7 @@ public class Run
         this.build = build;
         this.playerId = playerId;
         this.heroLevel = Mathf.Max(1, heroLevel);
+        this.weaponLevel = Mathf.Max(1, weaponLevel);
     }
 
     public string PlayTime()
@@ -76,6 +87,14 @@ public class Run
     public string ItemsText()
     {
         return items != null && items.Count > 0 ? string.Join(", ", items) : item ?? "N/A";
+    }
+
+    public string ItemsWithWeaponLevelText()
+    {
+        if (items == null || items.Count == 0)
+            return $"{item ?? "N/A"} · Level {weaponLevel}";
+        return string.Join(", ", items.Select((value, index) =>
+            index == 0 ? $"{value} · Level {weaponLevel}" : value));
     }
 
     public string UnlocksText()

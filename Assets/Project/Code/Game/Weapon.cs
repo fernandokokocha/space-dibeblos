@@ -9,6 +9,7 @@ public class Weapon : MonoBehaviour
     private GameManager gameManager;
     private AudioSource audio;
     private Stats stats;
+    private int weaponLevel = 1;
 
     public string itemName = Loadout.Beam;
     public float speed = 50.0f;
@@ -26,6 +27,7 @@ public class Weapon : MonoBehaviour
         range = values.range;
         cooldown = values.cooldown;
         hasPiercing = values.piercing;
+        weaponLevel = gameManager.gameSetup.LevelOf(WeaponLevels.Kind, itemName);
         audio = transform.GetChild(0).GetComponent<AudioSource>();
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
         stats = player.GetComponent<Stats>();
@@ -106,22 +108,24 @@ public class Weapon : MonoBehaviour
                 player.position + direction * Vector3.Distance(player.position, targetPosition), stats.range);
             var grenadeObject = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             grenadeObject.GetComponent<PlasmaGrenade>().Setup(landingPoint, stats, speed,
-                player, messageManager, damageMultiplier);
+                player, messageManager, damageMultiplier, weaponLevel);
             return;
         }
 
         if (itemName == Loadout.Laser)
         {
             LaserShot.Fire(player.position, direction, stats, isMainProjectile, player,
-                messageManager, damageMultiplier);
+                messageManager, damageMultiplier, weaponLevel);
             return;
         }
 
         var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
         Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
         Bullet bullet = newBullet.GetComponent<Bullet>();
+        if (itemName == Loadout.Beam)
+            damageMultiplier *= WeaponLevels.Value(Loadout.Beam, weaponLevel);
         bullet.Setup(stats, speed, isMainProjectile, hasPiercing, messageManager, itemName,
-            damageMultiplier);
+            damageMultiplier, weaponLevel);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         rb.velocity = direction * speed;
     }

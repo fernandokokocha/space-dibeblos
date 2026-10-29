@@ -23,14 +23,17 @@ public class Bullet : MonoBehaviour
     private readonly HashSet<Transform> bittenMobs = new HashSet<Transform>();
     private float lifetimeRemaining;
     private string damageSource = Loadout.Beam;
+    private int weaponLevel = 1;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool hasPiercing,
-        MessageManager messageManager, string weaponName = null, float damageMultiplier = 1f)
+        MessageManager messageManager, string weaponName = null, float damageMultiplier = 1f,
+        int weaponLevel = 1)
     {
         weaponName = weaponName ?? (hasPiercing ? Loadout.Laser : Loadout.Beam);
         this.messageManager = messageManager;
         this.stats = stats;
         isDog = weaponName == Loadout.DogLauncher;
         damageSource = weaponName;
+        this.weaponLevel = weaponLevel;
         TTL = stats.range / speed;
         lifesteal = stats.lifesteal;
 
@@ -93,7 +96,7 @@ public class Bullet : MonoBehaviour
                     if (fetchTarget)
                     {
                         biteIndex = 1;
-                        CalcDamage(DogFetch.DamageForBite(baseDamage, biteIndex));
+                        CalcDamage(DogFetch.DamageForBite(baseDamage, biteIndex, weaponLevel));
                         Rigidbody2D rb = GetComponent<Rigidbody2D>();
                         rb.velocity = (fetchTarget.position - transform.position).normalized * speed;
                         RestartLifetime(DogFetch.FetchRadius / speed);

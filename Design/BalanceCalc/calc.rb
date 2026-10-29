@@ -11,11 +11,12 @@ module Calc
   class Model
     attr_reader :raw, :data
 
-    def initialize(raw = GameData.raw, passive: 'None', hero_level: 1)
+    def initialize(raw = GameData.raw, passive: 'None', hero_level: 1, weapon_level: 1)
       @raw = raw
-      @data = GameData.load(raw)
+      @data = GameData.load(raw, weapon_level: weapon_level)
       @passive = passive
       @hero_level = hero_level.clamp(1, 5)
+      @weapon_level = weapon_level.clamp(1, 5)
     end
 
     def mean_rarity
@@ -242,15 +243,17 @@ end
 def game_weapon(name) = GameData.load[:weapons].fetch(name)
 
 if $PROGRAM_NAME == __FILE__
-  options = { passive: 'None', json: false, weapons: nil, hero_level: 1 }
+  options = { passive: 'None', json: false, weapons: nil, hero_level: 1, weapon_level: 1 }
   OptionParser.new do |o|
     o.banner = 'usage: ruby calc.rb [--json] [--passive NAME]'
     o.on('--json') { options[:json] = true }
     o.on('--passive NAME') { |value| options[:passive] = value }
     o.on('--weapons FILE') { |value| options[:weapons] = value }
     o.on('--hero-level LEVEL', Integer) { |value| options[:hero_level] = value }
+    o.on('--weapon-level LEVEL', Integer) { |value| options[:weapon_level] = value }
   end.parse!
-  model = Calc::Model.new(GameData.raw, passive: options[:passive], hero_level: options[:hero_level])
+  model = Calc::Model.new(GameData.raw, passive: options[:passive],
+                          hero_level: options[:hero_level], weapon_level: options[:weapon_level])
   selected = if options[:weapons]
                eval(File.read(options[:weapons]), binding, options[:weapons])
              else
@@ -263,6 +266,7 @@ if $PROGRAM_NAME == __FILE__
   boss = model.data[:events].find { |event| event[:boss] }[:mob][:hp]
   puts 'Upper bound: every gem and shrine is collected; kills are limited by the weapon.'
   puts "Hero model: level #{options[:hero_level]} Dibeblos stands still #{(GameData.raw.dig('heroes', 0, 'standingStillModelFraction').to_f * 100).round}% of the time."
+  puts "Weapon level: #{options[:weapon_level]}"
   puts "Passive: #{options[:passive]}"
   puts 'crowd damage/s = worst / typical / best reach; supply = mob HP spawned per second'
   puts

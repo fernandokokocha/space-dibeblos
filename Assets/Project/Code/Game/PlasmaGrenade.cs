@@ -18,6 +18,10 @@ public class PlasmaGrenade : MonoBehaviour
     private Transform player;
     private MessageManager messageManager;
     private float damageMultiplier = 1f;
+    private float blastRadius;
+
+    public static float BlastRadiusForLevel(int weaponLevel) =>
+        WeaponLevels.Value(Loadout.PlasmaGrenade, weaponLevel);
 
     public static Vector2 LandingPoint(Vector2 origin, Vector2 requestedPoint, float range)
     {
@@ -26,7 +30,7 @@ public class PlasmaGrenade : MonoBehaviour
     }
 
     public void Setup(Vector2 target, Stats stats, float speed, Transform player,
-        MessageManager messageManager, float damageMultiplier = 1f)
+        MessageManager messageManager, float damageMultiplier = 1f, int weaponLevel = 1)
     {
         start = transform.position;
         landingPoint = target;
@@ -36,6 +40,7 @@ public class PlasmaGrenade : MonoBehaviour
         this.player = player;
         this.messageManager = messageManager;
         this.damageMultiplier = damageMultiplier;
+        blastRadius = BlastRadiusForLevel(weaponLevel);
 
         if (flightDuration <= 0f)
             Land();
@@ -94,7 +99,7 @@ public class PlasmaGrenade : MonoBehaviour
 
     private void Land()
     {
-        Blast(landingPoint, BlastRadius, stats, player, messageManager, damageMultiplier);
+        Blast(landingPoint, blastRadius, stats, player, messageManager, damageMultiplier);
         PlayBlastSound(landingPoint);
         CreateBlastVisual();
         Destroy(gameObject);
@@ -115,22 +120,24 @@ public class PlasmaGrenade : MonoBehaviour
         if (!blastSprite) return;
         GameObject visual = new GameObject("Plasma Blast");
         visual.transform.position = landingPoint;
-        visual.transform.localScale = Vector3.one * (BlastRadius * 2f);
+        visual.transform.localScale = Vector3.one * (blastRadius * 2f);
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = blastSprite;
         renderer.sortingLayerName = "Bullet";
         renderer.sortingOrder = 1;
-        visual.AddComponent<PlasmaBlastFade>().Setup(renderer);
+        visual.AddComponent<PlasmaBlastFade>().Setup(renderer, blastRadius);
     }
 }
 
 public class PlasmaBlastFade : MonoBehaviour
 {
     private SpriteRenderer renderer;
+    private float blastRadius;
 
-    public void Setup(SpriteRenderer spriteRenderer)
+    public void Setup(SpriteRenderer spriteRenderer, float radius)
     {
         renderer = spriteRenderer;
+        blastRadius = radius;
         StartCoroutine(Fade());
     }
 
@@ -144,7 +151,7 @@ public class PlasmaBlastFade : MonoBehaviour
             Color color = Color.white;
             color.a = 1f - progress;
             renderer.color = color;
-            transform.localScale = Vector3.one * (PlasmaGrenade.BlastRadius * 2f * (0.72f + progress * 0.28f));
+            transform.localScale = Vector3.one * (blastRadius * 2f * (0.72f + progress * 0.28f));
             yield return null;
         }
         Destroy(gameObject);

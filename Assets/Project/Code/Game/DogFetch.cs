@@ -29,9 +29,10 @@ public static class DogFetch
         return nearest;
     }
 
-    public static float DamageForBite(float baseDamage, int biteIndex)
+    public static float DamageForBite(float baseDamage, int biteIndex, int weaponLevel = 1)
     {
-        return baseDamage * (biteIndex == 0 ? 1f : Calibration.Current.Weapon(Loadout.DogLauncher).secondaryHitDamage);
+        return baseDamage * (biteIndex == 0 ? 1f :
+            WeaponLevels.Value(Loadout.DogLauncher, weaponLevel));
     }
 
     public static Vector2 KnockbackTarget(Vector2 mobPosition, Vector2 playerPosition,

@@ -51,6 +51,13 @@ public class LaserShotTests
     }
 
     [Test]
+    public void LevelFive_LosesHalfAsMuchDamagePerPierce()
+    {
+        Assert.That(LaserShot.DamageForHit(100f, 1, 1f, 5), Is.EqualTo(70f));
+        Assert.That(LaserShot.DamageForHit(100f, 2, 1f, 5), Is.EqualTo(49f).Within(.0001f));
+    }
+
+    [Test]
     public void ConfigureVisualSorting_PutsLaserOnBulletLayerBehindLevelUpUi()
     {
         GameObject lineObject = new GameObject("Laser line");

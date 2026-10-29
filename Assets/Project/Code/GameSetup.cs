@@ -124,6 +124,8 @@ public class GameSetup : ScriptableObject
     {
         if (kind == HeroLevels.Kind)
             return Calibration.Current.heroes.Any(value => value.name == name);
+        if (kind == WeaponLevels.Kind)
+            return Calibration.Current.weapons.Any(value => value.name == name) && IsItemUnlocked(name);
         return IsItemUnlocked(name);
     }
 

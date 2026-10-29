@@ -5,12 +5,12 @@ module GameData
   FILE = File.join(ROOT, 'Assets/Project/Resources/calibration.json')
   module_function
   def raw = @raw ||= JSON.parse(File.read(FILE))
-  def load(source = raw)
+  def load(source = raw, weapon_level: 1)
     begin
       mobs = source.fetch('mobs').to_h { |m| [m.fetch('name'), mob(m)] }
       { phases: source.fetch('phases').map { |p| phase(p, mobs) },
         events: source.fetch('events').map { |e| event(e, mobs) }, player: player(source),
-        heroes: heroes(source), weapons: weapons(source), mobs: mobs,
+        heroes: heroes(source), weapons: weapons(source, weapon_level), mobs: mobs,
         xp: { first_level: source.dig('xp', 'firstLevel'), step: source.dig('xp', 'perLevel') },
         perks: source.fetch('perks'), rarity: source.fetch('rarity'),
         passives: source.fetch('passives'), shrines: source.fetch('shrines'),
@@ -38,7 +38,8 @@ module GameData
                     armor: h['armorBonus'].to_f, dodge: h['dodgeBonus'].to_f, r: 0.4 * h['hitboxScale'].to_f }]
     end
   end
-  def weapons(source = raw)
+  def weapons(source = raw, weapon_level = 1)
+    level_t = (weapon_level.clamp(1, 5) - 1) / 4.0
     source.fetch('weapons').to_h do |w|
       factor = w.fetch('piercingFactor', 0).to_f
       kind = case w['name']
@@ -47,20 +48,33 @@ module GameData
              else w['piercing'] ? 'pierce' : 'bullet'
              end
       factors = if kind == 'dog'
-                  [1.0, w.fetch('secondaryHitDamage').to_f]
+                  second_multiplier = lerp(w.fetch('secondaryHitDamageMultiplierAtLevel1'),
+                                           w.fetch('secondaryHitDamageMultiplierAtLevel5'), level_t)
+                  [1.0, w.fetch('secondaryHitDamage').to_f * second_multiplier]
                 elsif kind == 'grenade'
                   [1.0]
                 else
+                  factor = lerp(w.fetch('piercingFactorAtLevel1'),
+                                w.fetch('piercingFactorAtLevel5'), level_t) if kind == 'pierce'
                   w['piercing'] ? (0..w['pierce'].to_i).map { |i| factor**i } : [1.0]
                 end
+      if w['name'] == 'Beam'
+        damage_multiplier = lerp(w.fetch('hitDamageMultiplierAtLevel1'),
+                                 w.fetch('hitDamageMultiplierAtLevel5'), level_t)
+        factors.map! { |value| value * damage_multiplier }
+      end
       reach = case kind
               when 'dog' then [1, 2, 2]
-              when 'grenade' then [1, 2, 4]
+              when 'grenade'
+                radius_multiplier = lerp(w.fetch('blastRadiusMultiplierAtLevel1'),
+                                         w.fetch('blastRadiusMultiplierAtLevel5'), level_t)
+                [1, 2, 4].map { |value| value * radius_multiplier }
               end
       [w['name'], { kind: kind, cd: w['cooldown'].to_f,
                     range: w['range'].to_f,
                     factors: factors, reach: reach }]
     end
   end
+  def lerp(start, finish, amount) = start.to_f + (finish.to_f - start.to_f) * amount
 end
 pp GameData.load if $PROGRAM_NAME == __FILE__

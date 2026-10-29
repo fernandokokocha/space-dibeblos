@@ -44,6 +44,13 @@ public class DogFetchTests
     }
 
     [Test]
+    public void LevelFive_SecondBiteGrowsBySixtyPercent()
+    {
+        Assert.That(DogFetch.DamageForBite(10f, 0, 5), Is.EqualTo(10f));
+        Assert.That(DogFetch.DamageForBite(10f, 1, 5), Is.EqualTo(8f));
+    }
+
+    [Test]
     public void KnockbackTarget_IsTwoUnitsAwayFromPlayer()
     {
         Vector2 mob = new Vector2(3f, 4f);

@@ -23,6 +23,17 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsWeaponLevelNextToWeapon()
+    {
+        Run run = new Run(new DateTime(2026, 10, 24), "Virus",
+            new[] { Loadout.PlasmaGrenade, Loadout.GreedyWig }, 4, 42, 1, false, "Blob",
+            null, null, null, null, 2, 5);
+
+        Assert.That(RunSummaryView.SummaryText(run),
+            Does.Contain("Plasma Grenade · Level 5, Greedy Wig"));
+    }
+
+    [Test]
     public void Summary_ListsItemsUnlockedDuringTheRun()
     {
         Run run = new Run(new DateTime(2026, 10, 24), "Virus",
