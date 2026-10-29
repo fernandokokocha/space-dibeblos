@@ -335,6 +335,9 @@ goes, rerolls included.
   (once you hold three schools, each offers one card from 3 perks, so neither has room), forgetting
   a school mid-run (keeping its perks is too strong, losing them too weak), and anything about wave
   timing (the phase plan is secret, so the player can't value it).
+- Rejected for the boss: a Furniture event (Rush already cuts off kiting), shrines during the fight
+  (they don't matter there), and invulnerability during events (it wastes the damage strong
+  builds earned).
 
 ## 6. Boss (Solbebid)
 
@@ -345,18 +348,24 @@ goes, rerolls included.
   shield or the Swift Shrine's dash, so every hero's builds stay winnable. No level gives
   max HP; the playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
 - Plenty of HP: about 2–3 minutes for a decent run-12 build, about 1 minute for a strong one.
+  **400 HP** to start: the calculator gives a run-12 build at weapon level 5 about 1–3 minutes of
+  focused fire (Beam fastest, Plasma Grenade slowest); real fights run longer.
 - The bullet rings stay, but faster.
-- **Every 10% of HP lost**, Solbebid does a random event, never the same twice in a row:
+- **Every 20% of HP lost** (at 80, 60, 40 and 20%), Solbebid does an event. There are four, and each
+  happens **once per fight, in random order**, so every fight shows all of them:
   - **The big one:** a huge slam with a warning circle; out of the circle or a big hit.
   - **Tantrum:** bullet rings twice as often (every 2.5 s) for 15 s.
   - **Rush:** a clearly visible ~1 s wind-up, then it lunges most of the way toward the player and
     stops short. No damage from the rush itself.
-  - **Furniture:** drops a big, unmovable silly object (couch, fridge, space toilet — random) right
-    behind the player, on the far side from the boss; it stays for the fight. It blocks only the
-    player: mobs and shots pass through (mobs have no pathfinding). About 2–3 Brutes wide.
+  - **Hiccups:** Solbebid gives the player the hiccups. After a ~1 s warning, for ~10 s the player
+    moves 1 s, is stuck 1 s, and so on, in a fixed rhythm. Only movement stops: shooting goes on, and
+    a dash (the Virus's, the Swift Shrine's) works while stuck. It must read clearly: a "HIC!"
+    bubble and a hiccup sound on every stop, a tint on the hero while stuck, and a short bar for how
+    long the hiccups last.
+- **One event at a time.** A threshold crossed while an event runs waits until it ends. Damage is
+  never lost: a strong enough build can kill the boss with events still waiting.
 - **At 10% HP: Last gasp** — it speeds up and stops hiding behind the crowd.
-- **Shrines keep appearing during the fight**, about one per 60 s while the boss lives; the shrine
-  deck reshuffles when it runs out.
+- Event names show nowhere in the game; they exist for telemetry.
 - Victory lap as in section 1.
 
 ## Out of scope

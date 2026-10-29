@@ -47,4 +47,4 @@ Shrines are recorded by type already; also record each shrine's guard HP and the
 
 ## Not in this card
 
-The Toughness and Swift Shrines; shrines during the boss.
+The Toughness and Swift Shrines.
