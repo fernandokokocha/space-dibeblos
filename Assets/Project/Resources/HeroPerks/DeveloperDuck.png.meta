@@ -24,7 +24,7 @@ TextureImporter:
     wrapV: 1
     wrapW: 1
   spriteMode: 1
-  spritePixelsToUnits: 16
+  spritePixelsToUnits: 32
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1

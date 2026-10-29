@@ -59,12 +59,12 @@ def texture_meta(hero, guid)
     4.times.map do |frame|
       id = 100_000_001 + row * 4 + frame
       name = "#{hero}_#{direction}_#{frame}"
-      y = 144 - row * 48
+      y = 288 - row * 96
       sprite_id = (hero == 'Developer' ? 'a' : 'b') + format('%031x', row * 4 + frame + 1)
       <<~SPRITE.chomp
         - serializedVersion: 2
           name: #{name}
-          rect: {serializedVersion: 2, x: #{frame * 48}, y: #{y}, width: 48, height: 48}
+          rect: {serializedVersion: 2, x: #{frame * 96}, y: #{y}, width: 96, height: 96}
           alignment: 0
           pivot: {x: 0.5, y: 0.5}
           border: {x: 0, y: 0, z: 0, w: 0}
@@ -137,7 +137,7 @@ def texture_meta(hero, guid)
       spriteMeshType: 1
       alignment: 0
       spritePivot: {x: 0.5, y: 0.5}
-      spritePixelsToUnits: 16
+      spritePixelsToUnits: 32
       spriteBorder: {x: 0, y: 0, z: 0, w: 0}
       spriteGenerateFallbackPhysicsShape: 0
       alphaUsage: 1
@@ -479,7 +479,7 @@ def marker_meta(guid)
         wrapV: 1
         wrapW: 1
       spriteMode: 1
-      spritePixelsToUnits: 16
+      spritePixelsToUnits: 32
       spriteGenerateFallbackPhysicsShape: 0
       alphaUsage: 1
       alphaIsTransparency: 1
