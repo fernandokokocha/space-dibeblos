@@ -14,26 +14,16 @@ mkdir -p "$ART" "$MARKERS" "$PACK/previews"
 make_sheet() {
   name=$1
   source=$2
-  dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$source")
-  width=${dimensions%x*}
-  height=${dimensions#*x}
-  cell_width=$((width / 4))
-  cell_height=$((height / 4))
+  mkdir -p "$WORK/aligned"
+  ruby "$PACK/align_frames.rb" "$source" "$WORK/aligned" "$name"
   inputs=""
-  row=0
   for direction in idle up down side; do
-    column=0
-    while [ "$column" -lt 4 ]; do
-      x=$((column * cell_width))
-      y=$((row * cell_height))
+    for column in 0 1 2 3; do
       frame="$WORK/${name}-${direction}-${column}.png"
-      ffmpeg -v error -y -i "$source" \
-        -vf "crop=${cell_width}:${cell_height}:${x}:${y},scale=88:88:force_original_aspect_ratio=decrease:flags=lanczos,pad=96:96:(ow-iw)/2:(oh-ih)/2:color=0x00000000" \
-        -frames:v 1 "$frame"
+      ffmpeg -v error -y -i "$WORK/aligned/${name}-${direction}-${column}.png" \
+        -vf "scale=96:96:flags=lanczos" -frames:v 1 "$frame"
       inputs="$inputs -i $frame"
-      column=$((column + 1))
     done
-    row=$((row + 1))
   done
 
   # shellcheck disable=SC2086
