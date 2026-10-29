@@ -104,5 +104,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   idleController: {fileID: 9100000, guid: d37e4000000000000000000000000011, type: 2}
   upController: {fileID: 9100000, guid: d37e4000000000000000000000000012, type: 2}
+  upRightController: {fileID: 9100000, guid: d37e4000000000000000000000000015, type: 2}
   downController: {fileID: 9100000, guid: d37e4000000000000000000000000013, type: 2}
+  downRightController: {fileID: 9100000, guid: d37e4000000000000000000000000016, type: 2}
   sideController: {fileID: 9100000, guid: d37e4000000000000000000000000014, type: 2}

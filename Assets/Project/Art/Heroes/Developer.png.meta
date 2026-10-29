@@ -19,20 +19,36 @@ TextureImporter:
   - first: {213: 100000008}
     second: Developer_Up_3
   - first: {213: 100000009}
-    second: Developer_Down_0
+    second: Developer_UpRight_0
   - first: {213: 100000010}
-    second: Developer_Down_1
+    second: Developer_UpRight_1
   - first: {213: 100000011}
-    second: Developer_Down_2
+    second: Developer_UpRight_2
   - first: {213: 100000012}
-    second: Developer_Down_3
+    second: Developer_UpRight_3
   - first: {213: 100000013}
-    second: Developer_Side_0
+    second: Developer_Down_0
   - first: {213: 100000014}
-    second: Developer_Side_1
+    second: Developer_Down_1
   - first: {213: 100000015}
-    second: Developer_Side_2
+    second: Developer_Down_2
   - first: {213: 100000016}
+    second: Developer_Down_3
+  - first: {213: 100000017}
+    second: Developer_DownRight_0
+  - first: {213: 100000018}
+    second: Developer_DownRight_1
+  - first: {213: 100000019}
+    second: Developer_DownRight_2
+  - first: {213: 100000020}
+    second: Developer_DownRight_3
+  - first: {213: 100000021}
+    second: Developer_Side_0
+  - first: {213: 100000022}
+    second: Developer_Side_1
+  - first: {213: 100000023}
+    second: Developer_Side_2
+  - first: {213: 100000024}
     second: Developer_Side_3
   externalObjects: {}
   serializedVersion: 12
@@ -106,7 +122,7 @@ TextureImporter:
     sprites:
     - serializedVersion: 2
       name: Developer_Idle_0
-      rect: {serializedVersion: 2, x: 0, y: 288, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 0, y: 480, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -122,7 +138,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Idle_1
-      rect: {serializedVersion: 2, x: 96, y: 288, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 96, y: 480, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -138,7 +154,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Idle_2
-      rect: {serializedVersion: 2, x: 192, y: 288, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 192, y: 480, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,7 +170,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Idle_3
-      rect: {serializedVersion: 2, x: 288, y: 288, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 288, y: 480, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -170,7 +186,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Up_0
-      rect: {serializedVersion: 2, x: 0, y: 192, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 0, y: 384, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -186,7 +202,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Up_1
-      rect: {serializedVersion: 2, x: 96, y: 192, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 96, y: 384, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -202,7 +218,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Up_2
-      rect: {serializedVersion: 2, x: 192, y: 192, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 192, y: 384, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -218,7 +234,7 @@ TextureImporter:
       weights: []
     - serializedVersion: 2
       name: Developer_Up_3
-      rect: {serializedVersion: 2, x: 288, y: 192, width: 96, height: 96}
+      rect: {serializedVersion: 2, x: 288, y: 384, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -233,8 +249,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Down_0
-      rect: {serializedVersion: 2, x: 0, y: 96, width: 96, height: 96}
+      name: Developer_UpRight_0
+      rect: {serializedVersion: 2, x: 0, y: 288, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,8 +265,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Down_1
-      rect: {serializedVersion: 2, x: 96, y: 96, width: 96, height: 96}
+      name: Developer_UpRight_1
+      rect: {serializedVersion: 2, x: 96, y: 288, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -265,8 +281,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Down_2
-      rect: {serializedVersion: 2, x: 192, y: 96, width: 96, height: 96}
+      name: Developer_UpRight_2
+      rect: {serializedVersion: 2, x: 192, y: 288, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -281,8 +297,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Down_3
-      rect: {serializedVersion: 2, x: 288, y: 96, width: 96, height: 96}
+      name: Developer_UpRight_3
+      rect: {serializedVersion: 2, x: 288, y: 288, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -297,8 +313,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Side_0
-      rect: {serializedVersion: 2, x: 0, y: 0, width: 96, height: 96}
+      name: Developer_Down_0
+      rect: {serializedVersion: 2, x: 0, y: 192, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -313,8 +329,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Side_1
-      rect: {serializedVersion: 2, x: 96, y: 0, width: 96, height: 96}
+      name: Developer_Down_1
+      rect: {serializedVersion: 2, x: 96, y: 192, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -329,8 +345,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Side_2
-      rect: {serializedVersion: 2, x: 192, y: 0, width: 96, height: 96}
+      name: Developer_Down_2
+      rect: {serializedVersion: 2, x: 192, y: 192, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -345,8 +361,8 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Developer_Side_3
-      rect: {serializedVersion: 2, x: 288, y: 0, width: 96, height: 96}
+      name: Developer_Down_3
+      rect: {serializedVersion: 2, x: 288, y: 192, width: 96, height: 96}
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -356,6 +372,134 @@ TextureImporter:
       bones: []
       spriteID: a0000000000000000000000000000010
       internalID: 100000016
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_DownRight_0
+      rect: {serializedVersion: 2, x: 0, y: 96, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000011
+      internalID: 100000017
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_DownRight_1
+      rect: {serializedVersion: 2, x: 96, y: 96, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000012
+      internalID: 100000018
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_DownRight_2
+      rect: {serializedVersion: 2, x: 192, y: 96, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000013
+      internalID: 100000019
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_DownRight_3
+      rect: {serializedVersion: 2, x: 288, y: 96, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000014
+      internalID: 100000020
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_Side_0
+      rect: {serializedVersion: 2, x: 0, y: 0, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000015
+      internalID: 100000021
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_Side_1
+      rect: {serializedVersion: 2, x: 96, y: 0, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000016
+      internalID: 100000022
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_Side_2
+      rect: {serializedVersion: 2, x: 192, y: 0, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000017
+      internalID: 100000023
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Developer_Side_3
+      rect: {serializedVersion: 2, x: 288, y: 0, width: 96, height: 96}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0000000000000000000000000000018
+      internalID: 100000024
       vertices: []
       indices:
       edges: []
@@ -378,14 +522,22 @@ TextureImporter:
       Developer_Up_1: 100000006
       Developer_Up_2: 100000007
       Developer_Up_3: 100000008
-      Developer_Down_0: 100000009
-      Developer_Down_1: 100000010
-      Developer_Down_2: 100000011
-      Developer_Down_3: 100000012
-      Developer_Side_0: 100000013
-      Developer_Side_1: 100000014
-      Developer_Side_2: 100000015
-      Developer_Side_3: 100000016
+      Developer_UpRight_0: 100000009
+      Developer_UpRight_1: 100000010
+      Developer_UpRight_2: 100000011
+      Developer_UpRight_3: 100000012
+      Developer_Down_0: 100000013
+      Developer_Down_1: 100000014
+      Developer_Down_2: 100000015
+      Developer_Down_3: 100000016
+      Developer_DownRight_0: 100000017
+      Developer_DownRight_1: 100000018
+      Developer_DownRight_2: 100000019
+      Developer_DownRight_3: 100000020
+      Developer_Side_0: 100000021
+      Developer_Side_1: 100000022
+      Developer_Side_2: 100000023
+      Developer_Side_3: 100000024
   userData:
   assetBundleName:
   assetBundleVariant:

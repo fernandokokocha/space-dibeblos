@@ -5,14 +5,15 @@
 # drift inside each frame, which plays as sliding. This finds every figure and re-centers it: head on
 # the vertical center line, feet on one baseline, one scale for the whole sheet.
 #
-#   ruby align_frames.rb SOURCE.png OUT_DIR NAME
+#   ruby align_frames.rb SOURCE.png OUT_DIR NAME [DIRECTION ...]
 #
-# Writes OUT_DIR/NAME-{idle,up,down,side}-{0..3}.png as squares that scale to 96 game pixels.
+# Writes OUT_DIR/NAME-DIRECTION-{0..3}.png as squares that scale to 96 game pixels. Directions
+# default to the original four-row turnaround, but a shorter list also supports companion sheets.
 
 require 'zlib'
 
-DIRECTIONS = %w[idle up down side].freeze
-GRID = 4
+DEFAULT_DIRECTIONS = %w[idle up down side].freeze
+COLUMNS = 4
 FIT_PIXELS = 88
 FRAME_PIXELS = 96
 FEET_MARGIN_PIXELS = 4
@@ -133,14 +134,14 @@ def label_blobs(image)
   [labels, blobs]
 end
 
-def find_figures(image, labels, blobs)
-  figures = blobs.each_with_index.max_by(GRID * GRID) { |pixels, _| pixels.size }
-  grid = Array.new(GRID) { Array.new(GRID) }
+def find_figures(image, labels, blobs, rows)
+  figures = blobs.each_with_index.max_by(COLUMNS * rows) { |pixels, _| pixels.size }
+  grid = Array.new(rows) { Array.new(COLUMNS) }
   figures.each do |pixels, id|
     xs = pixels.map { |i| i % image.width }
     ys = pixels.map { |i| i / image.width }
-    row = ys.sum / ys.size * GRID / image.height
-    column = xs.sum / xs.size * GRID / image.width
+    row = [ys.sum / ys.size * rows / image.height, rows - 1].min
+    column = [xs.sum / xs.size * COLUMNS / image.width, COLUMNS - 1].min
     raise "two figures in cell #{row},#{column}" if grid[row][column]
 
     grid[row][column] = measure(image, labels, id, xs.minmax, ys.minmax)
@@ -198,17 +199,20 @@ def place(image, labels, figure, side, feet_y)
   out
 end
 
-source, out_dir, name = ARGV
+source, out_dir, name, *directions = ARGV
+directions = DEFAULT_DIRECTIONS if directions.empty?
 image = read_png(source)
-scale = FIT_PIXELS.to_f / [image.width / GRID, image.height / GRID].max
+scale = FIT_PIXELS.to_f / [image.width / COLUMNS, image.height / directions.length].max
 side = (FRAME_PIXELS / scale).round
 feet_y = side - 1 - (FEET_MARGIN_PIXELS / scale).round
 
 labels, blobs = label_blobs(image)
 
-find_figures(image, labels, blobs).each_with_index do |row, r|
+find_figures(image, labels, blobs, directions.length).each_with_index do |row, r|
   row.each_with_index do |figure, column|
-    write_png(File.join(out_dir, "#{name}-#{DIRECTIONS[r]}-#{column}.png"), side, side,
+    raise "missing figure in cell #{r},#{column}" unless figure
+
+    write_png(File.join(out_dir, "#{name}-#{directions[r]}-#{column}.png"), side, side,
               place(image, labels, figure, side, feet_y))
   end
 end

@@ -1,6 +1,19 @@
 using System;
 using UnityEngine;
 
+public enum PlayerMovementDirection
+{
+    Idle,
+    Right,
+    UpRight,
+    Up,
+    UpLeft,
+    Left,
+    DownLeft,
+    Down,
+    DownRight
+}
+
 public class PlayerMovement : MonoBehaviour
 {
     public Grid grid;
@@ -21,6 +34,7 @@ public class PlayerMovement : MonoBehaviour
     public GameObject statsPanelPrefab;
 
     private Appearance appearance;
+    private EightDirectionAppearance eightDirectionAppearance;
     private Stats stats;
     private Health health;
     private StatsPanel statsPanel;
@@ -97,6 +111,7 @@ public class PlayerMovement : MonoBehaviour
 
         GameObject appInstance = Instantiate(prefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         appearance = appInstance.GetComponent<Appearance>();
+        eightDirectionAppearance = appearance as EightDirectionAppearance;
         heroRenderer = appInstance.GetComponent<SpriteRenderer>();
         standingStillAttackSpeed = new StandingStillAttackSpeed(gameSetup.klass,
             Calibration.Current.Hero(gameSetup.klass), gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass));
@@ -181,40 +196,46 @@ public class PlayerMovement : MonoBehaviour
     {
         float x = IsHiccupStuck ? 0f : Input.GetAxis("Horizontal");
         float y = IsHiccupStuck ? 0f : Input.GetAxis("Vertical");
+        PlayerMovementDirection direction = DirectionFor(new Vector2(x, y), eightDirectionAppearance != null);
 
-        bool isMovingLeft = x < 0.0f;
-        bool isMovingRight = x > 0.0f;
-        bool isMovingUp = y > 0.0f;
-        bool isMovingDown = y < 0.0f;
+        switch (direction)
+        {
+            case PlayerMovementDirection.Right: appearance.TurnRight(); break;
+            case PlayerMovementDirection.UpRight: eightDirectionAppearance.TurnUpRight(); break;
+            case PlayerMovementDirection.Up: appearance.TurnUp(); break;
+            case PlayerMovementDirection.UpLeft: eightDirectionAppearance.TurnUpLeft(); break;
+            case PlayerMovementDirection.Left: appearance.TurnLeft(); break;
+            case PlayerMovementDirection.DownLeft: eightDirectionAppearance.TurnDownLeft(); break;
+            case PlayerMovementDirection.Down: appearance.TurnDown(); break;
+            case PlayerMovementDirection.DownRight: eightDirectionAppearance.TurnDownRight(); break;
+            default: appearance.GoIdle(); break;
+        }
+    }
 
-        bool isMovingHorizontally = isMovingLeft | isMovingRight;
-        bool isMovingVertically = isMovingUp | isMovingDown;
-        bool isMoving = isMovingHorizontally | isMovingVertically;
+    public static PlayerMovementDirection DirectionFor(Vector2 movement, bool supportsDiagonals)
+    {
+        if (movement.sqrMagnitude <= 0f)
+            return PlayerMovementDirection.Idle;
 
-        if (!isMoving)
+        if (!supportsDiagonals)
         {
-            appearance.GoIdle();
-            return;
+            if (movement.x > 0f) return PlayerMovementDirection.Right;
+            if (movement.x < 0f) return PlayerMovementDirection.Left;
+            return movement.y > 0f ? PlayerMovementDirection.Up : PlayerMovementDirection.Down;
         }
-        if (isMovingRight)
+
+        int sector = Mathf.RoundToInt(Mathf.Atan2(movement.y, movement.x) * Mathf.Rad2Deg / 45f);
+        switch (sector)
         {
-            appearance.TurnRight();
-            return;
-        }
-        if (isMovingLeft)
-        {
-            appearance.TurnLeft();
-            return;
-        }
-        if (isMovingUp)
-        {
-            appearance.TurnUp();
-            return;
-        }
-        if (isMovingDown)
-        {
-            appearance.TurnDown();
-            return;
+            case 0: return PlayerMovementDirection.Right;
+            case 1: return PlayerMovementDirection.UpRight;
+            case 2: return PlayerMovementDirection.Up;
+            case 3: return PlayerMovementDirection.UpLeft;
+            case 4:
+            case -4: return PlayerMovementDirection.Left;
+            case -3: return PlayerMovementDirection.DownLeft;
+            case -2: return PlayerMovementDirection.Down;
+            default: return PlayerMovementDirection.DownRight;
         }
     }
 

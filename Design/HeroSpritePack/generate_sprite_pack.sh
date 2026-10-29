@@ -14,10 +14,12 @@ mkdir -p "$ART" "$MARKERS" "$PACK/previews"
 make_sheet() {
   name=$1
   source=$2
+  diagonals=$3
   mkdir -p "$WORK/aligned"
   ruby "$PACK/align_frames.rb" "$source" "$WORK/aligned" "$name"
+  ruby "$PACK/align_frames.rb" "$diagonals" "$WORK/aligned" "$name" up-right down-right
   inputs=""
-  for direction in idle up down side; do
+  for direction in idle up up-right down down-right side; do
     for column in 0 1 2 3; do
       frame="$WORK/${name}-${direction}-${column}.png"
       ffmpeg -v error -y -i "$WORK/aligned/${name}-${direction}-${column}.png" \
@@ -28,10 +30,10 @@ make_sheet() {
 
   # shellcheck disable=SC2086
   ffmpeg -v error -y $inputs -filter_complex \
-    "xstack=inputs=16:layout=0_0|96_0|192_0|288_0|0_96|96_96|192_96|288_96|0_192|96_192|192_192|288_192|0_288|96_288|192_288|288_288:fill=0x00000000" \
+    "xstack=inputs=24:layout=0_0|96_0|192_0|288_0|0_96|96_96|192_96|288_96|0_192|96_192|192_192|288_192|0_288|96_288|192_288|288_288|0_384|96_384|192_384|288_384|0_480|96_480|192_480|288_480:fill=0x00000000" \
     -frames:v 1 "$ART/$name.png"
 
-  for direction in idle up down side; do
+  for direction in idle up up-right down down-right side; do
     ffmpeg -v error -y -framerate 8 -i "$WORK/${name}-${direction}-%d.png" \
       -vf "scale=192:192:flags=lanczos" -f apng -plays 0 \
       "$PACK/previews/$name-$direction.png"
@@ -46,8 +48,8 @@ make_marker() {
     -frames:v 1 "$output"
 }
 
-make_sheet Developer "$PACK/sources/developer-turnaround.png"
-make_sheet Politician "$PACK/sources/politician-turnaround.png"
+make_sheet Developer "$PACK/sources/developer-turnaround.png" "$PACK/sources/developer-diagonals.png"
+make_sheet Politician "$PACK/sources/politician-turnaround.png" "$PACK/sources/politician-diagonals.png"
 
 make_marker "$PACK/sources/developer-duck.png" "$MARKERS/DeveloperDuck.png"
 make_marker "$PACK/sources/politician-rosette.png" "$MARKERS/PoliticianRosette.png"
@@ -60,9 +62,9 @@ body{margin:0;background:#17202a;color:#f4f1de;font:18px system-ui;text-align:ce
 .heroes{display:flex;justify-content:center;gap:60px;flex-wrap:wrap}.card{background:#243447;border:3px solid #3f5873;border-radius:16px;padding:24px;min-width:270px}
 .walks{display:grid;grid-template-columns:repeat(2,192px);gap:12px;justify-content:center}.walks figure{margin:0}.walks img{display:block;width:192px;height:192px;background:#30485f;border-radius:12px}.walks figcaption{padding-top:5px;color:#b8c7d9;font-size:14px}
 .markers img{width:96px;height:96px;margin:8px;background:#30485f;border-radius:50%}small{color:#b8c7d9}
-</style><main><h1>The Developer &amp; the Politician</h1><p><a href="walk-simulator.html" style="color:#ffd75a">Walk them with WASD or arrow keys</a></p><p>Idle and three-direction walk previews at 2× game pixels</p><div class="heroes">
-<section class="card"><h2>Developer</h2><div class="walks"><figure><img src="previews/Developer-idle.png"><figcaption>Idle</figcaption></figure><figure><img src="previews/Developer-up.png"><figcaption>Walk up</figcaption></figure><figure><img src="previews/Developer-down.png"><figcaption>Walk down</figcaption></figure><figure><img src="previews/Developer-side.png"><figcaption>Walk side</figcaption></figure></div><p class="markers"><img src="../../Assets/Project/Resources/HeroPerks/DeveloperDuck.png"></p><small>Duck debugger included</small></section>
-<section class="card"><h2>Politician</h2><div class="walks"><figure><img src="previews/Politician-idle.png"><figcaption>Idle</figcaption></figure><figure><img src="previews/Politician-up.png"><figcaption>Walk up</figcaption></figure><figure><img src="previews/Politician-down.png"><figcaption>Walk down</figcaption></figure><figure><img src="previews/Politician-side.png"><figcaption>Walk side</figcaption></figure></div><p class="markers"><img src="../../Assets/Project/Resources/HeroPerks/PoliticianRosette.png"></p><small>Handshake loaded; promises optional</small></section>
+</style><main><h1>The Developer &amp; the Politician</h1><p><a href="walk-simulator.html" style="color:#ffd75a">Walk them in eight directions with WASD or arrow keys</a></p><p>Idle and five source walk rows at 2× game pixels; mirrored rows make the other three directions.</p><div class="heroes">
+<section class="card"><h2>Developer</h2><div class="walks"><figure><img src="previews/Developer-idle.png"><figcaption>Idle</figcaption></figure><figure><img src="previews/Developer-up.png"><figcaption>Walk up</figcaption></figure><figure><img src="previews/Developer-up-right.png"><figcaption>Walk up-right</figcaption></figure><figure><img src="previews/Developer-down.png"><figcaption>Walk down</figcaption></figure><figure><img src="previews/Developer-down-right.png"><figcaption>Walk down-right</figcaption></figure><figure><img src="previews/Developer-side.png"><figcaption>Walk right</figcaption></figure></div><p class="markers"><img src="../../Assets/Project/Resources/HeroPerks/DeveloperDuck.png"></p><small>Duck debugger included</small></section>
+<section class="card"><h2>Politician</h2><div class="walks"><figure><img src="previews/Politician-idle.png"><figcaption>Idle</figcaption></figure><figure><img src="previews/Politician-up.png"><figcaption>Walk up</figcaption></figure><figure><img src="previews/Politician-up-right.png"><figcaption>Walk up-right</figcaption></figure><figure><img src="previews/Politician-down.png"><figcaption>Walk down</figcaption></figure><figure><img src="previews/Politician-down-right.png"><figcaption>Walk down-right</figcaption></figure><figure><img src="previews/Politician-side.png"><figcaption>Walk right</figcaption></figure></div><p class="markers"><img src="../../Assets/Project/Resources/HeroPerks/PoliticianRosette.png"></p><small>Handshake loaded; promises optional</small></section>
 </div></main>
 HTML
 

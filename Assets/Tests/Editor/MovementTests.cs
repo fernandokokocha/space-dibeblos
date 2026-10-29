@@ -48,6 +48,58 @@ public class MovementTests
         Assert.That(diagonal.magnitude, Is.EqualTo(cardinal.magnitude).Within(0.001f));
     }
 
+    [TestCase(1f, 1f, PlayerMovementDirection.UpRight)]
+    [TestCase(-1f, 1f, PlayerMovementDirection.UpLeft)]
+    [TestCase(1f, -1f, PlayerMovementDirection.DownRight)]
+    [TestCase(-1f, -1f, PlayerMovementDirection.DownLeft)]
+    [TestCase(0f, 1f, PlayerMovementDirection.Up)]
+    [TestCase(1f, 0f, PlayerMovementDirection.Right)]
+    public void EightDirectionHero_ChoosesWalkFromMovementVector(float x, float y,
+        PlayerMovementDirection expected)
+    {
+        Assert.That(PlayerMovement.DirectionFor(new Vector2(x, y), true), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void FourDirectionHero_KeepsExistingHorizontalPriorityForDiagonalInput()
+    {
+        Assert.That(PlayerMovement.DirectionFor(new Vector2(-1f, 1f), false),
+            Is.EqualTo(PlayerMovementDirection.Left));
+    }
+
+    [TestCase("Developer")]
+    [TestCase("Politician")]
+    public void NewHeroes_HaveEightDirectionAppearancesAndDiagonalControllers(string hero)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            $"Assets/Project/Prefabs/Appearance {hero}.prefab");
+        EightDirectionAppearance appearance = prefab.GetComponent<EightDirectionAppearance>();
+
+        Assert.That(appearance, Is.Not.Null);
+        if (appearance is AppearanceDeveloper developer)
+        {
+            Assert.That(developer.upRightController, Is.Not.Null);
+            Assert.That(developer.downRightController, Is.Not.Null);
+        }
+        else if (appearance is AppearancePolitician politician)
+        {
+            Assert.That(politician.upRightController, Is.Not.Null);
+            Assert.That(politician.downRightController, Is.Not.Null);
+        }
+    }
+
+    [TestCase("Dibeblos")]
+    [TestCase("Druid")]
+    [TestCase("Virus")]
+    [TestCase("Welder")]
+    public void ExistingHeroes_RemainFourDirectionAppearances(string hero)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            $"Assets/Project/Prefabs/Appearance {hero}.prefab");
+
+        Assert.That(prefab.GetComponent<EightDirectionAppearance>(), Is.Null);
+    }
+
     [Test]
     public void MobMovement_SpeedIsMeasuredInUnitsPerSecond()
     {

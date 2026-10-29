@@ -1,10 +1,12 @@
 using UnityEngine;
 
-public class AppearancePolitician : MonoBehaviour, Appearance
+public class AppearancePolitician : MonoBehaviour, EightDirectionAppearance
 {
     public RuntimeAnimatorController idleController;
     public RuntimeAnimatorController upController;
+    public RuntimeAnimatorController upRightController;
     public RuntimeAnimatorController downController;
+    public RuntimeAnimatorController downRightController;
     public RuntimeAnimatorController sideController;
 
     private Animator animator;
@@ -20,7 +22,11 @@ public class AppearancePolitician : MonoBehaviour, Appearance
     public void TurnRight() => Face(sideController, false);
     public void TurnLeft() => Face(sideController, true);
     public void TurnUp() => Face(upController, false);
+    public void TurnUpRight() => Face(upRightController, false);
+    public void TurnUpLeft() => Face(upRightController, true);
     public void TurnDown() => Face(downController, false);
+    public void TurnDownRight() => Face(downRightController, false);
+    public void TurnDownLeft() => Face(downRightController, true);
     public void GoIdle() => Face(idleController, false);
 
     private void Face(RuntimeAnimatorController controller, bool flipX)

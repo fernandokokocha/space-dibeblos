@@ -24,7 +24,10 @@ HEROES = {
     prefab: 'd37e5000000000000000000000000002'
   }
 }.freeze
-DIRECTIONS = %w[Idle Up Down Side].freeze
+DIRECTIONS = %w[Idle Up UpRight Down DownRight Side].freeze
+# Existing cardinal assets keep their original GUID suffixes; the diagonal clips append 5 and 6.
+GUID_SUFFIX = { 'Idle' => 1, 'Up' => 2, 'Down' => 3, 'Side' => 4,
+                'UpRight' => 5, 'DownRight' => 6 }.freeze
 
 def write(path, contents)
   FileUtils.mkdir_p(File.dirname(path))
@@ -59,7 +62,7 @@ def texture_meta(hero, guid)
     4.times.map do |frame|
       id = 100_000_001 + row * 4 + frame
       name = "#{hero}_#{direction}_#{frame}"
-      y = 288 - row * 96
+      y = (DIRECTIONS.length - 1 - row) * 96
       sprite_id = (hero == 'Developer' ? 'a' : 'b') + format('%031x', row * 4 + frame + 1)
       <<~SPRITE.chomp
         - serializedVersion: 2
@@ -446,7 +449,9 @@ def prefab_yaml(hero, data, controllers)
       m_EditorClassIdentifier:
       idleController: {fileID: 9100000, guid: #{controllers['Idle']}, type: 2}
       upController: {fileID: 9100000, guid: #{controllers['Up']}, type: 2}
+      upRightController: {fileID: 9100000, guid: #{controllers['UpRight']}, type: 2}
       downController: {fileID: 9100000, guid: #{controllers['Down']}, type: 2}
+      downRightController: {fileID: 9100000, guid: #{controllers['DownRight']}, type: 2}
       sideController: {fileID: 9100000, guid: #{controllers['Side']}, type: 2}
   YAML
 end
@@ -510,7 +515,7 @@ HEROES.each do |hero, data|
   write(File.join(ART, "#{hero}.png.meta"), texture_meta(hero, data[:texture]))
   controllers = {}
   DIRECTIONS.each_with_index do |direction, index|
-    suffix = data[:clip_base] + index + 1
+    suffix = data[:clip_base] + GUID_SUFFIX.fetch(direction)
     clip_guid = "d37e3#{format('%027d', suffix)}"
     controller_guid = "d37e4#{format('%027d', suffix)}"
     stem = "#{hero}_#{direction}"

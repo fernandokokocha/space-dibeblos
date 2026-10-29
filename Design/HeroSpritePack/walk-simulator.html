@@ -23,7 +23,7 @@
 </style>
 <main>
   <header>
-    <div><h1>Hero walking simulator</h1><div class="hint">Click the field, then walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys.</div></div>
+    <div><h1>Eight-direction hero walking simulator</h1><div class="hint">Click the field, then walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys. Hold two keys for diagonals.</div></div>
     <div class="status" id="status" aria-live="polite">Loading sprites…</div>
   </header>
   <section class="stage" aria-label="Interactive walking field">
@@ -51,7 +51,7 @@
   ];
   const state = { x: 480, y: 280, facing: 'down', frame: 0, clock: 0, moving: false, mode: 'both', lastTime: 0 };
   const FRAME = 96;
-  const ROW = { idle: 0, up: 1, down: 2, side: 3 };
+  const ROW = { idle: 0, up: 1, 'up-right': 2, down: 3, 'down-right': 4, side: 5 };
   const movementKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright']);
 
   function reset() {
@@ -93,7 +93,8 @@
       const speed = Math.min(canvas.width, canvas.height) * 0.34;
       state.x += dx * speed * delta;
       state.y += dy * speed * delta;
-      if (Math.abs(dx) > Math.abs(dy)) state.facing = dx < 0 ? 'left' : 'right';
+      if (dx && dy) state.facing = `${dy < 0 ? 'up' : 'down'}-${dx < 0 ? 'left' : 'right'}`;
+      else if (dx) state.facing = dx < 0 ? 'left' : 'right';
       else state.facing = dy < 0 ? 'up' : 'down';
     }
     const margin = Math.min(canvas.width, canvas.height) * 0.1;
@@ -135,8 +136,9 @@
 
   function drawHero(hero, index, visibleCount) {
     if (!hero.image.complete || hero.image.naturalWidth === 0) return;
-    const row = state.moving ? ROW[state.facing === 'left' || state.facing === 'right' ? 'side' : state.facing] : ROW.idle;
-    const facingLeft = state.moving && state.facing === 'left';
+    const sourceDirection = state.facing.endsWith('left') ? state.facing.replace('left', 'right') : state.facing;
+    const row = state.moving ? ROW[sourceDirection === 'left' || sourceDirection === 'right' ? 'side' : sourceDirection] : ROW.idle;
+    const facingLeft = state.moving && state.facing.endsWith('left');
     const size = Math.min(canvas.width, canvas.height) * 0.245;
     const spread = visibleCount === 2 ? size * 0.34 : 0;
     const x = state.x + (index === 0 ? -spread : spread);

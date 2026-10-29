@@ -26,6 +26,19 @@ and passing poses, alternating legs, arm swing, body lean, handshake-hand bob an
 Exactly sixteen consistent figures on a transparent background, no labels, grid, ground,
 podium, shadows or watermark.
 
+## Diagonal companion sheets
+
+The original turnaround for each hero was supplied as the identity and style reference. For each
+hero, create eight distinct full-body frames in an exact 4x2 grid. Row 1 is an up-right walk from a
+rear three-quarter angle; row 2 is a down-right walk from a front three-quarter angle. Use four real
+contact/passing poses per row with alternating legs, arm swing and consistent prop movement. Keep
+the established design exactly: the Developer's messy dark hair, black glasses, teal duck hoodie,
+dark trousers, teal sneakers and tablet; the Politician's swept blond hair, grin, navy suit, white
+shirt, huge red tie, rosette, brown shoes and thumbs-up. These must be newly drawn three-quarter
+views, not rotated or reused straight frames. Exactly eight evenly spaced figures, consistent scale,
+head centered and feet on one baseline, transparent background, no text, grid, scenery, shadow,
+watermark or extra prop.
+
 ## Perk markers
 
 Draw one smug yellow rubber duck and one jaunty red-white-blue campaign rosette as separate,
