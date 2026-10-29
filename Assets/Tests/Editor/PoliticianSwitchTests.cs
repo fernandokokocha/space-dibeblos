@@ -18,7 +18,7 @@ public class PoliticianSwitchTests
     }
 
     [Test]
-    public void PoliticianTouch_ThatSwitchesDoesNoDamage_ButFailedRollHurtsNormally()
+    public void PoliticianTouch_AlwaysSwitchesWithoutDamage_ButOnlyOneMobAtATime()
     {
         GameObject player = CreatePlayer("Politician", 3f);
         Mob first = CreateMob("First", Vector2.zero, 1f);
@@ -26,12 +26,12 @@ public class PoliticianSwitchTests
         try
         {
             DealDamage firstContact = first.GetComponentInChildren<DealDamage>();
-            Assert.That(firstContact.TryDamagePlayer(player, 0f), Is.False);
+            Assert.That(firstContact.TryDamagePlayer(player, 1f), Is.False);
             Assert.That(player.GetComponentInChildren<Health>().currentHP, Is.EqualTo(3f));
             Assert.That(first.IsSwitched, Is.True);
 
             DealDamage secondContact = second.GetComponentInChildren<DealDamage>();
-            Assert.That(secondContact.TryDamagePlayer(player, 1f), Is.True);
+            Assert.That(secondContact.TryDamagePlayer(player, 0f), Is.True);
             Assert.That(player.GetComponentInChildren<Health>().currentHP, Is.EqualTo(2f));
             Assert.That(second.IsSwitched, Is.False);
         }
@@ -40,6 +40,30 @@ public class PoliticianSwitchTests
             Object.DestroyImmediate(player);
             Object.DestroyImmediate(first.gameObject);
             Object.DestroyImmediate(second.gameObject);
+        }
+    }
+
+    [Test]
+    public void OrdinaryMob_TargetsAndContactDamagesTheSwitchedMob()
+    {
+        GameObject player = CreatePlayer("Politician", 3f);
+        Mob turncoat = CreateMob("Turncoat", Vector2.right, 3f);
+        Mob ordinary = CreateMob("Ordinary", Vector2.zero, 3f);
+        try
+        {
+            Assert.That(turncoat.TrySwitch(player.transform, 1f, 0f), Is.True);
+            Assert.That(Mob.NearestSwitchedMob(ordinary, new[] { ordinary, turncoat }),
+                Is.SameAs(turncoat));
+
+            Assert.That(ordinary.GetComponentInChildren<DealDamage>().TryDamageMob(turncoat),
+                Is.True);
+            Assert.That(turncoat.GetComponentInChildren<Health>().currentHP, Is.EqualTo(2f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(turncoat.gameObject);
+            Object.DestroyImmediate(ordinary.gameObject);
         }
     }
 
@@ -167,10 +191,10 @@ public class PoliticianSwitchTests
     {
         HeroCalibration values = Calibration.Current.Hero("Politician");
 
-        Assert.That(values.switchChance, Is.EqualTo(.25f));
+        Assert.That(values.switchChance, Is.EqualTo(1f));
         Assert.That(values.switchDuration, Is.EqualTo(5f));
         Assert.That(PickHero.HeroKitText(values), Does.Contain(
-            "Mobs that touch you sometimes switch sides for a few seconds"));
+            "The first mob that touches you switches sides for a few seconds"));
         Assert.That(Resources.Load<Sprite>("HeroPerks/PoliticianRosette"), Is.Not.Null);
     }
 

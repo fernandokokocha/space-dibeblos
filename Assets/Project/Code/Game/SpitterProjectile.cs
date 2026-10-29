@@ -45,14 +45,22 @@ public class SpitterProjectile : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collider)
     {
         Mob sourceMob = source ? source.GetComponentInParent<Mob>() : null;
-        if (spent || ShrineEffectRuntime.IsFrozen || (sourceMob && !sourceMob.CanAttack) ||
-            !collider.CompareTag("Player"))
+        if (spent || ShrineEffectRuntime.IsFrozen || (sourceMob && !sourceMob.CanAttack))
+            return;
+
+        bool hitPlayer = collider.CompareTag("Player");
+        Mob victimMob = collider.GetComponentInParent<Mob>();
+        bool hitSwitchedMob = sourceMob && !sourceMob.IsSwitched && victimMob &&
+            victimMob.IsSwitched;
+        if (!hitPlayer && !hitSwitchedMob)
             return;
 
         spent = true;
-        Transform victim = target ? target : collider.transform;
+        Transform victim = hitSwitchedMob
+            ? victimMob.transform
+            : (target ? target : collider.transform);
         Health health = victim.GetComponentInChildren<Health>();
-        if (health && health.DealDamage(-damage, source))
+        if (health && health.DealDamage(-damage, source) && hitPlayer)
             SoundEffectPlayer.PlayOneShot(damageAudio, SoundEffect.PlayerHurt);
         Destroy(gameObject);
     }

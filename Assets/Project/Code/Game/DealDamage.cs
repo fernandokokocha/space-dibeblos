@@ -73,15 +73,17 @@ public class DealDamage : MonoBehaviour
     {
         Mob sourceMob = GetComponentInParent<Mob>();
         if (ShrineEffectRuntime.IsFrozen || currentCooldown > 0 || !sourceMob ||
-            !sourceMob.IsSwitched || !target || target == sourceMob || target.IsSwitched)
+            !target || target == sourceMob || target.IsSwitched == sourceMob.IsSwitched)
             return false;
 
         Health targetHealth = target.myHealth ? target.myHealth : target.GetComponentInChildren<Health>();
         Health sourceHealth = sourceMob.myHealth ? sourceMob.myHealth : sourceMob.GetComponentInChildren<Health>();
         if (!targetHealth)
             return false;
-        bool dealt = targetHealth.DealDamage(-damage, sourceHealth,
-            PoliticianSwitchRuntime.DamageSource);
+        string damageSource = sourceMob.IsSwitched
+            ? PoliticianSwitchRuntime.DamageSource
+            : null;
+        bool dealt = targetHealth.DealDamage(-damage, sourceHealth, damageSource);
         currentCooldown = damageCooldown;
         return dealt;
     }

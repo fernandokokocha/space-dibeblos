@@ -72,6 +72,7 @@ public class Mob : MonoBehaviour
         }
         myHealth.OnDeath += PlayDeathSound;
         myHealth.OnDeath += MaybeSpawnGems;
+        myHealth.OnDeath += RestoreFromSwitched;
     }
     public void SetOnDeath(Action OnDeath)
     {
@@ -113,7 +114,7 @@ public class Mob : MonoBehaviour
                 speed, Time.fixedDeltaTime);
             rb.MovePosition(next);
             sr.flipX = transform.position.x > target.transform.position.x;
-            TrySwitchedContact(target);
+            TryOpposingContact(target);
             return;
         }
 
@@ -140,21 +141,28 @@ public class Mob : MonoBehaviour
 
         if (player)
         {
-            Transform target = bossLastGasp
-                ? player
-                : SwiftCopyRuntime.TargetFor(player, transform.position, Time.time);
+            Mob switchedTarget = bossLastGasp
+                ? null
+                : NearestSwitchedMob(this, FindObjectsOfType<Mob>());
+            Transform target = switchedTarget
+                ? switchedTarget.transform
+                : (bossLastGasp
+                    ? player
+                    : SwiftCopyRuntime.TargetFor(player, transform.position, Time.time));
             float movementMultiplier = MovementMultiplier() * (bossLastGasp
                 ? Calibration.Current.boss.lastGaspSpeedMultiplier
                 : 1f);
             if (charger)
             {
                 charger.Move(rb, target, sr, Time.fixedDeltaTime, movementMultiplier);
+                TryOpposingContact(switchedTarget);
                 return;
             }
 
             if (spitter)
             {
                 spitter.Move(rb, target, sr, Time.fixedDeltaTime, movementMultiplier);
+                TryOpposingContact(switchedTarget);
                 return;
             }
 
@@ -166,6 +174,7 @@ public class Mob : MonoBehaviour
             );
             rb.MovePosition(newPosition);
             sr.flipX = transform.position.x > target.position.x;
+            TryOpposingContact(switchedTarget);
         }
     }
 
@@ -176,7 +185,9 @@ public class Mob : MonoBehaviour
             return false;
 
         HeroCalibration values = Calibration.Current.Hero("Politician");
-        if (roll < 0f || roll >= values.switchChance)
+        if (HasLivingSwitchedMob(this, FindObjectsOfType<Mob>()))
+            return false;
+        if (values.switchChance < 1f && (roll < 0f || roll >= values.switchChance))
             return false;
 
         IsSwitched = true;
@@ -235,7 +246,44 @@ public class Mob : MonoBehaviour
         return nearest;
     }
 
-    private void TrySwitchedContact(Mob target)
+    public static Mob NearestSwitchedMob(Mob source, IEnumerable<Mob> mobs)
+    {
+        if (!source || mobs == null)
+            return null;
+        Mob nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        foreach (Mob candidate in mobs)
+        {
+            if (!candidate || candidate == source || !candidate.IsSwitched ||
+                !IsAlive(candidate))
+                continue;
+            float distance = ((Vector2)candidate.transform.position -
+                (Vector2)source.transform.position).sqrMagnitude;
+            if (distance >= nearestDistance)
+                continue;
+            nearest = candidate;
+            nearestDistance = distance;
+        }
+        return nearest;
+    }
+
+    public static bool HasLivingSwitchedMob(Mob except, IEnumerable<Mob> mobs)
+    {
+        if (mobs == null)
+            return false;
+        foreach (Mob mob in mobs)
+            if (mob && mob != except && mob.IsSwitched && IsAlive(mob))
+                return true;
+        return false;
+    }
+
+    private static bool IsAlive(Mob mob)
+    {
+        Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
+        return !health || health.currentHP > 0f;
+    }
+
+    private void TryOpposingContact(Mob target)
     {
         DealDamage contact = GetComponentInChildren<DealDamage>();
         Collider2D sourceCollider = contact ? contact.GetComponent<Collider2D>() : null;

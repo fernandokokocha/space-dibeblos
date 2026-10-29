@@ -46,9 +46,9 @@ public class CalibrationTests
         Assert.That(data.Hero("Politician").bannedSchool, Is.EqualTo("Control"));
         Assert.That(data.Hero("Politician").jokeLine, Is.EqualTo("No self-control."));
         Assert.That(data.Hero("Politician").heroPerkText,
-            Is.EqualTo("Mobs that touch you sometimes switch sides for a few seconds"));
+            Is.EqualTo("The first mob that touches you switches sides for a few seconds"));
         Assert.That(data.Hero("Politician").hitboxScale, Is.EqualTo(1f));
-        Assert.That(data.Hero("Politician").switchChance, Is.EqualTo(.25f));
+        Assert.That(data.Hero("Politician").switchChance, Is.EqualTo(1f));
         Assert.That(data.Hero("Politician").switchDuration, Is.EqualTo(5f));
         Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);

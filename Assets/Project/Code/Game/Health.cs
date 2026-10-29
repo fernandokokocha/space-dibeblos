@@ -135,7 +135,7 @@ public class Health : MonoBehaviour
             {
                 if (stats)
                     RunTelemetryRecorder.Active?.RecordDamageTaken(resolvedDamageSource, damageTaken);
-                else if (targetMob || !string.IsNullOrWhiteSpace(damageSource))
+                else if (!string.IsNullOrWhiteSpace(damageSource))
                     RunTelemetryRecorder.Active?.RecordDamageDealt(damageSource, damageTaken);
             }
             if (stats && source && source != this && damageTaken > 0f && stats.thorns > 0f)
