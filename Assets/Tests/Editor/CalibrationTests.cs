@@ -9,7 +9,7 @@ public class CalibrationTests
         CalibrationData data = Calibration.LoadRequired();
 
         Assert.That(data.player, Is.Not.Null);
-        Assert.That(data.heroes, Has.Length.EqualTo(4));
+        Assert.That(data.heroes, Has.Length.EqualTo(6));
         Assert.That(data.Hero("Dibeblos").homeSchool, Is.EqualTo("Firepower"));
         Assert.That(data.Hero("Dibeblos").bannedSchool, Is.EqualTo("Precision"));
         Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));
@@ -34,6 +34,16 @@ public class CalibrationTests
         Assert.That(data.dash.duration, Is.EqualTo(.16f));
         Assert.That(data.dash.recharge, Is.EqualTo(4f));
         Assert.That(data.Hero("Virus").heroPerkText, Is.EqualTo("Dash on Space"));
+        Assert.That(data.Hero("Developer").homeSchool, Is.EqualTo("Precision"));
+        Assert.That(data.Hero("Developer").bannedSchool, Is.EqualTo("Greed"));
+        Assert.That(data.Hero("Developer").jokeLine, Is.EqualTo("Contributes to OSS."));
+        Assert.That(data.Hero("Developer").heroPerkText, Is.Empty);
+        Assert.That(data.Hero("Developer").hitboxScale, Is.EqualTo(1f));
+        Assert.That(data.Hero("Politician").homeSchool, Is.EqualTo("Greed"));
+        Assert.That(data.Hero("Politician").bannedSchool, Is.EqualTo("Control"));
+        Assert.That(data.Hero("Politician").jokeLine, Is.EqualTo("No self-control."));
+        Assert.That(data.Hero("Politician").heroPerkText, Is.Empty);
+        Assert.That(data.Hero("Politician").hitboxScale, Is.EqualTo(1f));
         Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);

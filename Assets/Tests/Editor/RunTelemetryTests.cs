@@ -214,20 +214,24 @@ public class RunTelemetryTests
         Assert.That(result.schools[0].school, Is.EqualTo("Swift"));
     }
 
-    [Test]
-    public void Recorder_RecordsHeroHomeAndBannedSchoolsFromRunStart()
+    [TestCase("Welder", "Toughness", "Swift")]
+    [TestCase("Developer", "Precision", "Greed")]
+    [TestCase("Politician", "Greed", "Control")]
+    public void Recorder_RecordsHeroHomeAndBannedSchoolsFromRunStart(
+        string hero, string homeSchool, string bannedSchool)
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         try
         {
-            setup.klass = "Welder";
+            setup.klass = hero;
             var recorder = new RunTelemetryRecorder(() => 0f, setup);
 
             RunTelemetry result = recorder.Finish();
 
-            Assert.That(result.heroHomeSchool, Is.EqualTo("Toughness"));
-            Assert.That(result.heroBannedSchool, Is.EqualTo("Swift"));
-            Assert.That(result.schools.Single().school, Is.EqualTo("Toughness"));
+            Assert.That(result.levels.hero, Is.EqualTo(hero));
+            Assert.That(result.heroHomeSchool, Is.EqualTo(homeSchool));
+            Assert.That(result.heroBannedSchool, Is.EqualTo(bannedSchool));
+            Assert.That(result.schools.Single().school, Is.EqualTo(homeSchool));
             Assert.That(result.schools.Single().level, Is.EqualTo(1));
         }
         finally

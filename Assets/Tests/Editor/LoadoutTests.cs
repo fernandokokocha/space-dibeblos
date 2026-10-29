@@ -295,4 +295,31 @@ public class LoadoutTests
         foreach (string tagline in removed)
             Assert.That(System.Array.Exists(labels, label => label.text == tagline), Is.False, tagline);
     }
+
+    [Test]
+    public void HeroPicker_BuildsSixCalibrationHeroesInThreeByTwoGrid()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        try
+        {
+            instance.GetComponent<PickHero>().Setup(null);
+            Transform panel = instance.transform.Find("Panel Class");
+
+            foreach (HeroCalibration hero in Calibration.Current.heroes)
+                Assert.That(panel.Find("Button " + hero.name), Is.Not.Null, hero.name);
+
+            RectTransform first = panel.Find("Button Dibeblos").GetComponent<RectTransform>();
+            RectTransform third = panel.Find("Button Welder").GetComponent<RectTransform>();
+            RectTransform fourth = panel.Find("Button Virus").GetComponent<RectTransform>();
+            Assert.That(first.anchoredPosition.y, Is.EqualTo(third.anchoredPosition.y));
+            Assert.That(first.anchoredPosition.y, Is.Not.EqualTo(fourth.anchoredPosition.y));
+            Assert.That(first.rect.width, Is.LessThan(170f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(instance);
+        }
+    }
 }

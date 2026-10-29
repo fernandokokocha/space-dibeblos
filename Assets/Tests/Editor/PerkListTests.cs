@@ -71,6 +71,8 @@ public class PerkListTests
     [TestCase("Druid", PerkSchool.Firepower)]
     [TestCase("Welder", PerkSchool.Swift)]
     [TestCase("Virus", PerkSchool.Toughness)]
+    [TestCase("Developer", PerkSchool.Greed)]
+    [TestCase("Politician", PerkSchool.Control)]
     public void HeroBan_NeverAppearsBeforeThreeSchoolsOrInSpecialOffers(
         string hero, PerkSchool bannedSchool)
     {
@@ -91,6 +93,31 @@ public class PerkListTests
                     new System.Random(seed));
                 Assert.That(normal.All(perk => perk.school != bannedSchool), Is.True);
                 Assert.That(special.All(perk => perk.school != bannedSchool), Is.True);
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [TestCase("Developer", PerkSchool.Precision)]
+    [TestCase("Politician", PerkSchool.Greed)]
+    public void NewHero_FirstOfferReservesBoostedHomeSchool(string hero, PerkSchool homeSchool)
+    {
+        GameObject player = new GameObject(hero);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = hero;
+            var list = new PerkList(stats);
+
+            for (int seed = 0; seed < 30; seed++)
+            {
+                List<IPerk> offer = list.RollPerks(3, 0, 1,
+                    new PerkSchool[0], new System.Random(seed));
+                IPerk home = offer.Single(perk => perk.school == homeSchool);
+                Assert.That(home.strengthMultiplier, Is.EqualTo(1.5f));
             }
         }
         finally

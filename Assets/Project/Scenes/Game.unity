@@ -2048,6 +2048,8 @@ MonoBehaviour:
   dibeblosPrefab: {fileID: 3644192783741712046, guid: 34d3137da190c124881811c5935082d0, type: 3}
   welderPrefab: {fileID: 3644192783741712046, guid: 4f1a63047689eba498ac2675bc7d8e75, type: 3}
   virusPrefab: {fileID: 3644192783741712046, guid: 622a7c11c914e084f98aff5d9882902a, type: 3}
+  developerPrefab: {fileID: 100000, guid: d37e5000000000000000000000000001, type: 3}
+  politicianPrefab: {fileID: 100000, guid: d37e5000000000000000000000000002, type: 3}
   normalWeaponPrefab: {fileID: 8738854372465796552, guid: fb48ad6491230e84293fa14c6814a177, type: 3}
   druidWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   dibeblosWeaponPrefab: {fileID: 8738854372465796552, guid: 60f7a54b96e2be74997e66bcd89e4821, type: 3}

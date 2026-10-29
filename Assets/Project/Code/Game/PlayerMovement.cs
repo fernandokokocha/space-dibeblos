@@ -25,6 +25,8 @@ public class PlayerMovement : MonoBehaviour
     public GameObject dibeblosPrefab;
     public GameObject welderPrefab;
     public GameObject virusPrefab;
+    public GameObject developerPrefab;
+    public GameObject politicianPrefab;
 
     public GameObject normalWeaponPrefab;
     public GameObject druidWeaponPrefab;
@@ -105,6 +107,10 @@ public class PlayerMovement : MonoBehaviour
                 prefab = welderPrefab; break;
             case "Virus":
                 prefab = virusPrefab; break;
+            case "Developer":
+                prefab = developerPrefab; break;
+            case "Politician":
+                prefab = politicianPrefab; break;
             default:
                 prefab = dibeblosPrefab; break;
         }

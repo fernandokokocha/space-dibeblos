@@ -19,6 +19,8 @@ public class PickHero : MonoBehaviour
     public GameObject dogWeaponPrefab;
     public GameObject laserWeaponPrefab;
     public GameObject plasmaGrenadeWeaponPrefab;
+    public GameObject developerAppearancePrefab;
+    public GameObject politicianAppearancePrefab;
 
     private readonly Color heroColor = new Color32(92, 218, 255, 255);
     private readonly Color weaponColor = new Color32(255, 194, 74, 255);
@@ -264,60 +266,75 @@ public class PickHero : MonoBehaviour
         panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
         panel.anchoredPosition = new Vector2(-142, -8);
         panel.sizeDelta = new Vector2(500, 455);
-        string[] names = { "Dibeblos", "Druid", "Welder", "Virus" };
-        heroButtons = new Button[names.Length];
-        heroLevelButtons = new Button[names.Length];
-        heroLevelButtonTexts = new TMP_Text[names.Length];
-        heroNameTexts = new TMP_Text[names.Length];
-        for (int i = 0; i < names.Length; i++)
+        HeroCalibration[] heroes = Calibration.Current.heroes;
+        heroButtons = new Button[heroes.Length];
+        heroLevelButtons = new Button[heroes.Length];
+        heroLevelButtonTexts = new TMP_Text[heroes.Length];
+        heroNameTexts = new TMP_Text[heroes.Length];
+        Transform template = heroPanel.transform.Find("Button Virus");
+        for (int i = 0; i < heroes.Length; i++)
         {
-            Transform card = heroPanel.transform.Find("Button " + names[i]);
+            string captured = heroes[i].name;
+            Transform card = heroPanel.transform.Find("Button " + captured);
+            if (!card)
+            {
+                card = Instantiate(template.gameObject, heroPanel.transform).transform;
+                card.name = "Button " + captured;
+            }
             heroButtons[i] = card.GetComponent<Button>();
+            heroButtons[i].onClick.RemoveAllListeners();
+            heroButtons[i].onClick.AddListener(() => Pick(captured));
             RectTransform rect = card.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(220, 210);
-            rect.anchoredPosition = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 104 : -116);
+            rect.sizeDelta = new Vector2(152, 210);
+            rect.anchoredPosition = new Vector2((i % 3 - 1) * 162, i < 3 ? 104 : -116);
 
             RectTransform portrait = card.Find("Pic").GetComponent<RectTransform>();
             portrait.anchorMin = portrait.anchorMax = portrait.pivot = new Vector2(.5f, .5f);
-            portrait.anchoredPosition = new Vector2(0f, 49f);
-            portrait.sizeDelta = new Vector2(70f, 70f);
+            portrait.anchoredPosition = new Vector2(0f, 52f);
+            portrait.sizeDelta = new Vector2(60f, 60f);
+            GameObject appearancePrefab = AppearancePrefab(captured);
+            SpriteRenderer appearanceRenderer = appearancePrefab
+                ? appearancePrefab.GetComponent<SpriteRenderer>()
+                : null;
+            Image portraitImage = portrait.GetComponent<Image>();
+            if (appearanceRenderer && portraitImage)
+                portraitImage.sprite = appearanceRenderer.sprite;
 
             TMP_Text heroName = card.Find("Class").GetComponent<TMP_Text>();
             heroNameTexts[i] = heroName;
             RectTransform nameRect = heroName.rectTransform;
             nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(.5f, .5f);
             nameRect.anchoredPosition = new Vector2(0f, 14f);
-            nameRect.sizeDelta = new Vector2(202f, 28f);
-            heroName.fontSize = 21f;
+            nameRect.sizeDelta = new Vector2(140f, 28f);
+            heroName.fontSize = 18f;
             heroName.enableAutoSizing = true;
-            heroName.fontSizeMin = 17f;
-            heroName.fontSizeMax = 21f;
+            heroName.fontSizeMin = 12f;
+            heroName.fontSizeMax = 18f;
             heroName.alignment = TextAlignmentOptions.Center;
 
             Transform tagline = card.Find("Desc");
             if (tagline)
             {
-                HeroCalibration values = Calibration.Current.Hero(names[i]);
+                HeroCalibration values = heroes[i];
                 TMP_Text text = tagline.GetComponent<TMP_Text>();
                 text.text = HeroKitText(values);
-                text.fontSize = 11f;
+                text.fontSize = 10f;
                 text.enableAutoSizing = true;
-                text.fontSizeMin = 9f;
-                text.fontSizeMax = 11f;
+                text.fontSizeMin = 7f;
+                text.fontSizeMax = 10f;
                 text.fontStyle = FontStyles.Normal;
                 text.alignment = TextAlignmentOptions.TopLeft;
                 text.lineSpacing = 2f;
-                text.enableWordWrapping = false;
+                text.enableWordWrapping = true;
                 text.color = new Color32(35, 38, 50, 255);
                 RectTransform taglineRect = tagline.GetComponent<RectTransform>();
                 taglineRect.anchorMin = taglineRect.anchorMax = taglineRect.pivot = new Vector2(.5f, .5f);
                 taglineRect.anchoredPosition = new Vector2(0f, -35f);
-                taglineRect.sizeDelta = new Vector2(202f, 58f);
+                taglineRect.sizeDelta = new Vector2(140f, 64f);
                 tagline.gameObject.SetActive(true);
             }
-            string captured = names[i];
             Button levelButton = CreateButton(string.Empty, card, new Vector2(0f, -82f),
-                new Vector2(202f, 42f), new Color32(107, 232, 144, 255), Color.black);
+                new Vector2(140f, 42f), new Color32(107, 232, 144, 255), Color.black);
             levelButton.name = "Level up " + captured;
             levelButton.onClick.AddListener(() => LevelHero(captured));
             heroLevelButtons[i] = levelButton;
@@ -328,6 +345,13 @@ public class PickHero : MonoBehaviour
             AddHover(card.gameObject, () => { previewHero = captured; RefreshDock(); },
                 () => { previewHero = null; RefreshDock(); });
         }
+    }
+
+    private GameObject AppearancePrefab(string heroName)
+    {
+        if (heroName == "Developer") return developerAppearancePrefab;
+        if (heroName == "Politician") return politicianAppearancePrefab;
+        return null;
     }
 
     private void LevelHero(string heroName)
@@ -541,18 +565,19 @@ public class PickHero : MonoBehaviour
         rightButtonText.text = step == 2 ? "START RUN  >" : "NEXT  >";
         rightButton.interactable = step == 0 ? !string.IsNullOrEmpty(hero) :
             step == 1 ? CanEquip(weapon) : true;
-        string[] heroes = { "Dibeblos", "Druid", "Welder", "Virus" };
+        HeroCalibration[] heroes = Calibration.Current.heroes;
         for (int i = 0; i < heroButtons.Length; i++)
         {
-            heroButtons[i].image.color = heroes[i] == hero ? heroColor : Color.white;
-            int level = upgradesPanel.gameSetup.LevelOf(HeroLevels.Kind, heroes[i]);
-            heroNameTexts[i].text = heroes[i].ToUpperInvariant() + "  ·  LEVEL " + level;
+            string heroName = heroes[i].name;
+            heroButtons[i].image.color = heroName == hero ? heroColor : Color.white;
+            int level = upgradesPanel.gameSetup.LevelOf(HeroLevels.Kind, heroName);
+            heroNameTexts[i].text = heroName.ToUpperInvariant() + "  ·  LEVEL " + level;
             bool maxed = level >= Calibration.Current.levels.maximum;
             int cost = HeroLevels.CostForLevel(level);
             heroLevelButtons[i].interactable = !maxed && upgradesPanel.gameSetup.upgrades >= cost &&
-                upgradesPanel.gameSetup.CanLevel(HeroLevels.Kind, heroes[i]);
+                upgradesPanel.gameSetup.CanLevel(HeroLevels.Kind, heroName);
             heroLevelButtonTexts[i].text = maxed ? "MAX LEVEL" :
-                HeroLevels.NextDescription(heroes[i], level + 1) + $"  ·  {cost} currency";
+                HeroLevels.NextDescription(heroName, level + 1) + $"  ·  {cost} currency";
         }
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         for (int i = 0; i < weaponButtons.Length; i++)

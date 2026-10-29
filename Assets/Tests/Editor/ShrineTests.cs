@@ -42,6 +42,15 @@ public class ShrineTests
     }
 
     [Test]
+    public void Politician_TypeDeckNeverContainsControlShrine()
+    {
+        var deck = new ShrineTypeDeck(Calibration.Current.Hero("Politician").BannedSchool);
+
+        while (deck.Count > 0)
+            Assert.That(deck.Draw(0), Is.Not.EqualTo(ShrineType.Control));
+    }
+
+    [Test]
     public void Magnet_MarksEveryGemToFlyToPlayer()
     {
         var player = new GameObject("Player");

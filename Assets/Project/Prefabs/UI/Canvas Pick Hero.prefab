@@ -4512,6 +4512,8 @@ MonoBehaviour:
   dogWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   laserWeaponPrefab: {fileID: 8738854372465796552, guid: 60f7a54b96e2be74997e66bcd89e4821, type: 3}
   plasmaGrenadeWeaponPrefab: {fileID: 8738854372465796552, guid: eec4adbbf6f041949f12abb48c56edcc, type: 3}
+  developerAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000001, type: 3}
+  politicianAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000002, type: 3}
 --- !u!1 &5419563890384691638
 GameObject:
   m_ObjectHideFlags: 0
