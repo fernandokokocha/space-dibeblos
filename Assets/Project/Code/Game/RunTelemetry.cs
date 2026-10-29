@@ -96,9 +96,17 @@ public class RunLevelSnapshot
 }
 
 [Serializable]
+public class BossEventTelemetry
+{
+    public string type;
+    public float time;
+    public float hp;
+}
+
+[Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 19;
+    public const int CurrentVersion = 20;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -116,6 +124,10 @@ public class RunTelemetry
     public int bossUpgradeGemsPickedUp;
     public float bossDeathTime = -1f;
     public bool bossDropsCollected;
+    public float bossSpawnTime = -1f;
+    public float bossFightDuration = -1f;
+    public float bossHpWhenPlayerDied = -1f;
+    public List<BossEventTelemetry> bossEvents = new List<BossEventTelemetry>();
     public int currencyPerRunCap;
     public List<float> upgradeGemDropTimes = new List<float>();
     public List<SourceCount> chestsOpened = new List<SourceCount>();
@@ -215,7 +227,28 @@ public class RunTelemetryRecorder
         result.upgradeGemsPickedUp++;
         if (bossDrop) result.bossUpgradeGemsPickedUp++;
     }
-    public void RecordBossDeath() => result.bossDeathTime = Now();
+    public void RecordBossSpawn() => result.bossSpawnTime = Now();
+    public void RecordBossEvent(string type, float hp)
+    {
+        result.bossEvents.Add(new BossEventTelemetry
+        {
+            type = CleanSource(type),
+            time = Now(),
+            hp = Math.Max(0f, hp)
+        });
+    }
+    public void RecordBossPlayerDeath(float hp)
+    {
+        result.bossHpWhenPlayerDied = Math.Max(0f, hp);
+        if (result.bossSpawnTime >= 0f)
+            result.bossFightDuration = Math.Max(0f, Now() - result.bossSpawnTime);
+    }
+    public void RecordBossDeath()
+    {
+        result.bossDeathTime = Now();
+        if (result.bossSpawnTime >= 0f)
+            result.bossFightDuration = Math.Max(0f, result.bossDeathTime - result.bossSpawnTime);
+    }
     public void RecordChestOpened(string source) => Add(chests, source, 1);
     public void RecordChestReady(float readyAt = -1f) =>
         result.chestReadyTime = readyAt >= 0f ? readyAt : Now();

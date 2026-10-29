@@ -47,7 +47,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   bulletPrefab: {fileID: 3666170258739564550, guid: 89417f5a2029532479ae30f66ee15df9, type: 3}
-  speed: 5
+  speed: 8
   range: 50
   damage: 2
   projectiles: 18

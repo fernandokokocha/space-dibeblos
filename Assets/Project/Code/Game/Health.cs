@@ -126,12 +126,15 @@ public class Health : MonoBehaviour
         {
             OnDamageTaken?.Invoke();
             float damageTaken = previousHP - currentHP;
+            string resolvedDamageSource = string.IsNullOrWhiteSpace(damageSource)
+                ? DescribeDamageSource(source)
+                : damageSource;
             if (source && damageTaken > 0f)
-                LastDamageSource = DescribeDamageSource(source);
+                LastDamageSource = resolvedDamageSource;
             if (damageTaken > 0f)
             {
                 if (stats)
-                    RunTelemetryRecorder.Active?.RecordDamageTaken(DescribeDamageSource(source), damageTaken);
+                    RunTelemetryRecorder.Active?.RecordDamageTaken(resolvedDamageSource, damageTaken);
                 else if (targetMob || !string.IsNullOrWhiteSpace(damageSource))
                     RunTelemetryRecorder.Active?.RecordDamageDealt(damageSource, damageTaken);
             }

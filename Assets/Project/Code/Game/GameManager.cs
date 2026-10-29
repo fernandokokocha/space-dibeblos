@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
     {
         if (victorySecured)
             return;
+        FindObjectOfType<BossFightController>()?.RecordPlayerDeath();
         EndRun(false, playerHealth ? playerHealth.LastDamageSource : Run.UnknownKiller);
     }
     public void SecureVictory()

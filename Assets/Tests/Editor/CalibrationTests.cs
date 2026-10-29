@@ -56,7 +56,7 @@ public class CalibrationTests
     [TestCase("Leakwalker", 4f, 2.2f, .4f, .55f, 1, .08f)]
     [TestCase("Brute", 20f, 1.2f, 2f, 1f, 3, .2f)]
     [TestCase("Charger", 14f, 2.4f, 1f, 1f, 1, .6f)]
-    [TestCase("Solbebid", 100f, 1f, 2f, 0f, 1, 0f)]
+    [TestCase("Solbebid", 400f, 1f, 2f, 0f, 1, 0f)]
     public void Mobs_MatchPreMigrationValues(string name, float hp, float speed, float damage,
         float gemChance, int gems, float upgradeChance)
     {

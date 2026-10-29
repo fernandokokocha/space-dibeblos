@@ -27,6 +27,9 @@ public class RunSummaryView : MonoBehaviour
         string bossLoot = run.BossLootText() == null
             ? string.Empty
             : $"\n\nBoss loot\n{run.BossLootText()}";
+        string bossFight = run.BossFightText() == null
+            ? string.Empty
+            : $"\n\nBoss fight\n{run.BossFightText()}";
         string cooledGems = run.WoreGreedyWig()
             ? $"\n\nGems that cooled down: {run.CooledGemsText()}"
             : string.Empty;
@@ -54,7 +57,7 @@ public class RunSummaryView : MonoBehaviour
             $"Damage\n{run.DamageText()}\n\n" +
             $"Kills\n{run.KillsText()}\n\n" +
             $"Level-ups\n{run.LevelUpTimesText()}\n\n" +
-            $"NEW UNLOCKS\n{run.UnlocksText()}" + chestReward + bossLoot;
+            $"NEW UNLOCKS\n{run.UnlocksText()}" + chestReward + bossFight + bossLoot;
     }
 
     public static RunSummaryView Show(Run run, UnityAction onClose, string buttonLabel,
@@ -125,6 +128,8 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#6BE890>NEW UNLOCKS</color>\n{run.UnlocksText()}" +
             (run.ChestRewardText() == null ? string.Empty :
                 $"\n<color=#6BE890>CHEST REWARD</color>  {run.ChestRewardText()}") +
+            (run.BossFightText() == null ? string.Empty :
+                $"\n<color=#6BE890>BOSS FIGHT</color>  {run.BossFightText()}") +
             (run.BossLootText() == null ? string.Empty :
                 $"\n<color=#6BE890>BOSS LOOT</color>  {run.BossLootText()}"),
             19, Ink, FontStyles.Normal);

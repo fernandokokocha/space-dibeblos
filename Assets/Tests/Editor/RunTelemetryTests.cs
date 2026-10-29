@@ -174,6 +174,27 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void Recorder_RecordsBossEventsAndFightOutcomeRelativeToSpawn()
+    {
+        float time = 600f;
+        var recorder = new RunTelemetryRecorder(() => time);
+        recorder.RecordBossSpawn();
+        time = 625f;
+        recorder.RecordBossEvent("Rush", 240f);
+        time = 690f;
+        recorder.RecordBossPlayerDeath(37.5f);
+
+        RunTelemetry result = recorder.Finish();
+
+        Assert.That(result.version, Is.EqualTo(RunTelemetry.CurrentVersion));
+        Assert.That(result.bossEvents.Single().type, Is.EqualTo("Rush"));
+        Assert.That(result.bossEvents.Single().time, Is.EqualTo(625f));
+        Assert.That(result.bossEvents.Single().hp, Is.EqualTo(240f));
+        Assert.That(result.bossFightDuration, Is.EqualTo(90f));
+        Assert.That(result.bossHpWhenPlayerDied, Is.EqualTo(37.5f));
+    }
+
+    [Test]
     public void NewSchoolTelemetry_UsesSwift()
     {
         var recorder = new RunTelemetryRecorder(() => 5f);

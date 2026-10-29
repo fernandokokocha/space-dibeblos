@@ -93,7 +93,18 @@ public sealed class WeaponCalibration
 [Serializable] public sealed class RunEnemyCalibration { public string mob; public int weight, groupSize; public float groupSpread; }
 [Serializable] public sealed class RunPhaseCalibration { public string title; public float start, end, spawnInterval; public bool continuesAfterEnd; public int populationTarget; public RunEnemyCalibration[] enemies; }
 [Serializable] public sealed class RunEventCalibration { public string label, mob; public float time; public int count; public bool boss; }
-[Serializable] public sealed class BossCalibration { public float projectileSpeed, projectileRange, projectileDamage, cooldown; public int projectiles; public float musicFadeStart, musicFadeEnd, victoryLap; }
+[Serializable]
+public sealed class BossCalibration
+{
+    public float projectileSpeed, projectileRange, projectileDamage, cooldown;
+    public int projectiles;
+    public float musicFadeStart, musicFadeEnd, victoryLap;
+    public float[] eventHpThresholds;
+    public float slamWarningDuration, slamRadius, slamDamage;
+    public float tantrumCooldown, tantrumDuration;
+    public float rushWindup, rushDistanceFraction;
+    public float lastGaspHpThreshold, lastGaspSpeedMultiplier;
+}
 [Serializable] public sealed class ShrineGuardCalibration { public string mob; public float times; }
 [Serializable] public sealed class ShrineCalibration
 {

@@ -1,0 +1,74 @@
+using System.Linq;
+using NUnit.Framework;
+
+public class BossFightTests
+{
+    [Test]
+    public void EventsTriggerAtEachFifthAndEachTypeOnlyOnce()
+    {
+        var schedule = Schedule();
+        BossEventType[] started = new BossEventType[3];
+
+        schedule.ObserveHp(.8f, .1f);
+        Assert.That(schedule.TryStartNext(out started[0]), Is.True);
+        schedule.CompleteCurrent();
+        schedule.ObserveHp(.6f, .1f);
+        Assert.That(schedule.TryStartNext(out started[1]), Is.True);
+        schedule.CompleteCurrent();
+        schedule.ObserveHp(.4f, .1f);
+        Assert.That(schedule.TryStartNext(out started[2]), Is.True);
+        schedule.CompleteCurrent();
+        schedule.ObserveHp(.2f, .1f);
+
+        CollectionAssert.AreEquivalent(new[]
+            { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush }, started);
+        Assert.That(started.Distinct().Count(), Is.EqualTo(3));
+        Assert.That(schedule.TryStartNext(out _), Is.False,
+            "Hiccups is not built yet, so the fourth threshold does nothing");
+    }
+
+    [Test]
+    public void ThresholdCrossedDuringEventWaitsUntilItEnds()
+    {
+        var schedule = Schedule();
+        schedule.ObserveHp(.8f, .1f);
+        Assert.That(schedule.TryStartNext(out BossEventType first), Is.True);
+
+        schedule.ObserveHp(.35f, .1f);
+
+        Assert.That(schedule.PendingCount, Is.EqualTo(2));
+        Assert.That(schedule.TryStartNext(out _), Is.False);
+        schedule.CompleteCurrent();
+        Assert.That(schedule.TryStartNext(out BossEventType second), Is.True);
+        Assert.That(second, Is.Not.EqualTo(first));
+    }
+
+    [Test]
+    public void LastGaspStartsAtTenPercentIndependentlyOfQueuedEvents()
+    {
+        var schedule = Schedule();
+
+        schedule.ObserveHp(.1001f, .1f);
+        Assert.That(schedule.LastGasp, Is.False);
+        schedule.ObserveHp(.1f, .1f);
+
+        Assert.That(schedule.LastGasp, Is.True);
+        Assert.That(schedule.PendingCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void CalibrationContainsBossFightStartingValues()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(data.Mob("Solbebid").hp, Is.EqualTo(400f));
+        Assert.That(data.boss.projectileSpeed, Is.EqualTo(8f));
+        Assert.That(data.boss.slamDamage, Is.EqualTo(4f));
+        Assert.That(data.boss.slamRadius, Is.EqualTo(3f));
+        Assert.That(data.boss.lastGaspSpeedMultiplier, Is.EqualTo(2.5f));
+    }
+
+    private static BossEventSchedule Schedule() => new BossEventSchedule(
+        new[] { .8f, .6f, .4f, .2f },
+        new[] { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush });
+}

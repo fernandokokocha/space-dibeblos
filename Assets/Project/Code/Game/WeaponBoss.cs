@@ -14,6 +14,7 @@ public class WeaponBoss : MonoBehaviour
     private Transform player;
 
     private float currentCooldown = 0;
+    private float eventCooldown = -1f;
     public void Start()
     {
         BossCalibration values = Calibration.Current.boss;
@@ -65,6 +66,13 @@ public class WeaponBoss : MonoBehaviour
             rb.velocity = Quaternion.Euler(0, 0, angle) * baseVelocity * speed;
         }
 
-        currentCooldown = cooldown;
+        currentCooldown = eventCooldown > 0f ? eventCooldown : cooldown;
+    }
+
+    public void SetEventCooldown(float seconds)
+    {
+        eventCooldown = seconds;
+        if (seconds > 0f && currentCooldown > seconds)
+            currentCooldown = seconds;
     }
 }

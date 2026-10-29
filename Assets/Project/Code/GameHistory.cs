@@ -225,6 +225,20 @@ public class Run
             return null;
         return telemetry.bossDropsCollected ? "COLLECTED" : "LEFT IN SPACE";
     }
+
+    public string BossFightText()
+    {
+        if (telemetry == null || telemetry.bossSpawnTime < 0f)
+            return null;
+        if (telemetry.bossDeathTime >= 0f)
+            return $"Defeated in {FormatDuration(telemetry.bossFightDuration)}";
+        if (telemetry.bossHpWhenPlayerDied >= 0f)
+            return $"{telemetry.bossHpWhenPlayerDied:0.#} HP left after {FormatDuration(telemetry.bossFightDuration)}";
+        return null;
+    }
+
+    private static string FormatDuration(float seconds) =>
+        TimeSpan.FromSeconds(Math.Max(0, Math.Round(seconds))).ToString(@"m\:ss");
 }
 
 [CreateAssetMenu(menuName = "Dibeblos/Game History")]

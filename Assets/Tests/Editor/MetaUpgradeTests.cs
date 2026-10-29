@@ -74,7 +74,7 @@ public class MetaUpgradeTests
 
             RunTelemetry telemetry = new RunTelemetryRecorder(() => 0f, setup).Finish();
 
-            Assert.That(telemetry.version, Is.EqualTo(19));
+            Assert.That(telemetry.version, Is.EqualTo(RunTelemetry.CurrentVersion));
             Assert.That(telemetry.levels.hero, Is.EqualTo("Welder"));
             Assert.That(telemetry.levels.heroLevel, Is.EqualTo(2));
             Assert.That(telemetry.levels.weaponLevel, Is.EqualTo(1));

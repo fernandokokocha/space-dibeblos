@@ -18,7 +18,7 @@ window.EMBEDDED_CALIBRATION = {
     { "name":"Leakwalker", "hp":4, "speed":2.2, "damage":0.4, "contactCooldown":0.9, "gemChance":0.55, "gemsPerDrop":1, "upgradeGemChance":0.08, "upgradeReplacesGems":false },
     { "name":"Brute", "hp":20, "speed":1.2, "damage":2, "contactCooldown":0.75, "gemChance":1, "gemsPerDrop":3, "upgradeGemChance":0.2, "upgradeReplacesGems":false },
     { "name":"Charger", "hp":14, "speed":2.4, "damage":1, "contactCooldown":0.2, "gemChance":1, "gemsPerDrop":1, "upgradeGemChance":0.6, "upgradeReplacesGems":false },
-    { "name":"Solbebid", "hp":100, "speed":1, "damage":2, "contactCooldown":0.1, "gemChance":0, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true }
+    { "name":"Solbebid", "hp":400, "speed":1, "damage":2, "contactCooldown":0.1, "gemChance":0, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true }
   ],
   "weapons": [
     { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9, "hitDamageMultiplierAtLevel1":1.0, "hitDamageMultiplierAtLevel5":1.4 },
@@ -36,7 +36,7 @@ window.EMBEDDED_CALIBRATION = {
   "events": [
     {"label":"Charger","mob":"Charger","time":120,"count":1,"boss":false},{"label":"Charger pair","mob":"Charger","time":240,"count":2,"boss":false},{"label":"Charger rematch","mob":"Charger","time":360,"count":2,"boss":false},{"label":"Charger committee","mob":"Charger","time":480,"count":3,"boss":false},{"label":"THE BOSS","mob":"Solbebid","time":600,"count":1,"boss":true}
   ],
-  "boss": { "projectileSpeed":5, "projectileRange":50, "projectileDamage":2, "projectiles":18, "cooldown":5, "musicFadeStart":590, "musicFadeEnd":595, "victoryLap":10 },
+  "boss": { "projectileSpeed":8, "projectileRange":50, "projectileDamage":2, "projectiles":18, "cooldown":5, "musicFadeStart":590, "musicFadeEnd":595, "victoryLap":10, "eventHpThresholds":[0.8,0.6,0.4,0.2], "slamWarningDuration":1.5, "slamRadius":3, "slamDamage":4, "tantrumCooldown":2.5, "tantrumDuration":15, "rushWindup":1, "rushDistanceFraction":0.7, "lastGaspHpThreshold":0.1, "lastGaspSpeedMultiplier":2.5 },
   "shrines": { "spawnTimes":[150,270,360,450], "spawnDistanceScreens":1.5, "guardHp":[{"mob":"Blob","times":1},{"mob":"Charger","times":1},{"mob":"Brute","times":1},{"mob":"Brute","times":2}], "guardRange":8, "guardDamage":0.6, "guardWarningDuration":0.85, "guardFireInterval":2.4, "guardInitialDelay":1.2, "guardProjectileSpeed":6, "guardProjectileRange":15, "frenzyAttackSpeedMultiplier":2, "frenzyDuration":10, "freezeDuration":5, "toughnessShieldBlocks":1, "swiftDashCharges":1 },
   "chests": { "readyAfter":360, "readyGrowth":0.000171, "droppedBy":["Brute","Charger"] },
   "currency": { "perRunCap":3, "guaranteeAfter":240, "bossDrops":2 },

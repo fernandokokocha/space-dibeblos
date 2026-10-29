@@ -34,6 +34,8 @@ public class Mob : MonoBehaviour
     [NonSerialized] public Func<float, int> upgradeDropsOnDeath;
     [System.NonSerialized] public Health myHealth;
     [System.NonSerialized] public bool isBoss;
+    [System.NonSerialized] public bool bossMovementPaused;
+    [System.NonSerialized] public bool bossLastGasp;
 
     private SpriteRenderer sr;
     private Rigidbody2D rb;
@@ -102,6 +104,12 @@ public class Mob : MonoBehaviour
             return;
         }
 
+        if (bossMovementPaused)
+        {
+            rb.velocity = Vector2.zero;
+            return;
+        }
+
         if (IsWayOffCamera() &&
             (!charger || charger.AllowsCameraTeleport) &&
             (!spitter || spitter.AllowsCameraTeleport))
@@ -111,8 +119,12 @@ public class Mob : MonoBehaviour
 
         if (player)
         {
-            Transform target = SwiftCopyRuntime.TargetFor(player, transform.position, Time.time);
-            float movementMultiplier = MovementMultiplier();
+            Transform target = bossLastGasp
+                ? player
+                : SwiftCopyRuntime.TargetFor(player, transform.position, Time.time);
+            float movementMultiplier = MovementMultiplier() * (bossLastGasp
+                ? Calibration.Current.boss.lastGaspSpeedMultiplier
+                : 1f);
             if (charger)
             {
                 charger.Move(rb, target, sr, Time.fixedDeltaTime, movementMultiplier);

@@ -320,6 +320,8 @@ public class RunDirector : MonoBehaviour
     private void SetupBoss(Mob boss)
     {
         boss.isBoss = true;
+        BossFightController fight = boss.gameObject.AddComponent<BossFightController>();
+        fight.Initialize(boss, player);
         boss.SetOnDeath(() =>
         {
             Vector3 deathPosition = boss.transform.position;

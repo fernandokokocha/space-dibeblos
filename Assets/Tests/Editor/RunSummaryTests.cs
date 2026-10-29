@@ -3,6 +3,23 @@ using NUnit.Framework;
 
 public class RunSummaryTests
 {
+    [TestCase(true, "Defeated in 1:30")]
+    [TestCase(false, "37.5 HP left after 1:30")]
+    public void Summary_ShowsBossTimeOrHpLeft(bool won, string expected)
+    {
+        var telemetry = new RunTelemetry
+        {
+            bossSpawnTime = 600f,
+            bossDeathTime = won ? 690f : -1f,
+            bossFightDuration = 90f,
+            bossHpWhenPlayerDied = won ? -1f : 37.5f
+        };
+        Run run = new Run(new DateTime(2026, 10, 29), "Dibeblos",
+            new[] { Loadout.Beam }, 20, 690, 3, won, won ? "Nobody" : "Solbebid", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Boss fight\n" + expected));
+    }
+
     [Test]
     public void Summary_ShowsPassiveItemLevelsFromTheRunSnapshot()
     {
