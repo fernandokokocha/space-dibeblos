@@ -147,6 +147,8 @@ public class PlayerMovement : MonoBehaviour
         if (gameSetup.klass == "Druid")
             gameObject.AddComponent<DruidPolymorphRuntime>().Initialize(
                 gameSetup.LevelOf(HeroLevels.Kind, "Druid"));
+        else if (gameSetup.klass == "Developer")
+            DeveloperDuckRuntime.AddForHero(gameObject, stats, gameSetup.klass);
         else if (gameSetup.klass == "Welder")
         {
             HeroCalibration welder = Calibration.Current.Hero("Welder");

@@ -37,8 +37,11 @@ public class CalibrationTests
         Assert.That(data.Hero("Developer").homeSchool, Is.EqualTo("Precision"));
         Assert.That(data.Hero("Developer").bannedSchool, Is.EqualTo("Greed"));
         Assert.That(data.Hero("Developer").jokeLine, Is.EqualTo("Contributes to OSS."));
-        Assert.That(data.Hero("Developer").heroPerkText, Is.Empty);
+        Assert.That(data.Hero("Developer").heroPerkText,
+            Is.EqualTo("A rubber duck marks a mob: hits on it always crit"));
         Assert.That(data.Hero("Developer").hitboxScale, Is.EqualTo(1f));
+        Assert.That(data.Hero("Developer").duckModelShotShare, Is.EqualTo(.25f));
+        Assert.That(data.Hero("Developer").duckHopDuration, Is.EqualTo(.25f));
         Assert.That(data.Hero("Politician").homeSchool, Is.EqualTo("Greed"));
         Assert.That(data.Hero("Politician").bannedSchool, Is.EqualTo("Control"));
         Assert.That(data.Hero("Politician").jokeLine, Is.EqualTo("No self-control."));

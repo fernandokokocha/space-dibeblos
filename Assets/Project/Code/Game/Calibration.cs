@@ -49,7 +49,8 @@ public sealed class HeroCalibration
         fullSpeedGlowAlpha, polymorphInterval, polymorphRadius, polymorphDuration,
         polymorphIntervalAtLevel5,
         polymorphVisualDuration, sheepWanderSpeed, shieldRechargeSeconds, shieldVisualRadius,
-        shieldVisualWidth, shieldRechargeSecondsAtLevel5, dashRechargeAtLevel5;
+        shieldVisualWidth, shieldRechargeSecondsAtLevel5, dashRechargeAtLevel5,
+        duckModelShotShare, duckSpriteScale, duckOffsetY, duckHopDuration, duckHopHeight;
     public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue;
 
     public PerkSchool HomeSchool => ParseSchool(homeSchool, "home");

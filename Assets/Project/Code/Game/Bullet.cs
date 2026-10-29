@@ -17,6 +17,7 @@ public class Bullet : MonoBehaviour
     private float TTL;
     private Stats stats;
     private float baseDamage;
+    private float uncriticalDamage;
     private bool isDog;
     private int biteIndex;
     private Transform fetchTarget;
@@ -69,11 +70,14 @@ public class Bullet : MonoBehaviour
                 return;
 
             bittenMobs.Add(mob);
-            float hitDamage = damage;
+            CritResult crit = CritResolver.Resolve(mob, isCrit, uncriticalDamage,
+                stats.critMultiplier);
+            float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, damageSource);
-            PrecisionEffects.AfterHit(stats, mob, isCrit, mobHealth.currentHP <= 0f, hitDamage);
+            CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
+            PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP <= 0f)
                 FirepowerEffects.AfterKill(stats, mob, hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
@@ -82,7 +86,7 @@ public class Bullet : MonoBehaviour
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
             playerHealth.Heal(damageDealt * lifesteal, damageSource);
 
-            if (isCrit)
+            if (crit.isCrit)
             {
                 messageManager.SpawnCritMessage(transform.position);
             }
@@ -119,6 +123,7 @@ public class Bullet : MonoBehaviour
     private void CalcDamage(float damage)
     {
         baseDamage = damage;
+        uncriticalDamage = damage;
         isCrit = Random.Range(0f, 1f) < stats.critChance;
 
         this.damage = damage;

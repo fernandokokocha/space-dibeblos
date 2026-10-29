@@ -75,22 +75,23 @@ public class PlasmaGrenade : MonoBehaviour
             Health mobHealth = mob.GetComponentInChildren<Health>();
             if (!mobHealth) continue;
 
-            bool isCrit = Random.Range(0f, 1f) < stats.critChance;
-            float damage = stats.damage * damageMultiplier;
-            if (isCrit) damage *= stats.critMultiplier;
-            float hitDamage = damage;
+            bool naturalCrit = Random.Range(0f, 1f) < stats.critChance;
+            CritResult crit = CritResolver.Resolve(mob, naturalCrit,
+                stats.damage * damageMultiplier, stats.critMultiplier);
+            float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             if (hpBeforeHit <= 0f) continue;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, Loadout.PlasmaGrenade);
-            PrecisionEffects.AfterHit(stats, mob, isCrit, mobHealth.currentHP <= 0f, hitDamage);
+            CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
+            PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP <= 0f)
                 FirepowerEffects.AfterKill(stats, mob, hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
             if (playerHealth)
                 playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.PlasmaGrenade);
-            if (isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
+            if (crit.isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
             hitCount++;
         }
 

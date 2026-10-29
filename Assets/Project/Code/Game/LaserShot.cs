@@ -79,9 +79,12 @@ public static class LaserShot
                 mobHealth = hits[i].collider.transform.parent.GetComponentInChildren<Health>();
             if (!mobHealth) continue;
 
-            bool isCrit = UnityEngine.Random.Range(0f, 1f) < stats.critChance;
-            float damage = DamageForHit(stats.damage, i, damageMultiplier, weaponLevel);
-            if (isCrit) damage *= stats.critMultiplier;
+            bool naturalCrit = UnityEngine.Random.Range(0f, 1f) < stats.critChance;
+            Transform mobTransform = mobHealth.transform.parent ?
+                mobHealth.transform.parent : mobHealth.transform;
+            CritResult crit = CritResolver.Resolve(mobTransform, naturalCrit,
+                DamageForHit(stats.damage, i, damageMultiplier, weaponLevel), stats.critMultiplier);
+            float damage = crit.damage;
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();
             float hitDamage = damage;
@@ -89,9 +92,9 @@ public static class LaserShot
             if (hpBeforeHit <= 0f) continue;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, Loadout.Laser);
-            PrecisionEffects.AfterHit(stats,
-                mobHealth.transform.parent ? mobHealth.transform.parent : mobHealth.transform,
-                isCrit, mobHealth.currentHP <= 0f, hitDamage);
+            CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob);
+            PrecisionEffects.AfterHit(stats, mobTransform,
+                crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP <= 0f)
                 FirepowerEffects.AfterKill(stats,
                     mobHealth.transform.parent ? mobHealth.transform.parent : mobHealth.transform,
@@ -99,7 +102,7 @@ public static class LaserShot
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
             playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
-            if (isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
+            if (crit.isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
         }
 
         CreateVisual(origin, origin + direction.normalized * stats.range, width);

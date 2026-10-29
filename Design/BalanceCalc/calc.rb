@@ -11,10 +11,11 @@ module Calc
   class Model
     attr_reader :raw, :data
 
-    def initialize(raw = GameData.raw, passive: 'None', hero_level: 1, weapon_level: 1, item_level: 1)
+    def initialize(raw = GameData.raw, passive: 'None', hero: 'Dibeblos', hero_level: 1, weapon_level: 1, item_level: 1)
       @raw = raw
       @data = GameData.load(raw, weapon_level: weapon_level)
       @passive = passive
+      @hero = hero
       @hero_level = hero_level.clamp(1, 5)
       @weapon_level = weapon_level.clamp(1, 5)
       @item_level = item_level.clamp(1, 5)
@@ -94,7 +95,7 @@ module Calc
       projectiles = damaging_projectiles(st)
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])
       crit_bonus = projectiles * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:leftover_share]) -
-                    shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])) * st[:crit]
+                    shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])) * crowd_crit_chance(st)
       (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier
     end
 
@@ -107,7 +108,7 @@ module Calc
 
     def crit_healing_hps(weapon, st, situation, ranks, frenzy = 1.0)
       crits_per_second = effective_projectiles(st) * hits(weapon, situation) * st[:attack_speed] *
-                         frenzy * hero_attack_multiplier * st[:crit]
+                         frenzy * hero_attack_multiplier * crowd_crit_chance(st)
       st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
     end
 
@@ -127,12 +128,19 @@ module Calc
     end
 
     def hero_attack_multiplier
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Dibeblos' }
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
       fraction = hero.fetch('standingStillModelFraction', 0).to_f
       start = hero.fetch('standingStillMaxAttackSpeedMultiplier', 1).to_f
       finish = hero.fetch('standingStillMaxAttackSpeedMultiplierAtLevel5', start).to_f
       maximum = start + (finish - start) * (@hero_level - 1) / 4.0
       1 + fraction * (maximum - 1)
+    end
+
+    def crowd_crit_chance(st)
+      return st[:crit] unless @hero == 'Developer'
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Developer' } || {}
+      share = hero.fetch('duckModelShotShare', 0).to_f
+      st[:crit] + share * (1 - st[:crit])
     end
 
     def start_stats(weapon)
@@ -255,17 +263,19 @@ end
 def game_weapon(name) = GameData.load[:weapons].fetch(name)
 
 if $PROGRAM_NAME == __FILE__
-  options = { passive: 'None', json: false, weapons: nil, hero_level: 1, weapon_level: 1, item_level: 1 }
+  options = { passive: 'None', hero: 'Dibeblos', json: false, weapons: nil, hero_level: 1, weapon_level: 1, item_level: 1 }
   OptionParser.new do |o|
     o.banner = 'usage: ruby calc.rb [--json] [--passive NAME]'
     o.on('--json') { options[:json] = true }
     o.on('--passive NAME') { |value| options[:passive] = value }
+    o.on('--hero NAME') { |value| options[:hero] = value }
     o.on('--weapons FILE') { |value| options[:weapons] = value }
     o.on('--hero-level LEVEL', Integer) { |value| options[:hero_level] = value }
     o.on('--weapon-level LEVEL', Integer) { |value| options[:weapon_level] = value }
     o.on('--item-level LEVEL', Integer) { |value| options[:item_level] = value }
   end.parse!
   model = Calc::Model.new(GameData.raw, passive: options[:passive],
+                          hero: options[:hero],
                           hero_level: options[:hero_level], weapon_level: options[:weapon_level],
                           item_level: options[:item_level])
   selected = if options[:weapons]
@@ -279,7 +289,12 @@ if $PROGRAM_NAME == __FILE__
   end
   boss = model.data[:events].find { |event| event[:boss] }[:mob][:hp]
   puts 'Upper bound: every gem and shrine is collected; kills are limited by the weapon.'
-  puts "Hero model: level #{options[:hero_level]} Dibeblos stands still #{(GameData.raw.dig('heroes', 0, 'standingStillModelFraction').to_f * 100).round}% of the time."
+  hero_values = GameData.raw.fetch('heroes').find { |hero| hero['name'] == options[:hero] } || {}
+  if options[:hero] == 'Developer'
+    puts "Hero model: level #{options[:hero_level]} Developer's duck forces crits on #{(hero_values.fetch('duckModelShotShare', 0).to_f * 100).round}% of crowd hits; never on the boss."
+  else
+    puts "Hero model: level #{options[:hero_level]} #{options[:hero]} stands still #{(hero_values.fetch('standingStillModelFraction', 0).to_f * 100).round}% of the time."
+  end
   puts "Weapon level: #{options[:weapon_level]}"
   puts "Passive: #{options[:passive]}"
   puts "Item level: #{options[:item_level]}" if options[:passive] != 'None'

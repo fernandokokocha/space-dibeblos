@@ -77,6 +77,7 @@ The Ruby command remains useful in reviews and headless comparisons:
     ruby calc.rb
     ruby calc.rb --passive "Greedy Wig"
     ruby calc.rb --passive "Magic Mirror" --item-level 5
+    ruby calc.rb --hero Developer
     ruby calc.rb --weapon-level 5
     ruby calc.rb --weapons other.rb
     ruby game_data.rb
@@ -98,6 +99,10 @@ the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch 
 Plasma Grenade reaches 1 / 2 / 4 for worst / typical / best situations.
 Greedy Wig keeps that same 100% modeled collection share; hot gems expiring after four to eight seconds will
 lower the real collection share in practice.
+
+The Developer model treats `duckModelShotShare` (25% initially) of crowd hits as guaranteed crits,
+without double-counting hits that already rolled a crit. The duck never marks the boss, so it does
+not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` to select it.
 
 ## 2026-10-25 baseline
 

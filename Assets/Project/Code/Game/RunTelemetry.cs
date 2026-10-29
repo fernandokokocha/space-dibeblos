@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 21;
+    public const int CurrentVersion = 22;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -154,6 +154,8 @@ public class RunTelemetry
     public int sheepKilled;
     public float dibeblosFullSpeedSeconds;
     public int shieldHitsBlocked;
+    public List<SourceCount> forcedCrits = new List<SourceCount>();
+    public List<SourceFloat> forcedCritBonusDamage = new List<SourceFloat>();
     public List<MinuteSample> minutes = new List<MinuteSample>();
     public RunLevelSnapshot levels = new RunLevelSnapshot();
 }
@@ -173,6 +175,8 @@ public class RunTelemetryRecorder
     private readonly Dictionary<string, int> chests = new Dictionary<string, int>();
     private readonly Dictionary<string, int> shrinesSpawned = new Dictionary<string, int>();
     private readonly Dictionary<string, int> shrinesClaimed = new Dictionary<string, int>();
+    private readonly Dictionary<string, int> forcedCrits = new Dictionary<string, int>();
+    private readonly Dictionary<string, float> forcedCritBonusDamage = new Dictionary<string, float>();
     private readonly Dictionary<int, MinuteSample> minutes = new Dictionary<int, MinuteSample>();
     private readonly RunTelemetry result = new RunTelemetry();
     private readonly Queue<float> pendingLevelUpTimes = new Queue<float>();
@@ -303,6 +307,11 @@ public class RunTelemetryRecorder
     public void RecordDibeblosFullSpeedTime(float seconds) =>
         result.dibeblosFullSpeedSeconds += Math.Max(0f, seconds);
     public void RecordShieldBlock() => result.shieldHitsBlocked++;
+    public void RecordDuckCrit(float bonusDamage)
+    {
+        Add(forcedCrits, CritResolver.DuckSource, 1);
+        Add(forcedCritBonusDamage, CritResolver.DuckSource, bonusDamage);
+    }
 
     public void QueueLevelUps(int count)
     {
@@ -371,6 +380,8 @@ public class RunTelemetryRecorder
         result.chestsOpened = Counts(chests);
         result.shrinesSpawned = Counts(shrinesSpawned);
         result.shrinesClaimed = Counts(shrinesClaimed);
+        result.forcedCrits = Counts(forcedCrits);
+        result.forcedCritBonusDamage = Floats(forcedCritBonusDamage);
         result.minutes = minutes.OrderBy(pair => pair.Key).Select(pair => pair.Value).ToList();
         if (ReferenceEquals(Active, this)) Active = null;
         return result;
