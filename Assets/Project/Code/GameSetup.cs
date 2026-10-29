@@ -6,43 +6,14 @@ using System.Linq;
 [CreateAssetMenu(menuName = "Dibeblos/GameSetupData")]
 public class GameSetup : ScriptableObject
 {
-    private static UpgradeCalibration Upgrade(string name) => Calibration.Current.Upgrade(name);
-    public static int LuckBase => Mathf.RoundToInt(Upgrade("luck").baseValue);
-    public static int LuckStep => Mathf.RoundToInt(Upgrade("luck").step);
-    public static int LuckCap => Mathf.RoundToInt(Upgrade("luck").cap);
-    public static int PullRangeBase => Mathf.RoundToInt(Upgrade("pullRange").baseValue);
-    public static int PullRangeStep => Mathf.RoundToInt(Upgrade("pullRange").step);
-    public static int PullRangeCap => Mathf.RoundToInt(Upgrade("pullRange").cap);
-    public static int XpGainBase => Mathf.RoundToInt(Upgrade("xpGain").baseValue);
-    public static int XpGainStep => Mathf.RoundToInt(Upgrade("xpGain").step);
-    public static int XpGainCap => Mathf.RoundToInt(Upgrade("xpGain").cap);
-    public static int RerollsBase => Mathf.RoundToInt(Upgrade("rerolls").baseValue);
-    public static int RerollsStep => Mathf.RoundToInt(Upgrade("rerolls").step);
-    public static int RerollsCap => Mathf.RoundToInt(Upgrade("rerolls").cap);
-    public static int UpgradeHpBase => Mathf.RoundToInt(Upgrade("hp").baseValue);
-    public static int UpgradeHpStep => Mathf.RoundToInt(Upgrade("hp").step);
-    public static int UpgradeHpCap => Mathf.RoundToInt(Upgrade("hp").cap);
-    public static float MovementSpeedBase => Upgrade("movementSpeed").baseValue;
-    public static float MovementSpeedStep => Upgrade("movementSpeed").step;
-    public static float MovementSpeedCap => Upgrade("movementSpeed").cap;
-    public static float HpRegenBase => Upgrade("hpRegen").baseValue;
-    public static float HpRegenStep => Upgrade("hpRegen").step;
-    public static float HpRegenCap => Upgrade("hpRegen").cap;
-
     public string klass;
     public string weapon;
     public string passiveItem;
     public string passiveItemSlot3;
     public int upgrades = 0;
-    public int luck = LuckBase;
-    public int pullRange = PullRangeBase;
-    public float xpGain = XpGainBase;
-    public int rerolls = RerollsBase;
-    public int upgradeHP = UpgradeHpBase;
-    public float upgradeMovementSpeed = MovementSpeedBase;
-    public float upgradeHpRegen = HpRegenBase;
     [NonSerialized] public string playerId;
     [SerializeField] private List<string> unlockedItems = new List<string>(Loadout.StartingItems);
+    [SerializeField] private List<ThingLevel> levels = new List<ThingLevel>();
     [NonSerialized] private List<string> newUnlocksThisRun;
 
     private void OnEnable() => newUnlocksThisRun = new List<string>();
@@ -80,7 +51,7 @@ public class GameSetup : ScriptableObject
     {
         upgrades = 0;
         playerId = Guid.NewGuid().ToString("N");
-        ResetUpgradeValues();
+        levels = new List<ThingLevel>();
         LockAllItems();
     }
 
@@ -141,31 +112,57 @@ public class GameSetup : ScriptableObject
                 unlockedItems.Add(startingItem);
     }
 
-    public void ResetUpgradeValues()
+    public int LevelOf(string kind, string name)
     {
-        luck = LuckBase;
-        pullRange = PullRangeBase;
-        xpGain = XpGainBase;
-        rerolls = RerollsBase;
-        upgradeHP = UpgradeHpBase;
-        upgradeMovementSpeed = MovementSpeedBase;
-        upgradeHpRegen = HpRegenBase;
+        EnsureLevelsInitialized();
+        ThingLevel entry = levels.FirstOrDefault(value => value.kind == kind && value.name == name);
+        return entry == null ? Calibration.Current.levels.minimum :
+            Mathf.Clamp(entry.level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum);
     }
 
-    public int SpentPoints()
+    public bool CanLevel(string kind, string name)
     {
-        return Points(luck, LuckBase, LuckStep) +
-            Points(pullRange, PullRangeBase, PullRangeStep) +
-            Points(xpGain, XpGainBase, XpGainStep) +
-            Points(rerolls, RerollsBase, RerollsStep) +
-            Points(upgradeHP, UpgradeHpBase, UpgradeHpStep) +
-            Points(upgradeMovementSpeed, MovementSpeedBase, MovementSpeedStep) +
-            Points(upgradeHpRegen, HpRegenBase, HpRegenStep);
+        if (kind == HeroLevels.Kind)
+            return Calibration.Current.heroes.Any(value => value.name == name);
+        return IsItemUnlocked(name);
     }
 
-    private static int Points(float value, float baseValue, float step)
+    public bool TryLevelUp(string kind, string name)
     {
-        return Mathf.Max(0, Mathf.RoundToInt((value - baseValue) / step));
+        if (!CanLevel(kind, name)) return false;
+        int current = LevelOf(kind, name);
+        if (current >= Calibration.Current.levels.maximum) return false;
+        int cost = HeroLevels.CostForLevel(current);
+        if (cost <= 0 || upgrades < cost) return false;
+        ThingLevel entry = levels.FirstOrDefault(value => value.kind == kind && value.name == name);
+        if (entry == null)
+        {
+            entry = new ThingLevel { kind = kind, name = name, level = current };
+            levels.Add(entry);
+        }
+        entry.level++;
+        upgrades -= cost;
+        return true;
+    }
+
+    public List<ThingLevel> SavedLevels()
+    {
+        EnsureLevelsInitialized();
+        return levels.Select(value => new ThingLevel { kind = value.kind, name = value.name, level = value.level }).ToList();
+    }
+
+    public void SetLevels(IEnumerable<ThingLevel> saved)
+    {
+        levels = saved == null ? new List<ThingLevel>() : saved
+            .Where(value => value != null && !string.IsNullOrWhiteSpace(value.kind) && !string.IsNullOrWhiteSpace(value.name))
+            .Select(value => new ThingLevel { kind = value.kind, name = value.name,
+                level = Mathf.Clamp(value.level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum) })
+            .ToList();
+    }
+
+    private void EnsureLevelsInitialized()
+    {
+        if (levels == null) levels = new List<ThingLevel>();
     }
     public void Setup()
     {

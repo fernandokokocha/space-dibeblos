@@ -209,7 +209,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_RuntimeLayoutShowsDockAndContainsUpgradeRows()
+    public void LoadoutPicker_RuntimeLayoutShowsLevelsAndHidesOldShop()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -222,23 +222,17 @@ public class LoadoutTests
             RectTransform content = viewport.Find("Rows").GetComponent<RectTransform>();
             Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
             Assert.That(content.rect.height, Is.GreaterThan(viewport.rect.height));
-            Assert.That(content.childCount, Is.EqualTo(19));
+            Assert.That(content.childCount, Is.EqualTo(16));
             Assert.That(content.GetChild(0).name, Is.EqualTo("HERO"));
             Assert.That(content.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y, Is.EqualTo(0));
             Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(), text => text.text == "HP"), Is.True);
 
             Transform upgrades = instance.transform.Find("Panel Upgrades");
-            Assert.That(upgrades.GetComponent<Image>().color, Is.EqualTo(Color.magenta));
-            foreach (Transform child in upgrades)
-            {
-                if (!child.name.StartsWith("Row ")) continue;
-                RectTransform row = child.GetComponent<RectTransform>();
-                TMP_Text label = child.GetComponentInChildren<TMP_Text>(true);
-                Assert.That(label.rectTransform.rect.width, Is.LessThan(row.rect.width), child.name);
-                foreach (Button button in child.GetComponentsInChildren<Button>(true))
-                    Assert.That(Mathf.Abs(button.GetComponent<RectTransform>().anchoredPosition.x),
-                        Is.LessThan(row.rect.width / 2), child.name);
-            }
+            Assert.That(upgrades.gameObject.activeSelf, Is.False);
+            Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text.Contains("LEVEL 1")), Is.True);
+            Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text.Contains("1 currency")), Is.True);
         }
         finally
         {

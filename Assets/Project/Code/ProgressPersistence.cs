@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 9;
+    private const int CurrentVersion = 10;
 
     [Serializable]
     private class SaveData
@@ -21,13 +21,7 @@ public static class ProgressPersistence
     private class ProgressionData
     {
         public int upgrades;
-        public int luck;
-        public int pullRange;
-        public float xpGain;
-        public int rerolls;
-        public int upgradeHP;
-        public float upgradeMovementSpeed;
-        public float upgradeHpRegen;
+        public List<ThingLevel> levels;
         public List<string> unlockedItems;
         public string playerId;
     }
@@ -48,6 +42,7 @@ public static class ProgressPersistence
         public RunTelemetry telemetry;
         public BuildIdentity build;
         public string playerId;
+        public int heroLevel;
     }
 
     public static bool Load(GameSetup gameSetup, GameHistory history)
@@ -59,8 +54,6 @@ public static class ProgressPersistence
         }
 
         int loadedVersion = data.version;
-        if (loadedVersion == 1)
-            MigrateToVersion2(data.progression);
         if (loadedVersion < 5)
             data.progression.unlockedItems = new List<string>(Loadout.StartingItems);
         if (loadedVersion < 8 && data.progression.unlockedItems != null)
@@ -97,7 +90,8 @@ public static class ProgressPersistence
                 savedRun.newUnlocks,
                 savedRun.telemetry,
                 savedRun.build,
-                savedRun.playerId));
+                savedRun.playerId,
+                savedRun.heroLevel));
         }
 
         data.progression = ToData(gameSetup);
@@ -173,13 +167,7 @@ public static class ProgressPersistence
         return new ProgressionData
         {
             upgrades = gameSetup.upgrades,
-            luck = gameSetup.luck,
-            pullRange = gameSetup.pullRange,
-            xpGain = gameSetup.xpGain,
-            rerolls = gameSetup.rerolls,
-            upgradeHP = gameSetup.upgradeHP,
-            upgradeMovementSpeed = gameSetup.upgradeMovementSpeed,
-            upgradeHpRegen = gameSetup.upgradeHpRegen,
+            levels = gameSetup.SavedLevels(),
             unlockedItems = new List<string>(gameSetup.UnlockedItems),
             playerId = EnsurePlayerId(gameSetup)
         };
@@ -201,51 +189,19 @@ public static class ProgressPersistence
             newUnlocks = run.newUnlocks == null ? new List<string>() : new List<string>(run.newUnlocks),
             telemetry = run.telemetry,
             build = run.build,
-            playerId = run.playerId
+            playerId = run.playerId,
+            heroLevel = run.heroLevel
         };
     }
 
     private static void ApplyProgression(ProgressionData data, GameSetup gameSetup)
     {
         gameSetup.upgrades = Math.Max(0, data.upgrades);
-        gameSetup.luck = Snap(data.luck, GameSetup.LuckBase, GameSetup.LuckStep, GameSetup.LuckCap);
-        gameSetup.pullRange = Snap(data.pullRange, GameSetup.PullRangeBase,
-            GameSetup.PullRangeStep, GameSetup.PullRangeCap);
-        gameSetup.xpGain = Snap(data.xpGain, GameSetup.XpGainBase,
-            GameSetup.XpGainStep, GameSetup.XpGainCap);
-        gameSetup.rerolls = Snap(data.rerolls, GameSetup.RerollsBase,
-            GameSetup.RerollsStep, GameSetup.RerollsCap);
-        gameSetup.upgradeHP = Snap(data.upgradeHP, GameSetup.UpgradeHpBase,
-            GameSetup.UpgradeHpStep, GameSetup.UpgradeHpCap);
-        gameSetup.upgradeMovementSpeed = Snap(data.upgradeMovementSpeed,
-            GameSetup.MovementSpeedBase, GameSetup.MovementSpeedStep, GameSetup.MovementSpeedCap);
-        gameSetup.upgradeHpRegen = Snap(data.upgradeHpRegen,
-            GameSetup.HpRegenBase, GameSetup.HpRegenStep, GameSetup.HpRegenCap);
+        gameSetup.SetLevels(data.levels);
         gameSetup.SetUnlockedItems(data.unlockedItems);
         gameSetup.playerId = string.IsNullOrWhiteSpace(data.playerId)
             ? Guid.NewGuid().ToString("N")
             : data.playerId;
-
-        if (gameSetup.SpentPoints() > gameSetup.upgrades)
-            gameSetup.ResetUpgradeValues();
-    }
-
-    private static int Snap(int value, int baseValue, int step, int cap)
-    {
-        int clamped = Mathf.Clamp(value, baseValue, cap);
-        return baseValue + Mathf.RoundToInt((clamped - baseValue) / (float)step) * step;
-    }
-
-    private static float Snap(float value, float baseValue, float step, float cap)
-    {
-        float clamped = Mathf.Clamp(value, baseValue, cap);
-        return baseValue + Mathf.RoundToInt((clamped - baseValue) / step) * step;
-    }
-
-    private static void MigrateToVersion2(ProgressionData data)
-    {
-        data.luck = GameSetup.LuckBase;
-        data.xpGain = GameSetup.XpGainBase;
     }
 
     private static void Reset(GameSetup gameSetup, GameHistory history)

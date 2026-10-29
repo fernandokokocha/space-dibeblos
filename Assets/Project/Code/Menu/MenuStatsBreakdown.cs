@@ -64,9 +64,9 @@ public static class MenuStatsBreakdown
         {
             Hero = new MenuHeroStats
             {
-                HitPoints = new MenuStatValue(player.hp, setup.upgradeHP),
-                MoveSpeed = new MenuStatValue(player.movementSpeed, setup.upgradeMovementSpeed),
-                HpRegen = new MenuStatValue(0f, setup.upgradeHpRegen),
+                HitPoints = new MenuStatValue(player.hp),
+                MoveSpeed = new MenuStatValue(player.movementSpeed),
+                HpRegen = new MenuStatValue(0f),
                 Armor = new MenuStatValue(0f),
                 DamageReduction = 0f,
                 Dodge = new MenuStatValue(0f),
@@ -81,10 +81,10 @@ public static class MenuStatsBreakdown
             },
             Upgrades = new MenuUpgradeStats
             {
-                Luck = Upgrade(GameSetup.LuckBase, setup.luck),
-                PullRange = Upgrade(GameSetup.PullRangeBase, setup.pullRange),
-                XpGain = Upgrade(GameSetup.XpGainBase, setup.xpGain),
-                Rerolls = Upgrade(GameSetup.RerollsBase, setup.rerolls)
+                Luck = new MenuStatValue(0f),
+                PullRange = new MenuStatValue(player.pullRange),
+                XpGain = new MenuStatValue(100f),
+                Rerolls = new MenuStatValue(Calibration.Current.levels.rerollsPerRun)
             }
         };
     }

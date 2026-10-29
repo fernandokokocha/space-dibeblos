@@ -11,10 +11,12 @@ public class DruidPolymorphRuntime : MonoBehaviour
     private HeroCalibration values;
     private Sprite sheepSprite;
     private float elapsed;
+    private float interval;
 
-    public void Initialize()
+    public void Initialize(int level = 1)
     {
         values = Calibration.Current.Hero("Druid");
+        interval = HeroLevels.PerkValue("Druid", level);
         sheepSprite = Resources.Load<Sprite>(SheepSpriteResource);
     }
 
@@ -24,10 +26,10 @@ public class DruidPolymorphRuntime : MonoBehaviour
             return;
 
         elapsed += Time.deltaTime;
-        if (elapsed < values.polymorphInterval)
+        if (elapsed < interval)
             return;
 
-        elapsed -= values.polymorphInterval;
+        elapsed -= interval;
         TryPolymorphRandomMob();
     }
 

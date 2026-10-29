@@ -1,174 +1,85 @@
-using System.Reflection;
 using NUnit.Framework;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class MetaUpgradeTests
 {
     [Test]
-    public void SpentPoints_DerivesEachUpgradeAndTheirSumFromValues()
+    public void HeroLevelCostsAreOneTwoThreeFourAndFiveIsTheCap()
     {
+        CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, Calibration.Current.levels.costs);
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
-
-        setup.luck = 9;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(3));
-        setup.pullRange = 14;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(11));
-        setup.xpGain = 120;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(13));
-        setup.rerolls = 2;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(15));
-        setup.upgradeHP = 3;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(18));
-        setup.upgradeMovementSpeed = 1.5f;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(21));
-        setup.upgradeHpRegen = 2;
-        Assert.That(setup.SpentPoints(), Is.EqualTo(23));
-
-        Object.DestroyImmediate(setup);
+        try
+        {
+            setup.upgrades = 10;
+            for (int expected = 2; expected <= 5; expected++)
+            {
+                Assert.That(setup.TryLevelUp(HeroLevels.Kind, "Welder"), Is.True);
+                Assert.That(setup.LevelOf(HeroLevels.Kind, "Welder"), Is.EqualTo(expected));
+            }
+            Assert.That(setup.upgrades, Is.Zero);
+            Assert.That(setup.TryLevelUp(HeroLevels.Kind, "Welder"), Is.False);
+        }
+        finally { Object.DestroyImmediate(setup); }
     }
 
     [Test]
-    public void StatsSetup_AppliesMetaUpgradesWithoutOldHeroStatBonuses()
+    public void NotEnoughCurrencyAndLockedThingsCannotLevel()
     {
-        GameObject owner = new GameObject("stats test");
-        Stats stats = owner.AddComponent<Stats>();
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
-        setup.klass = "Welder";
-        setup.Setup();
-        setup.upgradeHP = 3;
-        setup.upgradeMovementSpeed = 1.5f;
-        setup.upgradeHpRegen = 3;
+        try
+        {
+            Assert.That(setup.TryLevelUp(HeroLevels.Kind, "Druid"), Is.False);
+            setup.upgrades = 10;
+            Assert.That(setup.TryLevelUp("item", Loadout.PlasmaGrenade), Is.False);
+            Assert.That(setup.TryLevelUp(HeroLevels.Kind, "Held by Solbebid"), Is.False);
+        }
+        finally { Object.DestroyImmediate(setup); }
+    }
 
-        stats.Setup(setup);
-
-        Assert.That(stats.baseHP, Is.EqualTo(6));
-        Assert.That(stats.movementSpeed, Is.EqualTo(7.5f));
-        Assert.That(stats.baseMovementSpeed, Is.EqualTo(7.5f));
-        Assert.That(stats.hpRegenPerMinute, Is.EqualTo(3f));
-        Assert.That(stats.baseHpRegenPerMinute, Is.EqualTo(3f));
-        Object.DestroyImmediate(owner);
-        Object.DestroyImmediate(setup);
+    [TestCase("Dibeblos", 1, 2f)] [TestCase("Dibeblos", 3, 2.5f)] [TestCase("Dibeblos", 5, 3f)]
+    [TestCase("Druid", 1, 6f)] [TestCase("Druid", 3, 4.5f)] [TestCase("Druid", 5, 3f)]
+    [TestCase("Welder", 1, 8f)] [TestCase("Welder", 3, 6f)] [TestCase("Welder", 5, 4f)]
+    [TestCase("Virus", 1, 4f)] [TestCase("Virus", 3, 3f)] [TestCase("Virus", 5, 2f)]
+    public void HeroPerkValuesInterpolateEvenly(string hero, int level, float expected)
+    {
+        Assert.That(HeroLevels.PerkValue(hero, level), Is.EqualTo(expected).Within(.001f));
     }
 
     [Test]
-    public void StatsSetup_DruidHasOnlyTheMetaMovementUpgrade()
+    public void EveryRunStartsWithThreeRerolls()
     {
-        GameObject owner = new GameObject("stats test");
-        Stats stats = owner.AddComponent<Stats>();
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
-        setup.klass = "Druid";
-        setup.Setup();
-        setup.upgradeMovementSpeed = 1.5f;
-
-        stats.Setup(setup);
-
-        Assert.That(stats.movementSpeed, Is.EqualTo(7.5f));
-        Assert.That(stats.baseMovementSpeed, Is.EqualTo(7.5f));
-        Object.DestroyImmediate(owner);
-        Object.DestroyImmediate(setup);
+        GameObject player = new GameObject("Player");
+        try
+        {
+            setup.klass = "Dibeblos";
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+            Assert.That(stats.rerollsLeft, Is.EqualTo(3));
+        }
+        finally { Object.DestroyImmediate(player); Object.DestroyImmediate(setup); }
     }
 
     [Test]
-    public void UpgradePanel_UsesNewStepsCapsAndDisablesSpendingWithoutPoints()
+    public void TelemetrySnapshotsHeroWeaponAndItemLevelsInsteadOfShopStats()
     {
-        PlayerPrefs.DeleteKey(ProgressPersistence.PlayerPrefsKey);
-        GameObject instance = new GameObject("upgrade panel test");
-        instance.SetActive(false);
-        UpgradesPanel panel = instance.AddComponent<UpgradesPanel>();
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
-        panel.gameSetup = setup;
-        SetUpControls(panel, instance.transform);
-        instance.SetActive(true);
-        setup.upgrades = 20;
-        Refresh(panel);
+        try
+        {
+            setup.upgrades = 2;
+            setup.klass = "Welder";
+            setup.weapon = Loadout.Beam;
+            setup.passiveItem = Loadout.PlotArmor;
+            Assert.That(setup.TryLevelUp(HeroLevels.Kind, "Welder"), Is.True);
 
-        panel.IncrementLuck();
-        panel.IncrementXPGain();
-        panel.IncrementMaxHP();
-        panel.IncrementMovementSpeed();
-        panel.IncrementHPRegen();
+            RunTelemetry telemetry = new RunTelemetryRecorder(() => 0f, setup).Finish();
 
-        Assert.That(setup.luck, Is.EqualTo(3));
-        Assert.That(setup.xpGain, Is.EqualTo(110));
-        Assert.That(setup.upgradeHP, Is.EqualTo(1));
-        Assert.That(setup.upgradeMovementSpeed, Is.EqualTo(.5f));
-        Assert.That(setup.upgradeHpRegen, Is.EqualTo(1));
-
-        int spent = setup.SpentPoints();
-        panel.IncrementRerolls();
-        panel.DecrementRerolls();
-        Assert.That(setup.SpentPoints(), Is.EqualTo(spent));
-
-        setup.luck = 30;
-        setup.xpGain = 150;
-        setup.upgradeHP = 3;
-        setup.upgradeMovementSpeed = 1.5f;
-        setup.upgradeHpRegen = 3;
-        Refresh(panel);
-        Assert.That(panel.buttonLuckPlus.interactable, Is.False);
-        Assert.That(panel.xpGainPlus.interactable, Is.False);
-        Assert.That(panel.maxHPPlus.interactable, Is.False);
-        Assert.That(panel.movementSpeedPlus.interactable, Is.False);
-        Assert.That(panel.hpRegenPlus.interactable, Is.False);
-
-        setup.ResetProgression();
-        setup.upgrades = 2;
-        setup.luck = 9;
-        Refresh(panel);
-        Assert.That(panel.buttonLuckPlus.interactable, Is.False);
-        Assert.That(panel.xpGainPlus.interactable, Is.False);
-        Assert.That(panel.maxHPPlus.interactable, Is.False);
-
-        Object.DestroyImmediate(instance);
-        Object.DestroyImmediate(setup);
-        PlayerPrefs.DeleteKey(ProgressPersistence.PlayerPrefsKey);
-    }
-
-    private static void Refresh(UpgradesPanel panel)
-    {
-        typeof(UpgradesPanel).GetMethod("UpdatePanel", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(panel, null);
-    }
-
-    private static void SetUpControls(UpgradesPanel panel, Transform parent)
-    {
-        panel.topText = Text(parent);
-        panel.luckText = Text(parent);
-        panel.pullRangeText = Text(parent);
-        panel.xpGainText = Text(parent);
-        panel.rerollsText = Text(parent);
-        panel.maxHPText = Text(parent);
-        panel.movementSpeedText = Text(parent);
-        panel.hpRegenText = Text(parent);
-
-        panel.buttonLuckMinus = CreateButton(parent);
-        panel.buttonLuckPlus = CreateButton(parent);
-        panel.pullRangeMinus = CreateButton(parent);
-        panel.pullRangePlus = CreateButton(parent);
-        panel.xpGainMinus = CreateButton(parent);
-        panel.xpGainPlus = CreateButton(parent);
-        panel.rerollsMinus = CreateButton(parent);
-        panel.rerollsPlus = CreateButton(parent);
-        panel.maxHPMinus = CreateButton(parent);
-        panel.maxHPPlus = CreateButton(parent);
-        panel.movementSpeedMinus = CreateButton(parent);
-        panel.movementSpeedPlus = CreateButton(parent);
-        panel.hpRegenMinus = CreateButton(parent);
-        panel.hpRegenPlus = CreateButton(parent);
-    }
-
-    private static TMP_Text Text(Transform parent)
-    {
-        GameObject child = new GameObject("text");
-        child.transform.SetParent(parent);
-        return child.AddComponent<TextMeshProUGUI>();
-    }
-
-    private static Button CreateButton(Transform parent)
-    {
-        GameObject child = new GameObject("button");
-        child.transform.SetParent(parent);
-        return child.AddComponent<Button>();
+            Assert.That(telemetry.version, Is.EqualTo(19));
+            Assert.That(telemetry.levels.hero, Is.EqualTo("Welder"));
+            Assert.That(telemetry.levels.heroLevel, Is.EqualTo(2));
+            Assert.That(telemetry.levels.weaponLevel, Is.EqualTo(1));
+            Assert.That(telemetry.levels.items[0].level, Is.EqualTo(1));
+        }
+        finally { Object.DestroyImmediate(setup); }
     }
 }

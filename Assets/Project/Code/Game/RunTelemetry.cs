@@ -67,38 +67,38 @@ public class ShrineTelemetry
 }
 
 [Serializable]
-public class MetaUpgradeSnapshot
+public class RunLevelSnapshot
 {
     public int currencyOwned;
-    public int luck;
-    public int gemPullRange;
-    public float xpGainPercent;
-    public int rerolls;
-    public int bonusHp;
-    public float movementSpeed;
-    public float hpRegeneration;
+    public string hero;
+    public int heroLevel;
+    public string weapon;
+    public int weaponLevel;
+    public List<ThingLevel> items = new List<ThingLevel>();
 
-    public static MetaUpgradeSnapshot From(GameSetup setup)
+    public static RunLevelSnapshot From(GameSetup setup)
     {
-        if (!setup) return new MetaUpgradeSnapshot();
-        return new MetaUpgradeSnapshot
+        if (!setup) return new RunLevelSnapshot();
+        var result = new RunLevelSnapshot
         {
             currencyOwned = setup.upgrades,
-            luck = setup.luck,
-            gemPullRange = setup.pullRange,
-            xpGainPercent = setup.xpGain,
-            rerolls = setup.rerolls,
-            bonusHp = setup.upgradeHP,
-            movementSpeed = setup.upgradeMovementSpeed,
-            hpRegeneration = setup.upgradeHpRegen
+            hero = setup.klass,
+            heroLevel = setup.LevelOf(HeroLevels.Kind, setup.klass),
+            weapon = setup.weapon,
+            weaponLevel = setup.LevelOf("weapon", setup.weapon)
         };
+        foreach (string item in new[] { setup.passiveItem, setup.passiveItemSlot3 })
+            if (!string.IsNullOrWhiteSpace(item))
+                result.items.Add(new ThingLevel { kind = "item", name = item,
+                    level = setup.LevelOf("item", item) });
+        return result;
     }
 }
 
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 18;
+    public const int CurrentVersion = 19;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -141,7 +141,7 @@ public class RunTelemetry
     public float dibeblosFullSpeedSeconds;
     public int shieldHitsBlocked;
     public List<MinuteSample> minutes = new List<MinuteSample>();
-    public MetaUpgradeSnapshot metaUpgrades = new MetaUpgradeSnapshot();
+    public RunLevelSnapshot levels = new RunLevelSnapshot();
 }
 
 // One recorder is active during a run. Calls only mutate small dictionaries/lists; serialization
@@ -167,7 +167,7 @@ public class RunTelemetryRecorder
     public RunTelemetryRecorder(Func<float> elapsedSeconds, GameSetup setup = null)
     {
         this.elapsedSeconds = elapsedSeconds ?? (() => 0f);
-        result.metaUpgrades = MetaUpgradeSnapshot.From(setup);
+        result.levels = RunLevelSnapshot.From(setup);
         HeroCalibration hero = setup == null ? null : Calibration.Current.heroes
             .FirstOrDefault(value => value.name == setup.klass);
         if (hero != null)

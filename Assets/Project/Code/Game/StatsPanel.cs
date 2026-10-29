@@ -53,16 +53,11 @@ public class StatsPanel : MonoBehaviour
     }
     private void UpdateUpgrades(GameSetup gameSetup)
     {
-        topTextUpgrades.text = $"Upgrades ({gameSetup.SpentPoints()}/{gameSetup.upgrades})";
+        topTextUpgrades.text = $"LEVELS · {gameSetup.upgrades} currency";
         topTextUpgrades.fontSize = 28f;
 
-        bottomTextUpgrades.text = $"Luck (rarity): {gameSetup.luck}%\r\n";
-        bottomTextUpgrades.text += $"Pull range: {gameSetup.pullRange}\r\n";
-        bottomTextUpgrades.text += $"XP gain: {gameSetup.xpGain}%\r\n";
-        bottomTextUpgrades.text += $"Rerolls: {gameSetup.rerolls}\r\n";
-        bottomTextUpgrades.text += $"Max HP: +{gameSetup.upgradeHP}\r\n";
-        bottomTextUpgrades.text += $"Movement speed: +{gameSetup.upgradeMovementSpeed.ToString("0.0", CultureInfo.InvariantCulture)}\r\n";
-        bottomTextUpgrades.text += $"HP regen: {gameSetup.upgradeHpRegen.ToString("0.#", CultureInfo.InvariantCulture)}/min";
+        bottomTextUpgrades.text = $"Hero level: {gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass)}\r\n";
+        bottomTextUpgrades.text += $"Rerolls: {Calibration.Current.levels.rerollsPerRun}";
         bottomTextUpgrades.fontSize = 20f;
         bottomTextUpgrades.lineSpacing = 0f;
     }

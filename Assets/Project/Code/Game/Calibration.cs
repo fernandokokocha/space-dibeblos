@@ -20,7 +20,7 @@ public sealed class CalibrationData
     public ShrineCalibration shrines;
     public ChestCalibration chests;
     public CurrencyCalibration currency;
-    public UpgradeCalibration[] upgrades;
+    public LevelCalibration levels;
     public ChargerCalibration charger;
     public SpitterCalibration spitter;
     public BalanceTargetCalibration balanceTargets;
@@ -28,7 +28,6 @@ public sealed class CalibrationData
     public MobCalibration Mob(string name) => Required(mobs, value => value.name == name, "mob", name);
     public WeaponCalibration Weapon(string name) => Required(weapons, value => value.name == name, "weapon", name);
     public HeroCalibration Hero(string name) => Required(heroes, value => value.name == name, "hero", name);
-    public UpgradeCalibration Upgrade(string name) => Required(upgrades, value => value.name == name, "upgrade", name);
 
     private static T Required<T>(T[] values, Func<T, bool> predicate, string kind, string name) where T : class
     {
@@ -46,9 +45,11 @@ public sealed class HeroCalibration
     public string name, homeSchool, bannedSchool, jokeLine, heroPerkText;
     public float homeSchoolBonus, hitboxScale, standingStillRampSeconds,
         standingStillMaxAttackSpeedMultiplier, standingStillModelFraction, fullSpeedGlowScale,
+        standingStillMaxAttackSpeedMultiplierAtLevel5,
         fullSpeedGlowAlpha, polymorphInterval, polymorphRadius, polymorphDuration,
+        polymorphIntervalAtLevel5,
         polymorphVisualDuration, sheepWanderSpeed, shieldRechargeSeconds, shieldVisualRadius,
-        shieldVisualWidth;
+        shieldVisualWidth, shieldRechargeSecondsAtLevel5, dashRechargeAtLevel5;
     public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue;
 
     public PerkSchool HomeSchool => ParseSchool(homeSchool, "home");
@@ -91,7 +92,7 @@ public sealed class PassiveCalibration
 }
 [Serializable] public sealed class ChestCalibration { public float readyAfter, readyGrowth; public string[] droppedBy; }
 [Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter; }
-[Serializable] public sealed class UpgradeCalibration { public string name; public float baseValue, step, cap; }
+[Serializable] public sealed class LevelCalibration { public int minimum, maximum, rerollsPerRun; public int[] costs; }
 [Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }
 [Serializable] public sealed class SpitterCalibration { public float movementSpeed, minimumRange, preferredRange, maximumRange, warningDuration, shotCooldown, initialCooldown, projectileSpeed, projectileRange, projectileDamage; }
 [Serializable] public sealed class BalanceTargetCalibration { public float[] levelAtTenMinutes, secondsBetweenLevels, damageToSupply, bossSeconds; }
@@ -116,7 +117,7 @@ public static class Calibration
                 data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
                 data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
                 data.events == null || data.boss == null || data.shrines == null || data.chests == null || data.currency == null ||
-                data.upgrades == null || data.charger == null || data.spitter == null || data.balanceTargets == null)
+                data.levels == null || data.levels.costs == null || data.charger == null || data.spitter == null || data.balanceTargets == null)
                 throw new InvalidOperationException("required sections are missing");
             return data;
         }

@@ -98,7 +98,7 @@ public class PlayerMovement : MonoBehaviour
         appearance = appInstance.GetComponent<Appearance>();
         heroRenderer = appInstance.GetComponent<SpriteRenderer>();
         standingStillAttackSpeed = new StandingStillAttackSpeed(gameSetup.klass,
-            Calibration.Current.Hero(gameSetup.klass));
+            Calibration.Current.Hero(gameSetup.klass), gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass));
         CreateFullSpeedGlow(appInstance.transform);
         PlayerHitFeedback hitFeedback = gameObject.AddComponent<PlayerHitFeedback>();
         hitFeedback.Setup(health, heroRenderer);
@@ -123,12 +123,13 @@ public class PlayerMovement : MonoBehaviour
         hitbox.size *= Calibration.Current.Hero(gameSetup.klass).hitboxScale;
 
         if (gameSetup.klass == "Druid")
-            gameObject.AddComponent<DruidPolymorphRuntime>().Initialize();
+            gameObject.AddComponent<DruidPolymorphRuntime>().Initialize(
+                gameSetup.LevelOf(HeroLevels.Kind, "Druid"));
         else if (gameSetup.klass == "Welder")
         {
             HeroCalibration welder = Calibration.Current.Hero("Welder");
             gameObject.AddComponent<PlayerShield>().Initialize(health,
-                welder.shieldRechargeSeconds);
+                HeroLevels.PerkValue("Welder", gameSetup.LevelOf(HeroLevels.Kind, "Welder")));
         }
     }
 
@@ -171,7 +172,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void RescalePullGems()
     {
-        float range = stats ? stats.pullGemsRange : gameSetup.pullRange;
+        float range = stats ? stats.pullGemsRange : Calibration.Current.player.pullRange;
         pullGems.transform.localScale = new Vector3(range, range, 0);
     }
 
@@ -362,12 +363,12 @@ public sealed class StandingStillAttackSpeed
     public float FullSpeedSecondsLastAdvance { get; private set; }
     public bool AtFullSpeed => enabled && standingSeconds >= rampSeconds;
 
-    public StandingStillAttackSpeed(string heroName, HeroCalibration values)
+    public StandingStillAttackSpeed(string heroName, HeroCalibration values, int level = 1)
     {
         enabled = heroName == "Dibeblos" && values != null &&
             values.standingStillRampSeconds > 0f && values.standingStillMaxAttackSpeedMultiplier > 1f;
         rampSeconds = enabled ? values.standingStillRampSeconds : 1f;
-        maximumMultiplier = enabled ? values.standingStillMaxAttackSpeedMultiplier : 1f;
+        maximumMultiplier = enabled ? HeroLevels.PerkValue("Dibeblos", level) : 1f;
     }
 
     public void Advance(float deltaTime, bool moved)

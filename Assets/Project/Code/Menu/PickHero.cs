@@ -48,6 +48,9 @@ public class PickHero : MonoBehaviour
     private Button leftButton;
     private Button rightButton;
     private Button[] heroButtons;
+    private Button[] heroLevelButtons;
+    private TMP_Text[] heroLevelButtonTexts;
+    private TMP_Text[] heroNameTexts;
     private Button[] weaponButtons;
     private Button[] passiveButtons;
     private TMP_Text[] passiveSlotLabels;
@@ -130,10 +133,6 @@ public class PickHero : MonoBehaviour
         }
         else if (step == 2)
         {
-            step = 3;
-        }
-        else
-        {
             ConfirmLoadout();
             return;
         }
@@ -147,11 +146,9 @@ public class PickHero : MonoBehaviour
         heroPanel = transform.Find("Panel Class").gameObject;
         upgradesPanelObject = transform.Find("Panel Upgrades").gameObject;
         upgradesPanel = upgradesPanelObject.GetComponent<UpgradesPanel>();
-        upgradesPanel.Changed += RefreshDock;
         ConfigureHeroPanel();
         CreateWeaponPanel();
         CreatePassivePanel();
-        ConfigureUpgradesPanel();
         CreateChrome();
         CreateStatsDock();
         RefreshUi();
@@ -242,13 +239,16 @@ public class PickHero : MonoBehaviour
         panel.sizeDelta = new Vector2(500, 455);
         string[] names = { "Dibeblos", "Druid", "Welder", "Virus" };
         heroButtons = new Button[names.Length];
+        heroLevelButtons = new Button[names.Length];
+        heroLevelButtonTexts = new TMP_Text[names.Length];
+        heroNameTexts = new TMP_Text[names.Length];
         for (int i = 0; i < names.Length; i++)
         {
             Transform card = heroPanel.transform.Find("Button " + names[i]);
             heroButtons[i] = card.GetComponent<Button>();
             RectTransform rect = card.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(220, 178);
-            rect.anchoredPosition = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 82 : -108);
+            rect.sizeDelta = new Vector2(220, 210);
+            rect.anchoredPosition = new Vector2(i % 2 == 0 ? -117 : 117, i < 2 ? 104 : -116);
 
             RectTransform portrait = card.Find("Pic").GetComponent<RectTransform>();
             portrait.anchorMin = portrait.anchorMax = portrait.pivot = new Vector2(.5f, .5f);
@@ -256,9 +256,10 @@ public class PickHero : MonoBehaviour
             portrait.sizeDelta = new Vector2(70f, 70f);
 
             TMP_Text heroName = card.Find("Class").GetComponent<TMP_Text>();
+            heroNameTexts[i] = heroName;
             RectTransform nameRect = heroName.rectTransform;
             nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(.5f, .5f);
-            nameRect.anchoredPosition = new Vector2(0f, 3f);
+            nameRect.anchoredPosition = new Vector2(0f, 14f);
             nameRect.sizeDelta = new Vector2(202f, 28f);
             heroName.fontSize = 21f;
             heroName.enableAutoSizing = true;
@@ -283,14 +284,30 @@ public class PickHero : MonoBehaviour
                 text.color = new Color32(35, 38, 50, 255);
                 RectTransform taglineRect = tagline.GetComponent<RectTransform>();
                 taglineRect.anchorMin = taglineRect.anchorMax = taglineRect.pivot = new Vector2(.5f, .5f);
-                taglineRect.anchoredPosition = new Vector2(0f, -51f);
-                taglineRect.sizeDelta = new Vector2(202f, 64f);
+                taglineRect.anchoredPosition = new Vector2(0f, -35f);
+                taglineRect.sizeDelta = new Vector2(202f, 58f);
                 tagline.gameObject.SetActive(true);
             }
             string captured = names[i];
+            Button levelButton = CreateButton(string.Empty, card, new Vector2(0f, -82f),
+                new Vector2(202f, 42f), new Color32(107, 232, 144, 255), Color.black);
+            levelButton.name = "Level up " + captured;
+            levelButton.onClick.AddListener(() => LevelHero(captured));
+            heroLevelButtons[i] = levelButton;
+            heroLevelButtonTexts[i] = levelButton.GetComponentInChildren<TMP_Text>();
+            heroLevelButtonTexts[i].fontSize = 11f;
+            heroLevelButtonTexts[i].enableAutoSizing = true;
+            heroLevelButtonTexts[i].fontSizeMin = 8f;
             AddHover(card.gameObject, () => { previewHero = captured; RefreshDock(); },
                 () => { previewHero = null; RefreshDock(); });
         }
+    }
+
+    private void LevelHero(string heroName)
+    {
+        if (!upgradesPanel.gameSetup.TryLevelUp(HeroLevels.Kind, heroName)) return;
+        ProgressPersistence.SaveProgression(upgradesPanel.gameSetup);
+        RefreshUi();
     }
 
     public static string HeroKitText(HeroCalibration hero)
@@ -329,50 +346,6 @@ public class PickHero : MonoBehaviour
                 18, new Color32(255, 235, 135, 255));
             locked.fontStyle = FontStyles.Bold;
             weaponLockLabels[i] = locked.gameObject;
-        }
-    }
-
-    private void ConfigureUpgradesPanel()
-    {
-        RectTransform panel = upgradesPanelObject.GetComponent<RectTransform>();
-        panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
-        panel.anchoredPosition = new Vector2(-142, -8);
-        panel.sizeDelta = new Vector2(500, 455);
-        panel.GetComponent<Image>().color = Color.magenta;
-        RectTransform heading = upgradesPanel.topText.rectTransform;
-        heading.anchorMin = heading.anchorMax = new Vector2(.5f, 1f);
-        heading.pivot = new Vector2(.5f, 1f);
-        heading.anchoredPosition = new Vector2(0, -12);
-        heading.sizeDelta = new Vector2(460, 48);
-        upgradesPanel.topText.fontSize = 25;
-        int row = 0;
-        foreach (Transform child in upgradesPanelObject.transform)
-        {
-            if (!child.name.StartsWith("Row ", StringComparison.Ordinal)) continue;
-            RectTransform rect = child.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
-            rect.pivot = new Vector2(.5f, 1f);
-            rect.anchoredPosition = new Vector2(0, -62 - row * 41);
-            rect.sizeDelta = new Vector2(455, 38);
-            TMP_Text label = child.GetComponentInChildren<TMP_Text>(true);
-            RectTransform labelRect = label.rectTransform;
-            labelRect.anchorMin = labelRect.anchorMax = labelRect.pivot = new Vector2(.5f, .5f);
-            labelRect.anchoredPosition = new Vector2(-55, 0);
-            labelRect.sizeDelta = new Vector2(320, 36);
-            label.fontSize = 17;
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            label.enableWordWrapping = false;
-
-            Button[] buttons = child.GetComponentsInChildren<Button>(true);
-            Array.Sort(buttons, (a, b) => a.transform.localPosition.x.CompareTo(b.transform.localPosition.x));
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                RectTransform buttonRect = buttons[i].GetComponent<RectTransform>();
-                buttonRect.anchorMin = buttonRect.anchorMax = buttonRect.pivot = new Vector2(.5f, .5f);
-                buttonRect.anchoredPosition = new Vector2(172 + i * 38, 0);
-                buttonRect.sizeDelta = new Vector2(34, 32);
-            }
-            row++;
         }
     }
 
@@ -437,10 +410,7 @@ public class PickHero : MonoBehaviour
         AddSection(content.transform, "PASSIVE", passiveColor);
         AddDockRow(content.transform, "passive", "Slot 2");
         AddDockRow(content.transform, "passive3", "Slot 3");
-        AddSection(content.transform, "UPGRADES", upgradeColor);
-        AddDockRow(content.transform, "luck", "Luck");
-        AddDockRow(content.transform, "pull", "Pull range");
-        AddDockRow(content.transform, "xp", "XP gain");
+        AddSection(content.transform, "RUN", upgradeColor);
         AddDockRow(content.transform, "rerolls", "Rerolls");
         contentRect.sizeDelta = new Vector2(0, dockCursor + 6);
         Canvas.ForceUpdateCanvases();
@@ -509,8 +479,8 @@ public class PickHero : MonoBehaviour
         heroPanel.SetActive(step == 0);
         weaponPanel.SetActive(step == 1);
         passivePanel.SetActive(step == 2);
-        upgradesPanelObject.SetActive(step == 3);
-        string[] labels = { "HERO", "SLOT 1", "SLOT 2", "UPGRADES" };
+        upgradesPanelObject.SetActive(false);
+        string[] labels = { "HERO", "SLOT 1", "SLOT 2" };
         string indicator = string.Empty;
         for (int i = 0; i < labels.Length; i++)
         {
@@ -519,12 +489,22 @@ public class PickHero : MonoBehaviour
         }
         stepIndicator.text = indicator;
         leftButton.gameObject.SetActive(step > 0);
-        rightButtonText.text = step == 3 ? "START RUN  >" : "NEXT  >";
+        rightButtonText.text = step == 2 ? "START RUN  >" : "NEXT  >";
         rightButton.interactable = step == 0 ? !string.IsNullOrEmpty(hero) :
             step == 1 ? CanEquip(weapon) : true;
         string[] heroes = { "Dibeblos", "Druid", "Welder", "Virus" };
         for (int i = 0; i < heroButtons.Length; i++)
+        {
             heroButtons[i].image.color = heroes[i] == hero ? heroColor : Color.white;
+            int level = upgradesPanel.gameSetup.LevelOf(HeroLevels.Kind, heroes[i]);
+            heroNameTexts[i].text = heroes[i].ToUpperInvariant() + "  ·  LEVEL " + level;
+            bool maxed = level >= Calibration.Current.levels.maximum;
+            int cost = HeroLevels.CostForLevel(level);
+            heroLevelButtons[i].interactable = !maxed && upgradesPanel.gameSetup.upgrades >= cost &&
+                upgradesPanel.gameSetup.CanLevel(HeroLevels.Kind, heroes[i]);
+            heroLevelButtonTexts[i].text = maxed ? "MAX LEVEL" :
+                HeroLevels.NextDescription(heroes[i], level + 1) + $"  ·  {cost} currency";
+        }
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         for (int i = 0; i < weaponButtons.Length; i++)
         {
@@ -589,10 +569,7 @@ public class PickHero : MonoBehaviour
         SetDock("passive3", !slot3Unlocked ? "LOCKED" : string.IsNullOrEmpty(passiveItemSlot3) ? "Empty" : passiveItemSlot3,
             !slot3Unlocked ? "unlock every item" : string.IsNullOrEmpty(passiveItemSlot3)
                 ? "optional" : Loadout.PassiveDescription(passiveItemSlot3));
-        SetDock("luck", Percent(stats.Upgrades.Luck.Total / 100f), Sources(stats.Upgrades.Luck));
-        SetDock("pull", Number(stats.Upgrades.PullRange.Total), Sources(stats.Upgrades.PullRange));
-        SetDock("xp", Number(stats.Upgrades.XpGain.Total) + "%", Sources(stats.Upgrades.XpGain));
-        SetDock("rerolls", Number(stats.Upgrades.Rerolls.Total), Sources(stats.Upgrades.Rerolls));
+        SetDock("rerolls", Calibration.Current.levels.rerollsPerRun.ToString(), "fixed every run");
     }
 
     private void SetDock(string key, string value, string sources)

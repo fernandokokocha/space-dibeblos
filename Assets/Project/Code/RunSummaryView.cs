@@ -31,7 +31,7 @@ public class RunSummaryView : MonoBehaviour
             ? $"\n\nGems that cooled down: {run.CooledGemsText()}"
             : string.Empty;
         return $"{result}\n\n" +
-            $"Hero\n{run.klass}\n\n" +
+            $"Hero\n{run.klass} · Level {run.heroLevel}\n\n" +
             $"Items\n{run.ItemsText()}\n\n" +
             $"Survival time\n{run.PlayTime()}\n\n" +
             $"Level\n{run.level}\n\n" +
@@ -96,7 +96,7 @@ public class RunSummaryView : MonoBehaviour
         Place(title.rectTransform, 0, -42, 500, 58);
 
         TMP_Text details = CreateText("Details", card,
-            $"<color=#AAA6B8>HERO</color>  {run.klass}\n" +
+            $"<color=#AAA6B8>HERO</color>  {run.klass} · Level {run.heroLevel}\n" +
             $"<color=#AAA6B8>ITEMS</color>  {run.ItemsText()}\n\n" +
             $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
             $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +

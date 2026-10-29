@@ -21,6 +21,7 @@ public class Run
     public RunTelemetry telemetry;
     public BuildIdentity build;
     public string playerId;
+    public int heroLevel;
 
     public Run(DateTime ended, string klass, int level, int secondsSurvived, int upgradesGathered, bool success)
         : this(ended, klass, "N/A", level, secondsSurvived, upgradesGathered, success)
@@ -36,6 +37,15 @@ public class Run
         int secondsSurvived, int upgradesGathered, bool success, string killedBy,
         IEnumerable<string> newUnlocks = null, RunTelemetry telemetry = null,
         BuildIdentity build = null, string playerId = null)
+        : this(ended, klass, items, level, secondsSurvived, upgradesGathered, success, killedBy,
+            newUnlocks, telemetry, build, playerId, 1)
+    {
+    }
+
+    public Run(DateTime ended, string klass, IEnumerable<string> items, int level,
+        int secondsSurvived, int upgradesGathered, bool success, string killedBy,
+        IEnumerable<string> newUnlocks, RunTelemetry telemetry,
+        BuildIdentity build, string playerId, int heroLevel)
     {
         this.ended = ended;
         this.klass = klass;
@@ -54,6 +64,7 @@ public class Run
         this.telemetry = telemetry;
         this.build = build;
         this.playerId = playerId;
+        this.heroLevel = Mathf.Max(1, heroLevel);
     }
 
     public string PlayTime()

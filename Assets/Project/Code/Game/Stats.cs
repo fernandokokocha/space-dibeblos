@@ -102,25 +102,16 @@ public class Stats : MonoBehaviour
     {
         klass = gameSetup.klass;
 
-        baseHP += gameSetup.upgradeHP;
-
-        baseMovementSpeed += gameSetup.upgradeMovementSpeed;
         movementSpeed = baseMovementSpeed;
-
-        baseHpRegenPerMinute += gameSetup.upgradeHpRegen;
         hpRegenPerMinute = baseHpRegenPerMinute;
 
         damageReduction = Rules.ArmorToDamageReduction(armor);
 
-        basePullGemsRange = pullGemsRange = gameSetup.pullRange;
-
-        baseLuck = luck = gameSetup.luck;
-
-        rerollsLeft = gameSetup.rerolls;
+        rerollsLeft = Calibration.Current.levels.rerollsPerRun;
 
         dashUnlocked = klass == "Virus";
         dashDistance = dashUnlocked ? Calibration.Current.dash.distance : 0f;
-        dashRecharge = dashUnlocked ? Calibration.Current.dash.recharge : 0f;
+        dashRecharge = dashUnlocked ? HeroLevels.PerkValue("Virus", gameSetup.LevelOf(HeroLevels.Kind, "Virus")) : 0f;
 
         ApplyPassive(gameSetup.passiveItem);
         if (gameSetup.passiveItemSlot3 != gameSetup.passiveItem)

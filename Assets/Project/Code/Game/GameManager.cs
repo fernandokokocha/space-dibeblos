@@ -58,7 +58,8 @@ public class GameManager : MonoBehaviour
             gameSetup.EquippedItems(), xp.level, timer.playTime,
             gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun,
             telemetryRecorder?.Finish(), BuildIdentity.Current(),
-            ProgressPersistence.EnsurePlayerId(gameSetup));
+            ProgressPersistence.EnsurePlayerId(gameSetup),
+            gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass));
         history.runs.Add(run);
         ProgressPersistence.Save(gameSetup, history);
         string submissionId = RunSubmissionQueue.Enqueue(run);

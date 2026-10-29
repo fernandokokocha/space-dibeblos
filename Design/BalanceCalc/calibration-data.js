@@ -1,10 +1,10 @@
 {
   "player": { "hp": 3, "movementSpeed": 6.0, "damage": 1.0, "range": 8.0, "critMultiplier": 2.0, "pullRange": 6.0, "invulnerability": 0.45, "projectiles": 1, "maxProjectiles": 5 },
   "heroes": [
-    { "name": "Dibeblos", "homeSchool": "Firepower", "bannedSchool": "Precision", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't aim.", "heroPerkText": "Shoots faster while standing still", "hitboxScale": 1.0, "standingStillRampSeconds": 1.5, "standingStillMaxAttackSpeedMultiplier": 2.0, "standingStillModelFraction": 0.5, "fullSpeedGlowRed": 255, "fullSpeedGlowGreen": 210, "fullSpeedGlowBlue": 80, "fullSpeedGlowScale": 1.15, "fullSpeedGlowAlpha": 0.65 },
-    { "name": "Druid", "homeSchool": "Control", "bannedSchool": "Firepower", "homeSchoolBonus": 0.5, "jokeLine": "Hates violence.", "heroPerkText": "Every 6 s, a random mob and mobs within 2.5 units become sheep for 4 s. Sheep take double damage.", "hitboxScale": 1.0, "polymorphInterval": 6.0, "polymorphRadius": 2.5, "polymorphDuration": 4.0, "polymorphVisualDuration": 0.4, "sheepWanderSpeed": 0.7 },
-    { "name": "Welder", "homeSchool": "Toughness", "bannedSchool": "Swift", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't do cardio.", "heroPerkText": "A shield blocks one hit, and comes back after 8 s without being hit", "hitboxScale": 1.0, "shieldRechargeSeconds": 8.0, "shieldVisualRadius": 1.25, "shieldVisualWidth": 0.08 },
-    { "name": "Virus", "homeSchool": "Swift", "bannedSchool": "Toughness", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't bulk.", "heroPerkText": "Dash on Space", "hitboxScale": 0.5 }
+    { "name": "Dibeblos", "homeSchool": "Firepower", "bannedSchool": "Precision", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't aim.", "heroPerkText": "Shoots faster while standing still", "hitboxScale": 1.0, "standingStillRampSeconds": 1.5, "standingStillMaxAttackSpeedMultiplier": 2.0, "standingStillMaxAttackSpeedMultiplierAtLevel5": 3.0, "standingStillModelFraction": 0.5, "fullSpeedGlowRed": 255, "fullSpeedGlowGreen": 210, "fullSpeedGlowBlue": 80, "fullSpeedGlowScale": 1.15, "fullSpeedGlowAlpha": 0.65 },
+    { "name": "Druid", "homeSchool": "Control", "bannedSchool": "Firepower", "homeSchoolBonus": 0.5, "jokeLine": "Hates violence.", "heroPerkText": "Every 6 s, a random mob and mobs within 2.5 units become sheep for 4 s. Sheep take double damage.", "hitboxScale": 1.0, "polymorphInterval": 6.0, "polymorphIntervalAtLevel5": 3.0, "polymorphRadius": 2.5, "polymorphDuration": 4.0, "polymorphVisualDuration": 0.4, "sheepWanderSpeed": 0.7 },
+    { "name": "Welder", "homeSchool": "Toughness", "bannedSchool": "Swift", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't do cardio.", "heroPerkText": "A shield blocks one hit, and comes back after 8 s without being hit", "hitboxScale": 1.0, "shieldRechargeSeconds": 8.0, "shieldRechargeSecondsAtLevel5": 4.0, "shieldVisualRadius": 1.25, "shieldVisualWidth": 0.08 },
+    { "name": "Virus", "homeSchool": "Swift", "bannedSchool": "Toughness", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't bulk.", "heroPerkText": "Dash on Space", "hitboxScale": 0.5, "dashRechargeAtLevel5": 2.0 }
   ],
   "xp": { "firstLevel": 2, "perLevel": 1 },
   "rarity": { "rareAbove": 80, "epicAbove": 95, "rareMultiplier": 3, "epicMultiplier": 6 },
@@ -40,16 +40,8 @@
   "shrines": { "spawnTimes":[150,270,360,450], "spawnDistanceScreens":1.5, "guardHp":[{"mob":"Blob","times":1},{"mob":"Charger","times":1},{"mob":"Brute","times":1},{"mob":"Brute","times":2}], "guardRange":8, "guardDamage":0.6, "guardWarningDuration":0.85, "guardFireInterval":2.4, "guardInitialDelay":1.2, "guardProjectileSpeed":6, "guardProjectileRange":15, "frenzyAttackSpeedMultiplier":2, "frenzyDuration":10, "freezeDuration":5, "toughnessShieldBlocks":1, "swiftDashCharges":1 },
   "chests": { "readyAfter":360, "readyGrowth":0.000171, "droppedBy":["Brute","Charger"] },
   "currency": { "perRunCap":3, "guaranteeAfter":240, "bossDrops":2 },
+  "levels": { "minimum":1, "maximum":5, "costs":[1,2,3,4], "rerollsPerRun":3 },
   "charger": { "approachSpeed":2.4, "triggerDistance":6.5, "approachCooldown":0.8, "warningDuration":0.9, "chargeSpeed":15, "chargeDistance":9, "recoveryDuration":0.9 },
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
-  "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] },
-  "upgrades": [
-    {"name":"luck","baseValue":0,"step":3,"cap":30},
-    {"name":"pullRange","baseValue":6,"step":1,"cap":25},
-    {"name":"xpGain","baseValue":100,"step":10,"cap":150},
-    {"name":"rerolls","baseValue":0,"step":1,"cap":10},
-    {"name":"hp","baseValue":0,"step":1,"cap":3},
-    {"name":"movementSpeed","baseValue":0,"step":0.5,"cap":1.5},
-    {"name":"hpRegen","baseValue":0,"step":1,"cap":3}
-  ]
+  "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] }
 }
