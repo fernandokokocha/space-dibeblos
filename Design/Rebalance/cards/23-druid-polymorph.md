@@ -43,4 +43,4 @@ Record mobs turned into sheep and sheep killed.
 
 ## Not in this card
 
-Per-mob-type durations; the final numbers (42).
+Per-mob-type durations; the final numbers (52).

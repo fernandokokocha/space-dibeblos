@@ -44,8 +44,9 @@ around runs 10–15; a slow player around run 30, almost by accident.
 **The expert's edge is knowledge:** no wasted runs on poor builds, knowing what comes when, what to
 gather, and which final build suits their style. A little grind is expected for everyone.
 
-**No deliberate traps.** Every perk, item and level should be worth picking. Perfect balance is
-never reached; knowing which picks are stronger is part of the expert's edge.
+**Weak picks are fine.** A school may hold a weak or situational perk (gem pull range; area
+outside Control): knowing which picks are stronger is part of the expert's edge. Items and levels
+should each be worth picking. Perfect balance is never reached.
 
 **Between runs** the player wants to see their run stats, what they got, and either retry the
 build or try something that just unlocked.
@@ -146,21 +147,35 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
   once per run.
 - Each of every hero's 6 school builds has to be survivable; being cut off from Toughness must not
   doom a run.
-- Schools are mostly one job with a little of another: Precision heals a little, Toughness hurts a
-  little, Swift distracts.
 
-| school | normal perks | special perk |
-|---|---|---|
-| **Firepower** | damage · attack speed · **damage left over from a kill jumps to the nearest mob** (more of it per pick; it adds to the Dog Launcher's second hit, on purpose) | +1 projectile |
-| **Precision** | crit chance · crit multiplier · a crit kill pops like a small grenade, damaging mobs around it (was the special; bigger per pick) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
-| **Toughness** | armor · HP regen · +X max HP (was the special) | **every hit you take sprays sparks that burn the mobs around you** (was the Welder's signature perk) |
-| **Swift** (was Slippery) | dodge · movement speed · **a dodge leaves a copy of you that mobs chase for a few seconds** (longer per pick) | every dodged hit fires an instant counter-shot at the attacker, at ×2 your shot damage, +1× per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
-| **Greed** | +% XP · gem pull range · luck | **every N gems picked up heal 1 HP** (fewer gems per further pick) |
-| **Control** | range · freeze chance · nearby mobs move slower | shockwave: every few seconds, pushes mobs away |
+**Reshuffle 2026-10-29.** Firepower, Swift and Control did one thing each. Now every school has a
+main job (2–3 perks) and a second one that makes sense next to it (1–2 perks, often the special),
+so no school locks you out of damage or out of staying alive. Cards 45–51 build it.
 
+- **A school's special grows with that school's own stats**, never with shot damage: otherwise it
+  only works for whoever also took Firepower. Burn grows with max HP, the zap with movement speed,
+  the shockwave with area and the crowd.
+- **Area** is Control's stat: it makes Control's circles bigger (slow aura, shockwave), the
+  Precision crit pop, the Pet Rock's orbit, and the Druid's sheep last longer. It never touches
+  weapons: bigger projectiles would turn it into a Grenade and Laser perk. Outside Control it does
+  little, and that is accepted.
+
+| school | main job | second job | normal perks | special perk |
+|---|---|---|---|---|
+| **Firepower** | hit hard | safety | +% damage · +% range (was Control's) · **every 5th shot is a big one: +X% damage, knocks mobs back** | +1 projectile |
+| **Precision** | crit damage | healing | **+X% crit chance and +Y% crit multiplier** (one perk) · **the first X hits on each mob always crit** · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
+| **Toughness** | tank | damage | armor · HP regen · +X max HP | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
+| **Swift** | don't get hit | damage | +% attack speed (was Firepower's) · dodge · movement speed | every dodged hit zaps the attacker for **damage that grows with movement speed**, more per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
+| **Greed** | grow faster | healing | +% XP · gem pull range · **X% of gems are worth double** (replaces luck) | **every N gems picked up heal X% of max HP** (fewer gems per further pick) |
+| **Control** | manage the crowd | damage | freeze chance (**frozen mobs take ×2 damage**) · nearby mobs move slower · **+X% area** | shockwave: every few seconds, pushes mobs away **and hits each one for X per mob caught** (capped at ~10 mobs) |
+
+- Crits have a **1% base chance**, so a crit is never impossible.
+- Attack speed stays the Dibeblos hero perk and the Firepower Shrine's effect, although the stat
+  moved to Swift: both are Dibeblos's own thing.
 - Removed in the redesign: +% damage to Brutes, Chargers and the boss (boring); crits knock back;
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
-  currency" special.
+  currency" special. Removed in the reshuffle: leftover damage jumping to the nearest mob, the
+  dodge's copy of you, the crit multiplier as its own perk, luck.
 - Healing outside Toughness: crit healing (Precision), gem healing (Greed), and the Toughness Shrine.
   Every hero can reach at least two sources of healing. Vampire Fangs (section 5) replaces all of
   them with its own.
@@ -220,7 +235,7 @@ Signature perks are gone too; the hero perk replaces them.
 | hero | home | bans | joke line | hero perk |
 |---|---|---|---|---|
 | **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots faster while standing still, up to 2× after ~1.5 s |
-| **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (+1 s per Control perk, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
+| **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
 | **Welder** | Toughness | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
 | **Virus** | Swift | Toughness | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
 | **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |

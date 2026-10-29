@@ -42,4 +42,4 @@ The rock's damage gets its own damage source ("Pet Rock"), so the summary shows 
 
 ## Not in this card
 
-Other items (cards 29, 36, 43); the Pool Cue (a possible later weapon); final numbers (card 42).
+Other items (cards 29, 36, 43); the Pool Cue (a possible later weapon); final numbers (card 52).

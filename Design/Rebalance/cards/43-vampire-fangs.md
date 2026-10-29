@@ -38,4 +38,4 @@ Fangs healing gets its own heal source ("Vampire Fangs"); show it on the summary
 
 ## Not in this card
 
-Other items (cards 29, 36, 44); final numbers (card 42).
+Other items (cards 29, 36, 44); final numbers (card 52).

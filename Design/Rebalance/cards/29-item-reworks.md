@@ -36,4 +36,4 @@ Record how many hot gems vanished uncollected (and the XP they held). Show it on
 
 ## Not in this card
 
-Plot Armor (unchanged); the three new items (cards 36, 43, 44), which each replace one of Armor Plate, Thorns and Glass Cannon; final numbers (card 42).
+Plot Armor (unchanged); the three new items (cards 36, 43, 44), which each replace one of Armor Plate, Thorns and Glass Cannon; final numbers (card 52).
