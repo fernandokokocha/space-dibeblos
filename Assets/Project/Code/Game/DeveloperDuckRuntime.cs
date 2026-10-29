@@ -78,6 +78,8 @@ public sealed class DeveloperDuckRuntime : MonoBehaviour
         CreateVisual();
     }
 
+    public static Sprite LoadDuckSprite() => Resources.Load<Sprite>(SpriteResource);
+
     private void Update()
     {
         if (!stats || values == null)
@@ -162,7 +164,7 @@ public sealed class DeveloperDuckRuntime : MonoBehaviour
         visual.position = DuckPosition(transform);
         visual.localScale = Vector3.one * values.duckSpriteScale;
         SpriteRenderer renderer = duck.AddComponent<SpriteRenderer>();
-        renderer.sprite = Resources.Load<Sprite>(SpriteResource);
+        renderer.sprite = LoadDuckSprite();
         renderer.sortingLayerName = "Bullet";
         renderer.sortingOrder = 5;
     }

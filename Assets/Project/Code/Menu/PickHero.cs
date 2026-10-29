@@ -296,9 +296,8 @@ public class PickHero : MonoBehaviour
             SpriteRenderer appearanceRenderer = appearancePrefab
                 ? appearancePrefab.GetComponent<SpriteRenderer>()
                 : null;
-            Image portraitImage = portrait.GetComponent<Image>();
-            if (appearanceRenderer && portraitImage)
-                portraitImage.sprite = appearanceRenderer.sprite;
+            if (appearanceRenderer)
+                ApplyPortrait(portrait, appearanceRenderer.sprite);
 
             TMP_Text heroName = card.Find("Class").GetComponent<TMP_Text>();
             heroNameTexts[i] = heroName;
@@ -352,6 +351,26 @@ public class PickHero : MonoBehaviour
         if (heroName == "Developer") return developerAppearancePrefab;
         if (heroName == "Politician") return politicianAppearancePrefab;
         return null;
+    }
+
+    public static void ApplyPortrait(Transform portrait, Sprite sprite)
+    {
+        if (!portrait || !sprite) return;
+
+        Image image = portrait.GetComponent<Image>();
+        if (image)
+        {
+            image.sprite = sprite;
+            return;
+        }
+
+        RawImage rawImage = portrait.GetComponent<RawImage>();
+        if (!rawImage) return;
+        rawImage.texture = sprite.texture;
+        Rect rect = sprite.textureRect;
+        rawImage.uvRect = new Rect(rect.x / sprite.texture.width,
+            rect.y / sprite.texture.height, rect.width / sprite.texture.width,
+            rect.height / sprite.texture.height);
     }
 
     private void LevelHero(string heroName)

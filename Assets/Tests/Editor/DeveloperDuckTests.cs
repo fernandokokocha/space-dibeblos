@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class DeveloperDuckTests
 {
-    private readonly List<GameObject> objects = new List<GameObject>();
+    private readonly List<Object> objects = new List<Object>();
 
     [TearDown]
     public void TearDown()
     {
-        foreach (GameObject value in objects)
+        foreach (Object value in objects)
             if (value) Object.DestroyImmediate(value);
         objects.Clear();
     }
@@ -80,6 +81,32 @@ public class DeveloperDuckTests
     {
         Assert.That(PickHero.HeroKitText(Calibration.Current.Hero("Developer")),
             Does.Contain("A rubber duck marks a mob: hits on it always crit"));
+    }
+
+    [Test]
+    public void DuckSprite_IsImportedAndLoadable()
+    {
+        Assert.That(DeveloperDuckRuntime.LoadDuckSprite(), Is.Not.Null);
+    }
+
+    [Test]
+    public void PickerReplacesVirusRawImageWithHeroSpriteFrame()
+    {
+        GameObject portrait = NewObject("Portrait");
+        RawImage rawImage = portrait.AddComponent<RawImage>();
+        Texture2D oldTexture = new Texture2D(16, 16);
+        Texture2D heroSheet = new Texture2D(96, 192);
+        objects.Add(oldTexture);
+        objects.Add(heroSheet);
+        rawImage.texture = oldTexture;
+        Sprite heroFrame = Sprite.Create(heroSheet, new Rect(0f, 96f, 96f, 96f),
+            new Vector2(.5f, .5f));
+        objects.Add(heroFrame);
+
+        PickHero.ApplyPortrait(portrait.transform, heroFrame);
+
+        Assert.That(rawImage.texture, Is.SameAs(heroSheet));
+        Assert.That(rawImage.uvRect, Is.EqualTo(new Rect(0f, .5f, 1f, .5f)));
     }
 
     [Test]
