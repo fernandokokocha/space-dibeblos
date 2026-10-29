@@ -84,7 +84,8 @@ public class Weapon : MonoBehaviour
             SoundEffectPlayer.PlayOneShot(audio, attackSound);
 
         Vector3 baseVelocity = (targetPosition - player.position).normalized;
-        int projectileCount = ProjectileCount(stats.projectiles, stats.magicMirror);
+        int baseProjectileCount = Mathf.Max(0, stats.projectiles);
+        int projectileCount = ProjectileCount(baseProjectileCount, stats.magicMirror);
         int mainIndex = MainProjectileIndex(projectileCount);
 
         for (int i = 0; i < projectileCount; i++)
@@ -92,7 +93,8 @@ public class Weapon : MonoBehaviour
             bool isMainProjectile = i == mainIndex;
             float angle = SpreadAngle(i, projectileCount, SpreadStepDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
-            FireProjectile(direction, targetPosition, isMainProjectile, 1f);
+            FireProjectile(direction, targetPosition, isMainProjectile,
+                ProjectileDamageMultiplier(i, baseProjectileCount, stats.magicMirrorDamageMultiplier));
         }
 
         currentCooldown = stats.cooldown;
@@ -140,6 +142,12 @@ public class Weapon : MonoBehaviour
     public static int MainProjectileIndex(int count)
     {
         return (count - 1) / 2;
+    }
+
+    public static float ProjectileDamageMultiplier(int index, int baseProjectileCount,
+        float mirroredDamageMultiplier)
+    {
+        return index < baseProjectileCount ? 1f : Mathf.Max(0f, mirroredDamageMultiplier);
     }
 
     public static float SpreadAngle(int index, int count, float step)

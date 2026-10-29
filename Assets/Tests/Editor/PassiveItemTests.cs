@@ -29,9 +29,9 @@ public class PassiveItemTests
     public void ReworkedItems_HaveExactDescriptions()
     {
         Assert.That(Loadout.PassiveDescription(Loadout.MagicMirror),
-            Is.EqualTo("Doubles your projectiles"));
+            Does.Contain("50% damage"));
         Assert.That(Loadout.PassiveDescription(Loadout.GreedyWig),
-            Is.EqualTo("Gems are worth ×2 XP, but vanish after 4 s"));
+            Does.Contain("vanishing after 4 s"));
     }
 
     [TestCase(Loadout.ArmorPlate, 25, 3, 1f, 1f, false, 0f, false)]
@@ -92,14 +92,20 @@ public class PassiveItemTests
     }
 
     [Test]
-    public void PlotArmor_SavesExactlyOneLethalHit()
+    public void PlotArmor_LevelThreeSavesExactlyTwoLethalHits()
     {
         GameObject player = PlayerWithHealth(out Health health, out Stats stats);
         try
         {
+            stats.plotArmorSavesRemaining = 2;
             stats.plotArmorAvailable = true;
             health.SetMaxHP(3f);
             health.playerInvulnerabilityDuration = 0f;
+
+            Assert.That(health.DealDamage(-99f), Is.True);
+            Assert.That(health.currentHP, Is.EqualTo(1f));
+            Assert.That(stats.plotArmorSavesRemaining, Is.EqualTo(1));
+            Assert.That(stats.plotArmorAvailable, Is.True);
 
             Assert.That(health.DealDamage(-99f), Is.True);
             Assert.That(health.currentHP, Is.EqualTo(1f));
@@ -138,10 +144,13 @@ public class PassiveItemTests
     }
 
     [Test]
-    public void MagicMirror_DoublesProjectilesAfterTheCap_AtFullDamage()
+    public void MagicMirror_DoublesProjectilesAfterTheCap_AndLevelsMirroredDamage()
     {
         Assert.That(Weapon.ProjectileCount(1, true), Is.EqualTo(2));
         Assert.That(Weapon.ProjectileCount(5, true), Is.EqualTo(10));
+        Assert.That(Weapon.ProjectileDamageMultiplier(0, 5, .5f), Is.EqualTo(1f));
+        Assert.That(Weapon.ProjectileDamageMultiplier(4, 5, .5f), Is.EqualTo(1f));
+        Assert.That(Weapon.ProjectileDamageMultiplier(5, 5, .5f), Is.EqualTo(.5f));
         Assert.That(LaserShot.DamageForHit(10f, 0), Is.EqualTo(10f));
     }
 

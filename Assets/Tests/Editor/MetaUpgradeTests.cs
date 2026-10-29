@@ -82,4 +82,38 @@ public class MetaUpgradeTests
         }
         finally { Object.DestroyImmediate(setup); }
     }
+
+    [TestCase(Loadout.MagicMirror, 1, .5f)]
+    [TestCase(Loadout.MagicMirror, 3, .75f)]
+    [TestCase(Loadout.MagicMirror, 5, 1f)]
+    [TestCase(Loadout.GreedyWig, 1, 4f)]
+    [TestCase(Loadout.GreedyWig, 3, 6f)]
+    [TestCase(Loadout.GreedyWig, 5, 8f)]
+    public void ItemValuesInterpolateEvenly(string item, int level, float expected)
+    {
+        Assert.That(ItemLevels.Value(item, level), Is.EqualTo(expected).Within(.001f));
+    }
+
+    [TestCase(1, 1)]
+    [TestCase(3, 2)]
+    [TestCase(5, 3)]
+    public void PlotArmorSavesIncreaseAtLevelsThreeAndFive(int level, int expected)
+    {
+        Assert.That(ItemLevels.PlotArmorSaves(level), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void LockedPassiveItemCannotLevel()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.upgrades = 10;
+            Assert.That(setup.TryLevelUp(ItemLevels.Kind, Loadout.MagicMirror), Is.False);
+            setup.UnlockItem(Loadout.MagicMirror);
+            Assert.That(setup.TryLevelUp(ItemLevels.Kind, Loadout.MagicMirror), Is.True);
+            Assert.That(setup.LevelOf(ItemLevels.Kind, Loadout.MagicMirror), Is.EqualTo(2));
+        }
+        finally { Object.DestroyImmediate(setup); }
+    }
 }

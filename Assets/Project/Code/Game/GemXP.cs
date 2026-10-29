@@ -17,13 +17,15 @@ public class GemXP : MonoBehaviour
     {
         GameObject player = GameObject.FindWithTag("Player");
         Stats stats = player ? player.GetComponent<Stats>() : null;
-        ConfigureHot(stats && stats.greedyWig);
+        ConfigureHot(stats && stats.greedyWig, stats ? stats.hotGemLifetime : 0f);
     }
 
-    public void ConfigureHot(bool hot)
+    public void ConfigureHot(bool hot, float lifetime = -1f)
     {
         isHot = hot;
-        hotSecondsRemaining = hot ? Calibration.Current.passives.hotGemLifetime : 0f;
+        hotSecondsRemaining = hot
+            ? (lifetime >= 0f ? lifetime : Calibration.Current.passives.hotGemLifetimeAtLevel1)
+            : 0f;
         if (!hot) return;
 
         spriteRenderer = GetComponent<SpriteRenderer>();

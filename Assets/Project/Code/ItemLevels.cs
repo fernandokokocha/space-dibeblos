@@ -1,0 +1,52 @@
+using System.Globalization;
+using UnityEngine;
+
+public static class ItemLevels
+{
+    public const string Kind = "item";
+
+    public static bool IsSupported(string item) =>
+        item == Loadout.MagicMirror || item == Loadout.PlotArmor || item == Loadout.GreedyWig;
+
+    public static float Value(string item, int level)
+    {
+        PassiveCalibration values = Calibration.Current.passives;
+        float t = Mathf.InverseLerp(Calibration.Current.levels.minimum,
+            Calibration.Current.levels.maximum,
+            Mathf.Clamp(level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum));
+        switch (item)
+        {
+            case Loadout.MagicMirror:
+                return Mathf.Lerp(values.magicMirrorDamageMultiplierAtLevel1,
+                    values.magicMirrorDamageMultiplierAtLevel5, t);
+            case Loadout.GreedyWig:
+                return Mathf.Lerp(values.hotGemLifetimeAtLevel1, values.hotGemLifetimeAtLevel5, t);
+            default:
+                return 0f;
+        }
+    }
+
+    public static int PlotArmorSaves(int level)
+    {
+        PassiveCalibration values = Calibration.Current.passives;
+        if (level >= Calibration.Current.levels.maximum) return values.plotArmorSavesAtLevel5;
+        if (level >= values.plotArmorSecondSaveLevel) return values.plotArmorSavesAtLevel3;
+        return values.plotArmorSavesAtLevel1;
+    }
+
+    public static string NextDescription(string item, int nextLevel)
+    {
+        switch (item)
+        {
+            case Loadout.MagicMirror:
+                return $"Level {nextLevel}: mirrored hits {Value(item, nextLevel) * 100f:0}%";
+            case Loadout.PlotArmor:
+                return $"Level {nextLevel}: {PlotArmorSaves(nextLevel)} " +
+                    (PlotArmorSaves(nextLevel) == 1 ? "save" : "saves");
+            case Loadout.GreedyWig:
+                return $"Level {nextLevel}: gems stay hot {Value(item, nextLevel).ToString("0.#", CultureInfo.InvariantCulture)} s";
+            default:
+                return $"Level {nextLevel}";
+        }
+    }
+}

@@ -38,7 +38,7 @@ public class HotGemTests
 
             Assert.That(gem.TickHotLifetime(99f), Is.False);
             Assert.That(gem.RemainingHotSeconds,
-                Is.EqualTo(Calibration.Current.passives.hotGemLifetime));
+                Is.EqualTo(Calibration.Current.passives.hotGemLifetimeAtLevel1));
         }
         finally
         {

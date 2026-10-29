@@ -32,9 +32,9 @@ public static class Loadout
         {
             case ArmorPlate: return $"+{Calibration.Current.passives.armorPlateArmor} armor";
             case Thorns: return $"Return {Calibration.Current.passives.thorns * 100:0}% damage taken";
-            case MagicMirror: return "Doubles your projectiles";
-            case PlotArmor: return "Survive 1 lethal hit at 1 HP";
-            case GreedyWig: return "Gems are worth ×2 XP, but vanish after 4 s";
+            case MagicMirror: return "Doubles your projectiles; mirrored shots start at 50% damage";
+            case PlotArmor: return "Survive a lethal hit at 1 HP";
+            case GreedyWig: return "Gems are worth ×2 XP, but start by vanishing after 4 s";
             case GlassCannon: return $"x{Calibration.Current.passives.glassCannonDamage:0.#} damage dealt  /  x{Calibration.Current.passives.glassCannonIncomingDamage:0.#} taken";
             default: return "No passive item";
         }

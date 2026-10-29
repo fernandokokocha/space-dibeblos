@@ -126,7 +126,9 @@ public class GameSetup : ScriptableObject
             return Calibration.Current.heroes.Any(value => value.name == name);
         if (kind == WeaponLevels.Kind)
             return Calibration.Current.weapons.Any(value => value.name == name) && IsItemUnlocked(name);
-        return IsItemUnlocked(name);
+        if (kind == ItemLevels.Kind)
+            return ItemLevels.IsSupported(name) && IsItemUnlocked(name);
+        return false;
     }
 
     public bool TryLevelUp(string kind, string name)

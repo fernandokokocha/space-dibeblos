@@ -56,6 +56,9 @@ public class PickHero : MonoBehaviour
     private TMP_Text[] weaponLevelButtonTexts;
     private TMP_Text[] weaponNameTexts;
     private Button[] passiveButtons;
+    private Button[] passiveLevelButtons;
+    private TMP_Text[] passiveLevelButtonTexts;
+    private TMP_Text[] passiveNameTexts;
     private TMP_Text[] passiveSlotLabels;
     private GameObject[] weaponLockLabels;
     private GameObject[] passiveLockLabels;
@@ -195,6 +198,9 @@ public class PickHero : MonoBehaviour
             new Vector2(0, 179), new Vector2(470, 22), 12, new Color32(160, 170, 195, 255));
 
         passiveButtons = new Button[Loadout.PassiveItems.Length];
+        passiveLevelButtons = new Button[Loadout.PassiveItems.Length];
+        passiveLevelButtonTexts = new TMP_Text[Loadout.PassiveItems.Length];
+        passiveNameTexts = new TMP_Text[Loadout.PassiveItems.Length];
         passiveSlotLabels = new TMP_Text[Loadout.PassiveItems.Length];
         passiveLockLabels = new GameObject[Loadout.PassiveItems.Length];
         for (int i = 0; i < Loadout.PassiveItems.Length; i++)
@@ -212,16 +218,27 @@ public class PickHero : MonoBehaviour
             icon.preserveAspect = true;
             icon.raycastTarget = false;
 
-            TMP_Text name = Text(item.ToUpperInvariant(), button.transform, new Vector2(35, 24),
+            TMP_Text name = Text(item.ToUpperInvariant(), button.transform, new Vector2(35, 29),
                 new Vector2(132, 30), 14, Color.black);
             name.alignment = TextAlignmentOptions.MidlineLeft;
             name.enableAutoSizing = true;
             name.fontSizeMin = 10;
             name.fontSizeMax = 14;
+            passiveNameTexts[i] = name;
             TMP_Text description = Text(Loadout.PassiveDescription(item), button.transform,
-                new Vector2(35, -17), new Vector2(132, 48), 12, new Color32(42, 45, 58, 255));
+                new Vector2(35, 3), new Vector2(132, 30), 10, new Color32(42, 45, 58, 255));
             description.alignment = TextAlignmentOptions.MidlineLeft;
             description.enableWordWrapping = true;
+            Button levelButton = CreateButton(string.Empty, button.transform, new Vector2(35, -34),
+                new Vector2(132, 32), upgradeColor, Color.black);
+            levelButton.name = "Level up " + item;
+            levelButton.onClick.AddListener(() => LevelItem(item));
+            TMP_Text levelText = levelButton.GetComponentInChildren<TMP_Text>();
+            levelText.fontSize = 9;
+            levelText.enableAutoSizing = true;
+            levelText.fontSizeMin = 6;
+            passiveLevelButtons[i] = levelButton;
+            passiveLevelButtonTexts[i] = levelText;
             TMP_Text locked = Text("LOCKED", button.transform, Vector2.zero, new Vector2(190, 48), 19,
                 new Color32(255, 235, 135, 255));
             locked.fontStyle = FontStyles.Bold;
@@ -232,6 +249,13 @@ public class PickHero : MonoBehaviour
             passiveLockLabels[i] = locked.gameObject;
             passiveButtons[i] = button;
         }
+    }
+
+    private void LevelItem(string item)
+    {
+        if (!upgradesPanel.gameSetup.TryLevelUp(ItemLevels.Kind, item)) return;
+        ProgressPersistence.SaveProgression(upgradesPanel.gameSetup);
+        RefreshUi();
     }
 
     private void ConfigureHeroPanel()
@@ -549,13 +573,24 @@ public class PickHero : MonoBehaviour
         }
         for (int i = 0; i < passiveButtons.Length; i++)
         {
-            bool unlocked = upgradesPanel.gameSetup.IsItemUnlocked(Loadout.PassiveItems[i]);
+            string passive = Loadout.PassiveItems[i];
+            bool unlocked = upgradesPanel.gameSetup.IsItemUnlocked(passive);
             passiveButtons[i].interactable = unlocked;
-            bool inSlot2 = Loadout.PassiveItems[i] == passiveItem;
-            bool inSlot3 = Loadout.PassiveItems[i] == passiveItemSlot3;
+            bool inSlot2 = passive == passiveItem;
+            bool inSlot3 = passive == passiveItemSlot3;
             passiveButtons[i].image.color = inSlot2 ? passiveColor :
                 inSlot3 ? heroColor : Color.white;
             passiveSlotLabels[i].text = inSlot2 ? "2" : inSlot3 ? "3" : string.Empty;
+            bool levelledItem = ItemLevels.IsSupported(passive);
+            int level = upgradesPanel.gameSetup.LevelOf(ItemLevels.Kind, passive);
+            passiveNameTexts[i].text = passive.ToUpperInvariant() +
+                (levelledItem ? "  ·  LEVEL " + level : string.Empty);
+            bool maxed = level >= Calibration.Current.levels.maximum;
+            int cost = HeroLevels.CostForLevel(level);
+            passiveLevelButtons[i].gameObject.SetActive(unlocked && levelledItem);
+            passiveLevelButtons[i].interactable = !maxed && upgradesPanel.gameSetup.upgrades >= cost;
+            passiveLevelButtonTexts[i].text = maxed ? "MAX LEVEL" :
+                ItemLevels.NextDescription(passive, level + 1) + $"  ·  {cost} currency";
             passiveLockLabels[i].SetActive(!unlocked);
             FadeLockedCard(passiveButtons[i], unlocked);
         }

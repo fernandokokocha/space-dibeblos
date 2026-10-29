@@ -4,6 +4,19 @@ using NUnit.Framework;
 public class RunSummaryTests
 {
     [Test]
+    public void Summary_ShowsPassiveItemLevelsFromTheRunSnapshot()
+    {
+        RunTelemetry telemetry = new RunTelemetry();
+        telemetry.levels.items.Add(new ThingLevel
+            { kind = ItemLevels.Kind, name = Loadout.PlotArmor, level = 3 });
+        Run run = new Run(new DateTime(2026, 10, 24), "Welder",
+            new[] { Loadout.Beam, Loadout.PlotArmor }, 2, 70, 0, false, "Blob", null, telemetry,
+            null, null, 2, 4);
+
+        StringAssert.Contains("Beam · Level 4, Plot Armor · Level 3", RunSummaryView.SummaryText(run));
+    }
+
+    [Test]
     public void Summary_IncludesEveryRecordedRunField()
     {
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Welder",

@@ -26,7 +26,8 @@ JSON without changing the project; export preserves every field and the editable
 - `Design/Telemetry/runs/` is currently empty. **Overlay run JSONs** accepts all future files at once;
   level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
 - The passive selector models Greedy Wig's doubled XP per collected gem, Glass Cannon's damage and
-  Magic Mirror's doubled full-damage projectiles after the five-projectile cap. Armor Plate, Thorns
+  Magic Mirror's extra projectiles after the five-projectile cap. Mirror damage uses `--item-level`
+  (50% at level 1 through 100% at level 5). Armor Plate, Thorns
   and Plot Armor are selectable but do not move offensive curves: their
   survival value needs incoming-hit and lethal-hit data the current telemetry does not record.
 - The scheduled chest's cumulative readiness chance is reported. A chest unlocks a random locked
@@ -75,6 +76,7 @@ The Ruby command remains useful in reviews and headless comparisons:
 
     ruby calc.rb
     ruby calc.rb --passive "Greedy Wig"
+    ruby calc.rb --passive "Magic Mirror" --item-level 5
     ruby calc.rb --weapon-level 5
     ruby calc.rb --weapons other.rb
     ruby game_data.rb
@@ -94,7 +96,7 @@ modeled damage versus HP supply. It does not guess missed shots, player movement
 population history, incoming damage, or whether a player reaches a shrine guard. Weapon reach remains
 the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch reaches 1 / 2 / 2;
 Plasma Grenade reaches 1 / 2 / 4 for worst / typical / best situations.
-Greedy Wig keeps that same 100% modeled collection share; hot gems expiring after four seconds will
+Greedy Wig keeps that same 100% modeled collection share; hot gems expiring after four to eight seconds will
 lower the real collection share in practice.
 
 ## 2026-10-25 baseline
@@ -112,3 +114,11 @@ With focused perks at 10:00, typical crowd DPS changes Beam 131.91 → 151.04, L
 219.23, Dog Launcher 100.76 → 150.83 and Plasma Grenade 131.91 → 184.67. Focused boss time changes
 Beam 21 s → 15 s and remains 21 s / 31–32 s / 42 s for Laser, Dog Launcher and Plasma Grenade,
 whose levels deliberately improve their crowd behaviour rather than the first hit.
+
+## 2026-10-29 item levels
+
+Magic Mirror now models the mirrored half of a volley at its item level instead of treating every
+copy as a full-damage shot. For Beam with random perks at 10:00, level 1 Mirror predicts 19.72
+typical crowd DPS / 4.11 single-target DPS, level 3 predicts 23.01 / 4.80, and level 5 predicts
+26.30 / 5.48. The former full-damage-only model was equivalent to the new level 5, so the endpoint
+is unchanged while the starting Mirror produces 75% of a level-5 Mirror's damage.

@@ -82,8 +82,11 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float incomingDamageMultiplier = 1f;
     [System.NonSerialized] public float thorns = 0f;
     [System.NonSerialized] public bool magicMirror;
+    [System.NonSerialized] public float magicMirrorDamageMultiplier = 1f;
     [System.NonSerialized] public bool greedyWig;
+    [System.NonSerialized] public float hotGemLifetime;
     [System.NonSerialized] public bool plotArmorAvailable;
+    [System.NonSerialized] public int plotArmorSavesRemaining;
 
     private void Awake()
     {
@@ -113,12 +116,12 @@ public class Stats : MonoBehaviour
         dashDistance = dashUnlocked ? Calibration.Current.dash.distance : 0f;
         dashRecharge = dashUnlocked ? HeroLevels.PerkValue("Virus", gameSetup.LevelOf(HeroLevels.Kind, "Virus")) : 0f;
 
-        ApplyPassive(gameSetup.passiveItem);
+        ApplyPassive(gameSetup.passiveItem, gameSetup);
         if (gameSetup.passiveItemSlot3 != gameSetup.passiveItem)
-            ApplyPassive(gameSetup.passiveItemSlot3);
+            ApplyPassive(gameSetup.passiveItemSlot3, gameSetup);
     }
 
-    private void ApplyPassive(string passiveItem)
+    private void ApplyPassive(string passiveItem, GameSetup gameSetup)
     {
         switch (passiveItem)
         {
@@ -131,12 +134,18 @@ public class Stats : MonoBehaviour
                 break;
             case Loadout.MagicMirror:
                 magicMirror = true;
+                magicMirrorDamageMultiplier = ItemLevels.Value(passiveItem,
+                    gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
                 break;
             case Loadout.PlotArmor:
-                plotArmorAvailable = true;
+                plotArmorSavesRemaining += ItemLevels.PlotArmorSaves(
+                    gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
+                plotArmorAvailable = plotArmorSavesRemaining > 0;
                 break;
             case Loadout.GreedyWig:
                 greedyWig = true;
+                hotGemLifetime = ItemLevels.Value(passiveItem,
+                    gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
                 break;
             case Loadout.GlassCannon:
                 baseDamage *= Calibration.Current.passives.glassCannonDamage;

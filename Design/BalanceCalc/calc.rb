@@ -11,12 +11,13 @@ module Calc
   class Model
     attr_reader :raw, :data
 
-    def initialize(raw = GameData.raw, passive: 'None', hero_level: 1, weapon_level: 1)
+    def initialize(raw = GameData.raw, passive: 'None', hero_level: 1, weapon_level: 1, item_level: 1)
       @raw = raw
       @data = GameData.load(raw, weapon_level: weapon_level)
       @passive = passive
       @hero_level = hero_level.clamp(1, 5)
       @weapon_level = weapon_level.clamp(1, 5)
+      @item_level = item_level.clamp(1, 5)
     end
 
     def mean_rarity
@@ -90,7 +91,7 @@ module Calc
     end
 
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
-      projectiles = effective_projectiles(st)
+      projectiles = damaging_projectiles(st)
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])
       crit_bonus = projectiles * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:leftover_share]) -
                     shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])) * st[:crit]
@@ -99,7 +100,7 @@ module Calc
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = st[:crit] * (st[:crit_mult] - 1)
-      mirror = @passive == 'Magic Mirror' ? 2 : 1
+      mirror = @passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1
       mirror * st[:damage] * weapon[:factors].first * (1 + crit) *
         st[:attack_speed] * frenzy * hero_attack_multiplier
     end
@@ -112,6 +113,17 @@ module Calc
 
     def effective_projectiles(st)
       st[:projectiles] * (@passive == 'Magic Mirror' ? 2 : 1)
+    end
+
+    def damaging_projectiles(st)
+      st[:projectiles] * (@passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1)
+    end
+
+    def mirror_damage_multiplier
+      passives = raw.fetch('passives')
+      start = passives.fetch('magicMirrorDamageMultiplierAtLevel1').to_f
+      finish = passives.fetch('magicMirrorDamageMultiplierAtLevel5').to_f
+      start + (finish - start) * (@item_level - 1) / 4.0
     end
 
     def hero_attack_multiplier
@@ -243,7 +255,7 @@ end
 def game_weapon(name) = GameData.load[:weapons].fetch(name)
 
 if $PROGRAM_NAME == __FILE__
-  options = { passive: 'None', json: false, weapons: nil, hero_level: 1, weapon_level: 1 }
+  options = { passive: 'None', json: false, weapons: nil, hero_level: 1, weapon_level: 1, item_level: 1 }
   OptionParser.new do |o|
     o.banner = 'usage: ruby calc.rb [--json] [--passive NAME]'
     o.on('--json') { options[:json] = true }
@@ -251,9 +263,11 @@ if $PROGRAM_NAME == __FILE__
     o.on('--weapons FILE') { |value| options[:weapons] = value }
     o.on('--hero-level LEVEL', Integer) { |value| options[:hero_level] = value }
     o.on('--weapon-level LEVEL', Integer) { |value| options[:weapon_level] = value }
+    o.on('--item-level LEVEL', Integer) { |value| options[:item_level] = value }
   end.parse!
   model = Calc::Model.new(GameData.raw, passive: options[:passive],
-                          hero_level: options[:hero_level], weapon_level: options[:weapon_level])
+                          hero_level: options[:hero_level], weapon_level: options[:weapon_level],
+                          item_level: options[:item_level])
   selected = if options[:weapons]
                eval(File.read(options[:weapons]), binding, options[:weapons])
              else
@@ -268,6 +282,7 @@ if $PROGRAM_NAME == __FILE__
   puts "Hero model: level #{options[:hero_level]} Dibeblos stands still #{(GameData.raw.dig('heroes', 0, 'standingStillModelFraction').to_f * 100).round}% of the time."
   puts "Weapon level: #{options[:weapon_level]}"
   puts "Passive: #{options[:passive]}"
+  puts "Item level: #{options[:item_level]}" if options[:passive] != 'None'
   puts 'crowd damage/s = worst / typical / best reach; supply = mob HP spawned per second'
   puts
   selected.each do |name, weapon|

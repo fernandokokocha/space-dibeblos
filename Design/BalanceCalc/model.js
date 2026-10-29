@@ -18,9 +18,10 @@
   }
 
   class Model {
-    constructor(raw, passive = "None") {
+    constructor(raw, passive = "None", itemLevel = 1) {
       this.raw = deepCopy(raw);
       this.passive = passive;
+      this.itemLevel = Math.max(1, Math.min(5, +itemLevel || 1));
       this.mobs = Object.fromEntries(this.raw.mobs.map(m => [m.name, {...m, hp:+m.hp, speed:+m.speed}]));
       this.weapons = this.raw.weapons.map(weapon);
       this.phases = this.raw.phases.map(p => ({...p, start:+p.start, end:+p.end, interval:+p.spawnInterval,
@@ -76,14 +77,14 @@
       return result;
     }
     crowdDps(w,st,phase,situation,frenzy=1) {
-      const projectiles=this.effectiveProjectiles(st);
+      const projectiles=this.damagingProjectiles(st);
       const base=projectiles*this.shotDamage(w,st.damage,phase,situation,st.leftoverShare);
       const critBonus=projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation,st.leftoverShare)-this.shotDamage(w,st.damage,phase,situation,st.leftoverShare))*st.crit;
       return (base+critBonus)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
     }
     singleDps(w,st,frenzy=1) {
       const crit=st.crit*(st.critMult-1);
-      const mirror=this.passive==="Magic Mirror"?2:1;
+      const mirror=this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1;
       return mirror*st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
     }
     critHealingHps(w,st,situation,ranks,frenzy=1) {
@@ -91,6 +92,11 @@
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
     }
     effectiveProjectiles(st) { return st.projectiles*(this.passive==="Magic Mirror"?2:1); }
+    damagingProjectiles(st) { return st.projectiles*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
+    mirrorDamageMultiplier() {
+      const p=this.raw.passives, t=(this.itemLevel-1)/4;
+      return +p.magicMirrorDamageMultiplierAtLevel1+(+p.magicMirrorDamageMultiplierAtLevel5-+p.magicMirrorDamageMultiplierAtLevel1)*t;
+    }
     heroAttackMultiplier() {
       const hero=this.raw.heroes.find(h=>h.name==="Dibeblos")||{};
       const fraction=+(hero.standingStillModelFraction||0), maximum=+(hero.standingStillMaxAttackSpeedMultiplier||1);

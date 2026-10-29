@@ -139,7 +139,13 @@ public class CalibrationTests
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.armorPlateArmor, Is.EqualTo(25));
         Assert.That(data.passives.greedyWigXp, Is.EqualTo(2f));
-        Assert.That(data.passives.hotGemLifetime, Is.EqualTo(4f));
+        Assert.That(data.passives.hotGemLifetimeAtLevel1, Is.EqualTo(4f));
+        Assert.That(data.passives.hotGemLifetimeAtLevel5, Is.EqualTo(8f));
+        Assert.That(data.passives.magicMirrorDamageMultiplierAtLevel1, Is.EqualTo(.5f));
+        Assert.That(data.passives.magicMirrorDamageMultiplierAtLevel5, Is.EqualTo(1f));
+        Assert.That(data.passives.plotArmorSavesAtLevel1, Is.EqualTo(1));
+        Assert.That(data.passives.plotArmorSavesAtLevel3, Is.EqualTo(2));
+        Assert.That(data.passives.plotArmorSavesAtLevel5, Is.EqualTo(3));
         Assert.That(data.passives.hotGemBlinkDuration, Is.EqualTo(1f));
         Assert.That(data.boss.projectiles, Is.EqualTo(18));
         Assert.That(data.boss.victoryLap, Is.EqualTo(10f));

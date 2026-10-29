@@ -113,7 +113,9 @@ public class Health : MonoBehaviour
         float nextHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         if (stats && diff < 0f && nextHP <= 0f && stats.plotArmorAvailable)
         {
-            stats.plotArmorAvailable = false;
+            if (stats.plotArmorSavesRemaining > 0)
+                stats.plotArmorSavesRemaining--;
+            stats.plotArmorAvailable = stats.plotArmorSavesRemaining > 0;
             nextHP = 1f;
             if (messageManager) messageManager.SpawnPlotArmorMessage();
         }

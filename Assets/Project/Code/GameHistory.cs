@@ -94,7 +94,11 @@ public class Run
         if (items == null || items.Count == 0)
             return $"{item ?? "N/A"} · Level {weaponLevel}";
         return string.Join(", ", items.Select((value, index) =>
-            index == 0 ? $"{value} · Level {weaponLevel}" : value));
+        {
+            if (index == 0) return $"{value} · Level {weaponLevel}";
+            ThingLevel itemLevel = telemetry?.levels?.items?.FirstOrDefault(saved => saved.name == value);
+            return itemLevel == null ? value : $"{value} · Level {itemLevel.level}";
+        }));
     }
 
     public string UnlocksText()
