@@ -76,15 +76,29 @@ public class DealDamage : MonoBehaviour
             !target || target == sourceMob || target.IsSwitched == sourceMob.IsSwitched)
             return false;
 
+        DealDamage targetContact = target.GetComponentInChildren<DealDamage>();
+        if (!targetContact || targetContact.currentCooldown > 0)
+            return false;
+
         Health targetHealth = target.myHealth ? target.myHealth : target.GetComponentInChildren<Health>();
         Health sourceHealth = sourceMob.myHealth ? sourceMob.myHealth : sourceMob.GetComponentInChildren<Health>();
-        if (!targetHealth)
+        if (!targetHealth || !sourceHealth)
             return false;
-        string damageSource = sourceMob.IsSwitched
+
+        // Resolve one collision as a simultaneous exchange. Capturing both sources first keeps
+        // the retaliation intact even when the first applied hit is lethal.
+        string sourceDamageName = sourceMob.IsSwitched
             ? PoliticianSwitchRuntime.DamageSource
             : null;
-        bool dealt = targetHealth.DealDamage(-damage, sourceHealth, damageSource);
+        string targetDamageName = target.IsSwitched
+            ? PoliticianSwitchRuntime.DamageSource
+            : null;
         currentCooldown = damageCooldown;
-        return dealt;
+        targetContact.currentCooldown = targetContact.damageCooldown;
+
+        bool sourceDealt = targetHealth.DealDamage(-damage, sourceHealth, sourceDamageName);
+        bool targetDealt = sourceHealth.DealDamage(-targetContact.damage, targetHealth,
+            targetDamageName);
+        return sourceDealt || targetDealt;
     }
 }

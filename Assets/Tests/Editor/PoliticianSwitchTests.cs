@@ -44,7 +44,7 @@ public class PoliticianSwitchTests
     }
 
     [Test]
-    public void OrdinaryMob_TargetsAndContactDamagesTheSwitchedMob()
+    public void OpposingMobContact_DealsBothMobsDamageAtTheSameTime()
     {
         GameObject player = CreatePlayer("Politician", 3f);
         Mob turncoat = CreateMob("Turncoat", Vector2.right, 3f);
@@ -58,6 +58,7 @@ public class PoliticianSwitchTests
             Assert.That(ordinary.GetComponentInChildren<DealDamage>().TryDamageMob(turncoat),
                 Is.True);
             Assert.That(turncoat.GetComponentInChildren<Health>().currentHP, Is.EqualTo(2f));
+            Assert.That(ordinary.GetComponentInChildren<Health>().currentHP, Is.EqualTo(2f));
         }
         finally
         {
@@ -71,7 +72,7 @@ public class PoliticianSwitchTests
     public void SwitchedMob_HurtsMobsNotPlayer_AndReturnsToNormalAfterDuration()
     {
         GameObject player = CreatePlayer("Politician", 3f);
-        Mob turncoat = CreateMob("Turncoat", Vector2.zero, 1f);
+        Mob turncoat = CreateMob("Turncoat", Vector2.zero, 3f);
         Mob target = CreateMob("Target", Vector2.right, 3f);
         try
         {
@@ -82,6 +83,7 @@ public class PoliticianSwitchTests
             Assert.That(player.GetComponentInChildren<Health>().currentHP, Is.EqualTo(3f));
             Assert.That(contact.TryDamageMob(target), Is.True);
             Assert.That(target.GetComponentInChildren<Health>().currentHP, Is.EqualTo(2f));
+            Assert.That(turncoat.GetComponentInChildren<Health>().currentHP, Is.EqualTo(2f));
 
             turncoat.TickSwitchedState(10f + Calibration.Current.Hero("Politician").switchDuration);
 
