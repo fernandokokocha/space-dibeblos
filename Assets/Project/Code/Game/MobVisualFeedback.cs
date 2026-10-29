@@ -40,6 +40,7 @@ public class MobVisualFeedback : MonoBehaviour
     private SpriteRenderer sourceRenderer;
     private SpriteRenderer visualRenderer;
     private SpriteRenderer eliteHalo;
+    private SpriteRenderer switchedMarker;
     private Health health;
     private Color baseColor;
     private Color flashColor;
@@ -53,11 +54,21 @@ public class MobVisualFeedback : MonoBehaviour
     private Material paletteMaterial;
     private bool controlFrozen;
     private bool polymorphed;
+    private bool switched;
     private Sprite normalSprite;
     private Material normalMaterial;
     private float polymorphScale = 1f;
 
     public void SetControlFrozen(bool frozen) => controlFrozen = frozen;
+
+    public void SetSwitched(bool value)
+    {
+        switched = value;
+        if (switched && !switchedMarker)
+            CreateSwitchedMarker();
+        if (switchedMarker)
+            switchedMarker.enabled = switched;
+    }
 
     public void SetPolymorphed(Sprite sheepSprite, bool sheep, float scale)
     {
@@ -163,6 +174,19 @@ public class MobVisualFeedback : MonoBehaviour
         eliteHalo.sortingOrder = visualRenderer.sortingOrder - 1;
     }
 
+    private void CreateSwitchedMarker()
+    {
+        HeroCalibration values = Calibration.Current.Hero("Politician");
+        GameObject marker = new GameObject("Switched Side Rosette");
+        marker.transform.SetParent(transform, false);
+        marker.transform.localPosition = Vector3.up * values.switchedMarkerOffsetY;
+        marker.transform.localScale = Vector3.one * values.switchedMarkerScale;
+        switchedMarker = marker.AddComponent<SpriteRenderer>();
+        switchedMarker.sprite = Resources.Load<Sprite>("HeroPerks/PoliticianRosette");
+        switchedMarker.sortingLayerID = visualRenderer.sortingLayerID;
+        switchedMarker.sortingOrder = visualRenderer.sortingOrder + 2;
+    }
+
     private void ApplyPaletteMaterial()
     {
         if (Mathf.Approximately(hueShiftDegrees, 0f) && Mathf.Approximately(paletteSaturation, 1f))
@@ -207,6 +231,7 @@ public class MobVisualFeedback : MonoBehaviour
 
         dying = true;
         visualRenderer.color = flashColor;
+        if (switchedMarker) switchedMarker.enabled = false;
 
         if (health)
             HideRenderers(health.transform);
@@ -247,6 +272,7 @@ public class MobVisualFeedback : MonoBehaviour
                 new Vector3(polymorphScale, polymorphScale, 1f));
             ApplyPose(pose);
             visualRenderer.color = Color.white;
+            ApplySwitchedTint();
             return;
         }
 
@@ -257,7 +283,19 @@ public class MobVisualFeedback : MonoBehaviour
         if (controlFrozen)
             visualRenderer.color = Color.Lerp(visualRenderer.color,
                 new Color(0.15f, 0.75f, 1f, baseColor.a), 0.78f);
+        ApplySwitchedTint();
         UpdateEliteHalo();
+    }
+
+    private void ApplySwitchedTint()
+    {
+        if (!switched)
+            return;
+        HeroCalibration values = Calibration.Current.Hero("Politician");
+        Color tint = new Color32((byte)values.switchedTintRed, (byte)values.switchedTintGreen,
+            (byte)values.switchedTintBlue, 255);
+        tint.a = baseColor.a;
+        visualRenderer.color = Color.Lerp(visualRenderer.color, tint, values.switchedTintStrength);
     }
 
     private void ApplyChargerState()

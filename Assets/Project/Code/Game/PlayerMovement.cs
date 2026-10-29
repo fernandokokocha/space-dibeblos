@@ -149,6 +149,8 @@ public class PlayerMovement : MonoBehaviour
                 gameSetup.LevelOf(HeroLevels.Kind, "Druid"));
         else if (gameSetup.klass == "Developer")
             DeveloperDuckRuntime.AddForHero(gameObject, stats, gameSetup.klass);
+        else if (gameSetup.klass == "Politician")
+            PoliticianSwitchRuntime.AddForHero(gameObject, gameSetup.klass);
         else if (gameSetup.klass == "Welder")
         {
             HeroCalibration welder = Calibration.Current.Hero("Welder");

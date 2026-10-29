@@ -483,6 +483,7 @@ def marker_meta(guid)
         wrapU: 1
         wrapV: 1
         wrapW: 1
+      nPOTScale: 0
       spriteMode: 1
       spritePixelsToUnits: 32
       spriteGenerateFallbackPhysicsShape: 0

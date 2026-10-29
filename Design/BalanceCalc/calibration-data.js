@@ -1,4 +1,4 @@
-window.EMBEDDED_CALIBRATION = {
+{
   "player": { "hp": 3, "movementSpeed": 6.0, "damage": 1.0, "range": 8.0, "critMultiplier": 2.0, "pullRange": 6.0, "invulnerability": 0.45, "projectiles": 1, "maxProjectiles": 5 },
   "heroes": [
     { "name": "Dibeblos", "homeSchool": "Firepower", "bannedSchool": "Precision", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't aim.", "heroPerkText": "Shoots faster while standing still", "hitboxScale": 1.0, "standingStillRampSeconds": 1.5, "standingStillMaxAttackSpeedMultiplier": 2.0, "standingStillMaxAttackSpeedMultiplierAtLevel5": 3.0, "standingStillModelFraction": 0.5, "fullSpeedGlowRed": 255, "fullSpeedGlowGreen": 210, "fullSpeedGlowBlue": 80, "fullSpeedGlowScale": 1.15, "fullSpeedGlowAlpha": 0.65 },
@@ -6,7 +6,7 @@ window.EMBEDDED_CALIBRATION = {
     { "name": "Welder", "homeSchool": "Toughness", "bannedSchool": "Swift", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't do cardio.", "heroPerkText": "A shield blocks one hit, and comes back after 8 s without being hit", "hitboxScale": 1.0, "shieldRechargeSeconds": 8.0, "shieldRechargeSecondsAtLevel5": 4.0, "shieldVisualRadius": 1.25, "shieldVisualWidth": 0.08 },
     { "name": "Virus", "homeSchool": "Swift", "bannedSchool": "Toughness", "homeSchoolBonus": 0.5, "jokeLine": "Doesn't bulk.", "heroPerkText": "Dash on Space", "hitboxScale": 0.5, "dashRechargeAtLevel5": 2.0 },
     { "name": "Developer", "homeSchool": "Precision", "bannedSchool": "Greed", "homeSchoolBonus": 0.5, "jokeLine": "Contributes to OSS.", "heroPerkText": "A rubber duck marks a mob: hits on it always crit", "hitboxScale": 1.0, "duckModelShotShare": 0.25, "duckSpriteScale": 0.35, "duckOffsetY": 0.8, "duckHopDuration": 0.25, "duckHopHeight": 0.75 },
-    { "name": "Politician", "homeSchool": "Greed", "bannedSchool": "Control", "homeSchoolBonus": 0.5, "jokeLine": "No self-control.", "heroPerkText": "", "hitboxScale": 1.0 }
+    { "name": "Politician", "homeSchool": "Greed", "bannedSchool": "Control", "homeSchoolBonus": 0.5, "jokeLine": "No self-control.", "heroPerkText": "Mobs that touch you sometimes switch sides for a few seconds", "hitboxScale": 1.0, "switchChance": 0.25, "switchDuration": 5.0, "switchedTintRed": 110, "switchedTintGreen": 255, "switchedTintBlue": 160, "switchedTintStrength": 0.55, "switchedMarkerOffsetY": 1.1, "switchedMarkerScale": 0.45 }
   ],
   "xp": { "firstLevel": 2, "perLevel": 1 },
   "rarity": { "rareAbove": 80, "epicAbove": 95, "rareMultiplier": 3, "epicMultiplier": 6 },
@@ -46,4 +46,4 @@ window.EMBEDDED_CALIBRATION = {
   "charger": { "approachSpeed":2.4, "triggerDistance":6.5, "approachCooldown":0.8, "warningDuration":0.9, "chargeSpeed":15, "chargeDistance":9, "recoveryDuration":0.9 },
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
   "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] }
-};
+}

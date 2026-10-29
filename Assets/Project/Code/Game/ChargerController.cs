@@ -157,6 +157,18 @@ public class ChargerController : MonoBehaviour
         }
     }
 
+    public void SetSwitched(bool switched)
+    {
+        if (warningLane) warningLane.enabled = false;
+        if (targetRing) targetRing.enabled = false;
+        if (chargeTrail) chargeTrail.enabled = false;
+        stateMachine = null;
+        previousState = ChargerState.Approach;
+        visualFeedback?.SetChargerState(ChargerState.Approach);
+        if (contactDamage)
+            contactDamage.damage = baseDamage;
+    }
+
     private void Awake()
     {
         ChargerCalibration values = Calibration.Current.charger;

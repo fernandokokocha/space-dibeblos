@@ -42,6 +42,8 @@ public class RunTelemetryTests
         recorder.RecordCopy();
         recorder.RecordMobTurnedIntoSheep();
         recorder.RecordMobTurnedIntoSheep();
+        recorder.RecordMobSwitched();
+        recorder.RecordMobSwitched();
         recorder.RecordSheepKilled();
         time = 61f;
         recorder.RecordXp(4f);
@@ -69,6 +71,7 @@ public class RunTelemetryTests
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
         Assert.That(result.copiesMade, Is.EqualTo(2));
         Assert.That(result.mobsTurnedIntoSheep, Is.EqualTo(2));
+        Assert.That(result.mobsSwitched, Is.EqualTo(2));
         Assert.That(result.sheepKilled, Is.EqualTo(1));
     }
 

@@ -157,6 +157,14 @@ public class SpitterController : MonoBehaviour
             stateMachine = null;
     }
 
+    public void SetSwitched(bool switched)
+    {
+        if (aimLine) aimLine.enabled = false;
+        if (targetRing) targetRing.enabled = false;
+        if (!switched)
+            stateMachine = null;
+    }
+
     private void Awake()
     {
         SpitterCalibration values = Calibration.Current.spitter;

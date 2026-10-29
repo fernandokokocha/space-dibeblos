@@ -148,7 +148,10 @@ public class Health : MonoBehaviour
             Mob mob = GetComponentInParent<Mob>();
             if (mob)
             {
-                RunTelemetryRecorder.Active?.RecordKill(MobName(mob));
+                string killSource = LastDamageSource == PoliticianSwitchRuntime.DamageSource
+                    ? PoliticianSwitchRuntime.DamageSource
+                    : MobName(mob);
+                RunTelemetryRecorder.Active?.RecordKill(killSource);
                 if (mob.IsSheep)
                     RunTelemetryRecorder.Active?.RecordSheepKilled();
             }

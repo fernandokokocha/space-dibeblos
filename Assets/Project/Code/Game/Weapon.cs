@@ -162,6 +162,7 @@ public class Weapon : MonoBehaviour
         Vector3 currentPos = player.position;
         foreach (GameObject t in enemies)
         {
+            if (!IsAutoTarget(t)) continue;
             float dist = Vector3.Distance(t.transform.position, currentPos);
 
             if (dist <= maxRange && dist < minDist)
@@ -172,6 +173,12 @@ public class Weapon : MonoBehaviour
         }
 
         return tMin;
+    }
+    public static bool IsAutoTarget(GameObject candidate)
+    {
+        if (!candidate) return false;
+        Mob mob = candidate.GetComponent<Mob>();
+        return !mob || !mob.IsSwitched;
     }
     private void ToggleAutoAttack(bool newValue)
     {

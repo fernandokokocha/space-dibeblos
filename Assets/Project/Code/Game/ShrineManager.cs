@@ -124,6 +124,7 @@ public sealed class ShrineManager : MonoBehaviour
         mob.gemsXPContainer = gemsXPContainer;
         mob.pGemXP = 0f;
         mob.pGemUpgrade = 0f;
+        mob.isShrineGuard = true;
         mob.enabled = false;
 
         Rigidbody2D body = guardObject.GetComponent<Rigidbody2D>();

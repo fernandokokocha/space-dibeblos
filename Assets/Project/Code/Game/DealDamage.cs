@@ -25,32 +25,64 @@ public class DealDamage : MonoBehaviour
     {
         if (collision.gameObject.tag == "Player")
         {
-            DealOneDmgRespectingCooldown(collision.gameObject);
+            TryDamagePlayer(collision.gameObject, Random.Range(0f, 1f));
+        }
+        else
+        {
+            TryDamageMob(collision.gameObject.GetComponentInParent<Mob>());
         }
     }
     void OnCollisionStay2D(Collision2D collision)
     {
         if (collision.gameObject.tag == "Player")
         {
-            DealOneDmgRespectingCooldown(collision.gameObject);
+            TryDamagePlayer(collision.gameObject, Random.Range(0f, 1f));
+        }
+        else
+        {
+            TryDamageMob(collision.gameObject.GetComponentInParent<Mob>());
         }
     }
 
-    private void DealOneDmgRespectingCooldown(GameObject go)
+    public bool TryDamagePlayer(GameObject go, float switchRoll)
     {
         Mob sourceMob = GetComponentInParent<Mob>();
         if (ShrineEffectRuntime.IsFrozen || (sourceMob && !sourceMob.CanAttack))
-            return;
+            return false;
 
-        if (currentCooldown <= 0)
+        if (currentCooldown > 0)
+            return false;
+
+        if (sourceMob && sourceMob.TrySwitch(go.transform, switchRoll, Time.time))
         {
-            Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
-            Health source = transform.parent ? transform.parent.GetComponentInChildren<Health>() : null;
-            if (playerHealth.DealDamage(-damage, source))
-            {
-                SoundEffectPlayer.PlayOneShot(audio, SoundEffect.PlayerHurt);
-            }
             currentCooldown = damageCooldown;
+            return false;
         }
+
+        Health playerHealth = go.transform.GetChild(0).GetComponent<Health>();
+        Health source = sourceMob ? sourceMob.myHealth :
+            (transform.parent ? transform.parent.GetComponentInChildren<Health>() : null);
+        bool dealt = playerHealth.DealDamage(-damage, source);
+        if (dealt)
+            SoundEffectPlayer.PlayOneShot(audio, SoundEffect.PlayerHurt);
+        currentCooldown = damageCooldown;
+        return dealt;
+    }
+
+    public bool TryDamageMob(Mob target)
+    {
+        Mob sourceMob = GetComponentInParent<Mob>();
+        if (ShrineEffectRuntime.IsFrozen || currentCooldown > 0 || !sourceMob ||
+            !sourceMob.IsSwitched || !target || target == sourceMob || target.IsSwitched)
+            return false;
+
+        Health targetHealth = target.myHealth ? target.myHealth : target.GetComponentInChildren<Health>();
+        Health sourceHealth = sourceMob.myHealth ? sourceMob.myHealth : sourceMob.GetComponentInChildren<Health>();
+        if (!targetHealth)
+            return false;
+        bool dealt = targetHealth.DealDamage(-damage, sourceHealth,
+            PoliticianSwitchRuntime.DamageSource);
+        currentCooldown = damageCooldown;
+        return dealt;
     }
 }

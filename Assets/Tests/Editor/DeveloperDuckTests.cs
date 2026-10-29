@@ -118,7 +118,7 @@ public class DeveloperDuckTests
 
         RunTelemetry telemetry = recorder.Finish();
 
-        Assert.That(telemetry.version, Is.EqualTo(22));
+        Assert.That(telemetry.version, Is.EqualTo(RunTelemetry.CurrentVersion));
         Assert.That(telemetry.forcedCrits[0].source, Is.EqualTo(CritResolver.DuckSource));
         Assert.That(telemetry.forcedCrits[0].count, Is.EqualTo(2));
         Assert.That(telemetry.forcedCritBonusDamage[0].source, Is.EqualTo(CritResolver.DuckSource));

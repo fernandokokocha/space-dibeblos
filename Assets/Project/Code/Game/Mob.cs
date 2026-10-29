@@ -34,6 +34,7 @@ public class Mob : MonoBehaviour
     [NonSerialized] public Func<float, int> upgradeDropsOnDeath;
     [System.NonSerialized] public Health myHealth;
     [System.NonSerialized] public bool isBoss;
+    [System.NonSerialized] public bool isShrineGuard;
     [System.NonSerialized] public bool bossMovementPaused;
     [System.NonSerialized] public bool bossLastGasp;
 
@@ -44,12 +45,14 @@ public class Mob : MonoBehaviour
     private MobVisualFeedback visualFeedback;
     private float perkFrozenUntil;
     private float sheepUntil;
+    private float switchedUntil;
     private float nextWanderTurn;
     private Vector2 sheepWanderDirection;
     private readonly List<ColliderGeometry> normalColliders = new List<ColliderGeometry>();
 
     public bool IsSheep { get; private set; }
-    public bool CanAttack => !IsSheep;
+    public bool IsSwitched { get; private set; }
+    public bool CanAttack => !IsSheep && !IsSwitched;
     public float DamageTakenMultiplier => IsSheep ? 2f : 1f;
 
     void Awake()
@@ -83,6 +86,8 @@ public class Mob : MonoBehaviour
 
     void FixedUpdate()
     {
+        TickSwitchedState(Time.time);
+
         if (IsSheep)
         {
             if (Time.time >= sheepUntil)
@@ -94,6 +99,22 @@ public class Mob : MonoBehaviour
                 WanderAsSheep();
                 return;
             }
+        }
+
+        if (IsSwitched)
+        {
+            Mob target = NearestHostileMob(this, FindObjectsOfType<Mob>());
+            if (!target)
+            {
+                rb.velocity = Vector2.zero;
+                return;
+            }
+            Vector2 next = CalculateNextPosition(rb.position, target.transform.position,
+                speed, Time.fixedDeltaTime);
+            rb.MovePosition(next);
+            sr.flipX = transform.position.x > target.transform.position.x;
+            TrySwitchedContact(target);
+            return;
         }
 
         bool frozen = ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
@@ -146,6 +167,83 @@ public class Mob : MonoBehaviour
             rb.MovePosition(newPosition);
             sr.flipX = transform.position.x > target.position.x;
         }
+    }
+
+    public bool TrySwitch(Transform touchingPlayer, float roll, float now)
+    {
+        if (!enabled || IsSwitched || isBoss || isShrineGuard || !touchingPlayer ||
+            !touchingPlayer.GetComponent<PoliticianSwitchRuntime>())
+            return false;
+
+        HeroCalibration values = Calibration.Current.Hero("Politician");
+        if (roll < 0f || roll >= values.switchChance)
+            return false;
+
+        IsSwitched = true;
+        switchedUntil = now + values.switchDuration;
+        visualFeedback?.SetSwitched(true);
+        charger?.SetSwitched(true);
+        spitter?.SetSwitched(true);
+        RunTelemetryRecorder.Active?.RecordMobSwitched();
+        return true;
+    }
+
+    public void TickSwitchedState(float now)
+    {
+        if (IsSwitched && now >= switchedUntil)
+            RestoreFromSwitched();
+    }
+
+    public void RestoreFromSwitched()
+    {
+        if (!IsSwitched)
+            return;
+        IsSwitched = false;
+        switchedUntil = 0f;
+        visualFeedback?.SetSwitched(false);
+        charger?.SetSwitched(false);
+        spitter?.SetSwitched(false);
+    }
+
+    public void SetSwitchedStateForTests(bool switched, float until)
+    {
+        IsSwitched = switched;
+        switchedUntil = switched ? until : 0f;
+    }
+
+    public static Mob NearestHostileMob(Mob source, IEnumerable<Mob> mobs)
+    {
+        if (!source || mobs == null)
+            return null;
+        Mob nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        foreach (Mob candidate in mobs)
+        {
+            if (!candidate || candidate == source || candidate.IsSwitched)
+                continue;
+            Health candidateHealth = candidate.myHealth ? candidate.myHealth :
+                candidate.GetComponentInChildren<Health>();
+            if (candidateHealth && candidateHealth.currentHP <= 0f)
+                continue;
+            float distance = ((Vector2)candidate.transform.position -
+                (Vector2)source.transform.position).sqrMagnitude;
+            if (distance >= nearestDistance)
+                continue;
+            nearest = candidate;
+            nearestDistance = distance;
+        }
+        return nearest;
+    }
+
+    private void TrySwitchedContact(Mob target)
+    {
+        DealDamage contact = GetComponentInChildren<DealDamage>();
+        Collider2D sourceCollider = contact ? contact.GetComponent<Collider2D>() : null;
+        Collider2D targetCollider = target ? target.GetComponent<Collider2D>() : null;
+        if (!sourceCollider || !targetCollider)
+            return;
+        if (sourceCollider.Distance(targetCollider).isOverlapped)
+            contact.TryDamageMob(target);
     }
     public bool Polymorph(float seconds, Sprite sheepSprite)
     {
@@ -334,7 +432,8 @@ public class Mob : MonoBehaviour
     }
     private void PlayDeathSound()
     {
-        SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), definition.deathSound);
+        if (definition)
+            SoundEffectPlayer.PlayOneShot(transform.parent.GetComponent<AudioSource>(), definition.deathSound);
     }
     private bool IsWayOffCamera()
     {

@@ -50,8 +50,11 @@ public sealed class HeroCalibration
         polymorphIntervalAtLevel5,
         polymorphVisualDuration, sheepWanderSpeed, shieldRechargeSeconds, shieldVisualRadius,
         shieldVisualWidth, shieldRechargeSecondsAtLevel5, dashRechargeAtLevel5,
-        duckModelShotShare, duckSpriteScale, duckOffsetY, duckHopDuration, duckHopHeight;
-    public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue;
+        duckModelShotShare, duckSpriteScale, duckOffsetY, duckHopDuration, duckHopHeight,
+        switchChance, switchDuration, switchedTintStrength, switchedMarkerOffsetY,
+        switchedMarkerScale;
+    public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue,
+        switchedTintRed, switchedTintGreen, switchedTintBlue;
 
     public PerkSchool HomeSchool => ParseSchool(homeSchool, "home");
     public PerkSchool BannedSchool => ParseSchool(bannedSchool, "banned");
