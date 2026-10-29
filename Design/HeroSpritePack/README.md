@@ -11,6 +11,10 @@ The script requires `ffmpeg` and Ruby. It produces the two 4x4 smooth-cartoon
 `Assets/Project/Resources/HeroPerks/`, their deterministic Unity metadata, clips, controllers and
 prefabs, and `preview.html` plus its animated PNG previews here.
 
+For a review without sprite-sheet slicing, open `walk-simulator.html`. It draws one cell at a time
+on a game-like field and moves both heroes together with WASD or the arrow keys. The toolbar can
+show either hero alone.
+
 Sheet rows, from top to bottom: idle, up, down, side. Each row has four separately drawn frames.
 The walks use contact and passing poses with alternating legs, arm swing, and moving props. Unity
 displays the side row flipped for the opposite direction.

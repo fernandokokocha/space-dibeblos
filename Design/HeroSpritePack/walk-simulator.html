@@ -1,0 +1,216 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space Dibeblos — hero walking simulator</title>
+<style>
+  :root { color-scheme: dark; font-family: Inter, ui-rounded, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: #f9f3df; background: #111a25; }
+  main { width: min(100%, 1080px); margin: auto; padding: 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: clamp(22px, 4vw, 34px); }
+  .hint { color: #bed0df; font-size: 14px; }
+  .stage { position: relative; overflow: hidden; border: 3px solid #4d6c78; border-radius: 18px; background: #315b4b; box-shadow: 0 18px 50px #0008; }
+  canvas { display: block; width: 100%; aspect-ratio: 16 / 9; outline: none; }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { border: 1px solid #688696; border-radius: 10px; padding: 9px 13px; color: #f9f3df; background: #233547; font: inherit; cursor: pointer; }
+  button:hover, button:focus-visible { background: #304c62; outline: 2px solid #ffd75a; outline-offset: 2px; }
+  button[aria-pressed="true"] { color: #17202a; background: #ffd75a; border-color: #ffd75a; }
+  kbd { display: inline-block; min-width: 28px; margin: 0 2px; padding: 3px 7px; border: 1px solid #718493; border-bottom-width: 3px; border-radius: 7px; color: white; background: #263746; text-align: center; font: 700 13px ui-monospace, monospace; }
+  .status { color: #bed0df; font-size: 14px; }
+  @media (max-width: 620px) { header { align-items: flex-start; flex-direction: column; } main { padding: 10px; } .toolbar { align-items: flex-start; flex-direction: column; } }
+</style>
+<main>
+  <header>
+    <div><h1>Hero walking simulator</h1><div class="hint">Click the field, then walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys.</div></div>
+    <div class="status" id="status" aria-live="polite">Loading sprites…</div>
+  </header>
+  <section class="stage" aria-label="Interactive walking field">
+    <canvas id="field" width="960" height="540" tabindex="0" aria-label="Use WASD or arrow keys to move the heroes"></canvas>
+  </section>
+  <div class="toolbar">
+    <div class="controls" aria-label="Visible heroes">
+      <button type="button" data-mode="both" aria-pressed="true">Both</button>
+      <button type="button" data-mode="developer" aria-pressed="false">Developer</button>
+      <button type="button" data-mode="politician" aria-pressed="false">Politician</button>
+    </div>
+    <button type="button" id="reset">Reset position</button>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('field');
+  const context = canvas.getContext('2d');
+  const status = document.getElementById('status');
+  const keys = new Set();
+  const heroes = [
+    { name: 'Developer', color: '#35d2d2', image: new Image(), path: '../../Assets/Project/Art/Heroes/Developer.png', offset: -40 },
+    { name: 'Politician', color: '#ff5a62', image: new Image(), path: '../../Assets/Project/Art/Heroes/Politician.png', offset: 40 }
+  ];
+  const state = { x: 480, y: 280, facing: 'down', frame: 0, clock: 0, moving: false, mode: 'both', lastTime: 0 };
+  const FRAME = 96;
+  const ROW = { idle: 0, up: 1, down: 2, side: 3 };
+  const movementKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowleft', 'arrowdown', 'arrowright']);
+
+  function reset() {
+    state.x = canvas.width / 2;
+    state.y = canvas.height * 0.56;
+    state.facing = 'down';
+    state.frame = 0;
+    state.clock = 0;
+    canvas.focus();
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(480, Math.round(rect.width * ratio));
+    const height = Math.round(width * 9 / 16);
+    if (canvas.width !== width || canvas.height !== height) {
+      const oldWidth = canvas.width || width;
+      const oldHeight = canvas.height || height;
+      state.x = state.x / oldWidth * width;
+      state.y = state.y / oldHeight * height;
+      canvas.width = width;
+      canvas.height = height;
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+    }
+  }
+
+  function pressed(...names) { return names.some(name => keys.has(name)); }
+
+  function update(delta) {
+    let dx = (pressed('d', 'arrowright') ? 1 : 0) - (pressed('a', 'arrowleft') ? 1 : 0);
+    let dy = (pressed('s', 'arrowdown') ? 1 : 0) - (pressed('w', 'arrowup') ? 1 : 0);
+    state.moving = dx !== 0 || dy !== 0;
+    if (state.moving) {
+      const length = Math.hypot(dx, dy);
+      dx /= length;
+      dy /= length;
+      const speed = Math.min(canvas.width, canvas.height) * 0.34;
+      state.x += dx * speed * delta;
+      state.y += dy * speed * delta;
+      if (Math.abs(dx) > Math.abs(dy)) state.facing = dx < 0 ? 'left' : 'right';
+      else state.facing = dy < 0 ? 'up' : 'down';
+    }
+    const margin = Math.min(canvas.width, canvas.height) * 0.1;
+    state.x = Math.max(margin + 45, Math.min(canvas.width - margin - 45, state.x));
+    state.y = Math.max(margin, Math.min(canvas.height - margin * 0.45, state.y));
+    state.clock += delta;
+    const fps = state.moving ? 8 : 4;
+    state.frame = Math.floor(state.clock * fps) % 4;
+  }
+
+  function drawGround() {
+    const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#416c55');
+    gradient.addColorStop(1, '#244a3e');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    const scale = canvas.width / 960;
+    const tufts = [[70,80],[180,430],[280,125],[390,470],[520,85],[650,420],[775,135],[900,360],[110,290],[460,260],[725,285],[845,70]];
+    context.lineCap = 'round';
+    for (const [x, y] of tufts) {
+      context.strokeStyle = '#6b9270aa';
+      context.lineWidth = 3 * scale;
+      context.beginPath();
+      context.moveTo(x * scale, y * scale);
+      context.lineTo((x - 5) * scale, (y - 12) * scale);
+      context.moveTo(x * scale, y * scale);
+      context.lineTo((x + 6) * scale, (y - 14) * scale);
+      context.stroke();
+    }
+    context.strokeStyle = '#71907944';
+    context.lineWidth = 2 * scale;
+    for (let y = 90; y < 540; y += 90) {
+      context.beginPath();
+      context.moveTo(0, y * scale);
+      context.bezierCurveTo(240 * scale, (y - 18) * scale, 700 * scale, (y + 18) * scale, canvas.width, y * scale);
+      context.stroke();
+    }
+  }
+
+  function drawHero(hero, index, visibleCount) {
+    if (!hero.image.complete || hero.image.naturalWidth === 0) return;
+    const row = state.moving ? ROW[state.facing === 'left' || state.facing === 'right' ? 'side' : state.facing] : ROW.idle;
+    const facingLeft = state.moving && state.facing === 'left';
+    const size = Math.min(canvas.width, canvas.height) * 0.245;
+    const spread = visibleCount === 2 ? size * 0.34 : 0;
+    const x = state.x + (index === 0 ? -spread : spread);
+    const y = state.y;
+    context.save();
+    context.globalAlpha = 0.26;
+    context.fillStyle = '#07110d';
+    context.beginPath();
+    context.ellipse(x, y + size * 0.36, size * 0.27, size * 0.08, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    context.save();
+    context.translate(x, y);
+    if (facingLeft) context.scale(-1, 1);
+    context.drawImage(hero.image, state.frame * FRAME, row * FRAME, FRAME, FRAME, -size / 2, -size * 0.68, size, size);
+    context.restore();
+    context.font = `700 ${Math.max(12, size * 0.105)}px system-ui`;
+    context.textAlign = 'center';
+    context.lineWidth = Math.max(3, size * 0.035);
+    context.strokeStyle = '#14202b';
+    context.strokeText(hero.name, x, y + size * 0.54);
+    context.fillStyle = hero.color;
+    context.fillText(hero.name, x, y + size * 0.54);
+  }
+
+  function draw() {
+    drawGround();
+    const visible = heroes.filter(hero => state.mode === 'both' || state.mode === hero.name.toLowerCase());
+    visible.forEach((hero, index) => drawHero(hero, index, visible.length));
+    if (!canvas.matches(':focus')) {
+      context.fillStyle = '#0c1622bb';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = '#fff4d4';
+      context.font = `700 ${Math.max(18, canvas.width * 0.026)}px system-ui`;
+      context.textAlign = 'center';
+      context.fillText('Click to take a walk', canvas.width / 2, canvas.height / 2);
+    }
+  }
+
+  function loop(time) {
+    resize();
+    const delta = Math.min(0.05, (time - state.lastTime) / 1000 || 0);
+    state.lastTime = time;
+    update(delta);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function onKey(event, down) {
+    const key = event.key.toLowerCase();
+    if (!movementKeys.has(key)) return;
+    event.preventDefault();
+    if (down) keys.add(key); else keys.delete(key);
+  }
+
+  window.addEventListener('keydown', event => onKey(event, true));
+  window.addEventListener('keyup', event => onKey(event, false));
+  window.addEventListener('blur', () => keys.clear());
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+  document.getElementById('reset').addEventListener('click', reset);
+  document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+    state.mode = button.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === button)));
+    canvas.focus();
+  }));
+
+  Promise.all(heroes.map(hero => new Promise((resolve, reject) => {
+    hero.image.onload = resolve;
+    hero.image.onerror = reject;
+    hero.image.src = hero.path;
+  }))).then(() => {
+    status.textContent = 'Ready — both heroes';
+    reset();
+  }).catch(() => { status.textContent = 'Could not load the hero sheets'; });
+  requestAnimationFrame(loop);
+})();
+</script>
