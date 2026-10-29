@@ -33,6 +33,8 @@ public class RunTelemetryTests
         recorder.RecordDash();
         recorder.RecordDash();
         recorder.RecordDash(true);
+        recorder.RecordHiccupHit();
+        recorder.RecordHiccupDash();
         recorder.RecordPerkFreeze();
         recorder.RecordPerkFreeze();
         recorder.RecordShockwave();
@@ -61,6 +63,8 @@ public class RunTelemetryTests
         Assert.That(result.minutes[1].damage, Is.EqualTo(1f));
         Assert.That(result.dashesUsed, Is.EqualTo(3));
         Assert.That(result.swiftShrineDashesUsed, Is.EqualTo(1));
+        Assert.That(result.hiccupHitsTaken, Is.EqualTo(1));
+        Assert.That(result.hiccupDashesUsed, Is.EqualTo(1));
         Assert.That(result.perkFreezes, Is.EqualTo(2));
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
         Assert.That(result.copiesMade, Is.EqualTo(2));

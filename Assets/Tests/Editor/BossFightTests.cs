@@ -8,7 +8,7 @@ public class BossFightTests
     public void EventsTriggerAtEachFifthAndEachTypeOnlyOnce()
     {
         var schedule = Schedule();
-        BossEventType[] started = new BossEventType[3];
+        BossEventType[] started = new BossEventType[4];
 
         schedule.ObserveHp(.8f, .1f);
         Assert.That(schedule.TryStartNext(out started[0]), Is.True);
@@ -20,12 +20,13 @@ public class BossFightTests
         Assert.That(schedule.TryStartNext(out started[2]), Is.True);
         schedule.CompleteCurrent();
         schedule.ObserveHp(.2f, .1f);
+        Assert.That(schedule.TryStartNext(out started[3]), Is.True);
+        schedule.CompleteCurrent();
 
         CollectionAssert.AreEquivalent(new[]
-            { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush }, started);
-        Assert.That(started.Distinct().Count(), Is.EqualTo(3));
-        Assert.That(schedule.TryStartNext(out _), Is.False,
-            "Hiccups is not built yet, so the fourth threshold does nothing");
+            { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush, BossEventType.Hiccups }, started);
+        Assert.That(started.Distinct().Count(), Is.EqualTo(4));
+        Assert.That(schedule.TryStartNext(out _), Is.False);
     }
 
     [Test]
@@ -54,7 +55,7 @@ public class BossFightTests
         schedule.ObserveHp(.1f, .1f);
 
         Assert.That(schedule.LastGasp, Is.True);
-        Assert.That(schedule.PendingCount, Is.EqualTo(3));
+        Assert.That(schedule.PendingCount, Is.EqualTo(4));
     }
 
     [Test]
@@ -70,6 +71,10 @@ public class BossFightTests
         Assert.That(data.boss.rushSpeed, Is.EqualTo(18f));
         Assert.That(data.boss.rushDamage, Is.EqualTo(2f));
         Assert.That(data.boss.lastGaspWarningDuration, Is.EqualTo(1f));
+        Assert.That(data.boss.hiccupWarningDuration, Is.EqualTo(1f));
+        Assert.That(data.boss.hiccupDuration, Is.EqualTo(10f));
+        Assert.That(data.boss.hiccupMovingDuration, Is.EqualTo(1f));
+        Assert.That(data.boss.hiccupStuckDuration, Is.EqualTo(1f));
     }
 
     [Test]
@@ -78,6 +83,7 @@ public class BossFightTests
         Assert.That(BossFightController.EventShout(BossEventType.BigOne), Is.EqualTo("THE BIG ONE!"));
         Assert.That(BossFightController.EventShout(BossEventType.Tantrum), Is.EqualTo("TANTRUM!"));
         Assert.That(BossFightController.EventShout(BossEventType.Rush), Is.EqualTo("RUSH!"));
+        Assert.That(BossFightController.EventShout(BossEventType.Hiccups), Is.EqualTo("hic...?"));
     }
 
     [Test]
@@ -95,5 +101,5 @@ public class BossFightTests
 
     private static BossEventSchedule Schedule() => new BossEventSchedule(
         new[] { .8f, .6f, .4f, .2f },
-        new[] { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush });
+        new[] { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush, BossEventType.Hiccups });
 }

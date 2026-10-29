@@ -13,6 +13,8 @@ public class PlayerHitFeedback : MonoBehaviour
     private float flashDuration;
     private Color flashColor;
 
+    public Color BaseColor => baseColor;
+
     public void Setup(Health playerHealth, SpriteRenderer appearanceRenderer)
     {
         Unsubscribe();
@@ -42,6 +44,13 @@ public class PlayerHitFeedback : MonoBehaviour
         flashDuration = Mathf.Max(duration, 0.01f);
         feedbackUntil = Time.time + flashDuration;
         playerRenderer.color = flashColor;
+    }
+
+    public void SetBaseColor(Color color)
+    {
+        baseColor = color;
+        if (feedbackUntil <= Time.time && playerRenderer)
+            playerRenderer.color = baseColor;
     }
 
     private void Update()

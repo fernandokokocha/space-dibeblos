@@ -33,3 +33,5 @@ write("BossTantrumLoop/tantrum_loop", .5, lambda t, d: .32 * math.sin(2 * math.p
 write("BossRush/rush", .58, lambda t, d: .5 * math.sin(2 * math.pi * (90 + 520 * (t / d) ** 2) * t) + .1 * random.uniform(-1, 1))
 write("BossLastGasp/last_gasp", .9, lambda t, d: .45 * math.sin(2 * math.pi * (62 + 20 * math.sin(t * 18)) * t) + .18 * math.sin(2 * math.pi * 124 * t))
 write("BossSlamImpact/slam_impact", .6, lambda t, d: .48 * math.sin(2 * math.pi * (72 - 34 * t / d) * t) + .3 * random.uniform(-1, 1) * max(0, 1 - t * 5))
+write("Hiccup/hic_a", .24, lambda t, d: .48 * math.sin(2 * math.pi * (185 + 260 * t / d) * t) + .16 * math.sin(2 * math.pi * 67 * t))
+write("Hiccup/hic_b", .22, lambda t, d: .45 * math.sin(2 * math.pi * (210 + 310 * t / d) * t) + .14 * math.sin(2 * math.pi * 73 * t))

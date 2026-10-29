@@ -42,6 +42,7 @@ public class PlayerMovement : MonoBehaviour
     private StandingStillAttackSpeed standingStillAttackSpeed;
     private SpriteRenderer heroRenderer;
     private SpriteRenderer fullSpeedGlow;
+    private HiccupEffect hiccups;
 
     public event Action<bool> OnAutoAttackToggle;
     public event Action<int, int> OnTileChange;
@@ -178,8 +179,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateAnimation()
     {
-        float x = Input.GetAxis("Horizontal");
-        float y = Input.GetAxis("Vertical");
+        float x = IsHiccupStuck ? 0f : Input.GetAxis("Horizontal");
+        float y = IsHiccupStuck ? 0f : Input.GetAxis("Vertical");
 
         bool isMovingLeft = x < 0.0f;
         bool isMovingRight = x > 0.0f;
@@ -226,6 +227,8 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space) && dash.TryStart(lastMovementDirection, Time.time))
         {
             RunTelemetryRecorder.Active?.RecordDash(dash.LastDashUsedShrineCharge);
+            if (IsHiccupStuck)
+                RunTelemetryRecorder.Active?.RecordHiccupDash();
             SoundEffectPlayer.PlayOneShot(dashAudio, SoundEffect.Dash);
         }
 
@@ -233,7 +236,8 @@ public class PlayerMovement : MonoBehaviour
         if (movedByDash)
             rb.transform.Translate(dashMovement, Space.World);
         else
-            rb.transform.Translate(CalculateMovement(input, stats.movementSpeed, Time.deltaTime));
+            rb.transform.Translate(CalculateMovement(input, stats.movementSpeed, Time.deltaTime,
+                IsHiccupStuck));
         UpdateStandingStillAttackSpeed(input.sqrMagnitude > 0f || movedByDash);
         UpdateDashIndicator(Time.time);
     }
@@ -265,9 +269,26 @@ public class PlayerMovement : MonoBehaviour
     }
 
     public static Vector3 CalculateMovement(Vector2 input, float speed, float deltaTime)
+        => CalculateMovement(input, speed, deltaTime, false);
+
+    public static Vector3 CalculateMovement(Vector2 input, float speed, float deltaTime, bool suppressed)
     {
+        if (!HiccupRestrictions.AllowsMovement(suppressed)) return Vector3.zero;
         Vector2 normalizedInput = Vector2.ClampMagnitude(input, 1f);
         return normalizedInput * speed * deltaTime;
+    }
+
+    public bool IsHiccupStuck => hiccups && hiccups.IsStuck;
+
+    public void BeginHiccups(BossCalibration calibration)
+    {
+        if (!hiccups) hiccups = gameObject.AddComponent<HiccupEffect>();
+        hiccups.Begin(this, health, heroRenderer, calibration);
+    }
+
+    public void EndHiccups()
+    {
+        if (hiccups) hiccups.End();
     }
 
     public static void ConfigureBodyForDirectMovement(Rigidbody2D body)

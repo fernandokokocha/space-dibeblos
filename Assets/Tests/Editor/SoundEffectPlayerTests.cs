@@ -58,6 +58,7 @@ public class SoundEffectPlayerTests
         [SoundEffect.BossRush] = new[] { "rush" },
         [SoundEffect.BossLastGasp] = new[] { "last_gasp" },
         [SoundEffect.BossSlamImpact] = new[] { "slam_impact" },
+        [SoundEffect.Hiccup] = new[] { "hic_a", "hic_b" },
         [SoundEffect.BlobDeath] = new[] { "jelly_bloop_a", "jelly_bloop_b", "jelly_bloop_c" },
         [SoundEffect.RogueDeath] = new[] { "spaceman_ugh_a", "spaceman_ugh_b", "spaceman_ugh_c" },
         [SoundEffect.SwarmerDeath] = new[] { "bug_scatter_a", "bug_scatter_b", "bug_scatter_c" },

@@ -162,6 +162,8 @@ public class Run
     public string SwiftShrineDashesUsedText() => telemetry == null
         ? "0"
         : telemetry.swiftShrineDashesUsed.ToString();
+    public string HiccupHitsTakenText() => telemetry == null ? "0" : telemetry.hiccupHitsTaken.ToString();
+    public string HiccupDashesUsedText() => telemetry == null ? "0" : telemetry.hiccupDashesUsed.ToString();
     public string ShieldHitsBlockedText() => telemetry == null ? "0" : telemetry.shieldHitsBlocked.ToString();
     public string DodgesText()
     {

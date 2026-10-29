@@ -29,7 +29,8 @@ public enum SoundEffect
     BossTantrumLoop,
     BossRush,
     BossLastGasp,
-    BossSlamImpact
+    BossSlamImpact,
+    Hiccup
 }
 
 public static class SoundEffectPlayer

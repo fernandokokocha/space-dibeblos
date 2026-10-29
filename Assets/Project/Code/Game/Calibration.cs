@@ -105,7 +105,10 @@ public sealed class BossCalibration
     public float tantrumBulletScale, tantrumAuraRadius, rushWindup, rushSpeed, rushDamage, rushHitRadius;
     public float eventAnnouncementDuration, eventResultDuration, cameraShakeDuration,
         cameraShakeMagnitude, lastGaspHpThreshold, lastGaspWarningDuration,
-        lastGaspSpeedMultiplier;
+        lastGaspSpeedMultiplier, hiccupWarningDuration, hiccupDuration,
+        hiccupMovingDuration, hiccupStuckDuration, hiccupBarOffsetY, hiccupBarWidth,
+        hiccupBarHeight, hiccupBubbleOffsetY, hiccupBubbleFontSize;
+    public int hiccupTintRed, hiccupTintGreen, hiccupTintBlue;
 }
 [Serializable] public sealed class ShrineGuardCalibration { public string mob; public float times; }
 [Serializable] public sealed class ShrineCalibration

@@ -3,6 +3,19 @@ using NUnit.Framework;
 
 public class RunSummaryTests
 {
+    [Test]
+    public void Summary_ShowsWhatHappenedWhileStuck()
+    {
+        var telemetry = new RunTelemetry { hiccupHitsTaken = 2, hiccupDashesUsed = 1 };
+        Run run = new Run(new DateTime(2026, 10, 29), "Virus",
+            new[] { Loadout.Beam }, 20, 690, 3, false, "Solbebid", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+
+        Assert.That(summary, Does.Contain("Hits taken while hiccup-stuck\n2"));
+        Assert.That(summary, Does.Contain("Dashes used while hiccup-stuck\n1"));
+    }
+
     [TestCase(true, "Defeated in 1:30")]
     [TestCase(false, "37.5 HP left after 1:30")]
     public void Summary_ShowsBossTimeOrHpLeft(bool won, string expected)

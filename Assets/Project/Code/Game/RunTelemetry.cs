@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 20;
+    public const int CurrentVersion = 21;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -145,6 +145,8 @@ public class RunTelemetry
     public string heroBannedSchool;
     public int dashesUsed;
     public int swiftShrineDashesUsed;
+    public int hiccupHitsTaken;
+    public int hiccupDashesUsed;
     public int perkFreezes;
     public int shockwavesFired;
     public int copiesMade;
@@ -291,6 +293,8 @@ public class RunTelemetryRecorder
         result.dashesUsed++;
         if (swiftShrine) result.swiftShrineDashesUsed++;
     }
+    public void RecordHiccupHit() => result.hiccupHitsTaken++;
+    public void RecordHiccupDash() => result.hiccupDashesUsed++;
     public void RecordPerkFreeze() => result.perkFreezes++;
     public void RecordShockwave() => result.shockwavesFired++;
     public void RecordCopy() => result.copiesMade++;

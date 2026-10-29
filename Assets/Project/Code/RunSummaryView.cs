@@ -40,6 +40,8 @@ public class RunSummaryView : MonoBehaviour
             $"Level\n{run.level}\n\n" +
             $"Dashes used\n{run.DashesUsedText()}\n\n" +
             $"Swift Shrine dashes used\n{run.SwiftShrineDashesUsedText()}\n\n" +
+            $"Hits taken while hiccup-stuck\n{run.HiccupHitsTakenText()}\n\n" +
+            $"Dashes used while hiccup-stuck\n{run.HiccupDashesUsedText()}\n\n" +
             $"Hits blocked by shield\n{run.ShieldHitsBlockedText()}\n\n" +
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
@@ -105,6 +107,8 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +
             $"<color=#AAA6B8>DASHES</color>  {run.DashesUsedText()}     " +
             $"<color=#AAA6B8>SWIFT SHRINE DASHES</color>  {run.SwiftShrineDashesUsedText()}     " +
+            $"<color=#AAA6B8>HICCUP HITS</color>  {run.HiccupHitsTakenText()}     " +
+            $"<color=#AAA6B8>HICCUP DASHES</color>  {run.HiccupDashesUsedText()}     " +
             $"<color=#AAA6B8>SHIELD BLOCKS</color>  {run.ShieldHitsBlockedText()}     " +
             $"<color=#AAA6B8>DODGES</color>  {run.DodgesText()}     " +
             $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +

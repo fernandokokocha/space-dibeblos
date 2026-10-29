@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-public enum BossEventType { BigOne, Tantrum, Rush }
+public enum BossEventType { BigOne, Tantrum, Rush, Hiccups }
 
 public sealed class BossEventSchedule
 {
@@ -54,6 +54,7 @@ public sealed class BossFightController : MonoBehaviour
     private Mob boss;
     private Health bossHealth;
     private Transform player;
+    private PlayerMovement playerMovement;
     private Health playerHealth;
     private WeaponBoss weapon;
     private BossCalibration values;
@@ -65,6 +66,7 @@ public sealed class BossFightController : MonoBehaviour
     private TextMeshPro announcement;
     private SpriteRenderer sprite;
     private Color normalColor;
+    private Vector3 normalScale;
     private Vector3 rushTarget;
     private bool rushHit, lastGaspAnnounced;
     private AudioSource eventAudio;
@@ -75,12 +77,14 @@ public sealed class BossFightController : MonoBehaviour
         boss = mob;
         bossHealth = mob.myHealth;
         player = playerTransform;
+        playerMovement = player ? player.GetComponent<PlayerMovement>() : null;
         playerHealth = player ? player.GetComponentInChildren<Health>() : null;
         weapon = mob.GetComponentInChildren<WeaponBoss>();
         values = Calibration.Current.boss;
         schedule = new BossEventSchedule(values.eventHpThresholds, ShuffledEvents());
         sprite = mob.GetComponent<SpriteRenderer>();
         if (sprite) normalColor = sprite.color;
+        normalScale = transform.localScale;
         eventAudio = gameObject.AddComponent<AudioSource>();
         eventAudio.spatialBlend = 0f;
         gameCamera = Camera.main ? Camera.main.GetComponent<DibeblosCamera>() : null;
@@ -114,7 +118,8 @@ public sealed class BossFightController : MonoBehaviour
         beatStartedAt = Time.time;
         RunTelemetryRecorder.Active?.RecordBossEvent(EventName(type), bossHealth.currentHP);
         ShowAnnouncement(EventShout(type), EventColor(type));
-        PlayEventSound(EventSound(type));
+        if (type != BossEventType.Hiccups)
+            PlayEventSound(EventSound(type));
         Tint(EventColor(type));
         switch (type)
         {
@@ -134,6 +139,10 @@ public sealed class BossFightController : MonoBehaviour
                 rushHit = false;
                 warning = CreateRushLine(rushTarget);
                 beatEndsAt = Time.time + values.rushWindup;
+                break;
+            case BossEventType.Hiccups:
+                boss.bossMovementPaused = true;
+                beatEndsAt = Time.time + values.hiccupWarningDuration;
                 break;
         }
     }
@@ -173,6 +182,12 @@ public sealed class BossFightController : MonoBehaviour
                 beatEndsAt = Time.time + Vector2.Distance(transform.position, rushTarget) /
                     Mathf.Max(.01f, values.rushSpeed);
                 break;
+            case BossEventType.Hiccups:
+                boss.bossMovementPaused = false;
+                transform.localScale = normalScale;
+                playerMovement?.BeginHiccups(values);
+                beatEndsAt = Time.time + values.hiccupDuration;
+                break;
         }
     }
 
@@ -194,12 +209,15 @@ public sealed class BossFightController : MonoBehaviour
             warning = CreateShockwave(RushColor);
             ShakeCamera(.5f);
         }
+        if (current == BossEventType.Hiccups)
+            playerMovement?.EndHiccups();
     }
 
     private void FinishEvent()
     {
         boss.bossMovementPaused = false;
         transform.rotation = Quaternion.identity;
+        transform.localScale = normalScale;
         if (warning) Destroy(warning.gameObject);
         if (announcement) Destroy(announcement.gameObject);
         warning = null;
@@ -246,6 +264,13 @@ public sealed class BossFightController : MonoBehaviour
             float pulse = 1f + .12f * Mathf.Sin(Time.time * 18f);
             warning.transform.localScale = Vector3.one * Mathf.Lerp(.12f, 1f, progress) * pulse;
             warning.startWidth = warning.endWidth = Mathf.Lerp(.08f, .3f, progress);
+        }
+        if (beat == Beat.Warning && current == BossEventType.Hiccups)
+        {
+            float hicFace = Mathf.Sin(progress * Mathf.PI * 5f);
+            transform.localScale = new Vector3(normalScale.x * (1f + .18f * hicFace),
+                normalScale.y * (1f - .22f * hicFace), normalScale.z);
+            transform.rotation = Quaternion.Euler(0f, 0f, hicFace * 7f);
         }
         if (beat == Beat.Action && current == BossEventType.Tantrum)
         {
@@ -365,7 +390,11 @@ public sealed class BossFightController : MonoBehaviour
     }
 
     public void RecordPlayerDeath() => RunTelemetryRecorder.Active?.RecordBossPlayerDeath(bossHealth ? bossHealth.currentHP : 0f);
-    private void OnDestroy() { if (bossHealth) bossHealth.OnHPChanged -= ObserveHp; }
+    private void OnDestroy()
+    {
+        if (bossHealth) bossHealth.OnHPChanged -= ObserveHp;
+        playerMovement?.EndHiccups();
+    }
 
     public static Vector3 RushPosition(Vector3 current, Vector3 capturedTarget, float speed, float deltaTime) =>
         Vector3.MoveTowards(current, capturedTarget, Mathf.Max(0f, speed) * Mathf.Max(0f, deltaTime));
@@ -373,27 +402,29 @@ public sealed class BossFightController : MonoBehaviour
     public static string EventShout(BossEventType type) => type switch
     {
         BossEventType.BigOne => "THE BIG ONE!", BossEventType.Tantrum => "TANTRUM!",
-        BossEventType.Rush => "RUSH!", _ => type.ToString().ToUpperInvariant() + "!"
+        BossEventType.Rush => "RUSH!", BossEventType.Hiccups => "hic...?",
+        _ => type.ToString().ToUpperInvariant() + "!"
     };
     private static string ResultShout(BossEventType type) => type switch
     {
         BossEventType.BigOne => "KABONK!", BossEventType.Tantrum => "AAAAAA!",
-        BossEventType.Rush => "NYOOOM!", _ => "!"
+        BossEventType.Rush => "NYOOOM!", BossEventType.Hiccups => "YOU GOT 'EM!", _ => "!"
     };
     private static string RecoveryShout(BossEventType type) => type switch
     {
         BossEventType.BigOne => "ta-da.", BossEventType.Tantrum => "huff... huff...",
-        BossEventType.Rush => "SKRRRT!", _ => string.Empty
+        BossEventType.Rush => "SKRRRT!", BossEventType.Hiccups => "burp.", _ => string.Empty
     };
     private static string EventName(BossEventType type) => type switch
     {
         BossEventType.BigOne => "The big one", BossEventType.Tantrum => "Tantrum",
-        BossEventType.Rush => "Rush", _ => type.ToString()
+        BossEventType.Rush => "Rush", BossEventType.Hiccups => "Hiccups", _ => type.ToString()
     };
     private static Color EventColor(BossEventType type) => type switch
     {
         BossEventType.BigOne => BigOneColor, BossEventType.Tantrum => TantrumColor,
-        BossEventType.Rush => RushColor, _ => Color.white
+        BossEventType.Rush => RushColor, BossEventType.Hiccups => new Color(1f, .85f, .15f, 1f),
+        _ => Color.white
     };
     private static SoundEffect EventSound(BossEventType type) => type switch
     {
@@ -403,7 +434,8 @@ public sealed class BossFightController : MonoBehaviour
 
     private static BossEventType[] ShuffledEvents()
     {
-        BossEventType[] result = { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush };
+        BossEventType[] result =
+            { BossEventType.BigOne, BossEventType.Tantrum, BossEventType.Rush, BossEventType.Hiccups };
         for (int i = result.Length - 1; i > 0; i--)
         {
             int pick = UnityEngine.Random.Range(0, i + 1);
