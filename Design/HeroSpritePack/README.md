@@ -25,6 +25,7 @@ and moving props. Unity flips the side and diagonal rows for left-facing mirrore
 the Developer and Politician eight walking directions without changing the other heroes.
 
 The original `*-turnaround.png` sources provide the cardinal rows. The `*-diagonals.png` companion
-sources provide newly drawn rear and front three-quarter walks. `align_frames.rb` accepts either
-four rows or an explicit shorter direction list so both sources use the same head/feet alignment.
+sources provide newly drawn rear and front three-quarter walks. The companion sheets have a different grid
+and draw the figures at a different size, so `align_frames.rb --size-of` scales them until their
+figures stand as tall as the turnaround's up and down walks.
 

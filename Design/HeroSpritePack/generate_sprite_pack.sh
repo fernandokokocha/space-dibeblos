@@ -17,7 +17,7 @@ make_sheet() {
   diagonals=$3
   mkdir -p "$WORK/aligned"
   ruby "$PACK/align_frames.rb" "$source" "$WORK/aligned" "$name"
-  ruby "$PACK/align_frames.rb" "$diagonals" "$WORK/aligned" "$name" up-right down-right
+  ruby "$PACK/align_frames.rb" "$diagonals" "$WORK/aligned" "$name" --size-of "$source" up-right down-right
   inputs=""
   for direction in idle up up-right down down-right side; do
     for column in 0 1 2 3; do

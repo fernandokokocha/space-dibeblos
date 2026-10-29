@@ -5,14 +5,17 @@
 # drift inside each frame, which plays as sliding. This finds every figure and re-centers it: head on
 # the vertical center line, feet on one baseline, one scale for the whole sheet.
 #
-#   ruby align_frames.rb SOURCE.png OUT_DIR NAME [DIRECTION ...]
+#   ruby align_frames.rb SOURCE.png OUT_DIR NAME
+#   ruby align_frames.rb SOURCE.png OUT_DIR NAME --size-of TURNAROUND.png DIRECTION ...
 #
-# Writes OUT_DIR/NAME-DIRECTION-{0..3}.png as squares that scale to 96 game pixels. Directions
-# default to the original four-row turnaround, but a shorter list also supports companion sheets.
+# Writes OUT_DIR/NAME-DIRECTION-{0..3}.png as squares that scale to 96 game pixels. Without
+# --size-of, SOURCE is a four-row turnaround. With it, SOURCE is a companion sheet with the given
+# rows, scaled so its figures stand as tall as the turnaround's up and down walks.
 
 require 'zlib'
 
-DEFAULT_DIRECTIONS = %w[idle up down side].freeze
+TURNAROUND_DIRECTIONS = %w[idle up down side].freeze
+WALK_ROWS = [1, 2].freeze
 COLUMNS = 4
 FIT_PIXELS = 88
 FRAME_PIXELS = 96
@@ -146,6 +149,8 @@ def find_figures(image, labels, blobs, rows)
 
     grid[row][column] = measure(image, labels, id, xs.minmax, ys.minmax)
   end
+  raise 'a cell has no figure' if grid.flatten.include?(nil)
+
   grid
 end
 
@@ -199,19 +204,36 @@ def place(image, labels, figure, side, feet_y)
   out
 end
 
-source, out_dir, name, *directions = ARGV
-directions = DEFAULT_DIRECTIONS if directions.empty?
-image = read_png(source)
-scale = FIT_PIXELS.to_f / [image.width / COLUMNS, image.height / directions.length].max
+def fit_scale(image, rows) = FIT_PIXELS.to_f / [image.width / COLUMNS, image.height / rows].max
+
+def mean_height(figures) = figures.sum { |f| f.bottom - f.top }.to_f / figures.size
+
+def figures_of(path, rows)
+  image = read_png(path)
+  labels, blobs = label_blobs(image)
+  [image, labels, find_figures(image, labels, blobs, rows)]
+end
+
+def walk_height_in_game_pixels(turnaround)
+  image, _, grid = figures_of(turnaround, TURNAROUND_DIRECTIONS.length)
+  mean_height(grid.values_at(*WALK_ROWS).flatten) * fit_scale(image, TURNAROUND_DIRECTIONS.length)
+end
+
+source, out_dir, name, *rest = ARGV
+if rest.first == '--size-of'
+  turnaround, *directions = rest.drop(1)
+  image, labels, grid = figures_of(source, directions.length)
+  scale = walk_height_in_game_pixels(turnaround) / mean_height(grid.flatten)
+else
+  directions = TURNAROUND_DIRECTIONS
+  image, labels, grid = figures_of(source, directions.length)
+  scale = fit_scale(image, directions.length)
+end
 side = (FRAME_PIXELS / scale).round
 feet_y = side - 1 - (FEET_MARGIN_PIXELS / scale).round
 
-labels, blobs = label_blobs(image)
-
-find_figures(image, labels, blobs, directions.length).each_with_index do |row, r|
+grid.each_with_index do |row, r|
   row.each_with_index do |figure, column|
-    raise "missing figure in cell #{r},#{column}" unless figure
-
     write_png(File.join(out_dir, "#{name}-#{directions[r]}-#{column}.png"), side, side,
               place(image, labels, figure, side, feet_y))
   end
