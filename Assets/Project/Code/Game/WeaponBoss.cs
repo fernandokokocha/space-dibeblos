@@ -15,6 +15,9 @@ public class WeaponBoss : MonoBehaviour
 
     private float currentCooldown = 0;
     private float eventCooldown = -1f;
+    private float eventProjectileScale = 1f;
+    private Color eventProjectileColor = Color.white;
+    private bool eventProjectileVisual;
     public void Start()
     {
         BossCalibration values = Calibration.Current.boss;
@@ -57,6 +60,12 @@ public class WeaponBoss : MonoBehaviour
             var newBullet = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
             Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
             BulletBoss bulletBoss = newBullet.GetComponent<BulletBoss>();
+            if (eventProjectileVisual)
+            {
+                newBullet.transform.localScale *= eventProjectileScale;
+                SpriteRenderer bulletSprite = newBullet.GetComponent<SpriteRenderer>();
+                if (bulletSprite) bulletSprite.color = eventProjectileColor;
+            }
             Health source = transform.parent ? transform.parent.GetComponentInChildren<Health>() : null;
             bulletBoss.Setup(speed, range, damage, damageAudio, source);
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
@@ -74,5 +83,12 @@ public class WeaponBoss : MonoBehaviour
         eventCooldown = seconds;
         if (seconds > 0f && currentCooldown > seconds)
             currentCooldown = seconds;
+    }
+
+    public void SetEventProjectileVisual(float scale, Color color)
+    {
+        eventProjectileScale = Mathf.Max(1f, scale);
+        eventProjectileColor = color;
+        eventProjectileVisual = scale > 1f || color != Color.white;
     }
 }

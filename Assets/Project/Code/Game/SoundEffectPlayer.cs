@@ -23,7 +23,13 @@ public enum SoundEffect
     Dash,
     ShieldBreak,
     Shockwave,
-    SheepBaa
+    SheepBaa,
+    BossBigOne,
+    BossTantrum,
+    BossTantrumLoop,
+    BossRush,
+    BossLastGasp,
+    BossSlamImpact
 }
 
 public static class SoundEffectPlayer

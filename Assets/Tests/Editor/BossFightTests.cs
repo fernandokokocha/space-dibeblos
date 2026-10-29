@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 
 public class BossFightTests
 {
@@ -66,6 +67,30 @@ public class BossFightTests
         Assert.That(data.boss.slamDamage, Is.EqualTo(4f));
         Assert.That(data.boss.slamRadius, Is.EqualTo(3f));
         Assert.That(data.boss.lastGaspSpeedMultiplier, Is.EqualTo(2.5f));
+        Assert.That(data.boss.rushSpeed, Is.EqualTo(18f));
+        Assert.That(data.boss.rushDamage, Is.EqualTo(2f));
+        Assert.That(data.boss.lastGaspWarningDuration, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void EveryEventHasAnUnmistakableDramaticShout()
+    {
+        Assert.That(BossFightController.EventShout(BossEventType.BigOne), Is.EqualTo("THE BIG ONE!"));
+        Assert.That(BossFightController.EventShout(BossEventType.Tantrum), Is.EqualTo("TANTRUM!"));
+        Assert.That(BossFightController.EventShout(BossEventType.Rush), Is.EqualTo("RUSH!"));
+    }
+
+    [Test]
+    public void RushSlidesTowardCapturedTargetWithoutTeleportingOrRetargeting()
+    {
+        Vector3 captured = new Vector3(10f, 0f);
+
+        Vector3 afterFirstFrame = BossFightController.RushPosition(Vector3.zero, captured, 18f, .1f);
+        Vector3 afterSecondFrame = BossFightController.RushPosition(afterFirstFrame, captured, 18f, .1f);
+
+        Assert.That(afterFirstFrame.x, Is.EqualTo(1.8f).Within(.001f));
+        Assert.That(afterSecondFrame.x, Is.EqualTo(3.6f).Within(.001f));
+        Assert.That(afterSecondFrame, Is.Not.EqualTo(captured));
     }
 
     private static BossEventSchedule Schedule() => new BossEventSchedule(

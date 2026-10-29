@@ -4,6 +4,8 @@ public class DibeblosCamera : MonoBehaviour
 {
     public Transform player;
     private Vector3 offset;
+    private float shakeUntil;
+    private float shakeMagnitude;
 
     void Start()
     {
@@ -12,11 +14,20 @@ public class DibeblosCamera : MonoBehaviour
 
     void Update()
     {
+        Vector2 shake = Time.time < shakeUntil ? Random.insideUnitCircle * shakeMagnitude : Vector2.zero;
         transform.position = new Vector3(
-            player.position.x + offset.x,
-            player.position.y + offset.y,
+            player.position.x + offset.x + shake.x,
+            player.position.y + offset.y + shake.y,
             offset.z
         );
+    }
+
+    public void Shake(float duration, float magnitude)
+    {
+        if (Time.time >= shakeUntil)
+            shakeMagnitude = 0f;
+        shakeUntil = Mathf.Max(shakeUntil, Time.time + Mathf.Max(0f, duration));
+        shakeMagnitude = Mathf.Max(shakeMagnitude, Mathf.Max(0f, magnitude));
     }
 
     public Vector3 GetOffCameraPoint()

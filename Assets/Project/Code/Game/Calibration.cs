@@ -102,8 +102,10 @@ public sealed class BossCalibration
     public float[] eventHpThresholds;
     public float slamWarningDuration, slamRadius, slamDamage;
     public float tantrumCooldown, tantrumDuration;
-    public float rushWindup, rushDistanceFraction;
-    public float lastGaspHpThreshold, lastGaspSpeedMultiplier;
+    public float tantrumBulletScale, tantrumAuraRadius, rushWindup, rushSpeed, rushDamage, rushHitRadius;
+    public float eventAnnouncementDuration, eventResultDuration, cameraShakeDuration,
+        cameraShakeMagnitude, lastGaspHpThreshold, lastGaspWarningDuration,
+        lastGaspSpeedMultiplier;
 }
 [Serializable] public sealed class ShrineGuardCalibration { public string mob; public float times; }
 [Serializable] public sealed class ShrineCalibration
