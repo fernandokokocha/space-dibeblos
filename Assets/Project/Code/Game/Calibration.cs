@@ -84,7 +84,8 @@ public sealed class PassiveCalibration
         plotArmorSavesAtLevel5, plotArmorSecondSaveLevel, hotGemRed, hotGemGreen, hotGemBlue, hotGemSteamCount,
         hotGemSteamRed, hotGemSteamGreen, hotGemSteamBlue, hotGemSteamAlpha;
     public float featherMaxHitMaxHpFraction, featherDashDistanceMultiplier,
-        thorns, greedyWigXp, magicMirrorDamageMultiplierAtLevel1,
+        vampireFangsLifestealAtLevel1, vampireFangsLifestealAtLevel5,
+        greedyWigXp, magicMirrorDamageMultiplierAtLevel1,
         magicMirrorDamageMultiplierAtLevel5, hotGemLifetimeAtLevel1, hotGemLifetimeAtLevel5,
         hotGemBlinkDuration, hotGemBlinkHz,
         hotGemGlowScale, hotGemGlowAlpha, hotGemSteamDuration, hotGemSteamSpeed,

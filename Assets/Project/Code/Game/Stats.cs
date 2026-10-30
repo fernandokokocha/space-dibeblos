@@ -82,7 +82,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float incomingDamageMultiplier = 1f;
     [System.NonSerialized] public bool feather;
     [System.NonSerialized] public float dashDistanceMultiplier = 1f;
-    [System.NonSerialized] public float thorns = 0f;
+    [System.NonSerialized] public bool vampireFangs;
     [System.NonSerialized] public bool magicMirror;
     [System.NonSerialized] public float magicMirrorDamageMultiplier = 1f;
     [System.NonSerialized] public bool greedyWig;
@@ -131,8 +131,10 @@ public class Stats : MonoBehaviour
                 feather = true;
                 dashDistanceMultiplier = Calibration.Current.passives.featherDashDistanceMultiplier;
                 break;
-            case Loadout.Thorns:
-                thorns = Calibration.Current.passives.thorns;
+            case Loadout.VampireFangs:
+                vampireFangs = true;
+                lifesteal = ItemLevels.Value(passiveItem,
+                    gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
                 break;
             case Loadout.MagicMirror:
                 magicMirror = true;

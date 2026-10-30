@@ -26,6 +26,7 @@ public class RunTelemetryTests
         recorder.RecordDamageDealt("Beam", 2f);
         recorder.RecordDamageTaken("Blob", 1f);
         recorder.RecordHealing("Beam", .5f);
+        recorder.RecordBlockedHealing("HP regeneration", .25f);
         recorder.RecordKill("Blob");
         recorder.RecordDodge("Rogue");
         recorder.RecordDodge("Rogue");
@@ -47,15 +48,16 @@ public class RunTelemetryTests
         recorder.RecordSheepKilled();
         time = 61f;
         recorder.RecordXp(4f);
-        recorder.RecordDamageDealt("Thorns", 1f);
+        recorder.RecordDamageDealt("Crit-kill Pop", 1f);
 
         RunTelemetry result = recorder.Finish();
 
         Assert.That(result.version, Is.EqualTo(RunTelemetry.CurrentVersion));
         Assert.That(Value(result.damageDealt, "Beam"), Is.EqualTo(5f));
-        Assert.That(Value(result.damageDealt, "Thorns"), Is.EqualTo(1f));
+        Assert.That(Value(result.damageDealt, "Crit-kill Pop"), Is.EqualTo(1f));
         Assert.That(Value(result.damageTaken, "Blob"), Is.EqualTo(1f));
         Assert.That(Value(result.healing, "Beam"), Is.EqualTo(.5f));
+        Assert.That(Value(result.blockedHealing, "HP regeneration"), Is.EqualTo(.25f));
         Assert.That(Count(result.kills, "Blob"), Is.EqualTo(1));
         Assert.That(Count(result.dodges, "Rogue"), Is.EqualTo(2));
         Assert.That(result.minutes, Has.Count.EqualTo(2));

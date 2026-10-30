@@ -224,6 +224,24 @@ public class Run
             .Sum(value => value.value).ToString("0.#");
     }
 
+    public bool WoreVampireFangs() =>
+        (items != null && items.Contains(Loadout.VampireFangs)) || item == Loadout.VampireFangs;
+
+    public string FangsHealingText()
+    {
+        if (telemetry == null || telemetry.healing == null) return "0";
+        return telemetry.healing.Where(value => value.source == Loadout.VampireFangs)
+            .Sum(value => value.value).ToString("0.#");
+    }
+
+    public string BlockedHealingText()
+    {
+        if (telemetry == null || telemetry.blockedHealing == null || telemetry.blockedHealing.Count == 0)
+            return "None";
+        return string.Join(", ", telemetry.blockedHealing.Select(value =>
+            $"{value.source}: {value.value:0.#}"));
+    }
+
     public bool WoreGreedyWig()
     {
         return (items != null && items.Contains(Loadout.GreedyWig)) || item == Loadout.GreedyWig;

@@ -69,6 +69,25 @@ public class PlasmaGrenadeTests
         Assert.That(player.GetChild(0).GetComponent<Health>().currentHP, Is.EqualTo(5f));
     }
 
+    [Test]
+    public void VampireFangs_HealThreePercentOfActualDamage_NotOverkill()
+    {
+        Transform player = CreatePlayer(10f);
+        Health mob = CreateMob("Tiny target", Vector2.zero, 1f);
+        Stats stats = player.GetComponent<Stats>();
+        stats.damage = 10f;
+        stats.lifesteal = .03f;
+        stats.vampireFangs = true;
+        Health playerHealth = player.GetChild(0).GetComponent<Health>();
+        playerHealth.currentHP = 5f;
+        Physics2D.SyncTransforms();
+
+        PlasmaGrenade.Blast(Vector2.zero, PlasmaGrenade.BlastRadius, stats, player, null);
+
+        Assert.That(mob.currentHP, Is.Zero);
+        Assert.That(playerHealth.currentHP, Is.EqualTo(5.03f).Within(.001f));
+    }
+
     private Transform CreatePlayer(float hp)
     {
         GameObject player = new GameObject("Player");

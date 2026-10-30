@@ -268,6 +268,24 @@ public class PerkListTests
     }
 
     [Test]
+    public void VampireFangs_NeverOfferHealingOnlyPerks()
+    {
+        Stats stats = statsObject.AddComponent<Stats>();
+        stats.vampireFangs = true;
+        var list = new PerkList(stats);
+
+        for (int seed = 0; seed < 200; seed++)
+        {
+            List<IPerk> normal = list.RollPerks(3, 0, 7,
+                new[] { PerkSchool.Toughness, PerkSchool.Greed }, new System.Random(seed));
+            List<IPerk> special = list.RollPerks(3, 0, 10,
+                new[] { PerkSchool.Precision, PerkSchool.Greed }, new System.Random(seed));
+            Assert.That(normal.Any(perk => perk is HPRegenPerk || perk is GemHealingPerk), Is.False);
+            Assert.That(special.Any(perk => perk is CritHealingPerk || perk is GemHealingPerk), Is.False);
+        }
+    }
+
+    [Test]
     public void EverySchoolHasADistinctVisualColor()
     {
         Color[] colors = System.Enum.GetValues(typeof(PerkSchool)).Cast<PerkSchool>()

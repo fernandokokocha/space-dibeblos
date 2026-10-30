@@ -89,6 +89,9 @@ public class MetaUpgradeTests
     [TestCase(Loadout.GreedyWig, 1, 4f)]
     [TestCase(Loadout.GreedyWig, 3, 6f)]
     [TestCase(Loadout.GreedyWig, 5, 8f)]
+    [TestCase(Loadout.VampireFangs, 1, .03f)]
+    [TestCase(Loadout.VampireFangs, 3, .045f)]
+    [TestCase(Loadout.VampireFangs, 5, .06f)]
     public void ItemValuesInterpolateEvenly(string item, int level, float expected)
     {
         Assert.That(ItemLevels.Value(item, level), Is.EqualTo(expected).Within(.001f));

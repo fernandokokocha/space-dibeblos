@@ -158,6 +158,8 @@ public class CalibrationTests
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.featherMaxHitMaxHpFraction, Is.EqualTo(1f / 3f).Within(.0001f));
         Assert.That(data.passives.featherDashDistanceMultiplier, Is.EqualTo(2f));
+        Assert.That(data.passives.vampireFangsLifestealAtLevel1, Is.EqualTo(.03f));
+        Assert.That(data.passives.vampireFangsLifestealAtLevel5, Is.EqualTo(.06f));
         Assert.That(data.passives.greedyWigXp, Is.EqualTo(2f));
         Assert.That(data.passives.hotGemLifetimeAtLevel1, Is.EqualTo(4f));
         Assert.That(data.passives.hotGemLifetimeAtLevel5, Is.EqualTo(8f));

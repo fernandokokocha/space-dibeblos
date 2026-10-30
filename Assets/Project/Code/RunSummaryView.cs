@@ -39,6 +39,9 @@ public class RunSummaryView : MonoBehaviour
         string feather = run.WoreFeather()
             ? $"\n\nFeather absorbed {run.FeatherAbsorbedText()}"
             : string.Empty;
+        string fangs = run.WoreVampireFangs()
+            ? $"\n\nFangs healed {run.FangsHealingText()} HP\n\nHealing blocked by Fangs\n{run.BlockedHealingText()}"
+            : string.Empty;
         return $"{result}\n\n" +
             $"Hero\n{run.klass} · Level {run.heroLevel}\n\n" +
             $"Items\n{run.ItemsWithWeaponLevelText()}\n\n" +
@@ -59,7 +62,7 @@ public class RunSummaryView : MonoBehaviour
             $"Sheep killed\n{run.SheepKilledText()}\n\n" +
             $"Time at full speed\n{run.DibeblosFullSpeedTimeText()}\n\n" +
             $"HP healed by crits\n{run.CritHealingText()}\n\n" +
-            $"HP healed by gems\n{run.GemHealingText()}" + cooledGems + "\n\n" +
+            $"HP healed by gems\n{run.GemHealingText()}" + fangs + cooledGems + "\n\n" +
             $"Schools\n{run.SchoolsText()}\n\n" +
             $"Shrines\n{run.ShrinesText()}\n\n" +
             $"What killed you\n{run.killedBy}\n\n" +
@@ -132,6 +135,10 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>FULL SPEED</color>  {run.DibeblosFullSpeedTimeText()}     " +
             $"<color=#AAA6B8>CRIT HEALING</color>  {run.CritHealingText()}\n\n" +
             $"<color=#AAA6B8>GEM HEALING</color>  {run.GemHealingText()}\n" +
+            (run.WoreVampireFangs()
+                ? $"<color=#AAA6B8>FANGS HEALED</color>  {run.FangsHealingText()} HP\n" +
+                  $"<color=#AAA6B8>HEALING BLOCKED BY FANGS</color>  {run.BlockedHealingText()}\n"
+                : string.Empty) +
             (run.WoreGreedyWig()
                 ? $"<color=#AAA6B8>GEMS THAT COOLED DOWN</color>  {run.CooledGemsText()}\n"
                 : string.Empty) +

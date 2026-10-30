@@ -101,7 +101,7 @@ public static class LaserShot
                     hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
-            playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.Laser);
+            playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);
             if (crit.isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
         }
 

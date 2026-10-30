@@ -84,7 +84,7 @@ public class Bullet : MonoBehaviour
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
-            playerHealth.Heal(damageDealt * lifesteal, damageSource);
+            playerHealth.Heal(damageDealt * lifesteal, Loadout.VampireFangs);
 
             if (crit.isCrit)
             {

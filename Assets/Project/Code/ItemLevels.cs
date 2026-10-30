@@ -6,7 +6,8 @@ public static class ItemLevels
     public const string Kind = "item";
 
     public static bool IsSupported(string item) =>
-        item == Loadout.MagicMirror || item == Loadout.PlotArmor || item == Loadout.GreedyWig;
+        item == Loadout.MagicMirror || item == Loadout.PlotArmor || item == Loadout.GreedyWig ||
+        item == Loadout.VampireFangs;
 
     public static float Value(string item, int level)
     {
@@ -21,6 +22,9 @@ public static class ItemLevels
                     values.magicMirrorDamageMultiplierAtLevel5, t);
             case Loadout.GreedyWig:
                 return Mathf.Lerp(values.hotGemLifetimeAtLevel1, values.hotGemLifetimeAtLevel5, t);
+            case Loadout.VampireFangs:
+                return Mathf.Lerp(values.vampireFangsLifestealAtLevel1,
+                    values.vampireFangsLifestealAtLevel5, t);
             default:
                 return 0f;
         }
@@ -45,6 +49,8 @@ public static class ItemLevels
                     (PlotArmorSaves(nextLevel) == 1 ? "save" : "saves");
             case Loadout.GreedyWig:
                 return $"Level {nextLevel}: gems stay hot {Value(item, nextLevel).ToString("0.#", CultureInfo.InvariantCulture)} s";
+            case Loadout.VampireFangs:
+                return $"Level {nextLevel}: hits heal {Value(item, nextLevel) * 100f:0.#}%";
             default:
                 return $"Level {nextLevel}";
         }

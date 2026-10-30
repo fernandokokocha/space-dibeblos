@@ -8,7 +8,7 @@ public static class Loadout
     public const string PlasmaGrenade = "Plasma Grenade";
 
     public const string Feather = "Feather";
-    public const string Thorns = "Thorns";
+    public const string VampireFangs = "Vampire Fangs";
     public const string MagicMirror = "Magic Mirror";
     public const string PlotArmor = "Plot Armor";
     public const string GreedyWig = "Greedy Wig";
@@ -16,14 +16,14 @@ public static class Loadout
 
     public static readonly string[] PassiveItems =
     {
-        Feather, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
     public static readonly string[] StartingItems = { Beam, DogLauncher };
 
     public static readonly string[] UnlockableItems =
     {
-        Laser, PlasmaGrenade, Feather, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Laser, PlasmaGrenade, Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
     public static string PassiveDescription(string item)
@@ -31,7 +31,7 @@ public static class Loadout
         switch (item)
         {
             case Feather: return "No hit takes more than ⅓ of your max HP";
-            case Thorns: return $"Return {Calibration.Current.passives.thorns * 100:0}% damage taken";
+            case VampireFangs: return "Every hit heals 3% of its damage. No other healing works.";
             case MagicMirror: return "Doubles your projectiles; mirrored shots start at 50% damage";
             case PlotArmor: return "Survive a lethal hit at 1 HP";
             case GreedyWig: return "Gems are worth ×2 XP, but start by vanishing after 4 s";
@@ -45,7 +45,7 @@ public static class Loadout
         switch (item)
         {
             case Feather: return "PassiveItems/feather";
-            case Thorns: return "PassiveItems/thorns";
+            case VampireFangs: return "PassiveItems/vampire-fangs";
             case MagicMirror: return "PassiveItems/magic-mirror";
             case PlotArmor: return "PassiveItems/plot-armor";
             case GreedyWig: return "PassiveItems/greedy-wig";

@@ -90,7 +90,7 @@ public class PlasmaGrenade : MonoBehaviour
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
             if (playerHealth)
-                playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.PlasmaGrenade);
+                playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);
             if (crit.isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
             hitCount++;
         }

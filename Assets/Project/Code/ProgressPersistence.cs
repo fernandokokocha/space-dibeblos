@@ -7,8 +7,9 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 13;
+    private const int CurrentVersion = 14;
     private const string LegacyArmorPlate = "Armor Plate";
+    private const string LegacyThorns = "Thorns";
 
     [Serializable]
     private class SaveData
@@ -68,6 +69,8 @@ public static class ProgressPersistence
             data.progression.unlockedItems.Add(Loadout.Feather);
         if (loadedVersion < 13)
             MigrateHostageHeroes(data);
+        if (loadedVersion < 14)
+            MigrateVampireFangs(data.progression);
         ClearRetiredEquippedItem(gameSetup);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
@@ -245,6 +248,18 @@ public static class ProgressPersistence
             gameSetup.passiveItem = null;
         if (gameSetup.passiveItemSlot3 == LegacyArmorPlate)
             gameSetup.passiveItemSlot3 = null;
+        if (gameSetup.passiveItem == LegacyThorns)
+            gameSetup.passiveItem = null;
+        if (gameSetup.passiveItemSlot3 == LegacyThorns)
+            gameSetup.passiveItemSlot3 = null;
+    }
+
+    private static void MigrateVampireFangs(ProgressionData data)
+    {
+        if (data?.unlockedItems == null) return;
+        bool hadThorns = data.unlockedItems.RemoveAll(item => item == LegacyThorns) > 0;
+        if (hadThorns && !data.unlockedItems.Contains(Loadout.VampireFangs))
+            data.unlockedItems.Add(Loadout.VampireFangs);
     }
 
     private static void Reset(GameSetup gameSetup, GameHistory history)

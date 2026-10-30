@@ -35,6 +35,13 @@ public class Health : MonoBehaviour
 
     public bool Heal(float diff, string source = "Unknown healing")
     {
+        if (diff > 0f && stats && stats.vampireFangs && source != Loadout.VampireFangs)
+        {
+            RunTelemetryRecorder.Active?.RecordBlockedHealing(source,
+                Mathf.Min(diff, Mathf.Max(0f, maxHP - currentHP)));
+            return false;
+        }
+
         float previousHP = currentHP;
         currentHP = Mathf.Clamp(currentHP + diff, 0.0f, maxHP);
         OnHPChanged?.Invoke(currentHP);
@@ -147,8 +154,6 @@ public class Health : MonoBehaviour
                 else if (!string.IsNullOrWhiteSpace(damageSource))
                     RunTelemetryRecorder.Active?.RecordDamageDealt(damageSource, damageTaken);
             }
-            if (stats && source && source != this && damageTaken > 0f && stats.thorns > 0f)
-                source.DealDamage(-damageTaken * stats.thorns, this, Loadout.Thorns);
         }
 
         if (currentHP <= 0.0f)

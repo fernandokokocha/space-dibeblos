@@ -40,7 +40,12 @@ public class PerkList
                 perk.strengthMultiplier = 1f + hero.homeSchoolBonus;
         }
         foreach (IPerk perk in perks)
+        {
             perk.DisableIfNeeded(stats);
+            if (stats.vampireFangs && (perk is HPRegenPerk || perk is CritHealingPerk ||
+                perk is GemHealingPerk))
+                perk.disabled = true;
+        }
     }
     public List<IPerk> RollPerks(int howMany, int luck)
     {

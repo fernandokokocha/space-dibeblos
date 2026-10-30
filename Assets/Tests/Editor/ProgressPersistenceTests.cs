@@ -54,7 +54,7 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(setup, history), Is.True);
         Assert.That(setup.upgrades, Is.EqualTo(12));
         string migrated = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
-        Assert.That(migrated, Does.Contain("\"version\":13"));
+        Assert.That(migrated, Does.Contain("\"version\":14"));
         Assert.That(migrated, Does.Not.Contain("upgradeHP"));
 
         setup.upgrades = 9;
@@ -88,5 +88,23 @@ public class ProgressPersistenceTests
         Assert.That(setup.passiveItem, Is.Null);
         Assert.That(setup.passiveItemSlot3, Is.EqualTo(Loadout.GlassCannon));
         Assert.That(setup.IsThirdPassiveSlotUnlocked, Is.True);
+    }
+
+    [Test]
+    public void ThornsSave_MigratesUnlockToVampireFangs_AndClearsEquippedSlot()
+    {
+        setup.passiveItem = "Thorns";
+        setup.passiveItemSlot3 = Loadout.PlotArmor;
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":13,\"progression\":{\"upgrades\":0,\"unlockedItems\":[" +
+            "\"Beam\",\"Dog Launcher\",\"Thorns\",\"Plot Armor\"]},\"runs\":[]}");
+
+        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
+
+        Assert.That(setup.IsItemUnlocked(Loadout.VampireFangs), Is.True);
+        Assert.That(setup.UnlockedItems, Does.Not.Contain("Thorns"));
+        Assert.That(Loadout.IsKnownItem("Thorns"), Is.False);
+        Assert.That(setup.passiveItem, Is.Null);
+        Assert.That(setup.passiveItemSlot3, Is.EqualTo(Loadout.PlotArmor));
     }
 }

@@ -61,14 +61,14 @@ public class RunSummaryTests
     public void Summary_IncludesEveryRecordedRunField()
     {
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Welder",
-            new[] { Loadout.DogLauncher, Loadout.Thorns, "Armor Plate" }, 13, 125, 4, false, "Leakwalker");
+            new[] { Loadout.DogLauncher, Loadout.VampireFangs, "Armor Plate" }, 13, 125, 4, false, "Leakwalker");
 
         string summary = RunSummaryView.SummaryText(run);
 
         Assert.That(summary, Does.Contain("RUN OVER"));
         Assert.That(summary, Does.Contain("Welder"));
         Assert.That(summary, Does.Contain("Dog Launcher"));
-        Assert.That(summary, Does.Contain("Thorns"));
+        Assert.That(summary, Does.Contain("Vampire Fangs"));
         Assert.That(summary, Does.Contain("Armor Plate"));
         Assert.That(summary, Does.Contain("2:05"));
         Assert.That(summary, Does.Contain("13"));
@@ -189,6 +189,20 @@ public class RunSummaryTests
             0, false, "Blob", null, telemetry);
 
         Assert.That(RunSummaryView.SummaryText(run), Does.Contain("HP healed by gems\n2.5"));
+    }
+
+    [Test]
+    public void Summary_ShowsFangsHealingAndBlockedHealingBySource()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.healing.Add(new SourceFloat { source = Loadout.VampireFangs, value = 1.25f });
+        telemetry.blockedHealing.Add(new SourceFloat { source = "HP regeneration", value = 3f });
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid",
+            new[] { Loadout.Beam, Loadout.VampireFangs }, 2, 70, 0, false, "Blob", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+        Assert.That(summary, Does.Contain("Fangs healed 1.3 HP"));
+        Assert.That(summary, Does.Contain("Healing blocked by Fangs\nHP regeneration: 3"));
     }
 
     [Test]

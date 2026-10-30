@@ -9,13 +9,13 @@ public class PassiveItemTests
     {
         CollectionAssert.AreEquivalent(new[]
         {
-            Loadout.Feather, Loadout.Thorns, Loadout.MagicMirror,
+            Loadout.Feather, Loadout.VampireFangs, Loadout.MagicMirror,
             Loadout.PlotArmor, Loadout.GreedyWig, Loadout.GlassCannon
         }, Loadout.PassiveItems);
     }
 
     [TestCase(Loadout.Feather)]
-    [TestCase(Loadout.Thorns)]
+    [TestCase(Loadout.VampireFangs)]
     [TestCase(Loadout.MagicMirror)]
     [TestCase(Loadout.PlotArmor)]
     [TestCase(Loadout.GreedyWig)]
@@ -35,16 +35,18 @@ public class PassiveItemTests
             Does.Contain("50% damage"));
         Assert.That(Loadout.PassiveDescription(Loadout.GreedyWig),
             Does.Contain("vanishing after 4 s"));
+        Assert.That(Loadout.PassiveDescription(Loadout.VampireFangs),
+            Is.EqualTo("Every hit heals 3% of its damage. No other healing works."));
     }
 
-    [TestCase(Loadout.Feather, 0, 3, 1f, 1f, false, 0f, false)]
-    [TestCase(Loadout.Thorns, 0, 3, 1f, 1f, false, .5f, false)]
-    [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, 0f, false)]
-    [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, 0f, true)]
-    [TestCase(Loadout.GreedyWig, 0, 3, 1f, 1f, false, 0f, false)]
-    [TestCase(Loadout.GlassCannon, 0, 3, 2f, 1f, false, 0f, false)]
+    [TestCase(Loadout.Feather, 0, 3, 1f, 1f, false, false, false)]
+    [TestCase(Loadout.VampireFangs, 0, 3, 1f, 1f, false, true, false)]
+    [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, false, false)]
+    [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, false, true)]
+    [TestCase(Loadout.GreedyWig, 0, 3, 1f, 1f, false, false, false)]
+    [TestCase(Loadout.GlassCannon, 0, 3, 2f, 1f, false, false, false)]
     public void PassiveItem_AppliesSharedRunStats(string item, int armor, int hp,
-        float damage, float xp, bool mirror, float thorns, bool plotArmor)
+        float damage, float xp, bool mirror, bool vampireFangs, bool plotArmor)
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         GameObject player = new GameObject("Player");
@@ -59,7 +61,8 @@ public class PassiveItemTests
             Assert.That(stats.damage, Is.EqualTo(damage));
             Assert.That(stats.xpGain, Is.EqualTo(xp));
             Assert.That(stats.magicMirror, Is.EqualTo(mirror));
-            Assert.That(stats.thorns, Is.EqualTo(thorns));
+            Assert.That(stats.vampireFangs, Is.EqualTo(vampireFangs));
+            Assert.That(stats.lifesteal, Is.EqualTo(vampireFangs ? .03f : 0f).Within(.001f));
             Assert.That(stats.plotArmorAvailable, Is.EqualTo(plotArmor));
         }
         finally
@@ -185,28 +188,41 @@ public class PassiveItemTests
     }
 
     [Test]
-    public void Thorns_ReflectsFinalDamageTaken_AndGlassCannonDoublesIncomingDamage()
+    public void VampireFangs_BlockEveryOtherHeal_RecordTheCost_KeepMaxHpAndShrineShield()
     {
         GameObject player = PlayerWithHealth(out Health playerHealth, out Stats stats);
-        GameObject enemy = new GameObject("Enemy");
-        Health enemyHealth = enemy.AddComponent<Health>();
+        RunTelemetryRecorder recorder = RunTelemetryRecorder.Begin(() => 0f, null);
         try
         {
-            stats.damageReduction = .5f;
-            stats.incomingDamageMultiplier = 2f;
-            stats.thorns = .5f;
+            stats.vampireFangs = true;
+            stats.hpRegenPerMinute = 60f;
             playerHealth.SetMaxHP(10f);
-            enemyHealth.SetMaxHP(10f);
+            playerHealth.currentHP = 2f;
 
-            playerHealth.DealDamage(-4f, enemyHealth);
+            playerHealth.ApplyRegeneration(1f);
+            stats.critHealingRanks = 1;
+            PrecisionEffects.TryHealFromCrit(stats);
+            stats.gemHealingRanks = 1;
+            stats.gemsTowardsHealing = GreedEffects.HealingThreshold(1) - 1;
+            GreedEffects.OnGemPickedUp(stats);
+            ShrineEffects.GrantToughness(playerHealth);
+            var maxHp = new MaxHpPerk(1f);
+            MaxHpPerk.Apply(stats, maxHp);
 
-            Assert.That(playerHealth.currentHP, Is.EqualTo(6f));
-            Assert.That(enemyHealth.currentHP, Is.EqualTo(8f));
+            Assert.That(playerHealth.currentHP, Is.EqualTo(2f));
+            Assert.That(playerHealth.maxHP, Is.EqualTo(11f));
+            Assert.That(player.GetComponentInChildren<PlayerShield>(), Is.Not.Null);
+
+            RunTelemetry telemetry = recorder.Finish();
+            CollectionAssert.IsSupersetOf(telemetry.blockedHealing.Select(value => value.source),
+                new[] { "HP regeneration", PrecisionEffects.CritHealingSource,
+                    GreedEffects.GemHealingSource, ShrineSettings.DisplayName(ShrineType.Toughness),
+                    "Max HP perk" });
         }
         finally
         {
+            if (RunTelemetryRecorder.Active != null) recorder.Finish();
             Object.DestroyImmediate(player);
-            Object.DestroyImmediate(enemy);
         }
     }
 
