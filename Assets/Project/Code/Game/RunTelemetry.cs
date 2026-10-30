@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 29;
+    public const int CurrentVersion = 30;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -325,11 +325,14 @@ public class RunTelemetryRecorder
     public void RecordDibeblosFullSpeedTime(float seconds) =>
         result.dibeblosFullSpeedSeconds += Math.Max(0f, seconds);
     public void RecordShieldBlock() => result.shieldHitsBlocked++;
-    public void RecordDuckCrit(float bonusDamage)
+    public void RecordForcedCrit(string source, float bonusDamage)
     {
-        Add(forcedCrits, CritResolver.DuckSource, 1);
-        Add(forcedCritBonusDamage, CritResolver.DuckSource, bonusDamage);
+        Add(forcedCrits, source, 1);
+        Add(forcedCritBonusDamage, source, bonusDamage);
     }
+
+    public void RecordDuckCrit(float bonusDamage) =>
+        RecordForcedCrit(CritResolver.DuckSource, bonusDamage);
 
     public void QueueLevelUps(int count)
     {

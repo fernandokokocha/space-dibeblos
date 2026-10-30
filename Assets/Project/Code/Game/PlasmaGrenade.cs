@@ -87,13 +87,13 @@ public class PlasmaGrenade : MonoBehaviour
             bool naturalCrit = Random.Range(0f, 1f) < stats.critChance;
             CritResult crit = CritResolver.Resolve(mob, naturalCrit,
                 stats.damage * damageMultiplier * BigShot.DamageMultiplier(stats, isBigShot),
-                stats.critMultiplier);
+                stats.critMultiplier, stats.guaranteedFirstCritHits);
             float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             if (hpBeforeHit <= 0f) continue;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, Loadout.PlasmaGrenade);
-            CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
+            CritResolver.RecordForcedCritBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());

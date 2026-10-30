@@ -123,12 +123,12 @@ public sealed class PetRockRuntime : MonoBehaviour
         bool rolledCrit = naturalCrit ?? (Random.value < stats.critChance);
         float baseDamage = stats.damage * Calibration.Current.passives.petRockDamageMultiplier;
         CritResult crit = CritResolver.Resolve(mob.transform, rolledCrit, baseDamage,
-            stats.critMultiplier);
+            stats.critMultiplier, stats.guaranteedFirstCritHits);
         float hpBeforeHit = mobHealth.currentHP;
         mobHealth.DealDamage(-Mathf.Min(crit.damage, hpBeforeHit), null, Loadout.PetRock);
         float damageDealt = hpBeforeHit - mobHealth.currentHP;
 
-        CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob);
+        CritResolver.RecordForcedCritBonus(crit, hpBeforeHit, mob);
         PrecisionEffects.AfterHit(stats, mob.transform, crit.isCrit,
             mobHealth.currentHP <= 0f, crit.damage);
         if (mobHealth.currentHP > 0f)

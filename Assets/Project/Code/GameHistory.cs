@@ -193,6 +193,15 @@ public class Run
             .Where(value => value.source == CritResolver.DuckSource).Sum(value => value.value);
         return $"{count} (+{damage:0.#} damage)";
     }
+    public string FirstHitCritsText()
+    {
+        if (telemetry == null) return "0 (+0 damage)";
+        int count = telemetry.forcedCrits == null ? 0 : telemetry.forcedCrits
+            .Where(value => value.source == CritResolver.FirstHitsSource).Sum(value => value.count);
+        float damage = telemetry.forcedCritBonusDamage == null ? 0f : telemetry.forcedCritBonusDamage
+            .Where(value => value.source == CritResolver.FirstHitsSource).Sum(value => value.value);
+        return $"{count} (+{damage:0.#} damage)";
+    }
     public string DodgesText()
     {
         if (telemetry == null || telemetry.dodges == null || telemetry.dodges.Count == 0)

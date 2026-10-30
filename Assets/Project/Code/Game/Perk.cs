@@ -144,25 +144,48 @@ public class BigShotPerk : NormalPerk
             $"+{nextBonus * 100f:0.##}% damage, knocks mobs back";
     }
 }
-public class CritChancePerk : NormalPerk
+public class CritStatsPerk : NormalPerk
 {
-    public CritChancePerk(float weight) : base("+X% crit chance (effect)", Mathf.RoundToInt(Calibration.Current.perks.critChance * 100), weight, Color.cyan, Apply, PerkSchool.Precision)
+    public CritStatsPerk(float weight) : base(string.Empty, 0, weight, Color.cyan, Apply,
+        PerkSchool.Precision)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
         stats.critChance += Calibration.Current.perks.critChance * perk.GetStrengthMultiplier();
-    }
-}
-public class CritMultiplierPerk : NormalPerk
-{
-    public CritMultiplierPerk(float weight) : base("+X% crit multiplier", Mathf.RoundToInt(Calibration.Current.perks.critMultiplier * 100), weight, new Color32(174, 138, 255, 255), Apply, PerkSchool.Precision)
-    {
-    }
-    public static void Apply(Stats stats, IPerk perk)
-    {
         stats.critMultiplier += Calibration.Current.perks.critMultiplier * perk.GetStrengthMultiplier();
     }
+
+    public override string GetNameWithRarity()
+    {
+        float strength = GetStrengthMultiplier();
+        return $"+{Calibration.Current.perks.critChance * strength * 100f:0.##}% crit chance, " +
+            $"+{Calibration.Current.perks.critMultiplier * strength * 100f:0.##}% crit multiplier";
+    }
+}
+public class FirstHitCritPerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public FirstHitCritPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(174, 138, 255, 255), Apply, PerkSchool.Precision)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.guaranteedFirstCritHits += Hits(perk);
+    }
+
+    public override string GetNameWithRarity()
+    {
+        int hits = stats.guaranteedFirstCritHits + Hits(this);
+        return $"The first {hits} {(hits == 1 ? "hit" : "hits")} on each mob always crit";
+    }
+
+    private static int Hits(IPerk perk) => Mathf.FloorToInt(
+        Calibration.Current.perks.firstHitCrits * perk.GetStrengthMultiplier());
 }
 public class CritKillPopPerk : NormalPerk
 {
@@ -176,16 +199,15 @@ public class CritKillPopPerk : NormalPerk
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.critKillPopRadius += Calibration.Current.perks.critPopRadius *
+        stats.critKillPopDamageShare += Calibration.Current.perks.critPopDamageFraction *
             perk.GetStrengthMultiplier();
     }
 
     public override string GetNameWithRarity()
     {
-        float radius = stats.critKillPopRadius + Calibration.Current.perks.critPopRadius *
-            GetStrengthMultiplier();
-        radius *= ControlEffects.AreaMultiplier(stats.area);
-        return $"Crit kills pop in a {radius:0.#}-unit radius";
+        float share = stats.critKillPopDamageShare +
+            Calibration.Current.perks.critPopDamageFraction * GetStrengthMultiplier();
+        return $"Crit kills pop for {share * 100f:0.##}% of the hit's damage";
     }
 }
 public class CritHealingPerk : NormalPerk

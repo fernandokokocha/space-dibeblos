@@ -9,10 +9,16 @@ public sealed class DeveloperDuckMark : MonoBehaviour
     [NonSerialized] public bool active;
 }
 
+public sealed class PrecisionHitCounter : MonoBehaviour
+{
+    [NonSerialized] public int hits;
+}
+
 public struct CritResult
 {
     public bool isCrit;
     public bool forcedByDuck;
+    public bool forcedByFirstHits;
     public float baseDamage;
     public float damage;
 }
@@ -20,32 +26,50 @@ public struct CritResult
 public static class CritResolver
 {
     public const string DuckSource = "Rubber duck";
+    public const string FirstHitsSource = "First hits";
 
     public static CritResult Resolve(Transform mob, bool naturalCrit, float baseDamage,
-        float critMultiplier)
+        float critMultiplier, int guaranteedFirstCritHits = 0)
     {
+        bool firstHit = IsGuaranteedFirstHit(mob, guaranteedFirstCritHits);
         bool marked = mob && mob.GetComponents<DeveloperDuckMark>().Any(value => value.active);
-        bool forced = marked && !naturalCrit;
-        bool isCrit = naturalCrit || forced;
+        bool forcedByFirstHits = firstHit && !naturalCrit;
+        bool forcedByDuck = marked && !naturalCrit && !forcedByFirstHits;
+        bool isCrit = naturalCrit || forcedByFirstHits || forcedByDuck;
         return new CritResult
         {
             isCrit = isCrit,
-            forcedByDuck = forced,
+            forcedByDuck = forcedByDuck,
+            forcedByFirstHits = forcedByFirstHits,
             baseDamage = Mathf.Max(0f, baseDamage),
             damage = Mathf.Max(0f, baseDamage) * (isCrit ? Mathf.Max(1f, critMultiplier) : 1f)
         };
     }
 
-    public static void RecordDuckBonus(CritResult result, float hpBeforeHit, Mob mob)
+    private static bool IsGuaranteedFirstHit(Transform mob, int guaranteedHits)
     {
-        if (!result.forcedByDuck)
+        if (!mob || guaranteedHits <= 0)
+            return false;
+        PrecisionHitCounter counter = mob.GetComponent<PrecisionHitCounter>();
+        if (!counter) counter = mob.gameObject.AddComponent<PrecisionHitCounter>();
+        bool guaranteed = counter.hits < guaranteedHits;
+        counter.hits++;
+        return guaranteed;
+    }
+
+    public static void RecordForcedCritBonus(CritResult result, float hpBeforeHit, Mob mob)
+    {
+        string source = result.forcedByFirstHits ? FirstHitsSource :
+            result.forcedByDuck ? DuckSource : null;
+        if (source == null)
             return;
         float targetMultiplier = mob ? mob.DamageTakenMultiplier : 1f;
         float normalDamageDealt = Mathf.Min(result.baseDamage * targetMultiplier,
             Mathf.Max(0f, hpBeforeHit));
         float critDamageDealt = Mathf.Min(result.damage * targetMultiplier,
             Mathf.Max(0f, hpBeforeHit));
-        RunTelemetryRecorder.Active?.RecordDuckCrit(critDamageDealt - normalDamageDealt);
+        RunTelemetryRecorder.Active?.RecordForcedCrit(source,
+            critDamageDealt - normalDamageDealt);
     }
 }
 

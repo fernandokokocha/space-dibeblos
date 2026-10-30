@@ -17,7 +17,7 @@ public class PrecisionPerkTests
     }
 
     [Test]
-    public void PrecisionSchool_ContainsCritPopAsARepeatableNormalPerk()
+    public void PrecisionSchool_ContainsItsThreeRepeatableNormalPerks()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
@@ -26,7 +26,7 @@ public class PrecisionPerkTests
             new[] { PerkSchool.Precision, PerkSchool.Firepower, PerkSchool.Bulk },
             new System.Random(3));
         Assert.That(normals.Single(perk => perk.school == PerkSchool.Precision).GetType(),
-            Is.EqualTo(typeof(CritChancePerk)).Or.EqualTo(typeof(CritMultiplierPerk))
+            Is.EqualTo(typeof(CritStatsPerk)).Or.EqualTo(typeof(FirstHitCritPerk))
                 .Or.EqualTo(typeof(CritKillPopPerk)));
 
         var perk = new CritKillPopPerk(1f, stats);
@@ -34,8 +34,79 @@ public class PrecisionPerkTests
         perk.callback(stats, perk);
         perk.callback(stats, perk);
         Assert.That(perk.isSpecial, Is.False);
-        Assert.That(stats.critKillPopRadius,
-            Is.EqualTo(Calibration.Current.perks.critPopRadius * 2f));
+        Assert.That(stats.critKillPopDamageShare,
+            Is.EqualTo(Calibration.Current.perks.critPopDamageFraction * 2f));
+    }
+
+    [Test]
+    public void Stats_StartWithOnePercentCritChance()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        stats.InitializeFromCalibration();
+
+        Assert.That(stats.baseCritChance, Is.EqualTo(.01f));
+        Assert.That(stats.critChance, Is.EqualTo(.01f));
+    }
+
+    [TestCase(Rarity.Common, 1f)]
+    [TestCase(Rarity.Rare, 3f)]
+    [TestCase(Rarity.Epic, 6f)]
+    public void CombinedCritPerk_AddsChanceAndMultiplier(Rarity rarity, float strength)
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        stats.InitializeFromCalibration();
+        var perk = new CritStatsPerk(1f);
+        perk.ApplyRarity(rarity);
+
+        perk.callback(stats, perk);
+
+        Assert.That(stats.critChance, Is.EqualTo(.01f + .05f * strength).Within(.0001f));
+        Assert.That(stats.critMultiplier, Is.EqualTo(2f + .1f * strength).Within(.0001f));
+        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{5 * strength:0}% crit chance"));
+        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{10 * strength:0}% crit multiplier"));
+    }
+
+    [Test]
+    public void FirstHitCrits_AreCountedSeparatelyForEachMob()
+    {
+        Transform first = CreateObject("First mob").transform;
+        Transform second = CreateObject("Second mob").transform;
+
+        Assert.That(CritResolver.Resolve(first, false, 1f, 2f, 2).forcedByFirstHits, Is.True);
+        Assert.That(CritResolver.Resolve(first, false, 1f, 2f, 2).forcedByFirstHits, Is.True);
+        Assert.That(CritResolver.Resolve(first, false, 1f, 2f, 2).isCrit, Is.False);
+        Assert.That(CritResolver.Resolve(first, true, 1f, 2f, 2).isCrit, Is.True,
+            "the hit after the guarantee still uses its natural crit roll");
+        Assert.That(CritResolver.Resolve(second, false, 1f, 2f, 2).forcedByFirstHits, Is.True);
+    }
+
+    [Test]
+    public void FirstHitCrits_AreRecordedInTelemetry()
+    {
+        Transform mob = CreateObject("Mob").transform;
+        var recorder = RunTelemetryRecorder.Begin(() => 0f, null);
+        CritResult result = CritResolver.Resolve(mob, false, 2f, 2f, 1);
+
+        CritResolver.RecordForcedCritBonus(result, 10f, null);
+
+        RunTelemetry telemetry = recorder.Finish();
+        Assert.That(telemetry.version, Is.EqualTo(30));
+        Assert.That(telemetry.forcedCrits.Single().source, Is.EqualTo(CritResolver.FirstHitsSource));
+        Assert.That(telemetry.forcedCrits.Single().count, Is.EqualTo(1));
+        Assert.That(telemetry.forcedCritBonusDamage.Single().value, Is.EqualTo(2f));
+    }
+
+    [Test]
+    public void FirstHitCritPerk_AppliesRarityAndRoundsHomeBonusDown()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        var perk = new FirstHitCritPerk(1f, stats) { strengthMultiplier = 1.5f };
+        perk.ApplyRarity(Rarity.Rare);
+
+        perk.callback(stats, perk);
+
+        Assert.That(stats.guaranteedFirstCritHits, Is.EqualTo(4));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("The first 8 hits on each mob always crit"));
     }
 
     [Test]
@@ -132,10 +203,10 @@ public class PrecisionPerkTests
     }
 
     [Test]
-    public void Pop_TriggersOnEveryCriticalKillAndUsesStackedRadius()
+    public void Pop_TriggersOnEveryCriticalKillAndUsesStackedDamageShare()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
-        stats.critKillPopRadius = Calibration.Current.perks.critPopRadius;
+        stats.critKillPopDamageShare = Calibration.Current.perks.critPopDamageFraction;
         Health killed = CreateMob("Killed", Vector2.zero, 1f);
         Health inside = CreateMob("Inside", new Vector2(1.1f, 0f), 10f);
         Health outside = CreateMob("Outside", new Vector2(1.31f, 0f), 10f);
@@ -145,17 +216,18 @@ public class PrecisionPerkTests
         Assert.That(inside.currentHP, Is.EqualTo(10f));
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(8f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(9f).Within(.001f));
         Assert.That(outside.currentHP, Is.EqualTo(10f));
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(6f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(8f).Within(.001f));
 
-        stats.critKillPopRadius += Calibration.Current.perks.critPopRadius;
+        stats.critKillPopDamageShare += Calibration.Current.perks.critPopDamageFraction;
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(outside.currentHP, Is.EqualTo(8f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(6f).Within(.001f));
+        Assert.That(outside.currentHP, Is.EqualTo(10f), "a second pick must not widen the pop");
         Assert.That(Calibration.Current.perks.critPopRadius, Is.EqualTo(1.2f));
-        Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.5f));
+        Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.25f));
     }
 
     [Test]
@@ -163,21 +235,21 @@ public class PrecisionPerkTests
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         stats.area = .5f;
-        stats.critKillPopRadius = Calibration.Current.perks.critPopRadius;
+        stats.critKillPopDamageShare = Calibration.Current.perks.critPopDamageFraction;
         Health killed = CreateMob("Killed", Vector2.zero, 1f);
         Health insideAreaOnly = CreateMob("Inside area only", new Vector2(1.7f, 0f), 10f);
         Physics2D.SyncTransforms();
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
 
-        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(8f));
+        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(9f));
     }
 
     [Test]
     public void PopDamage_HasItsOwnTelemetrySource()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
-        stats.critKillPopRadius = Calibration.Current.perks.critPopRadius;
+        stats.critKillPopDamageShare = Calibration.Current.perks.critPopDamageFraction;
         Health killed = CreateMob("Killed", Vector2.zero, 1f);
         CreateMob("Neighbour", new Vector2(.5f, 0f), 10f);
         Physics2D.SyncTransforms();
@@ -186,7 +258,7 @@ public class PrecisionPerkTests
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
 
         Assert.That(recorder.Finish().damageDealt.Any(entry =>
-            entry.source == PrecisionEffects.PopDamageSource && entry.value == 2f), Is.True);
+            entry.source == PrecisionEffects.PopDamageSource && entry.value == 1f), Is.True);
     }
 
     private GameObject CreateObject(string name)

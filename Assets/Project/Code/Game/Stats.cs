@@ -35,7 +35,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float critMultiplier = 2f;
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
-    [System.NonSerialized] public float critKillPopRadius;
+    [System.NonSerialized] public float critKillPopDamageShare;
+    [System.NonSerialized] public int guaranteedFirstCritHits;
     [System.NonSerialized] public int critHealingRanks;
 
     [System.NonSerialized] public float dodge = 0f;
@@ -95,12 +96,18 @@ public class Stats : MonoBehaviour
 
     private void Awake()
     {
+        InitializeFromCalibration();
+    }
+
+    public void InitializeFromCalibration()
+    {
         PlayerCalibration values = Calibration.Current.player;
         baseDamage = damage = values.damage;
         baseProjectiles = projectiles = values.projectiles;
         maxProjectiles = values.maxProjectiles;
         baseRange = range = values.range;
         baseMovementSpeed = movementSpeed = values.movementSpeed;
+        baseCritChance = critChance = values.critChance;
         baseCritMultiplier = critMultiplier = values.critMultiplier;
         baseHP = values.hp;
         basePullGemsRange = pullGemsRange = values.pullRange;

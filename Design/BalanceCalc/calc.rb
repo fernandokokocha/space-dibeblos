@@ -5,7 +5,7 @@ require_relative 'game_data'
 module Calc
   RUN_SECONDS = 600
   PERK_COUNT = 16
-  OFFENSIVE_PERKS = %i[dmg big as proj crit critm].freeze
+  OFFENSIVE_PERKS = %i[dmg big as proj crit first].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -71,26 +71,25 @@ module Calc
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
       projectiles = damaging_projectiles(st)
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation)
-      crit_bonus = projectiles * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation) -
-                    shot_damage(weapon, st[:damage], phase, situation)) * crowd_crit_chance(st)
+      crit_bonus = projectiles * shot_crit_bonus(weapon, st, phase, situation)
       weapon_dps = (base + crit_bonus) * big_shot_average(st) * st[:attack_speed] * frenzy * hero_attack_multiplier
       weapon_dps + pet_rock_crowd_dps(st, phase, situation)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
-      crit = st[:crit] * (st[:crit_mult] - 1)
+      crit = single_crit_chance(st) * (st[:crit_mult] - 1)
       mirror = @passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1
       weapon_dps = mirror * st[:damage] * weapon[:factors].first * (1 + crit) * big_shot_average(st) *
         st[:attack_speed] * frenzy * hero_attack_multiplier
       weapon_dps + pet_rock_single_dps(st)
     end
 
-    def crit_healing_hps(weapon, st, situation, ranks, frenzy = 1.0)
+    def crit_healing_hps(weapon, st, phase, situation, ranks, frenzy = 1.0)
       crits_per_second = effective_projectiles(st) * hits(weapon, situation) * st[:attack_speed] *
-                         frenzy * hero_attack_multiplier * crowd_crit_chance(st)
+                         frenzy * hero_attack_multiplier * crowd_crit_chance(st, phase, st[:damage])
       if @passive == 'Pet Rock'
         crits_per_second += pet_rock_count * pet_rock_reach(situation) /
-                            data[:passives]['petRockLapDuration'] * crowd_crit_chance(st)
+                            data[:passives]['petRockLapDuration'] * crowd_crit_chance(st, phase, st[:damage])
       end
       st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
     end
@@ -110,8 +109,7 @@ module Calc
       return 0.0 unless @passive == 'Pet Rock'
       damage = st[:damage] * data[:passives]['petRockDamageMultiplier']
       normal = effective(damage, phase)
-      critical = effective(damage * st[:crit_mult], phase)
-      expected = normal + (critical - normal) * crowd_crit_chance(st)
+      expected = normal + crit_bonus_for_phase(st, phase, damage)
       pet_rock_count * pet_rock_reach(situation) * expected /
         data[:passives]['petRockLapDuration']
     end
@@ -119,7 +117,7 @@ module Calc
     def pet_rock_single_dps(st)
       return 0.0 unless @passive == 'Pet Rock'
       damage = st[:damage] * data[:passives]['petRockDamageMultiplier']
-      pet_rock_count * damage * (1 + st[:crit] * (st[:crit_mult] - 1)) /
+      pet_rock_count * damage * (1 + single_crit_chance(st) * (st[:crit_mult] - 1)) /
         data[:passives]['petRockLapDuration']
     end
 
@@ -147,11 +145,52 @@ module Calc
       1 + fraction * (maximum - 1)
     end
 
-    def crowd_crit_chance(st)
+    def natural_crit_chance(st)
       return st[:crit] unless @hero == 'Developer'
       hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Developer' } || {}
       share = hero.fetch('duckModelShotShare', 0).to_f
       st[:crit] + share * (1 - st[:crit])
+    end
+
+    def crit_chance_for_mob(st, mob, damage)
+      natural = natural_crit_chance(st)
+      hits_to_kill = [(mob[:hp] / [damage, 0.0001].max).ceil, 1].max
+      forced = [st[:first_hits] / hits_to_kill.to_f, 1.0].min
+      natural + forced * (1 - natural)
+    end
+
+    def crowd_crit_chance(st, phase, damage)
+      shares = mix(phase)
+      total = shares.sum { |_, n| n }
+      shares.sum { |mob, n| n / total * crit_chance_for_mob(st, mob, damage) }
+    end
+
+    def single_crit_chance(st)
+      boss = data[:events].find { |event| event[:boss] }&.dig(:mob)
+      boss ? crit_chance_for_mob(st, boss, st[:damage]) : natural_crit_chance(st)
+    end
+
+    def crit_bonus_for_phase(st, phase, damage)
+      shares = mix(phase)
+      total = shares.sum { |_, n| n }
+      shares.sum do |mob, n|
+        normal = [damage, mob[:hp]].min
+        critical = [damage * st[:crit_mult], mob[:hp]].min
+        n / total * (critical - normal) * crit_chance_for_mob(st, mob, damage)
+      end
+    end
+
+    def shot_crit_bonus(weapon, st, phase, situation)
+      count = hits(weapon, situation)
+      return count * crit_bonus_for_phase(st, phase, st[:damage]) if weapon[:kind] == 'grenade'
+      count = [count, weapon[:factors].size].min
+      full = count.floor
+      result = (0...full).sum do |index|
+        crit_bonus_for_phase(st, phase, st[:damage] * weapon[:factors][index])
+      end
+      result += (count - full) * crit_bonus_for_phase(st, phase,
+        st[:damage] * weapon[:factors][full]) if count > full
+      result
     end
 
     def start_stats(weapon)
@@ -159,7 +198,8 @@ module Calc
       damage = pl[:damage]
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles],
-        big_shot: 0.0, crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
+        big_shot: 0.0, crit: pl[:crit], crit_mult: pl[:crit_mult], first_hits: 0.0,
+        xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
     end
 
     def big_shot_average(st)
@@ -172,8 +212,10 @@ module Calc
       when :big then st[:big_shot] += data[:perks]['bigShotDamageBonus'] * amount
       when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
       when :proj then st[:projectiles] = [st[:projectiles] + data[:perks]['projectiles'] * amount, st[:max_projectiles]].min
-      when :crit then st[:crit] += data[:perks]['critChance'] * amount
-      when :critm then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
+      when :crit
+        st[:crit] += data[:perks]['critChance'] * amount
+        st[:crit_mult] += data[:perks]['critMultiplier'] * amount
+      when :first then st[:first_hits] += data[:perks]['firstHitCrits'] * amount
       when :xp then st[:xp_multiplier] += data[:perks]['xpGain'] * amount
       end
     end
@@ -258,7 +300,7 @@ module Calc
         points << { second: t + 1, level: level, level_gap: gap, supply: sup[:hp],
                     crowd: SITUATIONS.to_h { |sit| [sit, crowd_dps(weapon, st, phase, sit, frenzy)] },
                     single: single_dps(weapon, st, frenzy),
-                    crit_healing: (1..3).map { |ranks| crit_healing_hps(weapon, st, :typical, ranks, frenzy) },
+                    crit_healing: (1..3).map { |ranks| crit_healing_hps(weapon, st, phase, :typical, ranks, frenzy) },
                     bomb: bomb, chests: chest_ready }
       end
       points

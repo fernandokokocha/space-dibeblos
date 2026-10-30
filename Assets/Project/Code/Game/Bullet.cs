@@ -73,12 +73,12 @@ public class Bullet : MonoBehaviour
 
             bittenMobs.Add(mob);
             CritResult crit = CritResolver.Resolve(mob, isCrit, uncriticalDamage,
-                stats.critMultiplier);
+                stats.critMultiplier, stats.guaranteedFirstCritHits);
             float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, damageSource);
-            CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
+            CritResolver.RecordForcedCritBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());

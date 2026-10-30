@@ -16,10 +16,10 @@ public static class PrecisionEffects
 
         Vector2 hitPosition = mob.position;
 
-        if (!killed || stats.critKillPopRadius <= 0f) return;
+        if (!killed || stats.critKillPopDamageShare <= 0f) return;
         Pop(hitPosition, mob, Mathf.Max(0f, hitDamage) *
-            Calibration.Current.perks.critPopDamageFraction,
-            stats.critKillPopRadius * ControlEffects.AreaMultiplier(stats.area));
+            stats.critKillPopDamageShare,
+            Calibration.Current.perks.critPopRadius * ControlEffects.AreaMultiplier(stats.area));
     }
 
     public static bool TryHealFromCrit(Stats stats)

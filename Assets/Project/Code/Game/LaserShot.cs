@@ -85,7 +85,8 @@ public static class LaserShot
                 mobHealth.transform.parent : mobHealth.transform;
             CritResult crit = CritResolver.Resolve(mobTransform, naturalCrit,
                 DamageForHit(stats.damage, i, damageMultiplier, weaponLevel) *
-                    BigShot.DamageMultiplier(stats, isBigShot), stats.critMultiplier);
+                    BigShot.DamageMultiplier(stats, isBigShot), stats.critMultiplier,
+                    stats.guaranteedFirstCritHits);
             float damage = crit.damage;
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();
@@ -94,7 +95,7 @@ public static class LaserShot
             if (hpBeforeHit <= 0f) continue;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
             mobHealth.DealDamage(-damageDealt, null, Loadout.Laser);
-            CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob);
+            CritResolver.RecordForcedCritBonus(crit, hpBeforeHit, mob);
             PrecisionEffects.AfterHit(stats, mobTransform,
                 crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
