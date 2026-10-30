@@ -201,6 +201,7 @@ public class Run
     }
     public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
     public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
+    public string BigShotsFiredText() => telemetry == null ? "0" : telemetry.bigShotsFired.ToString();
     public string CopiesMadeText() => telemetry != null && telemetry.version < 27 && telemetry.copiesMade > 0
         ? telemetry.copiesMade.ToString()
         : null;

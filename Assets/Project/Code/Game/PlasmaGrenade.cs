@@ -19,6 +19,7 @@ public class PlasmaGrenade : MonoBehaviour
     private MessageManager messageManager;
     private float damageMultiplier = 1f;
     private float blastRadius;
+    private bool isBigShot;
 
     public static float BlastRadiusForLevel(int weaponLevel) =>
         WeaponLevels.Value(Loadout.PlasmaGrenade, weaponLevel);
@@ -32,6 +33,12 @@ public class PlasmaGrenade : MonoBehaviour
     public void Setup(Vector2 target, Stats stats, float speed, Transform player,
         MessageManager messageManager, float damageMultiplier = 1f, int weaponLevel = 1)
     {
+        Setup(target, stats, speed, player, messageManager, damageMultiplier, weaponLevel, false);
+    }
+
+    public void Setup(Vector2 target, Stats stats, float speed, Transform player,
+        MessageManager messageManager, float damageMultiplier, int weaponLevel, bool isBigShot)
+    {
         start = transform.position;
         landingPoint = target;
         flightDuration = Vector2.Distance(start, landingPoint) / Mathf.Max(0.01f, speed);
@@ -40,7 +47,9 @@ public class PlasmaGrenade : MonoBehaviour
         this.player = player;
         this.messageManager = messageManager;
         this.damageMultiplier = damageMultiplier;
+        this.isBigShot = isBigShot;
         blastRadius = BlastRadiusForLevel(weaponLevel);
+        ProjectileVisuals.Apply(gameObject, Loadout.PlasmaGrenade, true, isBigShot);
 
         if (flightDuration <= 0f)
             Land();
@@ -59,7 +68,7 @@ public class PlasmaGrenade : MonoBehaviour
     }
 
     public static int Blast(Vector2 center, float radius, Stats stats, Transform player,
-        MessageManager messageManager, float damageMultiplier = 1f)
+        MessageManager messageManager, float damageMultiplier = 1f, bool isBigShot = false)
     {
         Collider2D[] colliders = Physics2D.OverlapCircleAll(center, radius);
         var hitMobs = new HashSet<Transform>();
@@ -77,7 +86,8 @@ public class PlasmaGrenade : MonoBehaviour
 
             bool naturalCrit = Random.Range(0f, 1f) < stats.critChance;
             CritResult crit = CritResolver.Resolve(mob, naturalCrit,
-                stats.damage * damageMultiplier, stats.critMultiplier);
+                stats.damage * damageMultiplier * BigShot.DamageMultiplier(stats, isBigShot),
+                stats.critMultiplier);
             float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             if (hpBeforeHit <= 0f) continue;
@@ -87,6 +97,7 @@ public class PlasmaGrenade : MonoBehaviour
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
+            BigShot.ApplyKnockback(mob, player ? player.position : center, isBigShot);
             if (playerHealth)
                 playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);
             if (crit.isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);
@@ -98,7 +109,7 @@ public class PlasmaGrenade : MonoBehaviour
 
     private void Land()
     {
-        Blast(landingPoint, blastRadius, stats, player, messageManager, damageMultiplier);
+        Blast(landingPoint, blastRadius, stats, player, messageManager, damageMultiplier, isBigShot);
         PlayBlastSound(landingPoint);
         CreateBlastVisual();
         Destroy(gameObject);
@@ -119,12 +130,13 @@ public class PlasmaGrenade : MonoBehaviour
         if (!blastSprite) return;
         GameObject visual = new GameObject("Plasma Blast");
         visual.transform.position = landingPoint;
-        visual.transform.localScale = Vector3.one * (blastRadius * 2f);
+        visual.transform.localScale = Vector3.one * (blastRadius * 2f * BigShot.VisualScale(isBigShot));
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = blastSprite;
         renderer.sortingLayerName = "Bullet";
         renderer.sortingOrder = 1;
-        visual.AddComponent<PlasmaBlastFade>().Setup(renderer, blastRadius);
+        renderer.color = BigShot.Brighter(Color.white, isBigShot);
+        visual.AddComponent<PlasmaBlastFade>().Setup(renderer, blastRadius, isBigShot);
     }
 }
 
@@ -132,11 +144,13 @@ public class PlasmaBlastFade : MonoBehaviour
 {
     private SpriteRenderer renderer;
     private float blastRadius;
+    private bool isBigShot;
 
-    public void Setup(SpriteRenderer spriteRenderer, float radius)
+    public void Setup(SpriteRenderer spriteRenderer, float radius, bool isBigShot)
     {
         renderer = spriteRenderer;
         blastRadius = radius;
+        this.isBigShot = isBigShot;
         StartCoroutine(Fade());
     }
 
@@ -147,10 +161,11 @@ public class PlasmaBlastFade : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / PlasmaGrenade.BlastDuration);
-            Color color = Color.white;
+            Color color = BigShot.Brighter(Color.white, isBigShot);
             color.a = 1f - progress;
             renderer.color = color;
-            transform.localScale = Vector3.one * (blastRadius * 2f * (0.72f + progress * 0.28f));
+            transform.localScale = Vector3.one * (blastRadius * 2f *
+                BigShot.VisualScale(isBigShot) * (0.72f + progress * 0.28f));
             yield return null;
         }
         Destroy(gameObject);

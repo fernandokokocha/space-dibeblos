@@ -149,6 +149,10 @@ public class CalibrationTests
         Assert.That(data.perks.bulkBurnRadius, Is.EqualTo(2.5f));
         Assert.That(data.perks.bulkBurnDamage, Is.EqualTo(1f));
         Assert.That(data.perks.bulkBurnDuration, Is.EqualTo(2f));
+        Assert.That(data.perks.bigShotInterval, Is.EqualTo(5));
+        Assert.That(data.perks.bigShotDamageBonus, Is.EqualTo(.5f));
+        Assert.That(data.perks.bigShotKnockback, Is.EqualTo(1.5f));
+        Assert.That(data.perks.bigShotVisualScale, Is.EqualTo(1.6f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.featherMaxHitMaxHpFraction, Is.EqualTo(1f / 3f).Within(.0001f));

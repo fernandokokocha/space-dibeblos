@@ -10,22 +10,26 @@ public static class ProjectileVisuals
     private const float PrimaryScale = 1f;
     private const float SecondaryScale = 0.72f;
 
-    public static void Apply(GameObject projectile, string weaponName, bool isPrimary)
+    public static void Apply(GameObject projectile, string weaponName, bool isPrimary,
+        bool isBigShot = false)
     {
-        Color color = weaponName == Loadout.DogLauncher ? DogColor : BeamColor;
-        CreateVisualBody(projectile, isPrimary, color);
+        SpriteRenderer source = projectile.GetComponent<SpriteRenderer>();
+        Color color = weaponName == Loadout.DogLauncher ? DogColor :
+            weaponName == Loadout.Beam ? BeamColor : source ? source.color : Color.white;
+        CreateVisualBody(projectile, isPrimary, BigShot.Brighter(color, isBigShot), isBigShot);
         TrailRenderer trail = projectile.GetComponent<TrailRenderer>();
         if (trail) trail.enabled = false;
     }
 
-    private static SpriteRenderer CreateVisualBody(GameObject projectile, bool isPrimary, Color color)
+    private static SpriteRenderer CreateVisualBody(GameObject projectile, bool isPrimary, Color color,
+        bool isBigShot)
     {
         SpriteRenderer source = projectile.GetComponent<SpriteRenderer>();
         if (!source) return null;
 
         GameObject bodyObject = new GameObject(BodyName);
         bodyObject.transform.SetParent(projectile.transform, false);
-        float roleScale = isPrimary ? PrimaryScale : SecondaryScale;
+        float roleScale = (isPrimary ? PrimaryScale : SecondaryScale) * BigShot.VisualScale(isBigShot);
         bodyObject.transform.localScale = new Vector3(roleScale, roleScale, 1f);
 
         SpriteRenderer body = bodyObject.AddComponent<SpriteRenderer>();
@@ -39,4 +43,5 @@ public static class ProjectileVisuals
         source.enabled = false;
         return body;
     }
+
 }

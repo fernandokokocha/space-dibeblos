@@ -39,6 +39,7 @@ public class RunTelemetryTests
         recorder.RecordPerkFreeze();
         recorder.RecordPerkFreeze();
         recorder.RecordShockwave();
+        recorder.RecordBigShot();
         recorder.RecordMobTurnedIntoSheep();
         recorder.RecordMobTurnedIntoSheep();
         recorder.RecordMobSwitched();
@@ -69,6 +70,7 @@ public class RunTelemetryTests
         Assert.That(result.hiccupDashesUsed, Is.EqualTo(1));
         Assert.That(result.perkFreezes, Is.EqualTo(2));
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
+        Assert.That(result.bigShotsFired, Is.EqualTo(1));
         Assert.That(result.mobsTurnedIntoSheep, Is.EqualTo(2));
         Assert.That(result.mobsSwitched, Is.EqualTo(2));
         Assert.That(result.sheepKilled, Is.EqualTo(1));

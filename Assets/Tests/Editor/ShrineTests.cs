@@ -93,7 +93,7 @@ public class ShrineTests
 
             List<IPerk> offer = list.RollShrinePerks(PerkSchool.Firepower, new System.Random(7));
 
-            Assert.That(offer, Has.Count.EqualTo(2));
+            Assert.That(offer, Has.Count.EqualTo(3));
             Assert.That(offer.TrueForAll(perk => perk.school == PerkSchool.Firepower), Is.True);
             Assert.That(offer.TrueForAll(perk => !perk.isSpecial), Is.True);
             Assert.That(offer.TrueForAll(perk => perk.rarity == Rarity.Common), Is.True);

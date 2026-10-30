@@ -4,8 +4,8 @@ require_relative 'game_data'
 
 module Calc
   RUN_SECONDS = 600
-  PERK_COUNT = 15
-  OFFENSIVE_PERKS = %i[dmg as proj crit critm].freeze
+  PERK_COUNT = 16
+  OFFENSIVE_PERKS = %i[dmg big as proj crit critm].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -73,14 +73,14 @@ module Calc
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation)
       crit_bonus = projectiles * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation) -
                     shot_damage(weapon, st[:damage], phase, situation)) * crowd_crit_chance(st)
-      weapon_dps = (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier
+      weapon_dps = (base + crit_bonus) * big_shot_average(st) * st[:attack_speed] * frenzy * hero_attack_multiplier
       weapon_dps + pet_rock_crowd_dps(st, phase, situation)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = st[:crit] * (st[:crit_mult] - 1)
       mirror = @passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1
-      weapon_dps = mirror * st[:damage] * weapon[:factors].first * (1 + crit) *
+      weapon_dps = mirror * st[:damage] * weapon[:factors].first * (1 + crit) * big_shot_average(st) *
         st[:attack_speed] * frenzy * hero_attack_multiplier
       weapon_dps + pet_rock_single_dps(st)
     end
@@ -159,12 +159,17 @@ module Calc
       damage = pl[:damage]
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles],
-        crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
+        big_shot: 0.0, crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
+    end
+
+    def big_shot_average(st)
+      1 + st[:big_shot] / data[:perks]['bigShotInterval'].to_f
     end
 
     def apply(st, perk, amount)
       case perk
       when :dmg then st[:damage] += st[:base_damage] * data[:perks]['damage'] * amount
+      when :big then st[:big_shot] += data[:perks]['bigShotDamageBonus'] * amount
       when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
       when :proj then st[:projectiles] = [st[:projectiles] + data[:perks]['projectiles'] * amount, st[:max_projectiles]].min
       when :crit then st[:crit] += data[:perks]['critChance'] * amount

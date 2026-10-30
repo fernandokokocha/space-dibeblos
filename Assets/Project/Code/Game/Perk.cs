@@ -120,6 +120,30 @@ public class AttackRangePerk : NormalPerk
         stats.range += stats.baseRange * Calibration.Current.perks.range * perk.GetStrengthMultiplier();
     }
 }
+public class BigShotPerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public BigShotPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(255, 190, 65, 255), Apply, PerkSchool.Firepower)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.bigShotBonus += Calibration.Current.perks.bigShotDamageBonus *
+            perk.GetStrengthMultiplier();
+    }
+
+    public override string GetNameWithRarity()
+    {
+        float nextBonus = stats.bigShotBonus + Calibration.Current.perks.bigShotDamageBonus *
+            GetStrengthMultiplier();
+        return $"Every {Calibration.Current.perks.bigShotInterval}th shot is a big one: " +
+            $"+{nextBonus * 100f:0.##}% damage, knocks mobs back";
+    }
+}
 public class CritChancePerk : NormalPerk
 {
     public CritChancePerk(float weight) : base("+X% crit chance (effect)", Mathf.RoundToInt(Calibration.Current.perks.critChance * 100), weight, Color.cyan, Apply, PerkSchool.Precision)

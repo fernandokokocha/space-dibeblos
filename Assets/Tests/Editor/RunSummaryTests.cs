@@ -4,6 +4,16 @@ using NUnit.Framework;
 public class RunSummaryTests
 {
     [Test]
+    public void Summary_ShowsBigShotsFired()
+    {
+        var telemetry = new RunTelemetry { bigShotsFired = 7 };
+        Run run = new Run(new DateTime(2026, 10, 30), "Dibeblos",
+            new[] { Loadout.Beam }, 10, 300, 2, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Big shots fired\n7"));
+    }
+
+    [Test]
     public void Summary_ShowsWhatHappenedWhileStuck()
     {
         var telemetry = new RunTelemetry { hiccupHitsTaken = 2, hiccupDashesUsed = 1 };

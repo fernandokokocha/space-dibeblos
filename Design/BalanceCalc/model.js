@@ -5,8 +5,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   const RUN_SECONDS = 600;
-  const PERK_COUNT = 15;
-  const OFFENSIVE = ["dmg", "as", "proj", "crit", "critm"];
+  const PERK_COUNT = 16;
+  const OFFENSIVE = ["dmg", "big", "as", "proj", "crit", "critm"];
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
@@ -69,13 +69,13 @@
       const projectiles=this.damagingProjectiles(st);
       const base=projectiles*this.shotDamage(w,st.damage,phase,situation);
       const critBonus=projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation)-this.shotDamage(w,st.damage,phase,situation))*this.crowdCritChance(st);
-      const weaponDps=(base+critBonus)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const weaponDps=(base+critBonus)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
       return weaponDps+this.petRockCrowdDps(st,phase,situation);
     }
     singleDps(w,st,frenzy=1) {
       const crit=st.crit*(st.critMult-1);
       const mirror=this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1;
-      const weaponDps=mirror*st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const weaponDps=mirror*st.damage*w.factors[0]*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
       return weaponDps+this.petRockSingleDps(st);
     }
     critHealingHps(w,st,situation,ranks,frenzy=1) {
@@ -122,11 +122,13 @@
     startStats(w) {
       const p=this.raw.player, damage=p.damage;
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
-        maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier,xpMultiplier:1,maxHp:+p.hp};
+        maxProjectiles:+p.maxProjectiles,bigShot:0,crit:0,critMult:+p.critMultiplier,xpMultiplier:1,maxHp:+p.hp};
     }
+    bigShotAverage(st) { return 1+st.bigShot/+this.raw.perks.bigShotInterval; }
     apply(st,perk,amount) {
       const p=this.raw.perks;
       if(perk==="dmg") st.damage+=st.baseDamage*p.damage*amount;
+      if(perk==="big") st.bigShot+=p.bigShotDamageBonus*amount;
       if(perk==="as") st.attackSpeed+=st.baseAs*p.attackSpeed*amount;
       if(perk==="proj") st.projectiles=Math.min(st.projectiles+p.projectiles*amount,st.maxProjectiles);
       if(perk==="crit") st.crit+=p.critChance*amount;

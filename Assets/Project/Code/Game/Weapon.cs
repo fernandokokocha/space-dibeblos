@@ -87,6 +87,7 @@ public class Weapon : MonoBehaviour
         int baseProjectileCount = Mathf.Max(0, stats.projectiles);
         int projectileCount = ProjectileCount(baseProjectileCount, stats.magicMirror);
         int mainIndex = MainProjectileIndex(projectileCount);
+        bool isBigShot = BigShot.BeginVolley(stats);
 
         for (int i = 0; i < projectileCount; i++)
         {
@@ -94,14 +95,15 @@ public class Weapon : MonoBehaviour
             float angle = SpreadAngle(i, projectileCount, SpreadStepDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
             FireProjectile(direction, targetPosition, isMainProjectile,
-                ProjectileDamageMultiplier(i, baseProjectileCount, stats.magicMirrorDamageMultiplier));
+                ProjectileDamageMultiplier(i, baseProjectileCount, stats.magicMirrorDamageMultiplier),
+                isBigShot);
         }
 
         currentCooldown = stats.cooldown;
     }
 
     private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,
-        float damageMultiplier)
+        float damageMultiplier, bool isBigShot)
     {
 
         if (itemName == Loadout.PlasmaGrenade)
@@ -110,14 +112,14 @@ public class Weapon : MonoBehaviour
                 player.position + direction * Vector3.Distance(player.position, targetPosition), stats.range);
             var grenadeObject = Instantiate(bulletPrefab, player.position, Quaternion.identity);
             grenadeObject.GetComponent<PlasmaGrenade>().Setup(landingPoint, stats, speed,
-                player, messageManager, damageMultiplier, weaponLevel);
+                player, messageManager, damageMultiplier, weaponLevel, isBigShot);
             return;
         }
 
         if (itemName == Loadout.Laser)
         {
             LaserShot.Fire(player.position, direction, stats, isMainProjectile, player,
-                messageManager, damageMultiplier, weaponLevel);
+                messageManager, damageMultiplier, weaponLevel, isBigShot);
             return;
         }
 
@@ -127,7 +129,7 @@ public class Weapon : MonoBehaviour
         if (itemName == Loadout.Beam)
             damageMultiplier *= WeaponLevels.Value(Loadout.Beam, weaponLevel);
         bullet.Setup(stats, speed, isMainProjectile, hasPiercing, messageManager, itemName,
-            damageMultiplier, weaponLevel);
+            damageMultiplier, weaponLevel, isBigShot);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
         rb.velocity = direction * speed;
     }

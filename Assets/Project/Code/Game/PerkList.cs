@@ -15,6 +15,7 @@ public class PerkList
         perks = new List<IPerk> {
             new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]),
             new AttackRangePerk(weight[2]),
+            new BigShotPerk(weight[1], stats),
             new CritChancePerk(weight[3]), new CritMultiplierPerk(weight[4]),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
             new BulkBurnPerk(weight[5]),

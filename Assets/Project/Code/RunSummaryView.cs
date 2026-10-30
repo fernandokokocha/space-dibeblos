@@ -56,6 +56,7 @@ public class RunSummaryView : MonoBehaviour
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
             $"Shockwaves fired\n{run.ShockwavesFiredText()}\n\n" +
+            $"Big shots fired\n{run.BigShotsFiredText()}\n\n" +
             (run.CopiesMadeText() == null ? string.Empty :
                 $"Copies made\n{run.CopiesMadeText()}\n\n") +
             $"Mobs turned into sheep\n{run.MobsTurnedIntoSheepText()}\n\n" +
@@ -129,6 +130,7 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>DODGES</color>  {run.DodgesText()}     " +
             $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +
             $"<color=#AAA6B8>SHOCKWAVES</color>  {run.ShockwavesFiredText()}     " +
+            $"<color=#AAA6B8>BIG SHOTS</color>  {run.BigShotsFiredText()}     " +
             (run.CopiesMadeText() == null ? string.Empty :
                 $"<color=#AAA6B8>COPIES</color>  {run.CopiesMadeText()}     ") +
             $"<color=#AAA6B8>SHEEP MADE</color>  {run.MobsTurnedIntoSheepText()}     " +

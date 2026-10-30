@@ -45,7 +45,8 @@ public class SchoolsReshuffleTests
         Stats stats = CreateStats("N/A");
         var list = new PerkList(stats);
 
-        AssertTypes(list, PerkSchool.Firepower, typeof(DamagePerk), typeof(AttackRangePerk));
+        AssertTypes(list, PerkSchool.Firepower, typeof(DamagePerk), typeof(AttackRangePerk),
+            typeof(BigShotPerk));
         AssertTypes(list, PerkSchool.Swift, typeof(AttackSpeedPerk), typeof(DodgePerk),
             typeof(MovementSpeedPerk));
         AssertTypes(list, PerkSchool.Bulk, typeof(MaxHpPerk), typeof(HPRegenPerk),

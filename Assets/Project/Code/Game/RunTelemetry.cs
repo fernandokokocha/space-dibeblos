@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 27;
+    public const int CurrentVersion = 28;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -152,6 +152,7 @@ public class RunTelemetry
     public int hiccupDashesUsed;
     public int perkFreezes;
     public int shockwavesFired;
+    public int bigShotsFired;
     // Legacy version <= 26 field. Kept so old run history can still show it.
     public int copiesMade;
     public int mobsTurnedIntoSheep;
@@ -315,6 +316,7 @@ public class RunTelemetryRecorder
     public void RecordHiccupDash() => result.hiccupDashesUsed++;
     public void RecordPerkFreeze() => result.perkFreezes++;
     public void RecordShockwave() => result.shockwavesFired++;
+    public void RecordBigShot() => result.bigShotsFired++;
     public void RecordMobTurnedIntoSheep() => result.mobsTurnedIntoSheep++;
     public void RecordMobSwitched() => result.mobsSwitched++;
     public void RecordSheepKilled() => result.sheepKilled++;

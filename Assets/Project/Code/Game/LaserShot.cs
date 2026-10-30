@@ -66,7 +66,8 @@ public static class LaserShot
         Transform player,
         MessageManager messageManager,
         float damageMultiplier = 1f,
-        int weaponLevel = 1)
+        int weaponLevel = 1,
+        bool isBigShot = false)
     {
         float width = isMainProjectile ? MainWidth : SideWidth;
         LaserHit[] hits = FindHits(origin, direction, stats.range, width, weaponLevel);
@@ -83,7 +84,8 @@ public static class LaserShot
             Transform mobTransform = mobHealth.transform.parent ?
                 mobHealth.transform.parent : mobHealth.transform;
             CritResult crit = CritResolver.Resolve(mobTransform, naturalCrit,
-                DamageForHit(stats.damage, i, damageMultiplier, weaponLevel), stats.critMultiplier);
+                DamageForHit(stats.damage, i, damageMultiplier, weaponLevel) *
+                    BigShot.DamageMultiplier(stats, isBigShot), stats.critMultiplier);
             float damage = crit.damage;
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();
@@ -97,14 +99,15 @@ public static class LaserShot
                 crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
+            BigShot.ApplyKnockback(mobTransform, player.position, isBigShot);
             playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);
             if (crit.isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
         }
 
-        CreateVisual(origin, origin + direction.normalized * stats.range, width);
+        CreateVisual(origin, origin + direction.normalized * stats.range, width, isBigShot);
     }
 
-    private static void CreateVisual(Vector2 start, Vector2 end, float width)
+    private static void CreateVisual(Vector2 start, Vector2 end, float width, bool isBigShot)
     {
         GameObject lineObject = new GameObject("Laser Line");
         LineRenderer line = lineObject.AddComponent<LineRenderer>();
@@ -112,14 +115,15 @@ public static class LaserShot
         line.SetPosition(0, start);
         line.SetPosition(1, end);
         line.useWorldSpace = true;
-        line.startWidth = width;
-        line.endWidth = width * 0.72f;
+        line.startWidth = width * BigShot.VisualScale(isBigShot);
+        line.endWidth = width * 0.72f * BigShot.VisualScale(isBigShot);
         line.numCapVertices = 2;
         ConfigureVisualSorting(line);
         line.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
-        line.startColor = Color;
-        line.endColor = Color;
-        lineObject.AddComponent<LaserLineFade>().Setup(line.sharedMaterial);
+        line.startColor = BigShot.Brighter(Color, isBigShot);
+        line.endColor = BigShot.Brighter(Color, isBigShot);
+        lineObject.AddComponent<LaserLineFade>().Setup(line.sharedMaterial,
+            BigShot.Brighter(Color, isBigShot));
     }
 
     public static void ConfigureVisualSorting(LineRenderer line)
@@ -132,10 +136,12 @@ public static class LaserShot
 public class LaserLineFade : MonoBehaviour
 {
     private Material material;
+    private Color color;
 
-    public void Setup(Material material)
+    public void Setup(Material material, Color color)
     {
         this.material = material;
+        this.color = color;
         StartCoroutine(Fade());
     }
 
@@ -146,10 +152,10 @@ public class LaserLineFade : MonoBehaviour
         while (elapsed < LaserShot.FadeDuration)
         {
             elapsed += Time.deltaTime;
-            Color color = LaserShot.Color;
-            color.a = 1f - Mathf.Clamp01(elapsed / LaserShot.FadeDuration);
-            line.startColor = color;
-            line.endColor = color;
+            Color faded = color;
+            faded.a = 1f - Mathf.Clamp01(elapsed / LaserShot.FadeDuration);
+            line.startColor = faded;
+            line.endColor = faded;
             yield return null;
         }
 

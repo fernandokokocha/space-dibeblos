@@ -13,6 +13,8 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float baseDamage = 1.0f;
     [System.NonSerialized] public float damage = 1.0f;
+    [System.NonSerialized] public float bigShotBonus;
+    [System.NonSerialized] public int shotsFired;
 
     [System.NonSerialized] public int baseProjectiles = 1;
     [System.NonSerialized] public int projectiles = 1;

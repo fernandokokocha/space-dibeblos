@@ -25,9 +25,10 @@ public class Bullet : MonoBehaviour
     private float lifetimeRemaining;
     private string damageSource = Loadout.Beam;
     private int weaponLevel = 1;
+    private bool isBigShot;
     public void Setup(Stats stats, float speed, bool isMainProjectile, bool hasPiercing,
         MessageManager messageManager, string weaponName = null, float damageMultiplier = 1f,
-        int weaponLevel = 1)
+        int weaponLevel = 1, bool isBigShot = false)
     {
         weaponName = weaponName ?? (hasPiercing ? Loadout.Laser : Loadout.Beam);
         this.messageManager = messageManager;
@@ -35,6 +36,7 @@ public class Bullet : MonoBehaviour
         isDog = weaponName == Loadout.DogLauncher;
         damageSource = weaponName;
         this.weaponLevel = weaponLevel;
+        this.isBigShot = isBigShot;
         TTL = stats.range / speed;
         lifesteal = stats.lifesteal;
 
@@ -43,8 +45,8 @@ public class Bullet : MonoBehaviour
         this.piercingsLeft = this.hasPiercing ? weapon.pierce : 0;
         piercingFactor = weapon.piercingFactor;
 
-        CalcDamage(stats.damage * damageMultiplier);
-        ProjectileVisuals.Apply(gameObject, weaponName, isMainProjectile);
+        CalcDamage(stats.damage * damageMultiplier * BigShot.DamageMultiplier(stats, isBigShot));
+        ProjectileVisuals.Apply(gameObject, weaponName, isMainProjectile, isBigShot);
 
         player = GameObject.FindWithTag("Player").transform;
         RestartLifetime(TTL);
@@ -80,6 +82,7 @@ public class Bullet : MonoBehaviour
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
+            BigShot.ApplyKnockback(mob, player.position, isBigShot);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
             playerHealth.Heal(damageDealt * lifesteal, Loadout.VampireFangs);
