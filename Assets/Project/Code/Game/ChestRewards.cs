@@ -140,7 +140,7 @@ public class ChestRewards : MonoBehaviour
 
         TMP_Text heading = Text(card, title, new Vector2(0, 164), new Vector2(590, 58), 31, Slime);
         heading.fontStyle = FontStyles.Bold;
-        Text(card, "✦  " + subtitle + "  ✦", new Vector2(0, 110), new Vector2(590, 65), 20, Ink);
+        Text(card, "*  " + subtitle + "  *", new Vector2(0, 110), new Vector2(590, 65), 20, Ink);
         Text(card, "PROPERTY OF SOMEONE WITH TOO MANY TENTACLES", new Vector2(0, -202),
             new Vector2(590, 26), 12, new Color32(155, 140, 183, 255));
         return card;

@@ -30,7 +30,7 @@ public class PassiveItemTests
     public void ReworkedItems_HaveExactDescriptions()
     {
         Assert.That(Loadout.PassiveDescription(Loadout.Feather),
-            Is.EqualTo("No hit takes more than ⅓ of your max HP"));
+            Is.EqualTo("No hit takes more than 1/3 of your max HP"));
         Assert.That(Loadout.PassiveDescription(Loadout.MagicMirror),
             Does.Contain("50% damage"));
         Assert.That(Loadout.PassiveDescription(Loadout.GreedyWig),

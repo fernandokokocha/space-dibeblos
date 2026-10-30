@@ -30,7 +30,7 @@ public static class Loadout
     {
         switch (item)
         {
-            case Feather: return "No hit takes more than ⅓ of your max HP";
+            case Feather: return "No hit takes more than 1/3 of your max HP";
             case VampireFangs: return "Every hit heals 3% of its damage. No other healing works.";
             case MagicMirror: return "Doubles your projectiles; mirrored shots start at 50% damage";
             case PlotArmor: return "Survive a lethal hit at 1 HP";

@@ -309,11 +309,11 @@ public sealed class ShrineManager : MonoBehaviour
         if (!effects) return;
         string text = "";
         if (ShrineEffectRuntime.FrenzyActive)
-            text += $"☕ FIREPOWER SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FrenzySecondsLeft)}s";
+            text += $"+ FIREPOWER SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FrenzySecondsLeft)}s";
         if (ShrineEffectRuntime.IsFrozen)
         {
             if (text.Length > 0) text += "\n";
-            text += $"❄ CONTROL SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FreezeSecondsLeft)}s";
+            text += $"* CONTROL SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FreezeSecondsLeft)}s";
         }
         effects.text = text;
         effects.gameObject.SetActive(text.Length > 0);
