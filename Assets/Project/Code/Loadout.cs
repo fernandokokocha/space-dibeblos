@@ -7,7 +7,7 @@ public static class Loadout
     public const string Laser = "Laser";
     public const string PlasmaGrenade = "Plasma Grenade";
 
-    public const string ArmorPlate = "Armor Plate";
+    public const string Feather = "Feather";
     public const string Thorns = "Thorns";
     public const string MagicMirror = "Magic Mirror";
     public const string PlotArmor = "Plot Armor";
@@ -16,21 +16,21 @@ public static class Loadout
 
     public static readonly string[] PassiveItems =
     {
-        ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Feather, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
     public static readonly string[] StartingItems = { Beam, DogLauncher };
 
     public static readonly string[] UnlockableItems =
     {
-        Laser, PlasmaGrenade, ArmorPlate, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Laser, PlasmaGrenade, Feather, Thorns, MagicMirror, PlotArmor, GreedyWig, GlassCannon
     };
 
     public static string PassiveDescription(string item)
     {
         switch (item)
         {
-            case ArmorPlate: return $"+{Calibration.Current.passives.armorPlateArmor} armor";
+            case Feather: return "No hit takes more than ⅓ of your max HP";
             case Thorns: return $"Return {Calibration.Current.passives.thorns * 100:0}% damage taken";
             case MagicMirror: return "Doubles your projectiles; mirrored shots start at 50% damage";
             case PlotArmor: return "Survive a lethal hit at 1 HP";
@@ -44,7 +44,7 @@ public static class Loadout
     {
         switch (item)
         {
-            case ArmorPlate: return "PassiveItems/armor-plate";
+            case Feather: return "PassiveItems/feather";
             case Thorns: return "PassiveItems/thorns";
             case MagicMirror: return "PassiveItems/magic-mirror";
             case PlotArmor: return "PassiveItems/plot-armor";

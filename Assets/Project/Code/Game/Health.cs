@@ -102,6 +102,15 @@ public class Health : MonoBehaviour
 
             // Incoming modifiers and armor apply to the player only.
             diff *= stats.incomingDamageMultiplier * (1f - stats.damageReduction);
+            if (diff < 0f && stats.feather)
+            {
+                float damageBeforeFeather = -diff;
+                float maximumHit = maxHP * Calibration.Current.passives.featherMaxHitMaxHpFraction;
+                float damageAfterFeather = Mathf.Min(damageBeforeFeather, maximumHit);
+                RunTelemetryRecorder.Active?.RecordDamagePrevented(
+                    Loadout.Feather, damageBeforeFeather - damageAfterFeather);
+                diff = -damageAfterFeather;
+            }
             invulnerableUntil = Time.time + playerInvulnerabilityDuration;
         }
 

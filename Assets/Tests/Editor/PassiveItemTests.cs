@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System.Linq;
 using UnityEngine;
 
 public class PassiveItemTests
@@ -8,12 +9,12 @@ public class PassiveItemTests
     {
         CollectionAssert.AreEquivalent(new[]
         {
-            Loadout.ArmorPlate, Loadout.Thorns, Loadout.MagicMirror,
+            Loadout.Feather, Loadout.Thorns, Loadout.MagicMirror,
             Loadout.PlotArmor, Loadout.GreedyWig, Loadout.GlassCannon
         }, Loadout.PassiveItems);
     }
 
-    [TestCase(Loadout.ArmorPlate)]
+    [TestCase(Loadout.Feather)]
     [TestCase(Loadout.Thorns)]
     [TestCase(Loadout.MagicMirror)]
     [TestCase(Loadout.PlotArmor)]
@@ -28,13 +29,15 @@ public class PassiveItemTests
     [Test]
     public void ReworkedItems_HaveExactDescriptions()
     {
+        Assert.That(Loadout.PassiveDescription(Loadout.Feather),
+            Is.EqualTo("No hit takes more than ⅓ of your max HP"));
         Assert.That(Loadout.PassiveDescription(Loadout.MagicMirror),
             Does.Contain("50% damage"));
         Assert.That(Loadout.PassiveDescription(Loadout.GreedyWig),
             Does.Contain("vanishing after 4 s"));
     }
 
-    [TestCase(Loadout.ArmorPlate, 25, 3, 1f, 1f, false, 0f, false)]
+    [TestCase(Loadout.Feather, 0, 3, 1f, 1f, false, 0f, false)]
     [TestCase(Loadout.Thorns, 0, 3, 1f, 1f, false, .5f, false)]
     [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, 0f, false)]
     [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, 0f, true)]
@@ -73,16 +76,80 @@ public class PassiveItemTests
         GameObject player = new GameObject("Player");
         try
         {
-            setup.passiveItem = Loadout.ArmorPlate;
+            setup.passiveItem = Loadout.Feather;
             setup.passiveItemSlot3 = Loadout.GlassCannon;
             Stats stats = player.AddComponent<Stats>();
 
             stats.Setup(setup);
 
-            Assert.That(stats.armor, Is.EqualTo(Calibration.Current.passives.armorPlateArmor));
+            Assert.That(stats.feather, Is.True);
             Assert.That(stats.damage, Is.EqualTo(Calibration.Current.passives.glassCannonDamage));
             Assert.That(stats.incomingDamageMultiplier,
                 Is.EqualTo(Calibration.Current.passives.glassCannonIncomingDamage));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
+    public void Feather_CapsLargeHitsAfterArmor_LeavesSmallHitsAlone_AndRecordsAbsorption()
+    {
+        GameObject player = PlayerWithHealth(out Health health, out Stats stats);
+        RunTelemetryRecorder recorder = RunTelemetryRecorder.Begin(() => 0f, null);
+        try
+        {
+            stats.feather = true;
+            stats.damageReduction = .5f;
+            health.SetMaxHP(3f);
+            health.playerInvulnerabilityDuration = 0f;
+
+            Assert.That(health.DealDamage(-4f), Is.True);
+            Assert.That(health.currentHP, Is.EqualTo(2f), "armor reduces 4 to 2, then Feather caps it at 1");
+
+            health.SetMaxHP(3f);
+            Assert.That(health.DealDamage(-1f), Is.True);
+            Assert.That(health.currentHP, Is.EqualTo(2.5f), "the 0.5 hit after armor stays below the cap");
+
+            RunTelemetry telemetry = recorder.Finish();
+            Assert.That(telemetry.damagePrevented.Single(entry => entry.source == Loadout.Feather).value,
+                Is.EqualTo(1f).Within(.001f));
+        }
+        finally
+        {
+            if (RunTelemetryRecorder.Active != null) recorder.Finish();
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void Feather_DoublesVirusAndSwiftShrineDashDistance_WithoutChangingRecharge()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Feather dashes");
+        try
+        {
+            setup.klass = "Virus";
+            setup.passiveItem = Loadout.Feather;
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+            var dash = new DashAbility(stats);
+
+            Assert.That(dash.TryStart(Vector2.right, 0f), Is.True);
+            dash.Advance(Calibration.Current.dash.duration, out Vector3 virusMovement);
+            Assert.That(virusMovement.x, Is.EqualTo(Calibration.Current.dash.distance *
+                Calibration.Current.passives.featherDashDistanceMultiplier).Within(.001f));
+            Assert.That(dash.TryStart(Vector2.right, stats.dashRecharge - .01f), Is.False);
+
+            stats.dashUnlocked = false;
+            var shrineDash = new DashAbility(stats);
+            shrineDash.GrantShrineCharges(1);
+            Assert.That(shrineDash.TryStart(Vector2.right, 0f), Is.True);
+            shrineDash.Advance(Calibration.Current.dash.duration, out Vector3 shrineMovement);
+            Assert.That(shrineMovement.x, Is.EqualTo(Calibration.Current.dash.distance *
+                Calibration.Current.passives.featherDashDistanceMultiplier).Within(.001f));
         }
         finally
         {

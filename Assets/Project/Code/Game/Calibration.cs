@@ -72,10 +72,11 @@ public sealed class HeroCalibration
 [Serializable]
 public sealed class PassiveCalibration
 {
-    public int armorPlateArmor, plotArmorSavesAtLevel1, plotArmorSavesAtLevel3,
+    public int plotArmorSavesAtLevel1, plotArmorSavesAtLevel3,
         plotArmorSavesAtLevel5, plotArmorSecondSaveLevel, hotGemRed, hotGemGreen, hotGemBlue, hotGemSteamCount,
         hotGemSteamRed, hotGemSteamGreen, hotGemSteamBlue, hotGemSteamAlpha;
-    public float thorns, greedyWigXp, magicMirrorDamageMultiplierAtLevel1,
+    public float featherMaxHitMaxHpFraction, featherDashDistanceMultiplier,
+        thorns, greedyWigXp, magicMirrorDamageMultiplierAtLevel1,
         magicMirrorDamageMultiplierAtLevel5, hotGemLifetimeAtLevel1, hotGemLifetimeAtLevel5,
         hotGemBlinkDuration, hotGemBlinkHz,
         hotGemGlowScale, hotGemGlowAlpha, hotGemSteamDuration, hotGemSteamSpeed,

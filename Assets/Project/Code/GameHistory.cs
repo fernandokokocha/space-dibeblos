@@ -165,6 +165,17 @@ public class Run
     public string HiccupHitsTakenText() => telemetry == null ? "0" : telemetry.hiccupHitsTaken.ToString();
     public string HiccupDashesUsedText() => telemetry == null ? "0" : telemetry.hiccupDashesUsed.ToString();
     public string ShieldHitsBlockedText() => telemetry == null ? "0" : telemetry.shieldHitsBlocked.ToString();
+    public string FeatherAbsorbedText()
+    {
+        if (telemetry == null || telemetry.damagePrevented == null)
+            return "0";
+        return telemetry.damagePrevented
+            .Where(value => value.source == Loadout.Feather)
+            .Sum(value => value.value).ToString("0.#");
+    }
+
+    public bool WoreFeather() =>
+        (items != null && items.Contains(Loadout.Feather)) || item == Loadout.Feather;
     public string DuckCritsText()
     {
         if (telemetry == null) return "0 (+0 damage)";

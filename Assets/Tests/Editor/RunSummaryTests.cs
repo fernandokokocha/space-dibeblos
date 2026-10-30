@@ -16,6 +16,17 @@ public class RunSummaryTests
         Assert.That(summary, Does.Contain("Dashes used while hiccup-stuck\n1"));
     }
 
+    [Test]
+    public void Summary_ShowsDamageAbsorbedByFeather()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.damagePrevented.Add(new SourceFloat { source = Loadout.Feather, value = 4.5f });
+        Run run = new Run(new DateTime(2026, 10, 30), "Virus",
+            new[] { Loadout.Beam, Loadout.Feather }, 12, 400, 2, false, "Brute", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Feather absorbed 4.5"));
+    }
+
     [TestCase(true, "Defeated in 1:30")]
     [TestCase(false, "37.5 HP left after 1:30")]
     public void Summary_ShowsBossTimeOrHpLeft(bool won, string expected)
@@ -50,7 +61,7 @@ public class RunSummaryTests
     public void Summary_IncludesEveryRecordedRunField()
     {
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Welder",
-            new[] { Loadout.DogLauncher, Loadout.Thorns, Loadout.ArmorPlate }, 13, 125, 4, false, "Leakwalker");
+            new[] { Loadout.DogLauncher, Loadout.Thorns, "Armor Plate" }, 13, 125, 4, false, "Leakwalker");
 
         string summary = RunSummaryView.SummaryText(run);
 

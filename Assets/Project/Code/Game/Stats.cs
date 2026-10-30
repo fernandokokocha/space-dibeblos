@@ -80,6 +80,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public int rerollsLeft = 0;
 
     [System.NonSerialized] public float incomingDamageMultiplier = 1f;
+    [System.NonSerialized] public bool feather;
+    [System.NonSerialized] public float dashDistanceMultiplier = 1f;
     [System.NonSerialized] public float thorns = 0f;
     [System.NonSerialized] public bool magicMirror;
     [System.NonSerialized] public float magicMirrorDamageMultiplier = 1f;
@@ -125,9 +127,9 @@ public class Stats : MonoBehaviour
     {
         switch (passiveItem)
         {
-            case Loadout.ArmorPlate:
-                armor += Calibration.Current.passives.armorPlateArmor;
-                damageReduction = Rules.ArmorToDamageReduction(armor);
+            case Loadout.Feather:
+                feather = true;
+                dashDistanceMultiplier = Calibration.Current.passives.featherDashDistanceMultiplier;
                 break;
             case Loadout.Thorns:
                 thorns = Calibration.Current.passives.thorns;

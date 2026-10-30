@@ -482,7 +482,8 @@ public sealed class DashAbility
             lastUsedAt = now;
         }
         direction = requestedDirection.normalized;
-        distance = useShrineCharge ? Calibration.Current.dash.distance : stats.dashDistance;
+        distance = (useShrineCharge ? Calibration.Current.dash.distance : stats.dashDistance) *
+            stats.dashDistanceMultiplier;
         elapsed = 0f;
         IsDashing = true;
         return true;

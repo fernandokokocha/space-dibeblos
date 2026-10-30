@@ -54,7 +54,7 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(setup, history), Is.True);
         Assert.That(setup.upgrades, Is.EqualTo(12));
         string migrated = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
-        Assert.That(migrated, Does.Contain("\"version\":11"));
+        Assert.That(migrated, Does.Contain("\"version\":12"));
         Assert.That(migrated, Does.Not.Contain("upgradeHP"));
 
         setup.upgrades = 9;
@@ -69,5 +69,24 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(setup, history), Is.False);
         Assert.That(setup.LevelOf(HeroLevels.Kind, "Dibeblos"), Is.EqualTo(1));
         CollectionAssert.AreEquivalent(Loadout.StartingItems, setup.UnlockedItems);
+    }
+
+    [Test]
+    public void ArmorPlateSave_MigratesUnlockToFeather_ClearsOnlyItsEquippedSlot_AndKeepsSlotThreeOpen()
+    {
+        setup.passiveItem = "Armor Plate";
+        setup.passiveItemSlot3 = Loadout.GlassCannon;
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":11,\"progression\":{\"upgrades\":0,\"unlockedItems\":[" +
+            "\"Beam\",\"Dog Launcher\",\"Laser\",\"Plasma Grenade\",\"Armor Plate\"," +
+            "\"Thorns\",\"Magic Mirror\",\"Plot Armor\",\"Greedy Wig\",\"Glass Cannon\"]},\"runs\":[]}");
+
+        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
+
+        Assert.That(setup.IsItemUnlocked(Loadout.Feather), Is.True);
+        Assert.That(Loadout.IsKnownItem("Armor Plate"), Is.False);
+        Assert.That(setup.passiveItem, Is.Null);
+        Assert.That(setup.passiveItemSlot3, Is.EqualTo(Loadout.GlassCannon));
+        Assert.That(setup.IsThirdPassiveSlotUnlocked, Is.True);
     }
 }

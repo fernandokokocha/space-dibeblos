@@ -33,6 +33,9 @@ public class RunSummaryView : MonoBehaviour
         string cooledGems = run.WoreGreedyWig()
             ? $"\n\nGems that cooled down: {run.CooledGemsText()}"
             : string.Empty;
+        string feather = run.WoreFeather()
+            ? $"\n\nFeather absorbed {run.FeatherAbsorbedText()}"
+            : string.Empty;
         return $"{result}\n\n" +
             $"Hero\n{run.klass} · Level {run.heroLevel}\n\n" +
             $"Items\n{run.ItemsWithWeaponLevelText()}\n\n" +
@@ -42,7 +45,7 @@ public class RunSummaryView : MonoBehaviour
             $"Swift Shrine dashes used\n{run.SwiftShrineDashesUsedText()}\n\n" +
             $"Hits taken while hiccup-stuck\n{run.HiccupHitsTakenText()}\n\n" +
             $"Dashes used while hiccup-stuck\n{run.HiccupDashesUsedText()}\n\n" +
-            $"Hits blocked by shield\n{run.ShieldHitsBlockedText()}\n\n" +
+            $"Hits blocked by shield\n{run.ShieldHitsBlockedText()}" + feather + "\n\n" +
             $"Rubber duck crits\n{run.DuckCritsText()}\n\n" +
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
@@ -112,6 +115,9 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>HICCUP HITS</color>  {run.HiccupHitsTakenText()}     " +
             $"<color=#AAA6B8>HICCUP DASHES</color>  {run.HiccupDashesUsedText()}     " +
             $"<color=#AAA6B8>SHIELD BLOCKS</color>  {run.ShieldHitsBlockedText()}     " +
+            (run.WoreFeather()
+                ? $"<color=#AAA6B8>FEATHER ABSORBED</color>  {run.FeatherAbsorbedText()}     "
+                : string.Empty) +
             $"<color=#AAA6B8>RUBBER DUCK CRITS</color>  {run.DuckCritsText()}     " +
             $"<color=#AAA6B8>DODGES</color>  {run.DodgesText()}     " +
             $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +

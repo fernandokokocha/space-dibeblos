@@ -7,7 +7,8 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 11;
+    private const int CurrentVersion = 12;
+    private const string LegacyArmorPlate = "Armor Plate";
 
     [Serializable]
     private class SaveData
@@ -59,6 +60,11 @@ public static class ProgressPersistence
             data.progression.unlockedItems = new List<string>(Loadout.StartingItems);
         if (loadedVersion < 8 && data.progression.unlockedItems != null)
             data.progression.unlockedItems.RemoveAll(item => item == Loadout.Laser);
+        if (loadedVersion < 12 && data.progression.unlockedItems != null &&
+            data.progression.unlockedItems.RemoveAll(item => item == LegacyArmorPlate) > 0 &&
+            !data.progression.unlockedItems.Contains(Loadout.Feather))
+            data.progression.unlockedItems.Add(Loadout.Feather);
+        ClearRetiredEquippedItem(gameSetup);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
 
@@ -205,6 +211,14 @@ public static class ProgressPersistence
         gameSetup.playerId = string.IsNullOrWhiteSpace(data.playerId)
             ? Guid.NewGuid().ToString("N")
             : data.playerId;
+    }
+
+    private static void ClearRetiredEquippedItem(GameSetup gameSetup)
+    {
+        if (gameSetup.passiveItem == LegacyArmorPlate)
+            gameSetup.passiveItem = null;
+        if (gameSetup.passiveItemSlot3 == LegacyArmorPlate)
+            gameSetup.passiveItemSlot3 = null;
     }
 
     private static void Reset(GameSetup gameSetup, GameHistory history)

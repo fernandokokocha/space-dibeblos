@@ -27,7 +27,7 @@ JSON without changing the project; export preserves every field and the editable
   level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
 - The passive selector models Greedy Wig's doubled XP per collected gem, Glass Cannon's damage and
   Magic Mirror's extra projectiles after the five-projectile cap. Mirror damage uses `--item-level`
-  (50% at level 1 through 100% at level 5). Armor Plate, Thorns
+  (50% at level 1 through 100% at level 5). Feather, Thorns
   and Plot Armor are selectable but do not move offensive curves: their
   survival value needs incoming-hit and lethal-hit data the current telemetry does not record.
 - The scheduled chest's cumulative readiness chance is reported. A chest unlocks a random locked

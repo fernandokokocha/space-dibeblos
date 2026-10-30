@@ -106,11 +106,12 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 23;
+    public const int CurrentVersion = 24;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
     public List<SourceFloat> damageTaken = new List<SourceFloat>();
+    public List<SourceFloat> damagePrevented = new List<SourceFloat>();
     public List<SourceFloat> healing = new List<SourceFloat>();
     public List<SourceCount> kills = new List<SourceCount>();
     public List<SourceCount> dodges = new List<SourceCount>();
@@ -170,6 +171,7 @@ public class RunTelemetryRecorder
     private readonly Func<float> elapsedSeconds;
     private readonly Dictionary<string, float> damageDealt = new Dictionary<string, float>();
     private readonly Dictionary<string, float> damageTaken = new Dictionary<string, float>();
+    private readonly Dictionary<string, float> damagePrevented = new Dictionary<string, float>();
     private readonly Dictionary<string, float> healing = new Dictionary<string, float>();
     private readonly Dictionary<string, int> kills = new Dictionary<string, int>();
     private readonly Dictionary<string, int> dodges = new Dictionary<string, int>();
@@ -210,6 +212,7 @@ public class RunTelemetryRecorder
     }
 
     public void RecordDamageTaken(string source, float amount) => Add(damageTaken, source, amount);
+    public void RecordDamagePrevented(string source, float amount) => Add(damagePrevented, source, amount);
     public void RecordHealing(string source, float amount) => Add(healing, source, amount);
     public void RecordKill(string mobType) => Add(kills, mobType, 1);
     public void RecordDodge(string attacker) => Add(dodges, attacker, 1);
@@ -376,6 +379,7 @@ public class RunTelemetryRecorder
         }
         result.damageDealt = Floats(damageDealt);
         result.damageTaken = Floats(damageTaken);
+        result.damagePrevented = Floats(damagePrevented);
         result.healing = Floats(healing);
         result.kills = Counts(kills);
         result.dodges = Counts(dodges);
