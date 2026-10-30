@@ -574,7 +574,8 @@ public class SlowAuraPerk : NormalPerk
 
 public class ShockwavePerk : NormalPerk
 {
-    public ShockwavePerk(float weight) : base("Shockwave pushes nearby mobs away every X s",
+    public ShockwavePerk(float weight) : base(
+        "Shockwave every X s: pushes nearby mobs away and hurts them more the more it catches",
         Mathf.RoundToInt(Calibration.Current.perks.shockwaveInterval), weight,
         new Color32(45, 235, 245, 255), Apply, PerkSchool.Control, true)
     {

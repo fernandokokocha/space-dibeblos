@@ -4,6 +4,8 @@ using UnityEngine;
 
 public static class ControlEffects
 {
+    public const string ShockwaveDamageSource = "Shockwave";
+
     public static float AreaMultiplier(float area) => 1f + Mathf.Max(0f, area);
 
     public static float AuraRadius(float area) =>
@@ -11,6 +13,25 @@ public static class ControlEffects
 
     public static float ShockwaveRadius(float area) =>
         Calibration.Current.perks.shockwaveRadius * AreaMultiplier(area);
+
+    public static float ShockwaveDamagePerMob(int caughtMobCount, float strengthMultiplier)
+    {
+        int crowd = Mathf.Clamp(caughtMobCount, 0,
+            Calibration.Current.perks.shockwaveDamageMobCap);
+        return Calibration.Current.perks.shockwaveDamagePerMob * crowd *
+            Mathf.Max(1f, strengthMultiplier);
+    }
+
+    public static void ApplyShockwaveHit(Stats stats, Mob mob, float damage)
+    {
+        if (!mob || damage <= 0f) return;
+        Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
+        if (!health) return;
+
+        health.DealDamage(-damage, null, ShockwaveDamageSource);
+        if (health.currentHP > 0f)
+            TryFreeze(stats, mob);
+    }
 
     public static bool ShouldFreeze(float roll, float chance) =>
         Mathf.Clamp01(roll) < Mathf.Clamp01(chance);
@@ -154,6 +175,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         public Vector2 start;
         public Vector2 origin;
         public float startedAt;
+        public bool struck;
     }
 
     private ShockwaveClock clock;
@@ -179,7 +201,24 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         Stats stats = GetComponent<Stats>();
         float radius = ControlEffects.ShockwaveRadius(stats ? stats.area : 0f);
         var pushed = new List<PushedMob>();
-        var hit = new HashSet<Mob>();
+        foreach (Mob mob in FindObjectsOfType<Mob>())
+        {
+            if (!mob || !mob.enabled) continue;
+            Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
+            if (!health || health.currentHP <= 0f) continue;
+            float distance = Vector2.Distance(origin, mob.transform.position);
+            if (!ControlEffects.RingHasReached(distance, radius)) continue;
+            pushed.Add(new PushedMob
+            {
+                mob = mob,
+                start = mob.transform.position,
+                origin = origin,
+                startedAt = Calibration.Current.perks.shockwaveVisualDuration *
+                    distance / Mathf.Max(.01f, radius)
+            });
+        }
+        float damagePerMob = ControlEffects.ShockwaveDamagePerMob(pushed.Count,
+            strengthMultiplier);
 
         RunTelemetryRecorder.Active?.RecordShockwave();
         PlaySound(origin);
@@ -219,27 +258,18 @@ public sealed class ShockwaveRuntime : MonoBehaviour
 
                 Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress * .7f));
                 ring.startColor = ring.endColor = ringColor;
-                foreach (Mob mob in FindObjectsOfType<Mob>())
-                {
-                    if (!mob || !mob.enabled || hit.Contains(mob) ||
-                        !ControlEffects.RingHasReached(Vector2.Distance(origin, mob.transform.position), ringRadius))
-                        continue;
-                    hit.Add(mob);
-                    pushed.Add(new PushedMob
-                    {
-                        mob = mob,
-                        start = mob.transform.position,
-                        origin = origin,
-                        startedAt = elapsed
-                    });
-                }
             }
             else
                 ring.enabled = false;
 
             foreach (PushedMob target in pushed)
             {
-                if (target.mob)
+                if (target.mob && !target.struck && elapsed >= target.startedAt)
+                {
+                    target.struck = true;
+                    ControlEffects.ApplyShockwaveHit(stats, target.mob, damagePerMob);
+                }
+                if (target.mob && target.struck)
                     target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
                         target.origin, Calibration.Current.perks.shockwavePush * strengthMultiplier,
                         (elapsed - target.startedAt) / Mathf.Max(.01f, pushDuration)));

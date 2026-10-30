@@ -130,6 +130,77 @@ public class ControlPerkTests
         Assert.That(ControlEffects.ShockwaveRadius(.3f), Is.EqualTo(5.2f).Within(.0001f));
     }
 
+    [TestCase(1, .5f)]
+    [TestCase(5, 2.5f)]
+    [TestCase(10, 5f)]
+    [TestCase(20, 5f)]
+    public void Shockwave_DamagePerMobGrowsWithCaughtCrowdAndCapsAtTen(int caught,
+        float expectedDamage)
+    {
+        Assert.That(ControlEffects.ShockwaveDamagePerMob(caught, 1f),
+            Is.EqualTo(expectedDamage));
+        Assert.That(Calibration.Current.perks.shockwaveDamagePerMob, Is.EqualTo(.5f));
+        Assert.That(Calibration.Current.perks.shockwaveDamageMobCap, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void Shockwave_DruidHomeBonusMultipliesDamage()
+    {
+        var player = new GameObject("Druid");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = "Druid";
+            ShockwavePerk perk = new PerkList(stats).RollPerks(3, 0, 5,
+                new[] { PerkSchool.Control }, new System.Random(1))
+                .OfType<ShockwavePerk>().Single();
+            perk.callback(stats, perk);
+
+            Assert.That(stats.shockwaveStrengthMultiplier, Is.EqualTo(1.5f));
+            Assert.That(ControlEffects.ShockwaveDamagePerMob(5,
+                stats.shockwaveStrengthMultiplier), Is.EqualTo(3.75f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void Shockwave_IsAFreezeHitAndReportsItsOwnDamageSource()
+    {
+        var player = new GameObject("Player");
+        var mobObject = new GameObject("Mob");
+        var healthObject = new GameObject("Health");
+        healthObject.transform.SetParent(mobObject.transform, false);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.freezeChance = 1f;
+            Health health = healthObject.AddComponent<Health>();
+            health.SetMaxHP(20f);
+            mobObject.AddComponent<Rigidbody2D>();
+            Mob mob = mobObject.AddComponent<Mob>();
+            mob.FreezeFor(10f);
+            var recorder = RunTelemetryRecorder.Begin(() => 1f, null);
+
+            ControlEffects.ApplyShockwaveHit(stats, mob, 2f);
+
+            Assert.That(health.currentHP, Is.EqualTo(16f));
+            Assert.That(mob.IsFrozen, Is.True);
+            RunTelemetry result = recorder.Finish();
+            Assert.That(result.perkFreezes, Is.EqualTo(1));
+            Assert.That(result.damageDealt.Single(entry =>
+                entry.source == ControlEffects.ShockwaveDamageSource).value, Is.EqualTo(4f));
+        }
+        finally
+        {
+            RunTelemetryRecorder.Active?.Finish();
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(mobObject);
+        }
+    }
+
     [Test]
     public void AreaPerk_StacksWithRarityAndDruidHomeBonus()
     {
@@ -172,6 +243,8 @@ public class ControlPerkTests
                     .Or.EqualTo(typeof(AreaPerk)));
             Assert.That(special, Has.Count.EqualTo(1));
             Assert.That(special[0], Is.TypeOf<ShockwavePerk>());
+            Assert.That(special[0].GetNameWithRarity(), Is.EqualTo(
+                "Shockwave every 6 s: pushes nearby mobs away and hurts them more the more it catches"));
         }
         finally
         {
