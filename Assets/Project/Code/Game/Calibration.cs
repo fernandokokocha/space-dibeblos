@@ -82,14 +82,20 @@ public sealed class PassiveCalibration
 {
     public int plotArmorSavesAtLevel1, plotArmorSavesAtLevel3,
         plotArmorSavesAtLevel5, plotArmorSecondSaveLevel, hotGemRed, hotGemGreen, hotGemBlue, hotGemSteamCount,
-        hotGemSteamRed, hotGemSteamGreen, hotGemSteamBlue, hotGemSteamAlpha;
+        hotGemSteamRed, hotGemSteamGreen, hotGemSteamBlue, hotGemSteamAlpha,
+        petRockCountAtLevel1, petRockCountAtLevel3, petRockCountAtLevel5,
+        petRockSecondRockLevel;
     public float featherMaxHitMaxHpFraction, featherDashDistanceMultiplier,
         vampireFangsLifestealAtLevel1, vampireFangsLifestealAtLevel5,
         greedyWigXp, magicMirrorDamageMultiplierAtLevel1,
         magicMirrorDamageMultiplierAtLevel5, hotGemLifetimeAtLevel1, hotGemLifetimeAtLevel5,
         hotGemBlinkDuration, hotGemBlinkHz,
         hotGemGlowScale, hotGemGlowAlpha, hotGemSteamDuration, hotGemSteamSpeed,
-        hotGemSteamSize, hotGemSteamRadius, glassCannonDamage, glassCannonIncomingDamage;
+        hotGemSteamSize, hotGemSteamRadius, petRockOrbitRadius, petRockLapDuration,
+        petRockHitCooldown, petRockDamageMultiplier, petRockKnockback, petRockHitRadius,
+        petRockVisualDiameter, petRockBonkVolume, petRockBonkPitchMin,
+        petRockBonkPitchMax;
+    public float[] petRockMobsInRing;
 }
 [Serializable] public sealed class MobCalibration { public string name; public float hp, speed, damage, contactCooldown, gemChance, upgradeGemChance; public int gemsPerDrop; public bool upgradeReplacesGems; }
 [Serializable]

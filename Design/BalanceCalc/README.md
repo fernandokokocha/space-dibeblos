@@ -25,8 +25,10 @@ JSON without changing the project; export preserves every field and the editable
 - Shaded areas are the editable `balanceTargets` in the calibration JSON.
 - `Design/Telemetry/runs/` is currently empty. **Overlay run JSONs** accepts all future files at once;
   level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
-- The passive selector models Greedy Wig's doubled XP per collected gem, Glass Cannon's damage and
-  Magic Mirror's extra projectiles after the five-projectile cap. Mirror damage uses `--item-level`
+- The passive selector models Greedy Wig's doubled XP per collected gem, Pet Rock's orbit hits and
+  Magic Mirror's extra projectiles after the five-projectile cap. Pet Rock assumes each rock hits
+  1 / 3 / 6 mobs per two-second lap in worst / typical / best crowd reach, with one boss hit per lap
+  during focused fire. Mirror damage uses `--item-level`
   (50% at level 1 through 100% at level 5). Feather, Vampire Fangs
   and Plot Armor are selectable but do not move offensive curves: their
   survival value needs incoming-hit and lethal-hit data the current telemetry does not record.

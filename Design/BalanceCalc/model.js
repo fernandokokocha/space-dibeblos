@@ -81,16 +81,39 @@
       const projectiles=this.damagingProjectiles(st);
       const base=projectiles*this.shotDamage(w,st.damage,phase,situation,st.leftoverShare);
       const critBonus=projectiles*(this.shotDamage(w,st.damage*st.critMult,phase,situation,st.leftoverShare)-this.shotDamage(w,st.damage,phase,situation,st.leftoverShare))*this.crowdCritChance(st);
-      return (base+critBonus)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const weaponDps=(base+critBonus)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      return weaponDps+this.petRockCrowdDps(st,phase,situation);
     }
     singleDps(w,st,frenzy=1) {
       const crit=st.crit*(st.critMult-1);
       const mirror=this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1;
-      return mirror*st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const weaponDps=mirror*st.damage*w.factors[0]*(1+crit)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      return weaponDps+this.petRockSingleDps(st);
     }
     critHealingHps(w,st,situation,ranks,frenzy=1) {
-      const critsPerSecond=this.effectiveProjectiles(st)*this.hits(w,situation)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*this.crowdCritChance(st);
+      let critsPerSecond=this.effectiveProjectiles(st)*this.hits(w,situation)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*this.crowdCritChance(st);
+      if(this.passive==="Pet Rock")critsPerSecond+=this.petRockCount()*this.petRockReach(situation)/this.raw.passives.petRockLapDuration*this.crowdCritChance(st);
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
+    }
+    petRockCount() {
+      if(this.passive!=="Pet Rock")return 0;
+      const p=this.raw.passives;
+      if(this.itemLevel>=5)return +p.petRockCountAtLevel5;
+      if(this.itemLevel>=+p.petRockSecondRockLevel)return +p.petRockCountAtLevel3;
+      return +p.petRockCountAtLevel1;
+    }
+    petRockReach(situation) { return +this.raw.passives.petRockMobsInRing[SITUATIONS.indexOf(situation)]; }
+    petRockCrowdDps(st,phase,situation) {
+      if(this.passive!=="Pet Rock")return 0;
+      const p=this.raw.passives,damage=st.damage*p.petRockDamageMultiplier;
+      const normal=this.hitDamage(damage,phase,st.leftoverShare),critical=this.hitDamage(damage*st.critMult,phase,st.leftoverShare);
+      const expected=normal+(critical-normal)*this.crowdCritChance(st);
+      return this.petRockCount()*this.petRockReach(situation)*expected/p.petRockLapDuration;
+    }
+    petRockSingleDps(st) {
+      if(this.passive!=="Pet Rock")return 0;
+      const p=this.raw.passives,damage=st.damage*p.petRockDamageMultiplier;
+      return this.petRockCount()*damage*(1+st.crit*(st.critMult-1))/p.petRockLapDuration;
     }
     effectiveProjectiles(st) { return st.projectiles*(this.passive==="Magic Mirror"?2:1); }
     damagingProjectiles(st) { return st.projectiles*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
@@ -109,7 +132,7 @@
       return st.crit+share*(1-st.crit);
     }
     startStats(w) {
-      const p=this.raw.player, damage=p.damage*(this.passive==="Glass Cannon"?this.raw.passives.glassCannonDamage:1);
+      const p=this.raw.player, damage=p.damage;
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
         maxProjectiles:+p.maxProjectiles,crit:0,critMult:+p.critMultiplier,leftoverShare:0,xpMultiplier:1,maxHp:+p.hp};
     }

@@ -7,7 +7,7 @@ public static class ItemLevels
 
     public static bool IsSupported(string item) =>
         item == Loadout.MagicMirror || item == Loadout.PlotArmor || item == Loadout.GreedyWig ||
-        item == Loadout.VampireFangs;
+        item == Loadout.VampireFangs || item == Loadout.PetRock;
 
     public static float Value(string item, int level)
     {
@@ -38,6 +38,14 @@ public static class ItemLevels
         return values.plotArmorSavesAtLevel1;
     }
 
+    public static int PetRockCount(int level)
+    {
+        PassiveCalibration values = Calibration.Current.passives;
+        if (level >= Calibration.Current.levels.maximum) return values.petRockCountAtLevel5;
+        if (level >= values.petRockSecondRockLevel) return values.petRockCountAtLevel3;
+        return values.petRockCountAtLevel1;
+    }
+
     public static string NextDescription(string item, int nextLevel)
     {
         switch (item)
@@ -51,6 +59,9 @@ public static class ItemLevels
                 return $"Level {nextLevel}: gems stay hot {Value(item, nextLevel).ToString("0.#", CultureInfo.InvariantCulture)} s";
             case Loadout.VampireFangs:
                 return $"Level {nextLevel}: hits heal {Value(item, nextLevel) * 100f:0.#}%";
+            case Loadout.PetRock:
+                return $"Level {nextLevel}: {PetRockCount(nextLevel)} " +
+                    (PetRockCount(nextLevel) == 1 ? "rock" : "rocks");
             default:
                 return $"Level {nextLevel}";
         }

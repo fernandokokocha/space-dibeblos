@@ -65,7 +65,7 @@ public class RunSubmissionTests
     public void QueuedJsonCarriesWeaponAndBothPassives()
     {
         Run run = new Run(DateTime.UtcNow, "Welder",
-            new[] { Loadout.Beam, Loadout.Feather, Loadout.GlassCannon },
+            new[] { Loadout.Beam, Loadout.Feather, Loadout.PetRock },
             4, 60, 1, false, "Blob");
 
         RunSubmissionQueue.Enqueue(run);
@@ -74,7 +74,7 @@ public class RunSubmissionTests
 
         CollectionAssert.AreEqual(new[]
         {
-            Loadout.Beam, Loadout.Feather, Loadout.GlassCannon
+            Loadout.Beam, Loadout.Feather, Loadout.PetRock
         }, document.items);
     }
 

@@ -54,7 +54,7 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(setup, history), Is.True);
         Assert.That(setup.upgrades, Is.EqualTo(12));
         string migrated = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
-        Assert.That(migrated, Does.Contain("\"version\":14"));
+        Assert.That(migrated, Does.Contain("\"version\":15"));
         Assert.That(migrated, Does.Not.Contain("upgradeHP"));
 
         setup.upgrades = 9;
@@ -75,7 +75,7 @@ public class ProgressPersistenceTests
     public void ArmorPlateSave_MigratesUnlockToFeather_ClearsOnlyItsEquippedSlot_AndKeepsSlotThreeOpen()
     {
         setup.passiveItem = "Armor Plate";
-        setup.passiveItemSlot3 = Loadout.GlassCannon;
+        setup.passiveItemSlot3 = "Glass Cannon";
         PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
             "{\"version\":11,\"progression\":{\"upgrades\":0,\"unlockedItems\":[" +
             "\"Beam\",\"Dog Launcher\",\"Laser\",\"Plasma Grenade\",\"Armor Plate\"," +
@@ -86,7 +86,7 @@ public class ProgressPersistenceTests
         Assert.That(setup.IsItemUnlocked(Loadout.Feather), Is.True);
         Assert.That(Loadout.IsKnownItem("Armor Plate"), Is.False);
         Assert.That(setup.passiveItem, Is.Null);
-        Assert.That(setup.passiveItemSlot3, Is.EqualTo(Loadout.GlassCannon));
+        Assert.That(setup.passiveItemSlot3, Is.Null);
         Assert.That(setup.IsThirdPassiveSlotUnlocked, Is.True);
     }
 
@@ -104,6 +104,24 @@ public class ProgressPersistenceTests
         Assert.That(setup.IsItemUnlocked(Loadout.VampireFangs), Is.True);
         Assert.That(setup.UnlockedItems, Does.Not.Contain("Thorns"));
         Assert.That(Loadout.IsKnownItem("Thorns"), Is.False);
+        Assert.That(setup.passiveItem, Is.Null);
+        Assert.That(setup.passiveItemSlot3, Is.EqualTo(Loadout.PlotArmor));
+    }
+
+    [Test]
+    public void GlassCannonSave_MigratesUnlockToPetRock_AndClearsEquippedSlot()
+    {
+        setup.passiveItem = "Glass Cannon";
+        setup.passiveItemSlot3 = Loadout.PlotArmor;
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":14,\"progression\":{\"upgrades\":0,\"unlockedItems\":[" +
+            "\"Beam\",\"Dog Launcher\",\"Glass Cannon\",\"Plot Armor\"]},\"runs\":[]}");
+
+        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
+
+        Assert.That(setup.IsItemUnlocked(Loadout.PetRock), Is.True);
+        Assert.That(setup.UnlockedItems, Does.Not.Contain("Glass Cannon"));
+        Assert.That(Loadout.IsKnownItem("Glass Cannon"), Is.False);
         Assert.That(setup.passiveItem, Is.Null);
         Assert.That(setup.passiveItemSlot3, Is.EqualTo(Loadout.PlotArmor));
     }

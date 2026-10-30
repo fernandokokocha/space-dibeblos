@@ -96,20 +96,54 @@ module Calc
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])
       crit_bonus = projectiles * (shot_damage(weapon, st[:damage] * st[:crit_mult], phase, situation, st[:leftover_share]) -
                     shot_damage(weapon, st[:damage], phase, situation, st[:leftover_share])) * crowd_crit_chance(st)
-      (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier
+      weapon_dps = (base + crit_bonus) * st[:attack_speed] * frenzy * hero_attack_multiplier
+      weapon_dps + pet_rock_crowd_dps(st, phase, situation)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = st[:crit] * (st[:crit_mult] - 1)
       mirror = @passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1
-      mirror * st[:damage] * weapon[:factors].first * (1 + crit) *
+      weapon_dps = mirror * st[:damage] * weapon[:factors].first * (1 + crit) *
         st[:attack_speed] * frenzy * hero_attack_multiplier
+      weapon_dps + pet_rock_single_dps(st)
     end
 
     def crit_healing_hps(weapon, st, situation, ranks, frenzy = 1.0)
       crits_per_second = effective_projectiles(st) * hits(weapon, situation) * st[:attack_speed] *
                          frenzy * hero_attack_multiplier * crowd_crit_chance(st)
+      if @passive == 'Pet Rock'
+        crits_per_second += pet_rock_count * pet_rock_reach(situation) /
+                            data[:passives]['petRockLapDuration'] * crowd_crit_chance(st)
+      end
       st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
+    end
+
+    def pet_rock_count
+      return 0 unless @passive == 'Pet Rock'
+      return data[:passives]['petRockCountAtLevel5'] if @item_level >= 5
+      return data[:passives]['petRockCountAtLevel3'] if @item_level >= data[:passives]['petRockSecondRockLevel']
+      data[:passives]['petRockCountAtLevel1']
+    end
+
+    def pet_rock_reach(situation)
+      data[:passives]['petRockMobsInRing'][SITUATIONS.index(situation)].to_f
+    end
+
+    def pet_rock_crowd_dps(st, phase, situation)
+      return 0.0 unless @passive == 'Pet Rock'
+      damage = st[:damage] * data[:passives]['petRockDamageMultiplier']
+      normal = hit_damage(damage, phase, st[:leftover_share])
+      critical = hit_damage(damage * st[:crit_mult], phase, st[:leftover_share])
+      expected = normal + (critical - normal) * crowd_crit_chance(st)
+      pet_rock_count * pet_rock_reach(situation) * expected /
+        data[:passives]['petRockLapDuration']
+    end
+
+    def pet_rock_single_dps(st)
+      return 0.0 unless @passive == 'Pet Rock'
+      damage = st[:damage] * data[:passives]['petRockDamageMultiplier']
+      pet_rock_count * damage * (1 + st[:crit] * (st[:crit_mult] - 1)) /
+        data[:passives]['petRockLapDuration']
     end
 
     def effective_projectiles(st)
@@ -145,7 +179,7 @@ module Calc
 
     def start_stats(weapon)
       pl = data[:player]
-      damage = pl[:damage] * (@passive == 'Glass Cannon' ? data[:passives]['glassCannonDamage'] : 1)
+      damage = pl[:damage]
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles], leftover_share: 0.0,
         crit: 0.0, crit_mult: pl[:crit_mult], xp_multiplier: 1.0, max_hp: pl[:hp].to_f }

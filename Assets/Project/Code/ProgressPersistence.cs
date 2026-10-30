@@ -7,9 +7,10 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 14;
+    private const int CurrentVersion = 15;
     private const string LegacyArmorPlate = "Armor Plate";
     private const string LegacyThorns = "Thorns";
+    private const string LegacyGlassCannon = "Glass Cannon";
 
     [Serializable]
     private class SaveData
@@ -71,6 +72,7 @@ public static class ProgressPersistence
             MigrateHostageHeroes(data);
         if (loadedVersion < 14)
             MigrateVampireFangs(data.progression);
+        MigratePetRock(data.progression);
         ClearRetiredEquippedItem(gameSetup);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
@@ -252,6 +254,10 @@ public static class ProgressPersistence
             gameSetup.passiveItem = null;
         if (gameSetup.passiveItemSlot3 == LegacyThorns)
             gameSetup.passiveItemSlot3 = null;
+        if (gameSetup.passiveItem == LegacyGlassCannon)
+            gameSetup.passiveItem = null;
+        if (gameSetup.passiveItemSlot3 == LegacyGlassCannon)
+            gameSetup.passiveItemSlot3 = null;
     }
 
     private static void MigrateVampireFangs(ProgressionData data)
@@ -260,6 +266,14 @@ public static class ProgressPersistence
         bool hadThorns = data.unlockedItems.RemoveAll(item => item == LegacyThorns) > 0;
         if (hadThorns && !data.unlockedItems.Contains(Loadout.VampireFangs))
             data.unlockedItems.Add(Loadout.VampireFangs);
+    }
+
+    private static void MigratePetRock(ProgressionData data)
+    {
+        if (data?.unlockedItems == null) return;
+        bool hadGlassCannon = data.unlockedItems.RemoveAll(item => item == LegacyGlassCannon) > 0;
+        if (hadGlassCannon && !data.unlockedItems.Contains(Loadout.PetRock))
+            data.unlockedItems.Add(Loadout.PetRock);
     }
 
     private static void Reset(GameSetup gameSetup, GameHistory history)

@@ -89,6 +89,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float hotGemLifetime;
     [System.NonSerialized] public bool plotArmorAvailable;
     [System.NonSerialized] public int plotArmorSavesRemaining;
+    [System.NonSerialized] public bool petRock;
+    [System.NonSerialized] public int petRockCount;
 
     private void Awake()
     {
@@ -151,10 +153,10 @@ public class Stats : MonoBehaviour
                 hotGemLifetime = ItemLevels.Value(passiveItem,
                     gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
                 break;
-            case Loadout.GlassCannon:
-                baseDamage *= Calibration.Current.passives.glassCannonDamage;
-                damage *= Calibration.Current.passives.glassCannonDamage;
-                incomingDamageMultiplier *= Calibration.Current.passives.glassCannonIncomingDamage;
+            case Loadout.PetRock:
+                petRock = true;
+                petRockCount += ItemLevels.PetRockCount(
+                    gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
                 break;
         }
     }

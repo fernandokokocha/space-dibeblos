@@ -10,7 +10,7 @@ public class PassiveItemTests
         CollectionAssert.AreEquivalent(new[]
         {
             Loadout.Feather, Loadout.VampireFangs, Loadout.MagicMirror,
-            Loadout.PlotArmor, Loadout.GreedyWig, Loadout.GlassCannon
+            Loadout.PlotArmor, Loadout.GreedyWig, Loadout.PetRock
         }, Loadout.PassiveItems);
     }
 
@@ -19,7 +19,7 @@ public class PassiveItemTests
     [TestCase(Loadout.MagicMirror)]
     [TestCase(Loadout.PlotArmor)]
     [TestCase(Loadout.GreedyWig)]
-    [TestCase(Loadout.GlassCannon)]
+    [TestCase(Loadout.PetRock)]
     public void PassiveItem_HasAnImportedIconAndExactDescription(string item)
     {
         Assert.That(Resources.Load<Sprite>(Loadout.PassiveIcon(item)), Is.Not.Null);
@@ -37,6 +37,8 @@ public class PassiveItemTests
             Does.Contain("vanishing after 4 s"));
         Assert.That(Loadout.PassiveDescription(Loadout.VampireFangs),
             Is.EqualTo("Every hit heals 3% of its damage. No other healing works."));
+        Assert.That(Loadout.PassiveDescription(Loadout.PetRock),
+            Is.EqualTo("A rock circles you, bonking mobs away"));
     }
 
     [TestCase(Loadout.Feather, 0, 3, 1f, 1f, false, false, false)]
@@ -44,7 +46,7 @@ public class PassiveItemTests
     [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, false, false)]
     [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, false, true)]
     [TestCase(Loadout.GreedyWig, 0, 3, 1f, 1f, false, false, false)]
-    [TestCase(Loadout.GlassCannon, 0, 3, 2f, 1f, false, false, false)]
+    [TestCase(Loadout.PetRock, 0, 3, 1f, 1f, false, false, false)]
     public void PassiveItem_AppliesSharedRunStats(string item, int armor, int hp,
         float damage, float xp, bool mirror, bool vampireFangs, bool plotArmor)
     {
@@ -80,15 +82,14 @@ public class PassiveItemTests
         try
         {
             setup.passiveItem = Loadout.Feather;
-            setup.passiveItemSlot3 = Loadout.GlassCannon;
+            setup.passiveItemSlot3 = Loadout.PetRock;
             Stats stats = player.AddComponent<Stats>();
 
             stats.Setup(setup);
 
             Assert.That(stats.feather, Is.True);
-            Assert.That(stats.damage, Is.EqualTo(Calibration.Current.passives.glassCannonDamage));
-            Assert.That(stats.incomingDamageMultiplier,
-                Is.EqualTo(Calibration.Current.passives.glassCannonIncomingDamage));
+            Assert.That(stats.petRock, Is.True);
+            Assert.That(stats.petRockCount, Is.EqualTo(1));
         }
         finally
         {

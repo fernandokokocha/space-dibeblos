@@ -30,7 +30,8 @@ public enum SoundEffect
     BossRush,
     BossLastGasp,
     BossSlamImpact,
-    Hiccup
+    Hiccup,
+    PetRockBonk
 }
 
 public static class SoundEffectPlayer
@@ -46,7 +47,16 @@ public static class SoundEffectPlayer
         if (!source)
             return 0.0f;
 
-        return Play(source, effect, pitch);
+        return Play(source, effect, pitch, 1f);
+    }
+
+    public static float PlayOneShot(AudioSource source, SoundEffect effect, float pitch,
+        float volumeMultiplier)
+    {
+        if (!source)
+            return 0.0f;
+
+        return Play(source, effect, pitch, volumeMultiplier);
     }
 
     public static int ChooseIndex(int clipCount, int lastIndex, int randomIndex)
@@ -61,7 +71,8 @@ public static class SoundEffectPlayer
         return chosenIndex >= lastIndex ? chosenIndex + 1 : chosenIndex;
     }
 
-    private static float Play(AudioSource source, SoundEffect effect, float pitch)
+    private static float Play(AudioSource source, SoundEffect effect, float pitch,
+        float volumeMultiplier)
     {
         AudioClip[] clips = GetApprovedClips(effect);
         if (clips.Length == 0)
@@ -77,7 +88,7 @@ public static class SoundEffectPlayer
 
         source.volume = 1.0f;
         source.pitch = pitch;
-        source.PlayOneShot(clips[clipIndex], BaseEffectVolume);
+        source.PlayOneShot(clips[clipIndex], BaseEffectVolume * Mathf.Clamp01(volumeMultiplier));
         return clips[clipIndex].length;
     }
 

@@ -98,6 +98,16 @@ public class MetaUpgradeTests
     }
 
     [TestCase(1, 1)]
+    [TestCase(2, 1)]
+    [TestCase(3, 2)]
+    [TestCase(4, 2)]
+    [TestCase(5, 3)]
+    public void PetRockCountIncreasesAtLevelsThreeAndFive(int level, int expected)
+    {
+        Assert.That(ItemLevels.PetRockCount(level), Is.EqualTo(expected));
+    }
+
+    [TestCase(1, 1)]
     [TestCase(3, 2)]
     [TestCase(5, 3)]
     public void PlotArmorSavesIncreaseAtLevelsThreeAndFive(int level, int expected)

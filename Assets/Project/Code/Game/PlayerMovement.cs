@@ -141,6 +141,9 @@ public class PlayerMovement : MonoBehaviour
         GameObject weapon = Instantiate(weaponPrefab, new Vector3(0, 0, 0), Quaternion.identity, gameObject.transform);
         weapon.GetComponent<Weapon>().Setup(transform, gameManager, messageManager);
 
+        if (stats.petRock)
+            gameObject.AddComponent<PetRockRuntime>().Initialize(stats, messageManager);
+
         BoxCollider2D hitbox = GetComponent<BoxCollider2D>();
         hitbox.size *= Calibration.Current.Hero(gameSetup.klass).hitboxScale;
 

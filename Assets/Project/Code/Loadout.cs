@@ -12,18 +12,18 @@ public static class Loadout
     public const string MagicMirror = "Magic Mirror";
     public const string PlotArmor = "Plot Armor";
     public const string GreedyWig = "Greedy Wig";
-    public const string GlassCannon = "Glass Cannon";
+    public const string PetRock = "Pet Rock";
 
     public static readonly string[] PassiveItems =
     {
-        Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, PetRock
     };
 
     public static readonly string[] StartingItems = { Beam, DogLauncher };
 
     public static readonly string[] UnlockableItems =
     {
-        Laser, PlasmaGrenade, Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, GlassCannon
+        Laser, PlasmaGrenade, Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, PetRock
     };
 
     public static string PassiveDescription(string item)
@@ -35,7 +35,7 @@ public static class Loadout
             case MagicMirror: return "Doubles your projectiles; mirrored shots start at 50% damage";
             case PlotArmor: return "Survive a lethal hit at 1 HP";
             case GreedyWig: return "Gems are worth ×2 XP, but start by vanishing after 4 s";
-            case GlassCannon: return $"x{Calibration.Current.passives.glassCannonDamage:0.#} damage dealt  /  x{Calibration.Current.passives.glassCannonIncomingDamage:0.#} taken";
+            case PetRock: return "A rock circles you, bonking mobs away";
             default: return "No passive item";
         }
     }
@@ -49,7 +49,7 @@ public static class Loadout
             case MagicMirror: return "PassiveItems/magic-mirror";
             case PlotArmor: return "PassiveItems/plot-armor";
             case GreedyWig: return "PassiveItems/greedy-wig";
-            case GlassCannon: return "PassiveItems/glass-cannon";
+            case PetRock: return "PassiveItems/pet-rock";
             default: return null;
         }
     }

@@ -160,6 +160,12 @@ public class CalibrationTests
         Assert.That(data.passives.featherDashDistanceMultiplier, Is.EqualTo(2f));
         Assert.That(data.passives.vampireFangsLifestealAtLevel1, Is.EqualTo(.03f));
         Assert.That(data.passives.vampireFangsLifestealAtLevel5, Is.EqualTo(.06f));
+        Assert.That(data.passives.petRockOrbitRadius, Is.EqualTo(1.6f));
+        Assert.That(data.passives.petRockLapDuration, Is.EqualTo(2f));
+        Assert.That(data.passives.petRockHitCooldown, Is.EqualTo(.5f));
+        Assert.That(data.passives.petRockDamageMultiplier, Is.EqualTo(1f));
+        Assert.That(data.passives.petRockKnockback, Is.EqualTo(2f));
+        CollectionAssert.AreEqual(new[] { 1f, 3f, 6f }, data.passives.petRockMobsInRing);
         Assert.That(data.passives.greedyWigXp, Is.EqualTo(2f));
         Assert.That(data.passives.hotGemLifetimeAtLevel1, Is.EqualTo(4f));
         Assert.That(data.passives.hotGemLifetimeAtLevel5, Is.EqualTo(8f));

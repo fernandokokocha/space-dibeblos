@@ -1,0 +1,9 @@
+Use case: stylized-concept
+Asset type: 2D Unity game passive-item icon and in-game orbiting sprite
+Primary request: a small loyal pet rock with oversized googly eyes, looking eagerly in the direction it is traveling
+Scene/backdrop: isolated cutout on genuine transparent background
+Subject: one compact irregular gray-brown pebble, squat and readable at tiny size, two attached white googly eyes with black pupils both glancing to the right; playful determined expression without a mouth
+Style/medium: polished hand-painted 2D game sprite, goofy homemade character, crisp silhouette, slightly chunky texture, matches a colorful personal indie survivor-like rather than a stock icon pack
+Composition/framing: centered, full object visible, square composition, generous transparent padding, front three-quarter view, light from upper left
+Color palette: warm charcoal gray and brown stone, off-white eyes, black pupils, subtle cool blue rim light
+Constraints: exactly one rock and exactly two eyes; no text, no border, no badge, no ground, no shadow outside the cutout, no weapons, no limbs, no background, no watermark; readable when reduced to 64px; transparent pixels around the subject

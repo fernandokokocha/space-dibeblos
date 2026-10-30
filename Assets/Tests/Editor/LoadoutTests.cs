@@ -36,11 +36,11 @@ public class LoadoutTests
         {
             setup.weapon = Loadout.Beam;
             setup.passiveItem = Loadout.Feather;
-            setup.passiveItemSlot3 = Loadout.GlassCannon;
+            setup.passiveItemSlot3 = Loadout.PetRock;
 
             CollectionAssert.AreEqual(new[]
             {
-                Loadout.Beam, Loadout.Feather, Loadout.GlassCannon
+                Loadout.Beam, Loadout.Feather, Loadout.PetRock
             }, setup.EquippedItems());
         }
         finally
@@ -65,7 +65,7 @@ public class LoadoutTests
             picker.Pick("Druid");
             picker.SelectWeapon(Loadout.Beam);
             picker.SelectPassive(Loadout.Feather);
-            picker.SelectPassive(Loadout.GlassCannon);
+            picker.SelectPassive(Loadout.PetRock);
 
             string confirmedSlot2 = null;
             string confirmedSlot3 = null;
@@ -77,7 +77,7 @@ public class LoadoutTests
             picker.ConfirmLoadout();
 
             Assert.That(confirmedSlot2, Is.EqualTo(Loadout.Feather));
-            Assert.That(confirmedSlot3, Is.EqualTo(Loadout.GlassCannon));
+            Assert.That(confirmedSlot3, Is.EqualTo(Loadout.PetRock));
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text.Contains("SLOT 3  —  OPTIONAL")), Is.True);
         }
