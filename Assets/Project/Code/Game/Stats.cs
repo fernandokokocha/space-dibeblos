@@ -66,6 +66,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float baseXpGain = 1;
 
     [System.NonSerialized] public float freezeChance = 0f;
+    [System.NonSerialized] public float area = 0f;
+    [System.NonSerialized] public float baseArea = 0f;
     [System.NonSerialized] public float nearbyMobSlow = 0f;
     [System.NonSerialized] public bool shockwaveUnlocked;
     [System.NonSerialized] public bool bulkBurnUnlocked;

@@ -65,6 +65,17 @@ public class PetRockTests
         Assert.That(stats, Is.Not.Null);
     }
 
+    [Test]
+    public void OrbitRadius_IsMultipliedByArea()
+    {
+        Transform player = CreatePlayer(out Stats stats, out _);
+        stats.area = .5f;
+
+        Assert.That(PetRockRuntime.OrbitRadius(stats),
+            Is.EqualTo(Calibration.Current.passives.petRockOrbitRadius * 1.5f).Within(.0001f));
+        Assert.That(player, Is.Not.Null);
+    }
+
     private Transform CreatePlayer(out Stats stats, out Health health)
     {
         GameObject player = new GameObject("Player");

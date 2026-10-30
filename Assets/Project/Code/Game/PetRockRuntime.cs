@@ -78,7 +78,7 @@ public sealed class PetRockRuntime : MonoBehaviour
     {
         float duration = Mathf.Max(.01f, Calibration.Current.passives.petRockLapDuration);
         float baseAngle = now / duration * Mathf.PI * 2f;
-        float radius = Calibration.Current.passives.petRockOrbitRadius;
+        float radius = OrbitRadius(stats);
         for (int i = 0; i < rocks.Length; i++)
         {
             float angle = baseAngle + Mathf.PI * 2f * i / rocks.Length;
@@ -86,6 +86,10 @@ public sealed class PetRockRuntime : MonoBehaviour
             rocks[i].localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
         }
     }
+
+    public static float OrbitRadius(Stats stats) =>
+        Calibration.Current.passives.petRockOrbitRadius *
+        ControlEffects.AreaMultiplier(stats ? stats.area : 0f);
 
     private void HitOverlaps(float now)
     {

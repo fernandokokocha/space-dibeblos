@@ -48,7 +48,7 @@ public sealed class HeroCalibration
         standingStillMaxAttackSpeedMultiplier, standingStillModelFraction, fullSpeedGlowScale,
         standingStillMaxAttackSpeedMultiplierAtLevel5,
         fullSpeedGlowAlpha, polymorphInterval, polymorphRadius, polymorphDuration,
-        polymorphIntervalAtLevel5,
+        polymorphMaxDuration, polymorphIntervalAtLevel5,
         polymorphVisualDuration, sheepWanderSpeed, shieldRechargeSeconds, shieldVisualRadius,
         shieldVisualWidth, shieldRechargeSecondsAtLevel5, dashRechargeAtLevel5,
         duckModelShotShare, duckSpriteScale, duckOffsetY, duckHopDuration, duckHopHeight,
@@ -77,7 +77,7 @@ public sealed class HostageHeroCalibration
 }
 [Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
-[Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, bigShotDamageBonus, bigShotKnockback, bigShotVisualScale, bigShotBrightness, critChance, critMultiplier, critPopDamageFraction, critPopRadius, critPopVisualDuration, critHealMaxHpSharePerLevel, critHealPopupInterval, critHealPopupMinimum, armor, hpRegen, bulkBurnRadius, bulkBurnDamage, bulkBurnDuration, bulkSparkLifetime, bulkSparkSpeed, bulkSparkSize, projectiles, maxHp, dodge, maxDodge, movementSpeed, xpGain, pullRange, gemHealingAmount, freezeChance, freezeDuration, slowAuraRadius, slowAuraPerPick, slowAuraVisualAlpha, shockwaveInterval, shockwaveRadius, shockwavePush, shockwaveVisualDuration, shockwavePushDuration, closeCallBaseMultiplier, closeCallMultiplierPerPick, closeCallVisualDuration, closeCallZapStartWidth, closeCallZapEndWidth; public int bigShotInterval, luck, gemHealingBaseThreshold, gemHealingThresholdReduction, gemHealingMinimumThreshold, specialLevelInterval, bulkSparkCount; public float[] weights; }
+[Serializable] public sealed class PerkCalibration { public float attackSpeed, damage, range, bigShotDamageBonus, bigShotKnockback, bigShotVisualScale, bigShotBrightness, critChance, critMultiplier, critPopDamageFraction, critPopRadius, critPopVisualDuration, critHealMaxHpSharePerLevel, critHealPopupInterval, critHealPopupMinimum, armor, hpRegen, bulkBurnRadius, bulkBurnDamage, bulkBurnDuration, bulkSparkLifetime, bulkSparkSpeed, bulkSparkSize, projectiles, maxHp, dodge, maxDodge, movementSpeed, xpGain, pullRange, gemHealingAmount, freezeChance, freezeDuration, frozenDamageMultiplier, area, slowAuraRadius, slowAuraPerPick, slowAuraVisualAlpha, shockwaveInterval, shockwaveRadius, shockwavePush, shockwaveVisualDuration, shockwavePushDuration, closeCallBaseMultiplier, closeCallMultiplierPerPick, closeCallVisualDuration, closeCallZapStartWidth, closeCallZapEndWidth; public int bigShotInterval, luck, gemHealingBaseThreshold, gemHealingThresholdReduction, gemHealingMinimumThreshold, specialLevelInterval, bulkSparkCount; public float[] weights; }
 [Serializable] public sealed class DashCalibration { public float distance, duration, recharge, indicatorOffsetX, indicatorOffsetY, indicatorWidth, indicatorHeight, indicatorDotSize, indicatorDotGap; }
 [Serializable]
 public sealed class PassiveCalibration

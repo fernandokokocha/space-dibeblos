@@ -159,6 +159,21 @@ public class PrecisionPerkTests
     }
 
     [Test]
+    public void PopRadius_IsMultipliedByArea()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        stats.area = .5f;
+        stats.critKillPopRadius = Calibration.Current.perks.critPopRadius;
+        Health killed = CreateMob("Killed", Vector2.zero, 1f);
+        Health insideAreaOnly = CreateMob("Inside area only", new Vector2(1.7f, 0f), 10f);
+        Physics2D.SyncTransforms();
+
+        PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
+
+        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(8f));
+    }
+
+    [Test]
     public void PopDamage_HasItsOwnTelemetrySource()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();

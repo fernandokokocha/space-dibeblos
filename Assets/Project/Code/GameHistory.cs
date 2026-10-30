@@ -208,6 +208,7 @@ public class Run
     public string MobsTurnedIntoSheepText() => telemetry == null ? "0" : telemetry.mobsTurnedIntoSheep.ToString();
     public string MobsSwitchedText() => telemetry == null ? "0" : telemetry.mobsSwitched.ToString();
     public string SheepKilledText() => telemetry == null ? "0" : telemetry.sheepKilled.ToString();
+    public string AreaText() => $"+{(telemetry == null ? 0f : telemetry.area) * 100f:0.#}%";
     public string DibeblosFullSpeedTimeText()
     {
         float seconds = telemetry == null ? 0f : telemetry.dibeblosFullSpeedSeconds;

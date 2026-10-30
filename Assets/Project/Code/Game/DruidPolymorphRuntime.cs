@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -33,23 +32,15 @@ public class DruidPolymorphRuntime : MonoBehaviour
         TryPolymorphRandomMob();
     }
 
-    public static float SheepDuration(HeroCalibration hero)
+    public static float SheepDuration(HeroCalibration hero, float area)
     {
-        return hero == null ? 0f : Mathf.Max(0f, hero.polymorphDuration);
+        return hero == null ? 0f : Mathf.Min(hero.polymorphMaxDuration,
+            Mathf.Max(0f, hero.polymorphDuration) * ControlEffects.AreaMultiplier(area));
     }
 
     public static bool CanPolymorph(Mob mob)
     {
         return mob && mob.enabled && !mob.isBoss && !mob.IsSheep;
-    }
-
-    public static Mob[] MobsInBurst(Vector2 center, float radius, IEnumerable<Mob> mobs)
-    {
-        float squaredRadius = Mathf.Max(0f, radius) * Mathf.Max(0f, radius);
-        return mobs == null ? new Mob[0] : mobs
-            .Where(mob => CanPolymorph(mob) &&
-                ((Vector2)mob.transform.position - center).sqrMagnitude <= squaredRadius)
-            .ToArray();
     }
 
     private void TryPolymorphRandomMob()
@@ -61,22 +52,16 @@ public class DruidPolymorphRuntime : MonoBehaviour
         if (candidates.Length == 0)
             return;
 
-        Vector2 center = candidates[Random.Range(0, candidates.Length)].transform.position;
-        Mob[] burst = MobsInBurst(center, values.polymorphRadius, FindObjectsOfType<Mob>());
-        int transformed = 0;
-        foreach (Mob mob in burst)
-        {
-            if (!mob.Polymorph(SheepDuration(values), sheepSprite))
-                continue;
-            transformed++;
-            RunTelemetryRecorder.Active?.RecordMobTurnedIntoSheep();
-        }
-        if (transformed == 0)
+        Mob chosen = candidates[Random.Range(0, candidates.Length)];
+        Vector2 center = chosen.transform.position;
+        Stats stats = GetComponent<Stats>();
+        if (!chosen.Polymorph(SheepDuration(values, stats ? stats.area : 0f), sheepSprite))
             return;
 
+        RunTelemetryRecorder.Active?.RecordMobTurnedIntoSheep();
         DruidPolymorphBurstVisual.Show(center, values.polymorphRadius,
             values.polymorphVisualDuration);
-        StartCoroutine(SheepBurstAudio.PlayChorus(center, transformed));
+        StartCoroutine(SheepBurstAudio.PlayChorus(center, 1));
     }
 
     private static bool IsOnScreen(Vector3 worldPosition, Camera camera)

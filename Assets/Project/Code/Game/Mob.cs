@@ -53,7 +53,9 @@ public class Mob : MonoBehaviour
     public bool IsSheep { get; private set; }
     public bool IsSwitched { get; private set; }
     public bool CanAttack => !IsSheep && !IsSwitched;
-    public float DamageTakenMultiplier => IsSheep ? 2f : 1f;
+    public bool IsFrozen => ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
+    public float DamageTakenMultiplier => (IsSheep ? 2f : 1f) *
+        (IsFrozen ? Calibration.Current.perks.frozenDamageMultiplier : 1f);
 
     void Awake()
     {
@@ -118,7 +120,7 @@ public class Mob : MonoBehaviour
             return;
         }
 
-        bool frozen = ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
+        bool frozen = IsFrozen;
         visualFeedback?.SetControlFrozen(frozen);
         if (frozen)
         {
@@ -317,7 +319,7 @@ public class Mob : MonoBehaviour
 
     private void WanderAsSheep()
     {
-        bool frozen = ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
+        bool frozen = IsFrozen;
         visualFeedback?.SetControlFrozen(frozen);
         if (frozen)
         {
@@ -410,6 +412,10 @@ public class Mob : MonoBehaviour
     {
         perkFrozenUntil = Mathf.Max(perkFrozenUntil, Time.time + Mathf.Max(0f, seconds));
     }
+    public void Thaw()
+    {
+        perkFrozenUntil = 0f;
+    }
     public void PushAway(Vector2 origin, float distance)
     {
         SetWorldPosition(ControlEffects.PushDestination(transform.position, origin, distance));
@@ -424,7 +430,7 @@ public class Mob : MonoBehaviour
         Stats playerStats = player ? player.GetComponent<Stats>() : null;
         if (!playerStats || playerStats.nearbyMobSlow <= 0f) return 1f;
         return ControlEffects.MovementMultiplier(Vector2.Distance(transform.position, player.position),
-            Calibration.Current.perks.slowAuraRadius, playerStats.nearbyMobSlow);
+            ControlEffects.AuraRadius(playerStats.area), playerStats.nearbyMobSlow);
     }
     public static Vector2 CalculateNextPosition(Vector2 currentPosition, Vector2 targetPosition, float speed, float deltaTime)
     {

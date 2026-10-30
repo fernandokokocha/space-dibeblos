@@ -17,6 +17,16 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void Recorder_RecordsAreaAtEndOfRun()
+    {
+        var recorder = new RunTelemetryRecorder(() => 0f);
+
+        recorder.RecordFinalArea(.675f);
+
+        Assert.That(recorder.Finish().area, Is.EqualTo(.675f));
+    }
+
+    [Test]
     public void Recorder_CountsSourcesAndBuildsMinuteCurve()
     {
         float time = 12f;

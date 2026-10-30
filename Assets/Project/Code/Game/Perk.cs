@@ -184,6 +184,7 @@ public class CritKillPopPerk : NormalPerk
     {
         float radius = stats.critKillPopRadius + Calibration.Current.perks.critPopRadius *
             GetStrengthMultiplier();
+        radius *= ControlEffects.AreaMultiplier(stats.area);
         return $"Crit kills pop in a {radius:0.#}-unit radius";
     }
 }
@@ -218,6 +219,19 @@ public class ArmorPerk : NormalPerk
     {
         stats.armor += Mathf.RoundToInt(Calibration.Current.perks.armor * perk.GetStrengthMultiplier());
         stats.damageReduction = Rules.ArmorToDamageReduction(stats.armor);
+    }
+}
+public class AreaPerk : NormalPerk
+{
+    public AreaPerk(float weight) : base("+X% area",
+        Mathf.RoundToInt(Calibration.Current.perks.area * 100f), weight,
+        new Color32(74, 220, 225, 255), Apply, PerkSchool.Control)
+    {
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.area += Calibration.Current.perks.area * perk.GetStrengthMultiplier();
     }
 }
 public class HPRegenPerk : NormalPerk
@@ -527,7 +541,8 @@ public class GemHealingPerk : NormalPerk
 public class FreezeChancePerk : NormalPerk
 {
     public FreezeChancePerk(float weight) : base(
-        $"X% chance to freeze mobs for {Calibration.Current.perks.freezeDuration:0.#} s on hit",
+        $"X% chance to freeze mobs for {Calibration.Current.perks.freezeDuration:0.#} s on hit; " +
+        "frozen mobs take double damage",
         Mathf.RoundToInt(Calibration.Current.perks.freezeChance * 100f), weight,
         new Color32(80, 220, 255, 255), Apply, PerkSchool.Control)
     {

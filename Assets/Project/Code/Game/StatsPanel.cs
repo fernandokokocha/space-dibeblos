@@ -38,6 +38,7 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatInt(stats.luck, stats.baseLuck)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.xpGain, stats.baseXpGain)}\r\n";
         rightTextRun.text += $"{AddStatFloat(stats.pullGemsRange, stats.basePullGemsRange)}\r\n";
+        rightTextRun.text += $"{AddStatPercent(stats.area, stats.baseArea)}\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += $"{AddStatFloat(stats.attackSpeed, stats.baseAttackSpeed)}\r\n";

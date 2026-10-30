@@ -51,7 +51,8 @@ public class SchoolsReshuffleTests
             typeof(MovementSpeedPerk));
         AssertTypes(list, PerkSchool.Bulk, typeof(MaxHpPerk), typeof(HPRegenPerk),
             typeof(SlowAuraPerk));
-        AssertTypes(list, PerkSchool.Control, typeof(FreezeChancePerk), typeof(ArmorPerk));
+        AssertTypes(list, PerkSchool.Control, typeof(FreezeChancePerk), typeof(ArmorPerk),
+            typeof(AreaPerk));
     }
 
     [Test]

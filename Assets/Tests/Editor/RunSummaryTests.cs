@@ -313,6 +313,16 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsFinalArea()
+    {
+        var telemetry = new RunTelemetry { area = .675f };
+        Run run = new Run(new DateTime(2026, 10, 30), "Druid", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Area\n+67.5%"));
+    }
+
+    [Test]
     public void Summary_ShowsDruidPolymorphActivity()
     {
         var telemetry = new RunTelemetry { mobsTurnedIntoSheep = 7, sheepKilled = 4 };

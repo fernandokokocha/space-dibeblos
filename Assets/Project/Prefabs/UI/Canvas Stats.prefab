@@ -353,6 +353,8 @@ MonoBehaviour:
 
     Pull range:
 
+    Area:
+
     Attack
 
     Speed:
@@ -722,6 +724,8 @@ MonoBehaviour:
     XP gain:
 
     Pull range:
+
+    Area:
 
     Attack
 

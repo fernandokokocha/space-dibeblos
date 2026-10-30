@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 28;
+    public const int CurrentVersion = 29;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -158,6 +158,7 @@ public class RunTelemetry
     public int mobsTurnedIntoSheep;
     public int mobsSwitched;
     public int sheepKilled;
+    public float area;
     public float dibeblosFullSpeedSeconds;
     public int shieldHitsBlocked;
     public List<SourceCount> forcedCrits = new List<SourceCount>();
@@ -320,6 +321,7 @@ public class RunTelemetryRecorder
     public void RecordMobTurnedIntoSheep() => result.mobsTurnedIntoSheep++;
     public void RecordMobSwitched() => result.mobsSwitched++;
     public void RecordSheepKilled() => result.sheepKilled++;
+    public void RecordFinalArea(float area) => result.area = Math.Max(0f, area);
     public void RecordDibeblosFullSpeedTime(float seconds) =>
         result.dibeblosFullSpeedSeconds += Math.Max(0f, seconds);
     public void RecordShieldBlock() => result.shieldHitsBlocked++;

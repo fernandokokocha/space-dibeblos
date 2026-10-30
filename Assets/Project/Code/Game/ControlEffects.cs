@@ -4,6 +4,14 @@ using UnityEngine;
 
 public static class ControlEffects
 {
+    public static float AreaMultiplier(float area) => 1f + Mathf.Max(0f, area);
+
+    public static float AuraRadius(float area) =>
+        Calibration.Current.perks.slowAuraRadius * AreaMultiplier(area);
+
+    public static float ShockwaveRadius(float area) =>
+        Calibration.Current.perks.shockwaveRadius * AreaMultiplier(area);
+
     public static bool ShouldFreeze(float roll, float chance) =>
         Mathf.Clamp01(roll) < Mathf.Clamp01(chance);
 
@@ -68,16 +76,23 @@ public sealed class SlowAuraRuntime : MonoBehaviour
     private Texture2D texture;
     private Sprite sprite;
 
-    public float WorldRadius => Calibration.Current.perks.slowAuraRadius;
+    private Stats stats;
+
+    public float WorldRadius => ControlEffects.AuraRadius(stats ? stats.area : 0f);
 
     private void Awake()
     {
+        stats = GetComponent<Stats>();
         CreateVisual();
     }
 
     private void LateUpdate()
     {
-        if (visual) visual.transform.position = transform.position;
+        if (visual)
+        {
+            visual.transform.position = transform.position;
+            visual.transform.localScale = Vector3.one * WorldRadius * 2f;
+        }
     }
 
     private void CreateVisual()
@@ -161,7 +176,8 @@ public sealed class ShockwaveRuntime : MonoBehaviour
     private IEnumerator AnimateShockwave()
     {
         Vector2 origin = transform.position;
-        float radius = Calibration.Current.perks.shockwaveRadius;
+        Stats stats = GetComponent<Stats>();
+        float radius = ControlEffects.ShockwaveRadius(stats ? stats.area : 0f);
         var pushed = new List<PushedMob>();
         var hit = new HashSet<Mob>();
 

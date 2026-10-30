@@ -4,35 +4,13 @@ using UnityEngine;
 public class DruidPolymorphTests
 {
     [Test]
-    public void SheepDuration_IsFlatDuringTheRun()
+    public void SheepDuration_GrowsWithAreaAndCapsAtTwelveSeconds()
     {
         HeroCalibration druid = Calibration.Current.Hero("Druid");
 
-        Assert.That(DruidPolymorphRuntime.SheepDuration(druid), Is.EqualTo(4f));
-    }
-
-    [Test]
-    public void Burst_CatchesNearbyMobsButNeverTheBoss()
-    {
-        Mob center = CreateBareMob("Center", Vector2.zero);
-        Mob nearby = CreateBareMob("Nearby", new Vector2(2.49f, 0f));
-        Mob far = CreateBareMob("Far", new Vector2(2.51f, 0f));
-        Mob boss = CreateBareMob("Boss", new Vector2(.5f, 0f));
-        boss.isBoss = true;
-        try
-        {
-            Mob[] caught = DruidPolymorphRuntime.MobsInBurst(Vector2.zero, 2.5f,
-                new[] { center, nearby, far, boss });
-
-            CollectionAssert.AreEquivalent(new[] { center, nearby }, caught);
-        }
-        finally
-        {
-            Object.DestroyImmediate(center.gameObject);
-            Object.DestroyImmediate(nearby.gameObject);
-            Object.DestroyImmediate(far.gameObject);
-            Object.DestroyImmediate(boss.gameObject);
-        }
+        Assert.That(DruidPolymorphRuntime.SheepDuration(druid, 0f), Is.EqualTo(3f));
+        Assert.That(DruidPolymorphRuntime.SheepDuration(druid, .5f), Is.EqualTo(4.5f));
+        Assert.That(DruidPolymorphRuntime.SheepDuration(druid, 10f), Is.EqualTo(12f));
     }
 
     [Test]
@@ -139,7 +117,7 @@ public class DruidPolymorphTests
         string text = PickHero.HeroKitText(Calibration.Current.Hero("Druid"));
 
         Assert.That(text, Does.Contain(
-            "Every 6 s, a random mob and mobs within 2.5 units become sheep for 4 s. Sheep take double damage."));
+            "Every 6 s, a random mob becomes a sheep for 3 s (longer with area). Sheep take double damage."));
     }
 
     [TestCase(1, 1)]
