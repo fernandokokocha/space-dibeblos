@@ -57,7 +57,7 @@ play. (Ideally a new biome would unlock too; that is out of scope.)
 
 **Tone:** the game's own (see `AGENTS.md`). **Perks have no names**, in the game or in these
 docs: a perk card says only what the perk does (e.g. "Every crit heals X% of max HP"). Shockwave
-is the one exception. Shrines have no names either: each is just its school's shrine ("Toughness
+is the one exception. Shrines have no names either: each is just its school's shrine ("Bulk
 Shrine"). Heroes keep their in-game names, and each hero has one joke line about the school it
 can't take (section 4).
 
@@ -145,17 +145,22 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
 - 3 cards per offer, as today. Normal perks stack. "+1 projectile", the dodge counter-shot, crit
   healing and the gem healing grow with repeat picks at later 5th levels; the other specials are
   once per run.
-- Each of every hero's 6 school builds has to be survivable; being cut off from Toughness must not
+- Each of every hero's 6 school builds has to be survivable; being cut off from Bulk must not
   doom a run.
 
 **Reshuffle 2026-10-29.** Firepower, Swift and Control did one thing each. Now every school has a
 main job (2–3 perks) and a second one that makes sense next to it (1–2 perks, often the special),
 so no school locks you out of damage or out of staying alive. Cards 45–51 build it.
 
+**Additions 2026-10-30** (card 45). Toughness owned all the tankiness, so a hero who bans it (the
+Virus) could only dodge. **Armor moves to Control** (riot gear) and **the slow aura moves to
+Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps 3 normals.
+**Toughness is renamed Bulk**, to fit the game; the Virus's "Doesn't bulk." becomes the pun.
+
 - **A school's special grows with that school's own stats**, never with shot damage: otherwise it
   only works for whoever also took Firepower. Burn grows with max HP, the zap with movement speed,
   the shockwave with area and the crowd.
-- **Area** is Control's stat: it makes Control's circles bigger (slow aura, shockwave), the
+- **Area** is Control's stat: it makes Control's shockwave bigger, the Bulk intimidate aura, the
   Precision crit pop, the Pet Rock's orbit, and the Druid's sheep last longer. It never touches
   weapons: bigger projectiles would turn it into a Grenade and Laser perk. Outside Control it does
   little, and that is accepted.
@@ -164,10 +169,10 @@ so no school locks you out of damage or out of staying alive. Cards 45–51 buil
 |---|---|---|---|---|
 | **Firepower** | hit hard | safety | +% damage · +% range (was Control's) · **every 5th shot is a big one: +X% damage, knocks mobs back** | +1 projectile |
 | **Precision** | crit damage | healing | **+X% crit chance and +Y% crit multiplier** (one perk) · **the first X hits on each mob always crit** · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
-| **Toughness** | tank | damage | armor · HP regen · +X max HP | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
+| **Bulk** | tank | damage | HP regen · +X max HP · **intimidate aura: nearby mobs move slower** (was Control's) | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
 | **Swift** | don't get hit | damage | +% attack speed (was Firepower's) · dodge · movement speed | every dodged hit zaps the attacker for **damage that grows with movement speed**, more per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
 | **Greed** | grow faster | healing | +% XP · gem pull range · **X% of gems are worth double** (replaces luck) | **every N gems picked up heal X% of max HP** (fewer gems per further pick) |
-| **Control** | manage the crowd | damage | freeze chance (**frozen mobs take ×2 damage**) · nearby mobs move slower · **+X% area** | shockwave: every few seconds, pushes mobs away **and hits each one for X per mob caught** (capped at ~10 mobs) |
+| **Control** | manage the crowd | damage | freeze chance (**frozen mobs take ×2 damage**) · **+X armor** (was Toughness's) · **+X% area** | shockwave: every few seconds, pushes mobs away **and hits each one for X per mob caught** (capped at ~10 mobs) |
 
 - Crits have a **1% base chance**, so a crit is never impossible.
 - Attack speed stays the Dibeblos hero perk and the Firepower Shrine's effect, although the stat
@@ -176,7 +181,7 @@ so no school locks you out of damage or out of staying alive. Cards 45–51 buil
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
   currency" special. Removed in the reshuffle: leftover damage jumping to the nearest mob, the
   dodge's copy of you, the crit multiplier as its own perk, luck.
-- Healing outside Toughness: crit healing (Precision), gem healing (Greed), and the Toughness Shrine.
+- Healing outside Bulk: crit healing (Precision), gem healing (Greed), and the Bulk Shrine.
   Every hero can reach at least two sources of healing. Vampire Fangs (section 5) replaces all of
   them with its own.
 - Dodge already applies to every hit the player takes (contact, Spitter, shrine guard, boss
@@ -185,16 +190,17 @@ so no school locks you out of damage or out of staying alive. Cards 45–51 buil
 
 ## 3. Shrines
 
-One shrine per school, named only after it: **Firepower Shrine**, **Toughness Shrine** and so on,
+One shrine per school, named only after it: **Firepower Shrine**, **Bulk Shrine** and so on,
 everywhere the name shows (the map, the banner, the reward pop-up, the HUD, the run summary).
 **A hero's banned school's shrine never appears** for that hero.
 
 Claiming one fires its **instant effect**, then opens a **shrine level-up**, which has to read as
 different from a normal one:
 
-- its title names it: **"Toughness Shrine"**, with **"one free Toughness perk"** under it (a
+- its title names it: **"Bulk Shrine"**, with **"one free Bulk perk"** under it (a
   normal level-up has no title);
-- its cards are **only that school's 3 normal perks** (at least Rare), never a special;
+- its cards are **only that school's 3 normal perks**, always Common (was at least Rare until card
+  45), never a special;
 - it is a one-off extra pick, not a level: the level number and XP bar don't move, so it never
   lands on or shifts a special (5th) level;
 - no reroll button: the three cards are all that school has;
@@ -210,7 +216,7 @@ lasting version.
 | Precision | Precision Shrine (was Bomb) | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
 | Control | Control Shrine (was Freeze) | every mob freezes for 5 s (a taste of the Druid's) |
 | Greed | Greed Shrine (was Magnet) | pulls in every gem |
-| Toughness | **Toughness Shrine** (new) | full heal plus a shield that blocks one hit and doesn't come back (a taste of the Welder's) |
+| Bulk | **Bulk Shrine** (new) | full heal plus a shield that blocks one hit and doesn't come back (a taste of the Welder's) |
 | Swift | **Swift Shrine** (new) | one dash on Space, kept until used (a taste of the Virus's) |
 
 - The Free Level shrine is removed: every shrine now includes a level-up.
@@ -236,14 +242,14 @@ Signature perks are gone too; the hero perk replaces them.
 |---|---|---|---|---|
 | **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots faster while standing still, up to 2× after ~1.5 s |
 | **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
-| **Welder** | Toughness | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
-| **Virus** | Swift | Toughness | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
+| **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
+| **Virus** | Swift | Bulk | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
 | **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |
 | **Politician** | Greed | Control | "No self-control." | a mob that touches the Politician sometimes (~25%) switches sides for ~5 s: that touch doesn't hurt, and the mob chases and hurts other mobs |
 
 - Every school is home to one hero and banned by one. The bans form two loops: Firepower →
   Precision → Greed → Control → Firepower (Dibeblos, Developer, Politician, Druid), and
-  Toughness ↔ Swift (Welder, Virus).
+  Bulk ↔ Swift (Welder, Virus).
 - Every hero still reaches at least two sources of healing. The Politician is the one hero that
   can never freeze anything (no Control perks, no Control Shrine); swinging mobs to its side is
   its answer to the crowd.
@@ -292,7 +298,7 @@ school**: Dibeblos may wear the Fangs.
 | school | item | what it does | card |
 |---|---|---|---|
 | Firepower | **Magic Mirror** | doubles your projectiles, after the ~5 cap; replaces the backward copies at 50% | 29 |
-| Toughness | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
+| Bulk | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
 | Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's and the Swift Shrine's); the description never says so | 36 |
 | Greed | **Greedy Wig** | hot gems: XP gems are worth ×2 but cool down and vanish 4 s after they drop (replaces +XP / −1 max HP) | 29 |
 | Precision | **Vampire Fangs** | every weapon hit heals 3% of the damage it dealt; every other healing is off | 43 |
@@ -359,7 +365,7 @@ goes, rerolls included.
 - Slow; naturally hides behind the crowd. Normal waves keep spawning during the fight, held at the
   last phase's level (possibly thinner; set in the rebalance). Boss events never involve mobs.
 - Dangerous: one attack can kill a hero who invested nothing in survival. Survival can come from a
-  hero perk (the Welder's shield, the Virus's dash), Toughness, Plot Armor, Feather, the Toughness Shrine's
+  hero perk (the Welder's shield, the Virus's dash), Bulk, Plot Armor, Feather, the Bulk Shrine's
   shield or the Swift Shrine's dash, so every hero's builds stay winnable. No level gives
   max HP; the playtest shows whether Dibeblos and the Virus survive the big hit. The deadly attack is always telegraphed.
 - Plenty of HP: about 2–3 minutes for a decent run-12 build, about 1 minute for a strong one.
