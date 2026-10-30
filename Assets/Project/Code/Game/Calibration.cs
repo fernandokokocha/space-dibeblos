@@ -7,6 +7,7 @@ public sealed class CalibrationData
 {
     public PlayerCalibration player;
     public HeroCalibration[] heroes;
+    public HostageHeroCalibration hostageHeroes;
     public XpCalibration xp;
     public RarityCalibration rarity;
     public PerkCalibration perks;
@@ -64,6 +65,13 @@ public sealed class HeroCalibration
         if (Enum.TryParse(value, out PerkSchool school)) return school;
         throw new InvalidOperationException($"Hero '{name}' has invalid {kind} school '{value}'.");
     }
+}
+[Serializable]
+public sealed class HostageHeroCalibration
+{
+    public float triggerRadius, heroScale, hopDuration, hopHeight, bannerDuration,
+        cageWidth, cageHeight, barWidth;
+    public int bars;
 }
 [Serializable] public sealed class XpCalibration { public int firstLevel, perLevel; }
 [Serializable] public sealed class RarityCalibration { public float rareAbove, epicAbove; public int rareMultiplier, epicMultiplier; }
@@ -148,7 +156,7 @@ public static class Calibration
         {
             CalibrationData data = JsonUtility.FromJson<CalibrationData>(asset.text);
             if (data == null || data.player == null || data.heroes == null || data.heroes.Length == 0 ||
-                data.xp == null || data.rarity == null || data.perks == null || data.perks.weights == null || data.dash == null ||
+                data.hostageHeroes == null || data.xp == null || data.rarity == null || data.perks == null || data.perks.weights == null || data.dash == null ||
                 data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
                 data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
                 data.events == null || data.boss == null || data.shrines == null || data.chests == null || data.currency == null ||

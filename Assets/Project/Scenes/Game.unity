@@ -470,6 +470,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 5a49ea6eb7c7e04e9ae562f2ce6997eb, type: 3}
   ui: {fileID: 551704264}
   healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
+  developerAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000001, type: 3}
+  politicianAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000002, type: 3}
   phases:
   - title: Dock Rats
     startTime: 0

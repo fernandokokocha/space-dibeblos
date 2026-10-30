@@ -58,6 +58,8 @@ public class RunDirector : MonoBehaviour
     public HeroMusic[] heroMusic;
     public Canvas ui;
     public GameObject healthBarBossPrefab;
+    public GameObject developerAppearancePrefab;
+    public GameObject politicianAppearancePrefab;
     public Phase[] phases;
     public ScheduledEvent[] events;
 
@@ -354,6 +356,14 @@ public class RunDirector : MonoBehaviour
         victoryLap = new VictoryLap(elapsed, Calibration.Current.boss.victoryLap);
         gameManager.SecureVictory();
         RunTelemetryRecorder.Active?.RecordBossDeath();
+        string freedHero = gameSetup.RecordBossKill(gameSetup.klass, UnityEngine.Random.value);
+        if (HostageCage.ShouldDrop(freedHero))
+        {
+            RunTelemetryRecorder.Active?.RecordHeroFreed(freedHero);
+            HostageCage.Spawn(mobsContainer, deathPosition, player,
+                freedHero == "Developer" ? developerAppearancePrefab : politicianAppearancePrefab,
+                freedHero, ui ? ui.transform : null);
+        }
 
         IEnumerable<Mob> allMobs = mobsContainer
             ? (IEnumerable<Mob>)mobsContainer.GetComponentsInChildren<Mob>()

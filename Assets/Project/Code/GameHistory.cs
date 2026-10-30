@@ -113,6 +113,10 @@ public class Run
             : null;
     }
 
+    public string HeroFreedText() => string.IsNullOrWhiteSpace(telemetry?.heroFreed)
+        ? null
+        : $"The {telemetry.heroFreed} is free!";
+
     public string DamageText()
     {
         if (telemetry == null || telemetry.damageDealt == null || telemetry.damageDealt.Count == 0)

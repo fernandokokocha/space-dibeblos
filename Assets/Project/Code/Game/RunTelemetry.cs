@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 24;
+    public const int CurrentVersion = 25;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -140,6 +140,7 @@ public class RunTelemetry
     public List<SourceCount> shrinesClaimed = new List<SourceCount>();
     public List<ShrineTelemetry> shrines = new List<ShrineTelemetry>();
     public List<string> unlocks = new List<string>();
+    public string heroFreed;
     public List<LevelUpTelemetry> levelUps = new List<LevelUpTelemetry>();
     public List<SchoolCommitment> schools = new List<SchoolCommitment>();
     public string heroHomeSchool;
@@ -289,6 +290,11 @@ public class RunTelemetryRecorder
     {
         if (!string.IsNullOrWhiteSpace(item) && !result.unlocks.Contains(item)) result.unlocks.Add(item);
         if (!string.IsNullOrWhiteSpace(item)) result.chestReward = item;
+    }
+
+    public void RecordHeroFreed(string hero)
+    {
+        if (!string.IsNullOrWhiteSpace(hero)) result.heroFreed = hero;
     }
 
     public void RecordXp(float amount)

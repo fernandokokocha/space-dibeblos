@@ -53,6 +53,8 @@ public class PickHero : MonoBehaviour
     private Button[] heroLevelButtons;
     private TMP_Text[] heroLevelButtonTexts;
     private TMP_Text[] heroNameTexts;
+    private TMP_Text[] heroDescriptionTexts;
+    private GameObject[] heroPortraits;
     private Button[] weaponButtons;
     private Button[] weaponLevelButtons;
     private TMP_Text[] weaponLevelButtonTexts;
@@ -98,6 +100,7 @@ public class PickHero : MonoBehaviour
     public void Pick(string klass)
     {
         InitializeUi();
+        if (!upgradesPanel.gameSetup.IsHeroUnlocked(klass)) return;
         hero = klass;
         previewHero = null;
         if (!CanEquip(weapon)) weapon = null;
@@ -271,6 +274,8 @@ public class PickHero : MonoBehaviour
         heroLevelButtons = new Button[heroes.Length];
         heroLevelButtonTexts = new TMP_Text[heroes.Length];
         heroNameTexts = new TMP_Text[heroes.Length];
+        heroDescriptionTexts = new TMP_Text[heroes.Length];
+        heroPortraits = new GameObject[heroes.Length];
         Transform template = heroPanel.transform.Find("Button Virus");
         for (int i = 0; i < heroes.Length; i++)
         {
@@ -289,6 +294,7 @@ public class PickHero : MonoBehaviour
             rect.anchoredPosition = new Vector2((i % 3 - 1) * 162, i < 3 ? 104 : -116);
 
             RectTransform portrait = card.Find("Pic").GetComponent<RectTransform>();
+            heroPortraits[i] = portrait.gameObject;
             portrait.anchorMin = portrait.anchorMax = portrait.pivot = new Vector2(.5f, .5f);
             portrait.anchoredPosition = new Vector2(0f, 52f);
             portrait.sizeDelta = new Vector2(60f, 60f);
@@ -316,6 +322,7 @@ public class PickHero : MonoBehaviour
             {
                 HeroCalibration values = heroes[i];
                 TMP_Text text = tagline.GetComponent<TMP_Text>();
+                heroDescriptionTexts[i] = text;
                 text.text = HeroKitText(values);
                 text.fontSize = 10f;
                 text.enableAutoSizing = true;
@@ -588,15 +595,25 @@ public class PickHero : MonoBehaviour
         for (int i = 0; i < heroButtons.Length; i++)
         {
             string heroName = heroes[i].name;
-            heroButtons[i].image.color = heroName == hero ? heroColor : Color.white;
+            bool unlocked = upgradesPanel.gameSetup.IsHeroUnlocked(heroName);
+            if (!unlocked && hero == heroName) hero = null;
+            heroButtons[i].interactable = unlocked;
+            heroButtons[i].image.color = unlocked && heroName == hero ? heroColor : Color.white;
             int level = upgradesPanel.gameSetup.LevelOf(HeroLevels.Kind, heroName);
-            heroNameTexts[i].text = heroName.ToUpperInvariant() + "  ·  LEVEL " + level;
+            heroNameTexts[i].text = unlocked
+                ? heroName.ToUpperInvariant() + "  ·  LEVEL " + level
+                : "???";
+            if (heroDescriptionTexts[i])
+                heroDescriptionTexts[i].text = unlocked ? HeroKitText(heroes[i]) : "Held by Solbebid";
+            if (heroPortraits[i]) heroPortraits[i].SetActive(unlocked);
             bool maxed = level >= Calibration.Current.levels.maximum;
             int cost = HeroLevels.CostForLevel(level);
+            heroLevelButtons[i].gameObject.SetActive(unlocked);
             heroLevelButtons[i].interactable = !maxed && upgradesPanel.gameSetup.upgrades >= cost &&
                 upgradesPanel.gameSetup.CanLevel(HeroLevels.Kind, heroName);
             heroLevelButtonTexts[i].text = maxed ? "MAX LEVEL" :
                 HeroLevels.NextDescription(heroName, level + 1) + $"  ·  {cost} currency";
+            FadeLockedCard(heroButtons[i], unlocked);
         }
         string[] items = { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade };
         for (int i = 0; i < weaponButtons.Length; i++)

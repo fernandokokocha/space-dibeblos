@@ -54,7 +54,7 @@ public class ProgressPersistenceTests
         Assert.That(ProgressPersistence.Load(setup, history), Is.True);
         Assert.That(setup.upgrades, Is.EqualTo(12));
         string migrated = PlayerPrefs.GetString(ProgressPersistence.PlayerPrefsKey);
-        Assert.That(migrated, Does.Contain("\"version\":12"));
+        Assert.That(migrated, Does.Contain("\"version\":13"));
         Assert.That(migrated, Does.Not.Contain("upgradeHP"));
 
         setup.upgrades = 9;

@@ -10,6 +10,9 @@ public class CalibrationTests
 
         Assert.That(data.player, Is.Not.Null);
         Assert.That(data.heroes, Has.Length.EqualTo(6));
+        Assert.That(data.hostageHeroes, Is.Not.Null);
+        Assert.That(data.hostageHeroes.triggerRadius, Is.EqualTo(1.1f));
+        Assert.That(data.hostageHeroes.bars, Is.EqualTo(5));
         Assert.That(data.Hero("Dibeblos").homeSchool, Is.EqualTo("Firepower"));
         Assert.That(data.Hero("Dibeblos").bannedSchool, Is.EqualTo("Precision"));
         Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));

@@ -6,6 +6,9 @@ using System.Linq;
 [CreateAssetMenu(menuName = "Dibeblos/GameSetupData")]
 public class GameSetup : ScriptableObject
 {
+    public static readonly string[] StartingHeroes = { "Dibeblos", "Druid", "Welder", "Virus" };
+    public static readonly string[] HostageHeroes = { "Developer", "Politician" };
+
     public string klass;
     public string weapon;
     public string passiveItem;
@@ -13,6 +16,8 @@ public class GameSetup : ScriptableObject
     public int upgrades = 0;
     [NonSerialized] public string playerId;
     [SerializeField] private List<string> unlockedItems = new List<string>(Loadout.StartingItems);
+    [SerializeField] private List<string> unlockedHeroes = new List<string>(StartingHeroes);
+    [SerializeField] private List<string> bossKillHeroes = new List<string>();
     [SerializeField] private List<ThingLevel> levels = new List<ThingLevel>();
     [NonSerialized] private List<string> newUnlocksThisRun;
 
@@ -28,6 +33,22 @@ public class GameSetup : ScriptableObject
     }
 
     public IReadOnlyList<string> NewUnlocksThisRun => newUnlocksThisRun;
+    public IReadOnlyList<string> UnlockedHeroes
+    {
+        get
+        {
+            EnsureHeroesInitialized();
+            return unlockedHeroes;
+        }
+    }
+    public IReadOnlyList<string> BossKillHeroes
+    {
+        get
+        {
+            EnsureHeroesInitialized();
+            return bossKillHeroes;
+        }
+    }
 
     public bool IsThirdPassiveSlotUnlocked
     {
@@ -53,6 +74,8 @@ public class GameSetup : ScriptableObject
         playerId = Guid.NewGuid().ToString("N");
         levels = new List<ThingLevel>();
         LockAllItems();
+        unlockedHeroes = new List<string>(StartingHeroes);
+        bossKillHeroes = new List<string>();
     }
 
     public bool IsItemUnlocked(string item)
@@ -88,6 +111,45 @@ public class GameSetup : ScriptableObject
         newUnlocksThisRun.Clear();
     }
 
+    public bool IsHeroUnlocked(string hero)
+    {
+        EnsureHeroesInitialized();
+        return unlockedHeroes.Contains(hero);
+    }
+
+    public bool HasKilledBoss(string hero)
+    {
+        EnsureHeroesInitialized();
+        return bossKillHeroes.Contains(hero);
+    }
+
+    public string RecordBossKill(string hero, float randomRoll)
+    {
+        EnsureHeroesInitialized();
+        bool newBossKiller = !string.IsNullOrWhiteSpace(hero) && !bossKillHeroes.Contains(hero);
+        int lockedHostages = HostageHeroes.Count(value => !unlockedHeroes.Contains(value));
+        string freed = null;
+        if (lockedHostages == HostageHeroes.Length)
+            freed = randomRoll < .5f ? HostageHeroes[0] : HostageHeroes[1];
+        else if (lockedHostages == 1 && newBossKiller)
+            freed = HostageHeroes.First(value => !unlockedHeroes.Contains(value));
+
+        if (newBossKiller) bossKillHeroes.Add(hero);
+        if (!string.IsNullOrEmpty(freed)) unlockedHeroes.Add(freed);
+        return freed;
+    }
+
+    public void SetHeroProgress(IEnumerable<string> unlocked, IEnumerable<string> bossKillers)
+    {
+        unlockedHeroes = new List<string>(StartingHeroes);
+        if (unlocked != null)
+            foreach (string hero in unlocked.Where(IsKnownHero))
+                if (!unlockedHeroes.Contains(hero)) unlockedHeroes.Add(hero);
+        bossKillHeroes = bossKillers == null
+            ? new List<string>()
+            : bossKillers.Where(IsKnownHero).Distinct().ToList();
+    }
+
     public List<string> EquippedItems()
     {
         var items = new List<string>();
@@ -112,6 +174,18 @@ public class GameSetup : ScriptableObject
                 unlockedItems.Add(startingItem);
     }
 
+    private void EnsureHeroesInitialized()
+    {
+        if (unlockedHeroes == null || unlockedHeroes.Count == 0)
+            unlockedHeroes = new List<string>(StartingHeroes);
+        foreach (string hero in StartingHeroes)
+            if (!unlockedHeroes.Contains(hero)) unlockedHeroes.Add(hero);
+        if (bossKillHeroes == null) bossKillHeroes = new List<string>();
+    }
+
+    private static bool IsKnownHero(string hero) =>
+        Calibration.Current.heroes.Any(value => value.name == hero);
+
     public int LevelOf(string kind, string name)
     {
         EnsureLevelsInitialized();
@@ -123,7 +197,7 @@ public class GameSetup : ScriptableObject
     public bool CanLevel(string kind, string name)
     {
         if (kind == HeroLevels.Kind)
-            return Calibration.Current.heroes.Any(value => value.name == name);
+            return Calibration.Current.heroes.Any(value => value.name == name) && IsHeroUnlocked(name);
         if (kind == WeaponLevels.Kind)
             return Calibration.Current.weapons.Any(value => value.name == name) && IsItemUnlocked(name);
         if (kind == ItemLevels.Kind)

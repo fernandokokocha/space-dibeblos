@@ -7,7 +7,7 @@ public static class ProgressPersistence
     public const string PlayerPrefsKey = "space-dibeblos.save";
     public const int MaxRunHistory = 50;
 
-    private const int CurrentVersion = 12;
+    private const int CurrentVersion = 13;
     private const string LegacyArmorPlate = "Armor Plate";
 
     [Serializable]
@@ -24,6 +24,8 @@ public static class ProgressPersistence
         public int upgrades;
         public List<ThingLevel> levels;
         public List<string> unlockedItems;
+        public List<string> unlockedHeroes;
+        public List<string> bossKillHeroes;
         public string playerId;
     }
 
@@ -64,6 +66,8 @@ public static class ProgressPersistence
             data.progression.unlockedItems.RemoveAll(item => item == LegacyArmorPlate) > 0 &&
             !data.progression.unlockedItems.Contains(Loadout.Feather))
             data.progression.unlockedItems.Add(Loadout.Feather);
+        if (loadedVersion < 13)
+            MigrateHostageHeroes(data);
         ClearRetiredEquippedItem(gameSetup);
         ApplyProgression(data.progression, gameSetup);
         history.runs.Clear();
@@ -177,6 +181,8 @@ public static class ProgressPersistence
             upgrades = gameSetup.upgrades,
             levels = gameSetup.SavedLevels(),
             unlockedItems = new List<string>(gameSetup.UnlockedItems),
+            unlockedHeroes = new List<string>(gameSetup.UnlockedHeroes),
+            bossKillHeroes = new List<string>(gameSetup.BossKillHeroes),
             playerId = EnsurePlayerId(gameSetup)
         };
     }
@@ -208,9 +214,29 @@ public static class ProgressPersistence
         gameSetup.upgrades = Math.Max(0, data.upgrades);
         gameSetup.SetLevels(data.levels);
         gameSetup.SetUnlockedItems(data.unlockedItems);
+        gameSetup.SetHeroProgress(data.unlockedHeroes, data.bossKillHeroes);
         gameSetup.playerId = string.IsNullOrWhiteSpace(data.playerId)
             ? Guid.NewGuid().ToString("N")
             : data.playerId;
+    }
+
+    private static void MigrateHostageHeroes(SaveData data)
+    {
+        data.progression.unlockedHeroes = new List<string>(GameSetup.StartingHeroes);
+        data.progression.bossKillHeroes = new List<string>();
+        foreach (RunData run in data.runs)
+        {
+            bool killedBoss = run != null && (run.success ||
+                (run.telemetry != null && run.telemetry.bossDeathTime >= 0f));
+            if (!killedBoss || string.IsNullOrWhiteSpace(run.klass)) continue;
+            if (!data.progression.bossKillHeroes.Contains(run.klass))
+                data.progression.bossKillHeroes.Add(run.klass);
+        }
+        if (data.progression.bossKillHeroes.Count > 0)
+        {
+            string freed = GameSetup.HostageHeroes[UnityEngine.Random.Range(0, GameSetup.HostageHeroes.Length)];
+            data.progression.unlockedHeroes.Add(freed);
+        }
     }
 
     private static void ClearRetiredEquippedItem(GameSetup gameSetup)
