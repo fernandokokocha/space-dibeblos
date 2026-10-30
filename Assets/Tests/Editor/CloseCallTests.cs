@@ -49,25 +49,58 @@ public class CloseCallTests
         GameObject player = PlayerWithGuaranteedDodge(out Health playerHealth, out Stats stats);
         GameObject attacker = MobWithHealth("Spitter", Vector2.right, out Health attackerHealth);
         stats.closeCallRanks = 2;
+        stats.movementSpeed = 8f;
         var recorder = RunTelemetryRecorder.Begin(() => 0f, null);
 
         playerHealth.DealDamage(-1f, attackerHealth);
         RunTelemetry telemetry = recorder.Finish();
 
-        Assert.That(attackerHealth.currentHP, Is.EqualTo(7f));
+        Assert.That(attackerHealth.currentHP, Is.EqualTo(4f));
         Assert.That(telemetry.damageDealt.Single(entry => entry.source == CloseCallEffects.DamageSource).value,
-            Is.EqualTo(3f));
+            Is.EqualTo(6f));
 
         Object.DestroyImmediate(player);
         Object.DestroyImmediate(attacker);
     }
 
-    [TestCase(1, 2f)]
-    [TestCase(2, 3f)]
-    [TestCase(4, 5f)]
+    [TestCase(1, .5f)]
+    [TestCase(2, .75f)]
+    [TestCase(4, 1.25f)]
     public void Counter_MultiplierGrowsOncePerPick(int picks, float expected)
     {
         Assert.That(CloseCallEffects.DamageMultiplier(picks), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Counter_UsesMovementSpeedAndHomeBonusButNotShotDamage()
+    {
+        GameObject player = PlayerWithGuaranteedDodge(out Health playerHealth, out Stats stats);
+        GameObject attacker = MobWithHealth("Brute", Vector2.right, out Health attackerHealth);
+        stats.closeCallRanks = 1;
+        stats.closeCallStrengthMultiplier = 1.5f;
+        stats.movementSpeed = 8f;
+        stats.damage = 99f;
+
+        playerHealth.DealDamage(-1f, attackerHealth);
+
+        Assert.That(attackerHealth.currentHP, Is.EqualTo(4f));
+        Object.DestroyImmediate(player);
+        Object.DestroyImmediate(attacker);
+    }
+
+    [Test]
+    public void CardText_ShowsMovementSpeedDamageForNextRank()
+    {
+        GameObject player = new GameObject("Player");
+        Stats stats = player.AddComponent<Stats>();
+        stats.movementSpeed = 8f;
+        stats.closeCallRanks = 1;
+        var perk = new CloseCallPerk(1f, stats) { strengthMultiplier = 1.5f };
+
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo(
+            "Dodges zap the attacker for 9 damage (grows with movement speed)"));
+
+        Object.DestroyImmediate(player);
     }
 
     [Test]

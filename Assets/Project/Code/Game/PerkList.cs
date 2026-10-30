@@ -18,7 +18,7 @@ public class PerkList
             new BigShotPerk(weight[1], stats),
             new CritChancePerk(weight[3]), new CritMultiplierPerk(weight[4]),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
-            new BulkBurnPerk(weight[5]),
+            new BulkBurnPerk(weight[5], stats),
             new ProjectilesPerk(weight[7], stats), new DodgePerk(weight[8], stats),
             new MaxHpPerk(weight[7]),
             new MovementSpeedPerk(weight[9]),

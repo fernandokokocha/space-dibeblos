@@ -143,8 +143,8 @@ public class CalibrationTests
         Assert.That(data.perks.shockwavePushDuration, Is.EqualTo(.18f));
         Assert.That(data.perks.shockwaveDamagePerMob, Is.EqualTo(.5f));
         Assert.That(data.perks.shockwaveDamageMobCap, Is.EqualTo(10));
-        Assert.That(data.perks.closeCallBaseMultiplier, Is.EqualTo(2f));
-        Assert.That(data.perks.closeCallMultiplierPerPick, Is.EqualTo(1f));
+        Assert.That(data.perks.closeCallMovementSpeedBaseMultiplier, Is.EqualTo(.5f));
+        Assert.That(data.perks.closeCallMovementSpeedMultiplierPerPick, Is.EqualTo(.25f));
         Assert.That(data.perks.closeCallVisualDuration, Is.EqualTo(.2f));
         Assert.That(data.perks.closeCallZapStartWidth, Is.EqualTo(.16f));
         Assert.That(data.perks.closeCallZapEndWidth, Is.EqualTo(.05f));
@@ -152,7 +152,7 @@ public class CalibrationTests
         Assert.That(data.perks.critHealPopupInterval, Is.EqualTo(1f));
         Assert.That(data.perks.critHealPopupMinimum, Is.EqualTo(.1f));
         Assert.That(data.perks.bulkBurnRadius, Is.EqualTo(2.5f));
-        Assert.That(data.perks.bulkBurnDamage, Is.EqualTo(1f));
+        Assert.That(data.perks.bulkBurnMaxHpMultiplier, Is.EqualTo(1f));
         Assert.That(data.perks.bulkBurnDuration, Is.EqualTo(2f));
         Assert.That(data.perks.bigShotInterval, Is.EqualTo(5));
         Assert.That(data.perks.bigShotDamageBonus, Is.EqualTo(.5f));

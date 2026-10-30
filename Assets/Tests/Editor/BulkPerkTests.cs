@@ -28,7 +28,7 @@ public class BulkPerkTests
 
         Assert.That(perk, Is.Not.Null);
         Assert.That(perk.GetNameWithRarity(),
-            Is.EqualTo("Every hit you take burns the mobs around you"));
+            Is.EqualTo("Every hit you take burns the mobs around you for your max HP (3)"));
         perk.callback(stats, perk);
         List<IPerk> laterOffer = list.RollPerks(3, 0, 10,
             new[] { PerkSchool.Bulk }, new System.Random(1));
@@ -47,14 +47,32 @@ public class BulkPerkTests
         BulkBurnStatus burn = edge.GetComponent<BulkBurnStatus>();
         Assert.That(burn, Is.Not.Null);
         Assert.That(outside.GetComponent<BulkBurnStatus>(), Is.Null);
-        Assert.That(burn.RemainingDamage, Is.EqualTo(1f));
+        Assert.That(burn.RemainingDamage, Is.EqualTo(6f));
 
         burn.Advance(1f);
-        Assert.That(edge.currentHP, Is.EqualTo(9.5f).Within(.001f));
+        Assert.That(edge.currentHP, Is.EqualTo(7f).Within(.001f));
         burn.Advance(1f);
-        Assert.That(edge.currentHP, Is.EqualTo(9f).Within(.001f));
+        Assert.That(edge.currentHP, Is.EqualTo(4f).Within(.001f));
         Assert.That(Calibration.Current.perks.bulkBurnRadius, Is.EqualTo(2.5f));
         Assert.That(Calibration.Current.perks.bulkBurnDuration, Is.EqualTo(2f));
+    }
+
+    [TestCase(3f, 1f, 3f)]
+    [TestCase(10f, 1f, 10f)]
+    [TestCase(10f, 1.5f, 15f)]
+    public void BurnDamage_UsesMaxHpAtHitTimeAndHomeBonus(float maxHp,
+        float strengthMultiplier, float expectedDamage)
+    {
+        Health playerHealth = CreatePlayerWithBurn(out Stats stats);
+        stats.bulkBurnStrengthMultiplier = strengthMultiplier;
+        playerHealth.SetMaxHP(maxHp);
+        Health mob = CreateMob("Brute", Vector2.right, 30f);
+        Physics2D.SyncTransforms();
+
+        playerHealth.DealDamage(-1f);
+
+        Assert.That(mob.GetComponent<BulkBurnStatus>().RemainingDamage,
+            Is.EqualTo(expectedDamage));
     }
 
     [Test]
@@ -82,7 +100,7 @@ public class BulkPerkTests
         mob.GetComponent<BulkBurnStatus>().Advance(2f);
 
         Assert.That(recorder.Finish().damageDealt.Single(entry =>
-            entry.source == BulkEffects.DamageSource).value, Is.EqualTo(1f));
+            entry.source == BulkEffects.DamageSource).value, Is.EqualTo(6f));
     }
 
     private Health CreatePlayerWithBurn(out Stats stats)
@@ -94,7 +112,7 @@ public class BulkPerkTests
         Health health = healthObject.AddComponent<Health>();
         health.stats = stats;
         health.SetMaxHP(6f);
-        var perk = new BulkBurnPerk(1f);
+        var perk = new BulkBurnPerk(1f, stats);
         perk.callback(stats, perk);
         return health;
     }

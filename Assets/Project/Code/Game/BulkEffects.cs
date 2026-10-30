@@ -22,10 +22,10 @@ public sealed class BulkEffects : MonoBehaviour
     public void Trigger()
     {
         if (!stats || !stats.bulkBurnUnlocked) return;
-        BurnMobs(transform.position, stats.bulkBurnStrengthMultiplier);
+        BurnMobs(transform.position, playerHealth.maxHP, stats.bulkBurnStrengthMultiplier);
     }
 
-    public static int BurnMobs(Vector2 center, float strengthMultiplier = 1f)
+    public static int BurnMobs(Vector2 center, float maxHp, float strengthMultiplier = 1f)
     {
         float radius = Calibration.Current.perks.bulkBurnRadius;
         var seen = new HashSet<Health>();
@@ -43,7 +43,8 @@ public sealed class BulkEffects : MonoBehaviour
         {
             BulkBurnStatus burn = target.GetComponent<BulkBurnStatus>();
             if (!burn) burn = target.gameObject.AddComponent<BulkBurnStatus>();
-            burn.AddBurn(Calibration.Current.perks.bulkBurnDamage * strengthMultiplier,
+            burn.AddBurn(maxHp * Calibration.Current.perks.bulkBurnMaxHpMultiplier *
+                    strengthMultiplier,
                 Calibration.Current.perks.bulkBurnDuration);
         }
 

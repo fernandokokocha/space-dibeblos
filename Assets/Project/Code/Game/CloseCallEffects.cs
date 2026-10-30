@@ -10,8 +10,8 @@ public static class CloseCallEffects
     public static float DamageMultiplier(int ranks)
     {
         if (ranks <= 0) return 0f;
-        return Calibration.Current.perks.closeCallBaseMultiplier +
-            (ranks - 1) * Calibration.Current.perks.closeCallMultiplierPerPick;
+        return Calibration.Current.perks.closeCallMovementSpeedBaseMultiplier +
+            (ranks - 1) * Calibration.Current.perks.closeCallMovementSpeedMultiplierPerPick;
     }
 
     public static void Trigger(Stats stats, Vector2 playerPosition, Health attacker)
@@ -24,8 +24,7 @@ public static class CloseCallEffects
         if (!target)
             return;
 
-        Mob mob = target.GetComponentInParent<Mob>();
-        float damage = stats.damage * DamageMultiplier(stats.closeCallRanks) *
+        float damage = stats.movementSpeed * DamageMultiplier(stats.closeCallRanks) *
             stats.closeCallStrengthMultiplier;
         target.DealDamage(-Mathf.Min(damage, target.currentHP), null, DamageSource);
         CreateZap(playerPosition, target.transform.position);

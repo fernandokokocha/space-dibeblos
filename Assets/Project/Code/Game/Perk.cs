@@ -246,10 +246,13 @@ public class HPRegenPerk : NormalPerk
 }
 public class BulkBurnPerk : NormalPerk
 {
-    public BulkBurnPerk(float weight) : base(
-        "Every hit you take burns the mobs around you", 0, weight,
+    private readonly Stats stats;
+
+    public BulkBurnPerk(float weight, Stats stats) : base(
+        "Every hit you take burns the mobs around you for your max HP (X)", 0, weight,
         new Color32(255, 132, 45, 255), Apply, PerkSchool.Bulk, true)
     {
+        this.stats = stats;
     }
 
     public static void Apply(Stats stats, IPerk perk)
@@ -266,6 +269,15 @@ public class BulkBurnPerk : NormalPerk
     public override void DisableIfNeeded(Stats stats)
     {
         disabled = stats.bulkBurnUnlocked;
+    }
+
+    public override string GetNameWithRarity()
+    {
+        Health health = stats ? stats.GetComponentInChildren<Health>() : null;
+        float maxHp = health ? health.maxHP : stats ? stats.baseHP : 0f;
+        float damage = maxHp * Calibration.Current.perks.bulkBurnMaxHpMultiplier *
+            strengthMultiplier;
+        return FormatBonus(name, damage);
     }
 }
 public class ProjectilesPerk : IPerk
@@ -436,8 +448,7 @@ public class CloseCallPerk : NormalPerk
     private readonly Stats stats;
 
     public CloseCallPerk(float weight, Stats stats) : base(
-        $"Dodges zap the attacker for X× shot damage",
-        Mathf.RoundToInt(Calibration.Current.perks.closeCallBaseMultiplier), weight,
+        "Dodges zap the attacker for X damage (grows with movement speed)", 0, weight,
         new Color32(75, 235, 255, 255), Apply, PerkSchool.Swift, true)
     {
         this.stats = stats;
@@ -452,8 +463,9 @@ public class CloseCallPerk : NormalPerk
     public override string GetNameWithRarity()
     {
         int nextRank = stats.closeCallRanks + 1;
-        float multiplier = CloseCallEffects.DamageMultiplier(nextRank) * strengthMultiplier;
-        return $"Dodges zap the attacker for {multiplier:0.#}× shot damage";
+        float damage = stats.movementSpeed * CloseCallEffects.DamageMultiplier(nextRank) *
+            strengthMultiplier;
+        return FormatBonus(name, damage);
     }
 }
 
