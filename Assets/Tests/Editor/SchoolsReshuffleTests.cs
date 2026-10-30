@@ -53,6 +53,8 @@ public class SchoolsReshuffleTests
             typeof(SlowAuraPerk));
         AssertTypes(list, PerkSchool.Control, typeof(FreezeChancePerk), typeof(ArmorPerk),
             typeof(AreaPerk));
+        AssertTypes(list, PerkSchool.Greed, typeof(XpGainPerk), typeof(PullRangePerk),
+            typeof(DoubleGemPerk));
     }
 
     [Test]
@@ -83,7 +85,7 @@ public class SchoolsReshuffleTests
         var list = new PerkList(stats);
         var result = new HashSet<Type>();
         for (int seed = 0; seed < 300; seed++)
-            foreach (IPerk perk in list.RollPerks(3, 0, 1, Array.Empty<PerkSchool>(),
+            foreach (IPerk perk in list.RollPerks(3, 1, Array.Empty<PerkSchool>(),
                          new System.Random(seed)))
                 result.Add(perk.GetType());
         return result;

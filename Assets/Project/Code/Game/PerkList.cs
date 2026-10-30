@@ -23,7 +23,7 @@ public class PerkList
             new MaxHpPerk(weight[7]),
             new MovementSpeedPerk(weight[9]),
             new XpGainPerk(weight[10]),
-            new PullRangePerk(weight[11]), new LuckPerk(weight[12]),
+            new PullRangePerk(weight[11]), new DoubleGemPerk(weight[12]),
             new GemHealingPerk(weight[10], stats),
             new FreezeChancePerk(weight[2]), new AreaPerk(weight[2]), new SlowAuraPerk(weight[2]),
             new ShockwavePerk(weight[2]), new CritKillPopPerk(weight[3], stats),
@@ -48,12 +48,12 @@ public class PerkList
                 perk.disabled = true;
         }
     }
-    public List<IPerk> RollPerks(int howMany, int luck)
+    public List<IPerk> RollPerks(int howMany)
     {
-        return RollPerks(howMany, luck, 1, new PerkSchool[0], null);
+        return RollPerks(howMany, 1, new PerkSchool[0], null);
     }
 
-    public List<IPerk> RollPerks(int howMany, int luck, int level,
+    public List<IPerk> RollPerks(int howMany, int level,
         IEnumerable<PerkSchool> committedSchools, System.Random random)
     {
         List<PerkSchool> held = committedSchools == null
@@ -77,7 +77,7 @@ public class PerkList
                 return RollSpecials(howMany, eligibleSpecials, random);
         }
 
-        return RollNormalPerks(howMany, luck, held, random);
+        return RollNormalPerks(howMany, held, random);
     }
 
     public List<IPerk> RollShrinePerks(PerkSchool school, System.Random random = null)
@@ -91,14 +91,13 @@ public class PerkList
             int index = NextIndex(remaining.Count, random);
             IPerk perk = remaining[index];
             remaining.RemoveAt(index);
-            Rarity rarity = RollRarity(0, random);
             perk.ApplyRarity(Rarity.Common);
             result.Add(perk);
         }
         return result;
     }
 
-    private List<IPerk> RollNormalPerks(int howMany, int luck, List<PerkSchool> held,
+    private List<IPerk> RollNormalPerks(int howMany, List<PerkSchool> held,
         System.Random random)
     {
         List<IPerk> result = new List<IPerk>();
@@ -112,7 +111,7 @@ public class PerkList
             if (reserved != null)
             {
                 reserved.picked = true;
-                reserved.ApplyRarity(RollRarity(luck, random));
+                reserved.ApplyRarity(RollRarity(random));
                 result.Add(reserved);
             }
         }
@@ -127,7 +126,7 @@ public class PerkList
             IPerk picked = PickWeighted(allowed, random);
             if (picked == null) break;
             picked.picked = true;
-            picked.ApplyRarity(RollRarity(luck, random));
+            picked.ApplyRarity(RollRarity(random));
             result.Add(picked);
         }
 
@@ -171,16 +170,14 @@ public class PerkList
     private static int NextIndex(int count, System.Random random) => random == null
         ? Random.Range(0, count)
         : random.Next(count);
-    public Rarity RollRarity(int luck)
+    public Rarity RollRarity()
     {
-        return RollRarity(luck, null);
+        return RollRarity(null);
     }
 
-    private Rarity RollRarity(int luck, System.Random random)
+    private Rarity RollRarity(System.Random random)
     {
         float r = NextFloat(100f, random);
-        float luckToR = luck;
-        r += luckToR;
 
         if (r > Calibration.Current.rarity.epicAbove) return Rarity.Epic;
         else if (r > Calibration.Current.rarity.rareAbove) return Rarity.Rare;

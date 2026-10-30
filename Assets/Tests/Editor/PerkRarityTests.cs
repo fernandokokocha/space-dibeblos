@@ -19,7 +19,7 @@ public class PerkRarityTests
         Assert.That(new MovementSpeedPerk(1).school, Is.EqualTo(PerkSchool.Swift));
         Assert.That(new XpGainPerk(1).school, Is.EqualTo(PerkSchool.Greed));
         Assert.That(new PullRangePerk(1).school, Is.EqualTo(PerkSchool.Greed));
-        Assert.That(new LuckPerk(1).school, Is.EqualTo(PerkSchool.Greed));
+        Assert.That(new DoubleGemPerk(1).school, Is.EqualTo(PerkSchool.Greed));
     }
 
     [TestCase(Rarity.Common, 1)]
@@ -86,8 +86,9 @@ public class PerkRarityTests
             () => Calibration.Current.perks.xpGain);
         yield return Case("gem pull range", stats => new PullRangePerk(1), stats => stats.pullGemsRange,
             () => Calibration.Current.perks.pullRange);
-        yield return Case("luck", stats => new LuckPerk(1), stats => stats.luck,
-            () => Calibration.Current.perks.luck);
+        yield return Case("double gems", stats => new DoubleGemPerk(1),
+            stats => stats.doubleGemChance,
+            () => Calibration.Current.perks.doubleGemChancePerPick);
     }
 
     private static PerkCase Case(string label, Func<Stats, IPerk> create,

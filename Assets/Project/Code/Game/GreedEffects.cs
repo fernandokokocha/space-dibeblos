@@ -4,6 +4,9 @@ public static class GreedEffects
 {
     public const string GemHealingSource = "Gem healing";
 
+    public static bool IsDoubleGem(float chance, float roll) =>
+        roll < Mathf.Clamp01(chance);
+
     public static int HealingThreshold(int rank)
     {
         PerkCalibration perks = Calibration.Current.perks;
@@ -27,13 +30,14 @@ public static class GreedEffects
         if (!health || health.currentHP >= health.maxHP)
             return false;
 
+        float amount = health.maxHP * Calibration.Current.perks.gemHealingMaxHpShare;
         float before = health.currentHP;
-        health.Heal(Calibration.Current.perks.gemHealingAmount, GemHealingSource);
+        health.Heal(amount, GemHealingSource);
         if (health.currentHP <= before)
             return false;
 
         if (health.messageManager)
-            health.messageManager.SpawnHealingMessage(Calibration.Current.perks.gemHealingAmount);
+            health.messageManager.SpawnHealingMessage(health.currentHP - before);
         return true;
     }
 }

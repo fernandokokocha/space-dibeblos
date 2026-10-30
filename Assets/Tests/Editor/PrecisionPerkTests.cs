@@ -22,7 +22,7 @@ public class PrecisionPerkTests
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
 
-        var normals = list.RollPerks(3, 0, 7,
+        var normals = list.RollPerks(3, 7,
             new[] { PerkSchool.Precision, PerkSchool.Firepower, PerkSchool.Bulk },
             new System.Random(3));
         Assert.That(normals.Single(perk => perk.school == PerkSchool.Precision).GetType(),
@@ -90,7 +90,7 @@ public class PrecisionPerkTests
         CritResolver.RecordForcedCritBonus(result, 10f, null);
 
         RunTelemetry telemetry = recorder.Finish();
-        Assert.That(telemetry.version, Is.EqualTo(30));
+        Assert.That(telemetry.version, Is.EqualTo(RunTelemetry.CurrentVersion));
         Assert.That(telemetry.forcedCrits.Single().source, Is.EqualTo(CritResolver.FirstHitsSource));
         Assert.That(telemetry.forcedCrits.Single().count, Is.EqualTo(1));
         Assert.That(telemetry.forcedCritBonusDamage.Single().value, Is.EqualTo(2f));
@@ -159,7 +159,7 @@ public class PrecisionPerkTests
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
 
-        List<IPerk> offer = list.RollPerks(3, 0, 5,
+        List<IPerk> offer = list.RollPerks(3, 5,
             new[] { PerkSchool.Precision }, new System.Random(2));
         CritHealingPerk perk = offer.Single() as CritHealingPerk;
 
@@ -167,7 +167,7 @@ public class PrecisionPerkTests
         Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every crit heals 0.75% of max HP"));
         perk.callback(stats, perk);
 
-        List<IPerk> nextOffer = list.RollPerks(3, 0, 10,
+        List<IPerk> nextOffer = list.RollPerks(3, 10,
             new[] { PerkSchool.Precision }, new System.Random(2));
         CritHealingPerk nextPerk = nextOffer.Single() as CritHealingPerk;
         Assert.That(nextPerk, Is.Not.Null);

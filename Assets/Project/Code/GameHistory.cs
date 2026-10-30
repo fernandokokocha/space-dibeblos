@@ -269,6 +269,9 @@ public class Run
         return telemetry == null ? "0" : telemetry.hotGemsVanished.ToString();
     }
 
+    public string DoubleGemsDroppedText() =>
+        telemetry == null ? "0" : telemetry.doubleXpGemsDropped.ToString();
+
     public bool CurrencyCapReached()
     {
         return telemetry != null && telemetry.currencyPerRunCap > 0 &&

@@ -17,23 +17,55 @@ public class GreedPerkTests
     }
 
     [Test]
-    public void GemHealingSpecial_HealsEveryConfiguredNumberOfGemsAndNeverPastMaxHp()
+    public void DoubleGemPerk_StacksRarityAndHomeBonusAndCapsAtOneHundredPercent()
     {
-        Stats stats = PlayerWithHealth(3f, out Health health);
-        health.currentHP = 1.5f;
+        Stats stats = CreateObject("Politician").AddComponent<Stats>();
+        var perk = new DoubleGemPerk(1f) { strengthMultiplier = 1.5f };
+        perk.ApplyRarity(Rarity.Rare);
+
+        perk.callback(stats, perk);
+        Assert.That(stats.doubleGemChance, Is.EqualTo(.225f).Within(.0001f));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("22.5% of gems are worth double"));
+
+        for (int i = 0; i < 10; i++)
+            perk.callback(stats, perk);
+        Assert.That(stats.doubleGemChance, Is.EqualTo(1f));
+    }
+
+    [TestCase(0f, .99f, false)]
+    [TestCase(1f, 0f, true)]
+    public void DoubleGemRoll_AtZeroAndOneHundredPercentIsCertain(
+        float chance, float roll, bool expected)
+    {
+        Assert.That(GreedEffects.IsDoubleGem(chance, roll), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void DoubleGem_IsWorthTwiceAsMuchAndStacksWithGreedyWig()
+    {
+        Assert.That(GemXP.ExperienceValue(false, false), Is.EqualTo(1f));
+        Assert.That(GemXP.ExperienceValue(false, true), Is.EqualTo(2f));
+        Assert.That(GemXP.ExperienceValue(true, true), Is.EqualTo(4f));
+    }
+
+    [Test]
+    public void GemHealingSpecial_HealsConfiguredShareOfMaxHpAndNeverPastMaxHp()
+    {
+        Stats stats = PlayerWithHealth(12f, out Health health);
+        health.currentHP = 5f;
         stats.gemHealingRanks = 1;
 
         for (int i = 0; i < 19; i++)
             Assert.That(GreedEffects.OnGemPickedUp(stats), Is.False);
 
-        Assert.That(health.currentHP, Is.EqualTo(1.5f));
+        Assert.That(health.currentHP, Is.EqualTo(5f));
         Assert.That(GreedEffects.OnGemPickedUp(stats), Is.True);
-        Assert.That(health.currentHP, Is.EqualTo(2.5f));
+        Assert.That(health.currentHP, Is.EqualTo(8.96f).Within(.0001f));
 
         for (int i = 0; i < 20; i++)
             GreedEffects.OnGemPickedUp(stats);
 
-        Assert.That(health.currentHP, Is.EqualTo(3f));
+        Assert.That(health.currentHP, Is.EqualTo(12f));
     }
 
     [Test]
@@ -43,23 +75,23 @@ public class GreedPerkTests
         health.currentHP = 1f;
         var perk = new GemHealingPerk(1f, stats);
 
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 20 gems picked up heal 1 HP"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 20 gems picked up heal 33% of max HP"));
         perk.callback(stats, perk);
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 15 gems picked up heal 1 HP"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 15 gems picked up heal 33% of max HP"));
         perk.callback(stats, perk);
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 10 gems picked up heal 1 HP"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 10 gems picked up heal 33% of max HP"));
         perk.callback(stats, perk);
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 5 gems picked up heal 1 HP"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 5 gems picked up heal 33% of max HP"));
         perk.callback(stats, perk);
 
         for (int i = 0; i < 4; i++)
             Assert.That(GreedEffects.OnGemPickedUp(stats), Is.False);
         Assert.That(GreedEffects.OnGemPickedUp(stats), Is.True);
-        Assert.That(health.currentHP, Is.EqualTo(2f));
+        Assert.That(health.currentHP, Is.EqualTo(2.65f).Within(.0001f));
         perk.callback(stats, perk);
         Assert.That(stats.gemHealingRanks, Is.EqualTo(4));
         Assert.That(perk.disabled, Is.True);
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 5 gems picked up heal 1 HP"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every 5 gems picked up heal 33% of max HP"));
     }
 
     [Test]
@@ -68,13 +100,13 @@ public class GreedPerkTests
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
 
-        List<IPerk> firstOffer = list.RollPerks(3, 0, 5,
+        List<IPerk> firstOffer = list.RollPerks(3, 5,
             new[] { PerkSchool.Greed }, new System.Random(2));
         GemHealingPerk perk = firstOffer.Single() as GemHealingPerk;
         Assert.That(perk, Is.Not.Null);
         perk.callback(stats, perk);
 
-        List<IPerk> nextOffer = list.RollPerks(3, 0, 10,
+        List<IPerk> nextOffer = list.RollPerks(3, 10,
             new[] { PerkSchool.Greed }, new System.Random(2));
         Assert.That(nextOffer.Single(), Is.TypeOf<GemHealingPerk>());
     }

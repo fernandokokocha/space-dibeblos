@@ -99,6 +99,8 @@ public class RunTelemetryTests
         epic.ApplyRarity(Rarity.Epic);
 
         recorder.RecordXpGemsDropped(3);
+        recorder.RecordDoubleXpGemDropped();
+        recorder.RecordDoubleXpGemDropped();
         recorder.RecordXpGemPickedUp();
         recorder.RecordUpgradeGemDropped();
         recorder.RecordUpgradeGemPickedUp();
@@ -120,6 +122,7 @@ public class RunTelemetryTests
         RunTelemetry result = recorder.Finish();
 
         Assert.That(result.xpGemsDropped, Is.EqualTo(3));
+        Assert.That(result.doubleXpGemsDropped, Is.EqualTo(2));
         Assert.That(result.xpGemsPickedUp, Is.EqualTo(1));
         Assert.That(result.upgradeGemsDropped, Is.EqualTo(2));
         Assert.That(result.upgradeGemsPickedUp, Is.EqualTo(2));

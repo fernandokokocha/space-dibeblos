@@ -521,17 +521,19 @@ public class PullRangePerk : NormalPerk
     }
 }
 
-public class LuckPerk : NormalPerk
+public class DoubleGemPerk : NormalPerk
 {
-    public LuckPerk(float weight) : base("+X luck",
-        Calibration.Current.perks.luck, weight, new Color32(255, 160, 45, 255), Apply,
+    public DoubleGemPerk(float weight) : base("X% of gems are worth double",
+        Mathf.RoundToInt(Calibration.Current.perks.doubleGemChancePerPick * 100f), weight,
+        new Color32(255, 160, 45, 255), Apply,
         PerkSchool.Greed)
     {
     }
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.luck += Mathf.RoundToInt(Calibration.Current.perks.luck * perk.GetStrengthMultiplier());
+        stats.doubleGemChance = Mathf.Clamp01(stats.doubleGemChance +
+            Calibration.Current.perks.doubleGemChancePerPick * perk.GetStrengthMultiplier());
     }
 }
 
@@ -561,7 +563,8 @@ public class GemHealingPerk : NormalPerk
     public override string GetNameWithRarity()
     {
         int threshold = GreedEffects.HealingThreshold(stats.gemHealingRanks + 1);
-        return $"Every {threshold} gems picked up heal {Calibration.Current.perks.gemHealingAmount:0.#} HP";
+        return $"Every {threshold} gems picked up heal " +
+            $"{Calibration.Current.perks.gemHealingMaxHpShare * 100f:0.#}% of max HP";
     }
 
     public override void DisableIfNeeded(Stats stats)

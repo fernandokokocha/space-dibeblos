@@ -202,6 +202,16 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsDoubleGemsDropped()
+    {
+        var telemetry = new RunTelemetry { doubleXpGemsDropped = 7 };
+        Run run = new Run(new DateTime(2026, 10, 24), "Politician",
+            new[] { Loadout.Beam }, 2, 70, 0, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Double gems dropped\n7"));
+    }
+
+    [Test]
     public void Summary_ShowsFangsHealingAndBlockedHealingBySource()
     {
         var telemetry = new RunTelemetry();

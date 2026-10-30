@@ -90,7 +90,7 @@ public class LevelUp : MonoBehaviour
     {
         IPerk[] perksRolled = activeShrine.HasValue
             ? perkList.RollShrinePerks(ShrineSettings.School(activeShrine.Value)).ToArray()
-            : perkList.RollPerks(3, stats.luck, choiceQueue.CurrentLevel,
+            : perkList.RollPerks(3, choiceQueue.CurrentLevel,
                 committedSchools.Schools, null).ToArray();
         if (isReroll)
             RunTelemetryRecorder.Active?.RecordReroll(perksRolled);

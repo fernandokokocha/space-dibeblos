@@ -106,7 +106,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 30;
+    public const int CurrentVersion = 31;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -117,6 +117,7 @@ public class RunTelemetry
     public List<SourceCount> kills = new List<SourceCount>();
     public List<SourceCount> dodges = new List<SourceCount>();
     public int xpGemsDropped;
+    public int doubleXpGemsDropped;
     public int xpGemsPickedUp;
     public int hotGemsVanished;
     public float hotGemXpVanished;
@@ -224,6 +225,7 @@ public class RunTelemetryRecorder
     public void RecordKill(string mobType) => Add(kills, mobType, 1);
     public void RecordDodge(string attacker) => Add(dodges, attacker, 1);
     public void RecordXpGemsDropped(int count) => result.xpGemsDropped += Math.Max(0, count);
+    public void RecordDoubleXpGemDropped() => result.doubleXpGemsDropped++;
     public void RecordXpGemPickedUp() => result.xpGemsPickedUp++;
     public void RecordHotGemVanished(float xp)
     {

@@ -468,7 +468,14 @@ public class Mob : MonoBehaviour
             for (int i = 0; i < gemCount; i++)
             {
                 Vector3 spawnPosition = transform.position + (Vector3)CalculateGemOffset(i, gemCount, 0.35f);
-                Instantiate(gemXPPrefab, spawnPosition, rotation, gemsXPContainer);
+                GameObject gemObject = Instantiate(gemXPPrefab, spawnPosition, rotation,
+                    gemsXPContainer);
+                Stats playerStats = player ? player.GetComponent<Stats>() : null;
+                bool worthDouble = playerStats && GreedEffects.IsDoubleGem(
+                    playerStats.doubleGemChance, UnityEngine.Random.Range(0f, 1f));
+                GemXP gem = gemObject.GetComponent<GemXP>();
+                if (gem) gem.ConfigureDouble(worthDouble);
+                if (worthDouble) RunTelemetryRecorder.Active?.RecordDoubleXpGemDropped();
             }
         }
     }

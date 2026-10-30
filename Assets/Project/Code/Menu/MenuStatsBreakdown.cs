@@ -38,7 +38,6 @@ public sealed class MenuWeaponStats
 
 public sealed class MenuUpgradeStats
 {
-    public MenuStatValue Luck;
     public MenuStatValue PullRange;
     public MenuStatValue XpGain;
     public MenuStatValue Rerolls;
@@ -81,7 +80,6 @@ public static class MenuStatsBreakdown
             },
             Upgrades = new MenuUpgradeStats
             {
-                Luck = new MenuStatValue(0f),
                 PullRange = new MenuStatValue(player.pullRange),
                 XpGain = new MenuStatValue(100f),
                 Rerolls = new MenuStatValue(Calibration.Current.levels.rerollsPerRun)

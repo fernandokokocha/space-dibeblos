@@ -21,7 +21,6 @@ MonoBehaviour:
   upgrades: 0
   maxProjectiles: 3
   maxProjectilesLifesteal: 1
-  luck: 0
   pullRange: 6
   xpGain: 100
   rerolls: 0

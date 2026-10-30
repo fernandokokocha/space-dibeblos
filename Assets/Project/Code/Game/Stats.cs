@@ -57,8 +57,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float damageReduction = 0f;
     [System.NonSerialized] public float baseDamageReduction = 0f;
 
-    [System.NonSerialized] public int luck = 0;
-    [System.NonSerialized] public int baseLuck = 0;
+    [System.NonSerialized] public float doubleGemChance;
 
     [System.NonSerialized] public int gemHealingRanks;
     [System.NonSerialized] public int gemsTowardsHealing;

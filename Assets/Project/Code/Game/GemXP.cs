@@ -8,9 +8,11 @@ public class GemXP : MonoBehaviour
     private SpriteRenderer glowRenderer;
     private float hotSecondsRemaining;
     private bool isHot;
+    private bool isDouble;
 
     public bool IsMagnetized => followObject;
     public bool IsHot => isHot;
+    public bool IsDouble => isDouble;
     public float RemainingHotSeconds => hotSecondsRemaining;
 
     private void Start()
@@ -44,6 +46,14 @@ public class GemXP : MonoBehaviour
         glowRenderer.color = HotColor(values, values.hotGemGlowAlpha);
     }
 
+    public void ConfigureDouble(bool worthDouble)
+    {
+        if (isDouble == worthDouble) return;
+        isDouble = worthDouble;
+        float scale = Calibration.Current.perks.doubleGemVisualScale;
+        transform.localScale *= worthDouble ? scale : 1f / scale;
+    }
+
     public void Magnetize(Transform player)
     {
         followObject = player;
@@ -71,9 +81,10 @@ public class GemXP : MonoBehaviour
         return hotSecondsRemaining <= 0f;
     }
 
-    public static float ExperienceValue(bool hot)
+    public static float ExperienceValue(bool hot, bool worthDouble = false)
     {
-        return hot ? Calibration.Current.passives.greedyWigXp : 1f;
+        float value = hot ? Calibration.Current.passives.greedyWigXp : 1f;
+        return worthDouble ? value * 2f : value;
     }
 
     private void OnTriggerEnter2D(Collider2D collider)
@@ -89,7 +100,7 @@ public class GemXP : MonoBehaviour
             XP xp = collider.gameObject.GetComponent<XP>();
             RunTelemetryRecorder.Active?.RecordXpGemPickedUp();
             GreedEffects.OnGemPickedUp(collider.gameObject.GetComponent<Stats>());
-            xp.Add(ExperienceValue(isHot));
+            xp.Add(ExperienceValue(isHot, isDouble));
             transform.parent.GetComponent<GemPickupAudio>().Play();
             Destroy(gameObject);
         }

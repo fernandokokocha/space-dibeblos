@@ -35,7 +35,6 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatFloat(stats.movementSpeed, stats.baseMovementSpeed)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.armor, stats.baseArmor)} (-{(stats.damageReduction * 100).ToString("n0")}% dmg taken)\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.dodge, stats.baseDodge)}\r\n";
-        rightTextRun.text += $"{AddStatInt(stats.luck, stats.baseLuck)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.xpGain, stats.baseXpGain)}\r\n";
         rightTextRun.text += $"{AddStatFloat(stats.pullGemsRange, stats.basePullGemsRange)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.area, stats.baseArea)}\r\n";

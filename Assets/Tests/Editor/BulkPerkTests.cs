@@ -22,7 +22,7 @@ public class BulkPerkTests
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
 
-        List<IPerk> offer = list.RollPerks(3, 0, 5,
+        List<IPerk> offer = list.RollPerks(3, 5,
             new[] { PerkSchool.Bulk }, new System.Random(1));
         BulkBurnPerk perk = offer.Single() as BulkBurnPerk;
 
@@ -30,7 +30,7 @@ public class BulkPerkTests
         Assert.That(perk.GetNameWithRarity(),
             Is.EqualTo("Every hit you take burns the mobs around you for your max HP (3)"));
         perk.callback(stats, perk);
-        List<IPerk> laterOffer = list.RollPerks(3, 0, 10,
+        List<IPerk> laterOffer = list.RollPerks(3, 10,
             new[] { PerkSchool.Bulk }, new System.Random(1));
         Assert.That(laterOffer.Any(candidate => candidate is BulkBurnPerk), Is.False);
     }

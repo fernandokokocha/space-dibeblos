@@ -15,7 +15,7 @@ public class PerkListTests
             Assert.That(stats.klass, Is.EqualTo("N/A"));
             var list = new PerkList(stats, Calibration.Current.Hero("Druid"));
 
-            List<IPerk> offer = list.RollPerks(3, 0, 1,
+            List<IPerk> offer = list.RollPerks(3, 1,
                 new PerkSchool[0], new System.Random(3));
 
             Assert.That(offer.Count(perk => perk.school == PerkSchool.Control), Is.EqualTo(1));
@@ -39,7 +39,7 @@ public class PerkListTests
             stats.klass = "Welder";
             var list = new PerkList(stats);
 
-            List<IPerk> offer = list.RollPerks(3, 0, 1, new PerkSchool[0], new System.Random(12));
+            List<IPerk> offer = list.RollPerks(3, 1, new PerkSchool[0], new System.Random(12));
 
             IPerk home = offer.Single(perk => perk.school == PerkSchool.Bulk);
             Assert.That(home.strengthMultiplier, Is.EqualTo(1.5f));
@@ -85,9 +85,9 @@ public class PerkListTests
 
             for (int seed = 0; seed < 100; seed++)
             {
-                List<IPerk> normal = list.RollPerks(3, 0, 1,
+                List<IPerk> normal = list.RollPerks(3, 1,
                     new PerkSchool[0], new System.Random(seed));
-                List<IPerk> special = list.RollPerks(3, 0, 5,
+                List<IPerk> special = list.RollPerks(3, 5,
                     new[] { PerkSchool.Firepower, PerkSchool.Precision, PerkSchool.Bulk,
                         PerkSchool.Swift, PerkSchool.Greed, PerkSchool.Control },
                     new System.Random(seed));
@@ -114,7 +114,7 @@ public class PerkListTests
 
             for (int seed = 0; seed < 30; seed++)
             {
-                List<IPerk> offer = list.RollPerks(3, 0, 1,
+                List<IPerk> offer = list.RollPerks(3, 1,
                     new PerkSchool[0], new System.Random(seed));
                 IPerk home = offer.Single(perk => perk.school == homeSchool);
                 Assert.That(home.strengthMultiplier, Is.EqualTo(1.5f));
@@ -142,7 +142,7 @@ public class PerkListTests
 
         for (int seed = 0; seed < 30; seed++)
         {
-            List<IPerk> offer = list.RollPerks(3, 0, 7, held, new System.Random(seed));
+            List<IPerk> offer = list.RollPerks(3, 7, held, new System.Random(seed));
             Assert.That(offer.Count(perk => perk.school == PerkSchool.Precision), Is.GreaterThanOrEqualTo(1));
             Assert.That(offer.Count(perk => perk.school == PerkSchool.Bulk), Is.GreaterThanOrEqualTo(1));
         }
@@ -155,7 +155,7 @@ public class PerkListTests
 
         for (int seed = 0; seed < 30; seed++)
         {
-            List<IPerk> offer = list.RollPerks(3, 0, 7,
+            List<IPerk> offer = list.RollPerks(3, 7,
                 new[] { PerkSchool.Firepower }, new System.Random(seed));
 
             Assert.That(offer[0].school, Is.EqualTo(PerkSchool.Firepower));
@@ -169,7 +169,7 @@ public class PerkListTests
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Firepower, PerkSchool.Swift, PerkSchool.Control };
 
-        List<IPerk> offer = list.RollPerks(3, 0, 8, held, new System.Random(4));
+        List<IPerk> offer = list.RollPerks(3, 8, held, new System.Random(4));
 
         CollectionAssert.AreEquivalent(held, offer.Select(perk => perk.school));
     }
@@ -180,7 +180,7 @@ public class PerkListTests
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Firepower, PerkSchool.Swift, PerkSchool.Control };
 
-        List<IPerk> offer = list.RollPerks(3, 0, 10, held, new System.Random(2));
+        List<IPerk> offer = list.RollPerks(3, 10, held, new System.Random(2));
 
         Assert.That(offer, Has.Count.EqualTo(3));
         Assert.That(offer.All(perk => perk.isSpecial), Is.True);
@@ -196,7 +196,7 @@ public class PerkListTests
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
 
-        List<IPerk> offer = list.RollPerks(3, 0, 5,
+        List<IPerk> offer = list.RollPerks(3, 5,
             new[] { PerkSchool.Firepower }, new System.Random(2));
 
         Assert.That(offer, Has.Count.EqualTo(1));
@@ -209,7 +209,7 @@ public class PerkListTests
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Precision, PerkSchool.Bulk, PerkSchool.Firepower };
 
-        List<IPerk> offer = list.RollPerks(3, 0, 5, held, new System.Random(9));
+        List<IPerk> offer = list.RollPerks(3, 5, held, new System.Random(9));
 
         Assert.That(offer, Has.Count.EqualTo(3));
         Assert.That(offer.Any(perk => perk is ProjectilesPerk), Is.True);
@@ -225,7 +225,7 @@ public class PerkListTests
         var offeredTypes = new HashSet<System.Type>();
         for (int seed = 0; seed < 200; seed++)
         {
-            foreach (IPerk perk in list.RollPerks(3, 0, 7,
+            foreach (IPerk perk in list.RollPerks(3, 7,
                 new PerkSchool[0], new System.Random(seed)))
                 offeredTypes.Add(perk.GetType());
         }
@@ -235,6 +235,7 @@ public class PerkListTests
         Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("BigMob"));
         Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("CritKnockback"));
         Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("GreedCurrency"));
+        Assert.That(offeredTypes.Select(type => type.Name), Has.None.Contains("Luck"));
     }
 
     [Test]
@@ -245,7 +246,7 @@ public class PerkListTests
 
         for (int seed = 0; seed < 200; seed++)
         {
-            foreach (IPerk perk in list.RollPerks(3, 0, 7,
+            foreach (IPerk perk in list.RollPerks(3, 7,
                 new[] { PerkSchool.Precision, PerkSchool.Bulk }, new System.Random(seed)))
                 offeredTypes.Add(perk.GetType());
         }
@@ -261,7 +262,7 @@ public class PerkListTests
         stats.projectiles = stats.maxProjectiles;
         var list = new PerkList(stats);
 
-        List<IPerk> offer = list.RollPerks(3, 0, 5,
+        List<IPerk> offer = list.RollPerks(3, 5,
             new[] { PerkSchool.Firepower }, new System.Random(1));
 
         Assert.That(offer.All(perk => !perk.isSpecial), Is.True);
@@ -276,9 +277,9 @@ public class PerkListTests
 
         for (int seed = 0; seed < 200; seed++)
         {
-            List<IPerk> normal = list.RollPerks(3, 0, 7,
+            List<IPerk> normal = list.RollPerks(3, 7,
                 new[] { PerkSchool.Bulk, PerkSchool.Greed }, new System.Random(seed));
-            List<IPerk> special = list.RollPerks(3, 0, 10,
+            List<IPerk> special = list.RollPerks(3, 10,
                 new[] { PerkSchool.Precision, PerkSchool.Greed }, new System.Random(seed));
             Assert.That(normal.Any(perk => perk is HPRegenPerk || perk is GemHealingPerk), Is.False);
             Assert.That(special.Any(perk => perk is CritHealingPerk || perk is GemHealingPerk), Is.False);

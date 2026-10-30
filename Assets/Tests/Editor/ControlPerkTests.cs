@@ -151,7 +151,7 @@ public class ControlPerkTests
         {
             Stats stats = player.AddComponent<Stats>();
             stats.klass = "Druid";
-            ShockwavePerk perk = new PerkList(stats).RollPerks(3, 0, 5,
+            ShockwavePerk perk = new PerkList(stats).RollPerks(3, 5,
                 new[] { PerkSchool.Control }, new System.Random(1))
                 .OfType<ShockwavePerk>().Single();
             perk.callback(stats, perk);
@@ -232,10 +232,10 @@ public class ControlPerkTests
         try
         {
             var list = new PerkList(gameObject.AddComponent<Stats>());
-            var normals = list.RollPerks(3, 0, 7,
+            var normals = list.RollPerks(3, 7,
                 new[] { PerkSchool.Control, PerkSchool.Firepower, PerkSchool.Bulk },
                 new System.Random(1));
-            var special = list.RollPerks(3, 0, 5,
+            var special = list.RollPerks(3, 5,
                 new[] { PerkSchool.Control }, new System.Random(1));
 
             Assert.That(normals.Single(perk => perk.school == PerkSchool.Control).GetType(),

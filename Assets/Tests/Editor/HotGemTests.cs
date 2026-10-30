@@ -11,6 +11,22 @@ public class HotGemTests
     }
 
     [Test]
+    public void DoubleGem_LooksBigger()
+    {
+        GameObject gemObject = new GameObject("Double gem");
+        try
+        {
+            GemXP gem = gemObject.AddComponent<GemXP>();
+            gem.ConfigureDouble(true);
+
+            Assert.That(gem.IsDouble, Is.True);
+            Assert.That(gemObject.transform.localScale.x,
+                Is.EqualTo(Calibration.Current.perks.doubleGemVisualScale));
+        }
+        finally { Object.DestroyImmediate(gemObject); }
+    }
+
+    [Test]
     public void UncollectedHotGem_ExpiresAfterFourSeconds()
     {
         GameObject gemObject = new GameObject("Hot gem");
