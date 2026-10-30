@@ -78,8 +78,6 @@ public class Bullet : MonoBehaviour
             mobHealth.DealDamage(-damageDealt, null, damageSource);
             CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
-            if (mobHealth.currentHP <= 0f)
-                FirepowerEffects.AfterKill(stats, mob, hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
 

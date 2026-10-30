@@ -77,14 +77,13 @@ public class ControlPerkTests
         {
             var list = new PerkList(gameObject.AddComponent<Stats>());
             var normals = list.RollPerks(3, 0, 7,
-                new[] { PerkSchool.Control, PerkSchool.Firepower, PerkSchool.Toughness },
+                new[] { PerkSchool.Control, PerkSchool.Firepower, PerkSchool.Bulk },
                 new System.Random(1));
             var special = list.RollPerks(3, 0, 5,
                 new[] { PerkSchool.Control }, new System.Random(1));
 
             Assert.That(normals.Single(perk => perk.school == PerkSchool.Control).GetType(),
-                Is.EqualTo(typeof(AttackRangePerk)).Or.EqualTo(typeof(FreezeChancePerk))
-                    .Or.EqualTo(typeof(SlowAuraPerk)));
+                Is.EqualTo(typeof(ArmorPerk)).Or.EqualTo(typeof(FreezeChancePerk)));
             Assert.That(special, Has.Count.EqualTo(1));
             Assert.That(special[0], Is.TypeOf<ShockwavePerk>());
         }

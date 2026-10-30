@@ -56,7 +56,7 @@ public class CalibrationTests
         Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
-        Assert.That(data.shrines.toughnessShieldBlocks, Is.EqualTo(1));
+        Assert.That(data.shrines.bulkShieldBlocks, Is.EqualTo(1));
         Assert.That(data.chests, Is.Not.Null);
         Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
         Assert.That(data.chests.readyGrowth, Is.EqualTo(.000171f));
@@ -124,11 +124,6 @@ public class CalibrationTests
         Assert.That(data.xp.firstLevel, Is.EqualTo(2));
         Assert.That(data.xp.perLevel, Is.EqualTo(1));
         Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
-        Assert.That(data.perks.leftoverDamageSharePerPick, Is.EqualTo(.3f));
-        Assert.That(data.perks.leftoverDamageRange, Is.EqualTo(3f));
-        Assert.That(data.perks.leftoverDamageVisualDuration, Is.EqualTo(.18f));
-        Assert.That(data.perks.leftoverDamageZapStartWidth, Is.EqualTo(.14f));
-        Assert.That(data.perks.leftoverDamageZapEndWidth, Is.EqualTo(.04f));
         Assert.That(data.perks.movementSpeed, Is.EqualTo(.05f));
         Assert.That(data.perks.xpGain, Is.EqualTo(.1f));
         Assert.That(data.perks.pullRange, Is.EqualTo(1f));
@@ -151,9 +146,9 @@ public class CalibrationTests
         Assert.That(data.perks.critHealMaxHpSharePerLevel, Is.EqualTo(.0075f));
         Assert.That(data.perks.critHealPopupInterval, Is.EqualTo(1f));
         Assert.That(data.perks.critHealPopupMinimum, Is.EqualTo(.1f));
-        Assert.That(data.perks.toughnessBurnRadius, Is.EqualTo(2.5f));
-        Assert.That(data.perks.toughnessBurnDamage, Is.EqualTo(1f));
-        Assert.That(data.perks.toughnessBurnDuration, Is.EqualTo(2f));
+        Assert.That(data.perks.bulkBurnRadius, Is.EqualTo(2.5f));
+        Assert.That(data.perks.bulkBurnDamage, Is.EqualTo(1f));
+        Assert.That(data.perks.bulkBurnDuration, Is.EqualTo(2f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.featherMaxHitMaxHpFraction, Is.EqualTo(1f / 3f).Within(.0001f));

@@ -82,7 +82,7 @@ public class ShrineTests
     }
 
     [Test]
-    public void ShrineLevelUp_OffersAllThreeNormalSchoolPerksAtRareOrBetter()
+    public void ShrineLevelUp_OffersNormalSchoolPerksAtCommonRarity()
     {
         var player = new GameObject("Druid");
         try
@@ -93,10 +93,10 @@ public class ShrineTests
 
             List<IPerk> offer = list.RollShrinePerks(PerkSchool.Firepower, new System.Random(7));
 
-            Assert.That(offer, Has.Count.EqualTo(3));
+            Assert.That(offer, Has.Count.EqualTo(2));
             Assert.That(offer.TrueForAll(perk => perk.school == PerkSchool.Firepower), Is.True);
             Assert.That(offer.TrueForAll(perk => !perk.isSpecial), Is.True);
-            Assert.That(offer.TrueForAll(perk => perk.rarity >= Rarity.Rare), Is.True);
+            Assert.That(offer.TrueForAll(perk => perk.rarity == Rarity.Common), Is.True);
         }
         finally
         {
@@ -175,7 +175,7 @@ public class ShrineTests
     }
 
     [Test]
-    public void Toughness_FullyHealsAndGrantsOneShieldBlock()
+    public void Bulk_FullyHealsAndGrantsOneShieldBlock()
     {
         var player = new GameObject("Player");
         Stats stats = player.AddComponent<Stats>();
@@ -187,7 +187,7 @@ public class ShrineTests
         {
             health.DealDamage(-2f);
 
-            ShrineEffects.GrantToughness(health);
+            ShrineEffects.GrantBulk(health);
 
             Assert.That(health.currentHP, Is.EqualTo(3f));
             Assert.That(health.DealDamage(-1f), Is.False);
@@ -202,7 +202,7 @@ public class ShrineTests
     }
 
     [Test]
-    public void Toughness_AddsOneBlockOnTopOfChargedWelderShield()
+    public void Bulk_AddsOneBlockOnTopOfChargedWelderShield()
     {
         var player = new GameObject("Welder");
         Stats stats = player.AddComponent<Stats>();
@@ -214,7 +214,7 @@ public class ShrineTests
         shield.Initialize(health, 8f, false);
         try
         {
-            ShrineEffects.GrantToughness(health);
+            ShrineEffects.GrantBulk(health);
 
             Assert.That(health.DealDamage(-1f), Is.False);
             Assert.That(shield.IsCharged, Is.True,

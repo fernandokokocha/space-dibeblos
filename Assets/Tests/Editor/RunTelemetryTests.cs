@@ -39,8 +39,6 @@ public class RunTelemetryTests
         recorder.RecordPerkFreeze();
         recorder.RecordPerkFreeze();
         recorder.RecordShockwave();
-        recorder.RecordCopy();
-        recorder.RecordCopy();
         recorder.RecordMobTurnedIntoSheep();
         recorder.RecordMobTurnedIntoSheep();
         recorder.RecordMobSwitched();
@@ -71,7 +69,6 @@ public class RunTelemetryTests
         Assert.That(result.hiccupDashesUsed, Is.EqualTo(1));
         Assert.That(result.perkFreezes, Is.EqualTo(2));
         Assert.That(result.shockwavesFired, Is.EqualTo(1));
-        Assert.That(result.copiesMade, Is.EqualTo(2));
         Assert.That(result.mobsTurnedIntoSheep, Is.EqualTo(2));
         Assert.That(result.mobsSwitched, Is.EqualTo(2));
         Assert.That(result.sheepKilled, Is.EqualTo(1));
@@ -86,7 +83,7 @@ public class RunTelemetryTests
         common.school = PerkSchool.Firepower;
         common.ApplyRarity(Rarity.Common);
         var epic = new NormalPerk("+X HP", 1, 1, Color.green, null);
-        epic.school = PerkSchool.Toughness;
+        epic.school = PerkSchool.Bulk;
         epic.ApplyRarity(Rarity.Epic);
 
         recorder.RecordXpGemsDropped(3);
@@ -129,9 +126,9 @@ public class RunTelemetryTests
         Assert.That(result.levelUps[0].rerolls, Has.Count.EqualTo(1));
         Assert.That(result.levelUps[0].picked.name, Is.EqualTo("+X HP"));
         Assert.That(result.levelUps[0].offers[0].school, Is.EqualTo("Firepower"));
-        Assert.That(result.levelUps[0].picked.school, Is.EqualTo("Toughness"));
+        Assert.That(result.levelUps[0].picked.school, Is.EqualTo("Bulk"));
         Assert.That(result.schools, Has.Count.EqualTo(1));
-        Assert.That(result.schools[0].school, Is.EqualTo("Toughness"));
+        Assert.That(result.schools[0].school, Is.EqualTo("Bulk"));
         Assert.That(result.schools[0].level, Is.EqualTo(1));
     }
 
@@ -219,7 +216,7 @@ public class RunTelemetryTests
         Assert.That(result.schools[0].school, Is.EqualTo("Swift"));
     }
 
-    [TestCase("Welder", "Toughness", "Swift")]
+    [TestCase("Welder", "Bulk", "Swift")]
     [TestCase("Developer", "Precision", "Greed")]
     [TestCase("Politician", "Greed", "Control")]
     public void Recorder_RecordsHeroHomeAndBannedSchoolsFromRunStart(

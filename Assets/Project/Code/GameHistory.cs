@@ -122,7 +122,7 @@ public class Run
         if (telemetry == null || telemetry.damageDealt == null || telemetry.damageDealt.Count == 0)
             return "None";
         return string.Join(", ", telemetry.damageDealt.Select(value =>
-            $"{value.source}: {value.value:0.#}"));
+            $"{RunTelemetryNames.Display(value.source)}: {value.value:0.#}"));
     }
 
     public string KillsText()
@@ -147,7 +147,7 @@ public class Run
             return "None";
         return string.Join(", ", telemetry.shrines.Select(value =>
         {
-            string guard = $"{value.type} ({value.guardHp:0.#} HP)";
+            string guard = $"{RunTelemetryNames.Display(value.type)} ({value.guardHp:0.#} HP)";
             if (!value.claimed) return guard + ": unclaimed";
             if (value.perkPicked == null) return guard + ": claimed";
             return $"{guard}: {value.perkPicked.name} [{value.perkPicked.rarity}]";
@@ -158,8 +158,12 @@ public class Run
     {
         if (telemetry == null || telemetry.schools == null || telemetry.schools.Count == 0)
             return "None";
+        string home = RunTelemetryNames.Display(telemetry.heroHomeSchool);
         return string.Join(", ", telemetry.schools.Select(value =>
-            value.school == telemetry.heroHomeSchool ? $"{value.school} (home)" : value.school));
+        {
+            string school = RunTelemetryNames.Display(value.school);
+            return school == home ? $"{school} (home)" : school;
+        }));
     }
 
     public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();
@@ -197,7 +201,9 @@ public class Run
     }
     public string PerkFreezesText() => telemetry == null ? "0" : telemetry.perkFreezes.ToString();
     public string ShockwavesFiredText() => telemetry == null ? "0" : telemetry.shockwavesFired.ToString();
-    public string CopiesMadeText() => telemetry == null ? "0" : telemetry.copiesMade.ToString();
+    public string CopiesMadeText() => telemetry != null && telemetry.version < 27 && telemetry.copiesMade > 0
+        ? telemetry.copiesMade.ToString()
+        : null;
     public string MobsTurnedIntoSheepText() => telemetry == null ? "0" : telemetry.mobsTurnedIntoSheep.ToString();
     public string MobsSwitchedText() => telemetry == null ? "0" : telemetry.mobsSwitched.ToString();
     public string SheepKilledText() => telemetry == null ? "0" : telemetry.sheepKilled.ToString();
@@ -284,6 +290,18 @@ public class Run
 
     private static string FormatDuration(float seconds) =>
         TimeSpan.FromSeconds(Math.Max(0, Math.Round(seconds))).ToString(@"m\:ss");
+}
+
+public static class RunTelemetryNames
+{
+    public static string Display(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return value;
+        if (value == "Toughness") return "Bulk";
+        if (value == "Toughness Shrine") return "Bulk Shrine";
+        if (value == "Toughness Sparks") return "Bulk Sparks";
+        return value;
+    }
 }
 
 [CreateAssetMenu(menuName = "Dibeblos/Game History")]

@@ -14,13 +14,13 @@ public class PerkList
         float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
             new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]),
-            new LeftoverDamagePerk(weight[1], stats), new AttackRangePerk(weight[2]),
+            new AttackRangePerk(weight[2]),
             new CritChancePerk(weight[3]), new CritMultiplierPerk(weight[4]),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
-            new ToughnessBurnPerk(weight[5]),
+            new BulkBurnPerk(weight[5]),
             new ProjectilesPerk(weight[7], stats), new DodgePerk(weight[8], stats),
             new MaxHpPerk(weight[7]),
-            new MovementSpeedPerk(weight[9]), new SwiftCopyPerk(weight[8], stats),
+            new MovementSpeedPerk(weight[9]),
             new XpGainPerk(weight[10]),
             new PullRangePerk(weight[11]), new LuckPerk(weight[12]),
             new GemHealingPerk(weight[10], stats),
@@ -91,7 +91,7 @@ public class PerkList
             IPerk perk = remaining[index];
             remaining.RemoveAt(index);
             Rarity rarity = RollRarity(0, random);
-            perk.ApplyRarity(rarity < Rarity.Rare ? Rarity.Rare : rarity);
+            perk.ApplyRarity(Rarity.Common);
             result.Add(perk);
         }
         return result;

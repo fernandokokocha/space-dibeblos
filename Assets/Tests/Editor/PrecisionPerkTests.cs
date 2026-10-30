@@ -23,7 +23,7 @@ public class PrecisionPerkTests
         var list = new PerkList(stats);
 
         var normals = list.RollPerks(3, 0, 7,
-            new[] { PerkSchool.Precision, PerkSchool.Firepower, PerkSchool.Toughness },
+            new[] { PerkSchool.Precision, PerkSchool.Firepower, PerkSchool.Bulk },
             new System.Random(3));
         Assert.That(normals.Single(perk => perk.school == PerkSchool.Precision).GetType(),
             Is.EqualTo(typeof(CritChancePerk)).Or.EqualTo(typeof(CritMultiplierPerk))

@@ -95,10 +95,6 @@ public static class LaserShot
             CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob);
             PrecisionEffects.AfterHit(stats, mobTransform,
                 crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
-            if (mobHealth.currentHP <= 0f)
-                FirepowerEffects.AfterKill(stats,
-                    mobHealth.transform.parent ? mobHealth.transform.parent : mobHealth.transform,
-                    hitDamage, hpBeforeHit);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
             playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);

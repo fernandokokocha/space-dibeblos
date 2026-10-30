@@ -87,8 +87,10 @@ public sealed class SlowAuraRuntime : MonoBehaviour
         texture.name = "Control Slow Aura";
         texture.filterMode = FilterMode.Bilinear;
         texture.wrapMode = TextureWrapMode.Clamp;
-        Color fill = new Color(0.1f, 0.72f, 1f, Calibration.Current.perks.slowAuraVisualAlpha);
-        Color edge = new Color(0.2f, 0.9f, 1f, Mathf.Min(1f, fill.a * 3f));
+        Color school = PerkSchoolVisuals.SchoolColor(PerkSchool.Bulk);
+        Color fill = new Color(school.r, school.g, school.b,
+            Calibration.Current.perks.slowAuraVisualAlpha);
+        Color edge = new Color(school.r, school.g, school.b, Mathf.Min(1f, fill.a * 3f));
         for (int y = 0; y < size; y++)
         {
             for (int x = 0; x < size; x++)

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public sealed class ToughnessEffects : MonoBehaviour
+public sealed class BulkEffects : MonoBehaviour
 {
-    public const string DamageSource = "Toughness Sparks";
+    public const string DamageSource = "Bulk Sparks";
 
     private Stats stats;
     private Health playerHealth;
@@ -21,13 +21,13 @@ public sealed class ToughnessEffects : MonoBehaviour
 
     public void Trigger()
     {
-        if (!stats || !stats.toughnessBurnUnlocked) return;
-        BurnMobs(transform.position, stats.toughnessBurnStrengthMultiplier);
+        if (!stats || !stats.bulkBurnUnlocked) return;
+        BurnMobs(transform.position, stats.bulkBurnStrengthMultiplier);
     }
 
     public static int BurnMobs(Vector2 center, float strengthMultiplier = 1f)
     {
-        float radius = Calibration.Current.perks.toughnessBurnRadius;
+        float radius = Calibration.Current.perks.bulkBurnRadius;
         var seen = new HashSet<Health>();
         List<Health> targets = Physics2D.OverlapCircleAll(center, radius)
             .Where(collider => collider.CompareTag("MobsToPlayer"))
@@ -41,10 +41,10 @@ public sealed class ToughnessEffects : MonoBehaviour
 
         foreach (Health target in targets)
         {
-            ToughnessBurnStatus burn = target.GetComponent<ToughnessBurnStatus>();
-            if (!burn) burn = target.gameObject.AddComponent<ToughnessBurnStatus>();
-            burn.AddBurn(Calibration.Current.perks.toughnessBurnDamage * strengthMultiplier,
-                Calibration.Current.perks.toughnessBurnDuration);
+            BulkBurnStatus burn = target.GetComponent<BulkBurnStatus>();
+            if (!burn) burn = target.gameObject.AddComponent<BulkBurnStatus>();
+            burn.AddBurn(Calibration.Current.perks.bulkBurnDamage * strengthMultiplier,
+                Calibration.Current.perks.bulkBurnDuration);
         }
 
         CreateSparks(center);
@@ -56,15 +56,15 @@ public sealed class ToughnessEffects : MonoBehaviour
         if (!Application.isPlaying) return;
 
         PerkCalibration calibration = Calibration.Current.perks;
-        GameObject sparks = new GameObject("Toughness Sparks");
+        GameObject sparks = new GameObject("Bulk Sparks");
         sparks.transform.position = center;
         ParticleSystem particles = sparks.AddComponent<ParticleSystem>();
         ParticleSystem.MainModule main = particles.main;
         main.duration = .01f;
         main.loop = false;
-        main.startLifetime = calibration.toughnessSparkLifetime;
-        main.startSpeed = calibration.toughnessSparkSpeed;
-        main.startSize = calibration.toughnessSparkSize;
+        main.startLifetime = calibration.bulkSparkLifetime;
+        main.startSpeed = calibration.bulkSparkSpeed;
+        main.startSize = calibration.bulkSparkSize;
         main.startColor = new ParticleSystem.MinMaxGradient(
             new Color32(255, 230, 85, 255), new Color32(255, 75, 15, 255));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -74,7 +74,7 @@ public sealed class ToughnessEffects : MonoBehaviour
         emission.rateOverTime = 0f;
         emission.SetBursts(new[]
         {
-            new ParticleSystem.Burst(0f, (short)calibration.toughnessSparkCount)
+            new ParticleSystem.Burst(0f, (short)calibration.bulkSparkCount)
         });
         ParticleSystem.ShapeModule shape = particles.shape;
         shape.shapeType = ParticleSystemShapeType.Circle;
@@ -97,7 +97,7 @@ public sealed class ToughnessEffects : MonoBehaviour
     }
 }
 
-public sealed class ToughnessBurnStatus : MonoBehaviour
+public sealed class BulkBurnStatus : MonoBehaviour
 {
     private struct Burn
     {
@@ -148,6 +148,6 @@ public sealed class ToughnessBurnStatus : MonoBehaviour
         }
 
         if (damage > 0f)
-            health.DealDamage(-Mathf.Min(damage, health.currentHP), null, ToughnessEffects.DamageSource);
+            health.DealDamage(-Mathf.Min(damage, health.currentHP), null, BulkEffects.DamageSource);
     }
 }

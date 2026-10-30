@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-public class ToughnessPerkTests
+public class BulkPerkTests
 {
     private readonly List<GameObject> objects = new List<GameObject>();
 
@@ -17,22 +17,22 @@ public class ToughnessPerkTests
     }
 
     [Test]
-    public void ToughnessSchool_ContainsOncePerRunBurnSpecialWithCardText()
+    public void BulkSchool_ContainsOncePerRunBurnSpecialWithCardText()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var list = new PerkList(stats);
 
         List<IPerk> offer = list.RollPerks(3, 0, 5,
-            new[] { PerkSchool.Toughness }, new System.Random(1));
-        ToughnessBurnPerk perk = offer.Single() as ToughnessBurnPerk;
+            new[] { PerkSchool.Bulk }, new System.Random(1));
+        BulkBurnPerk perk = offer.Single() as BulkBurnPerk;
 
         Assert.That(perk, Is.Not.Null);
         Assert.That(perk.GetNameWithRarity(),
             Is.EqualTo("Every hit you take burns the mobs around you"));
         perk.callback(stats, perk);
         List<IPerk> laterOffer = list.RollPerks(3, 0, 10,
-            new[] { PerkSchool.Toughness }, new System.Random(1));
-        Assert.That(laterOffer.Any(candidate => candidate is ToughnessBurnPerk), Is.False);
+            new[] { PerkSchool.Bulk }, new System.Random(1));
+        Assert.That(laterOffer.Any(candidate => candidate is BulkBurnPerk), Is.False);
     }
 
     [Test]
@@ -44,17 +44,17 @@ public class ToughnessPerkTests
         Physics2D.SyncTransforms();
 
         Assert.That(playerHealth.DealDamage(-1f), Is.True);
-        ToughnessBurnStatus burn = edge.GetComponent<ToughnessBurnStatus>();
+        BulkBurnStatus burn = edge.GetComponent<BulkBurnStatus>();
         Assert.That(burn, Is.Not.Null);
-        Assert.That(outside.GetComponent<ToughnessBurnStatus>(), Is.Null);
+        Assert.That(outside.GetComponent<BulkBurnStatus>(), Is.Null);
         Assert.That(burn.RemainingDamage, Is.EqualTo(1f));
 
         burn.Advance(1f);
         Assert.That(edge.currentHP, Is.EqualTo(9.5f).Within(.001f));
         burn.Advance(1f);
         Assert.That(edge.currentHP, Is.EqualTo(9f).Within(.001f));
-        Assert.That(Calibration.Current.perks.toughnessBurnRadius, Is.EqualTo(2.5f));
-        Assert.That(Calibration.Current.perks.toughnessBurnDuration, Is.EqualTo(2f));
+        Assert.That(Calibration.Current.perks.bulkBurnRadius, Is.EqualTo(2.5f));
+        Assert.That(Calibration.Current.perks.bulkBurnDuration, Is.EqualTo(2f));
     }
 
     [Test]
@@ -67,7 +67,7 @@ public class ToughnessPerkTests
         playerHealth.NotifyDamageBlocked();
 
         Assert.That(playerHealth.currentHP, Is.EqualTo(6f));
-        Assert.That(mob.GetComponent<ToughnessBurnStatus>(), Is.Not.Null);
+        Assert.That(mob.GetComponent<BulkBurnStatus>(), Is.Not.Null);
     }
 
     [Test]
@@ -79,10 +79,10 @@ public class ToughnessPerkTests
         var recorder = RunTelemetryRecorder.Begin(() => 10f, null);
 
         playerHealth.DealDamage(-1f);
-        mob.GetComponent<ToughnessBurnStatus>().Advance(2f);
+        mob.GetComponent<BulkBurnStatus>().Advance(2f);
 
         Assert.That(recorder.Finish().damageDealt.Single(entry =>
-            entry.source == ToughnessEffects.DamageSource).value, Is.EqualTo(1f));
+            entry.source == BulkEffects.DamageSource).value, Is.EqualTo(1f));
     }
 
     private Health CreatePlayerWithBurn(out Stats stats)
@@ -94,7 +94,7 @@ public class ToughnessPerkTests
         Health health = healthObject.AddComponent<Health>();
         health.stats = stats;
         health.SetMaxHP(6f);
-        var perk = new ToughnessBurnPerk(1f);
+        var perk = new BulkBurnPerk(1f);
         perk.callback(stats, perk);
         return health;
     }

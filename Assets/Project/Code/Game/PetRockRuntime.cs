@@ -127,9 +127,7 @@ public sealed class PetRockRuntime : MonoBehaviour
         CritResolver.RecordDuckBonus(crit, hpBeforeHit, mob);
         PrecisionEffects.AfterHit(stats, mob.transform, crit.isCrit,
             mobHealth.currentHP <= 0f, crit.damage);
-        if (mobHealth.currentHP <= 0f)
-            FirepowerEffects.AfterKill(stats, mob.transform, crit.damage, hpBeforeHit);
-        else
+        if (mobHealth.currentHP > 0f)
             ControlEffects.TryFreeze(stats, mob);
 
         Health playerHealth = player.childCount > 0 ? player.GetChild(0).GetComponent<Health>() : null;

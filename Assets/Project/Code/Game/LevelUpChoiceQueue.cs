@@ -65,3 +65,24 @@ public sealed class LevelUpChoiceQueue
             resume();
     }
 }
+
+public sealed class SchoolCommitments
+{
+    private readonly List<PerkSchool> schools = new List<PerkSchool>();
+
+    public IReadOnlyList<PerkSchool> Schools => schools;
+    public bool Contains(PerkSchool school) => schools.Contains(school);
+
+    public SchoolCommitments(PerkSchool homeSchool)
+    {
+        schools.Add(homeSchool);
+    }
+
+    public bool RecordPick(PerkSchool school, bool isShrine)
+    {
+        if (isShrine || schools.Contains(school) || schools.Count >= 3)
+            return false;
+        schools.Add(school);
+        return true;
+    }
+}

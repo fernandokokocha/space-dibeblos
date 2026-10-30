@@ -14,7 +14,7 @@ public class LevelUp : MonoBehaviour
     private PerkList perkList;
     private PerkButton[] choices;
     private LevelUpChoiceQueue choiceQueue;
-    private readonly List<PerkSchool> committedSchools = new List<PerkSchool>();
+    private SchoolCommitments committedSchools;
     private readonly Queue<ShrineType> shrineChoices = new Queue<ShrineType>();
     private ShrineType? activeShrine;
     private TextMeshProUGUI shrineTitle;
@@ -58,8 +58,7 @@ public class LevelUp : MonoBehaviour
         this.gameManager = gameManager;
         HeroCalibration hero = Calibration.Current.Hero(gameManager.gameSetup.klass);
         perkList = new PerkList(stats, hero);
-        committedSchools.Clear();
-        committedSchools.Add(hero.HomeSchool);
+        committedSchools = new SchoolCommitments(hero.HomeSchool);
         choiceQueue = new LevelUpChoiceQueue(gameManager.PauseGame, ShowChoice, gameManager.ResumeGame);
         canvas.enabled = false;
     }
@@ -92,7 +91,7 @@ public class LevelUp : MonoBehaviour
         IPerk[] perksRolled = activeShrine.HasValue
             ? perkList.RollShrinePerks(ShrineSettings.School(activeShrine.Value)).ToArray()
             : perkList.RollPerks(3, stats.luck, choiceQueue.CurrentLevel,
-                committedSchools, null).ToArray();
+                committedSchools.Schools, null).ToArray();
         if (isReroll)
             RunTelemetryRecorder.Active?.RecordReroll(perksRolled);
         else if (activeShrine.HasValue)
@@ -125,8 +124,7 @@ public class LevelUp : MonoBehaviour
     public void Clean(IPerk pickedPerk)
     {
         bool isShrine = activeShrine.HasValue;
-        if (!isShrine && !committedSchools.Contains(pickedPerk.school) && committedSchools.Count < 3)
-            committedSchools.Add(pickedPerk.school);
+        committedSchools.RecordPick(pickedPerk.school, isShrine);
         RunTelemetryRecorder.Active?.RecordPerkPicked(pickedPerk, choiceQueue.CurrentLevel, isShrine);
         pickedPerk.DisableIfNeeded(stats);
         canvas.enabled = false;

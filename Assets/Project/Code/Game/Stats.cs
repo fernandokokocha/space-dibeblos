@@ -35,13 +35,10 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float critKillPopRadius;
     [System.NonSerialized] public int critHealingRanks;
-    [System.NonSerialized] public float leftoverDamageShare;
 
     [System.NonSerialized] public float dodge = 0f;
     [System.NonSerialized] public float baseDodge = 0f;
     [System.NonSerialized] public int closeCallRanks;
-    [System.NonSerialized] public int swiftCopyRanks;
-    [System.NonSerialized] public float swiftCopyDuration;
     [System.NonSerialized] public float closeCallStrengthMultiplier = 1f;
 
     [System.NonSerialized] public float baseHP = 3;
@@ -69,9 +66,9 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public float freezeChance = 0f;
     [System.NonSerialized] public float nearbyMobSlow = 0f;
     [System.NonSerialized] public bool shockwaveUnlocked;
-    [System.NonSerialized] public bool toughnessBurnUnlocked;
+    [System.NonSerialized] public bool bulkBurnUnlocked;
     [System.NonSerialized] public float shockwaveStrengthMultiplier = 1f;
-    [System.NonSerialized] public float toughnessBurnStrengthMultiplier = 1f;
+    [System.NonSerialized] public float bulkBurnStrengthMultiplier = 1f;
 
     [System.NonSerialized] public bool dashUnlocked;
     [System.NonSerialized] public float dashDistance;

@@ -144,11 +144,7 @@ public class Mob : MonoBehaviour
             Mob switchedTarget = bossLastGasp
                 ? null
                 : NearestSwitchedMob(this, FindObjectsOfType<Mob>());
-            Transform target = switchedTarget
-                ? switchedTarget.transform
-                : (bossLastGasp
-                    ? player
-                    : SwiftCopyRuntime.TargetFor(player, transform.position, Time.time));
+            Transform target = switchedTarget ? switchedTarget.transform : player;
             float movementMultiplier = MovementMultiplier() * (bossLastGasp
                 ? Calibration.Current.boss.lastGaspSpeedMultiplier
                 : 1f);

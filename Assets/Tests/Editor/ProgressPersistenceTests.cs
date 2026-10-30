@@ -72,6 +72,21 @@ public class ProgressPersistenceTests
     }
 
     [Test]
+    public void OldRunWithToughnessLoadsAndDisplaysAsBulk()
+    {
+        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
+            "{\"version\":15,\"progression\":{\"upgrades\":0},\"runs\":[{" +
+            "\"ended\":\"2026-10-29T12:00:00.0000000Z\",\"klass\":\"Welder\"," +
+            "\"items\":[\"Beam\"],\"telemetry\":{\"version\":26," +
+            "\"heroHomeSchool\":\"Toughness\",\"schools\":[{" +
+            "\"school\":\"Toughness\",\"level\":1}]}}]}");
+
+        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
+        Assert.That(history.runs, Has.Count.EqualTo(1));
+        Assert.That(history.runs[0].SchoolsText(), Is.EqualTo("Bulk (home)"));
+    }
+
+    [Test]
     public void ArmorPlateSave_MigratesUnlockToFeather_ClearsOnlyItsEquippedSlot_AndKeepsSlotThreeOpen()
     {
         setup.passiveItem = "Armor Plate";

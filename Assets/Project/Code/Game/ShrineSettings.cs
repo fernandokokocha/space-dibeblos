@@ -8,7 +8,7 @@ public enum ShrineType
     Precision,
     Control,
     Greed,
-    Toughness,
+    Bulk,
     Swift
 }
 
@@ -40,7 +40,7 @@ public static class ShrineSettings
     public static float FrenzyAttackSpeedMultiplier => Calibration.Current.shrines.frenzyAttackSpeedMultiplier;
     public static float FrenzyDuration => Calibration.Current.shrines.frenzyDuration;
     public static float FreezeDuration => Calibration.Current.shrines.freezeDuration;
-    public static int ToughnessShieldBlocks => Calibration.Current.shrines.toughnessShieldBlocks;
+    public static int BulkShieldBlocks => Calibration.Current.shrines.bulkShieldBlocks;
     public static int SwiftDashCharges => Calibration.Current.shrines.swiftDashCharges;
     public const string BombDamageSource = "Precision Shrine";
 
@@ -51,7 +51,7 @@ public static class ShrineSettings
             case ShrineType.Firepower: return PerkSchool.Firepower;
             case ShrineType.Precision: return PerkSchool.Precision;
             case ShrineType.Control: return PerkSchool.Control;
-            case ShrineType.Toughness: return PerkSchool.Toughness;
+            case ShrineType.Bulk: return PerkSchool.Bulk;
             case ShrineType.Swift: return PerkSchool.Swift;
             default: return PerkSchool.Greed;
         }
@@ -124,21 +124,21 @@ public static class ShrineEffects
 
     public static bool IsFrozen(float now, float frozenUntil) => now < frozenUntil;
 
-    public static void GrantToughness(Health health)
+    public static void GrantBulk(Health health)
     {
         if (!health) return;
 
-        health.Heal(health.maxHP, ShrineSettings.DisplayName(ShrineType.Toughness));
+        health.Heal(health.maxHP, ShrineSettings.DisplayName(ShrineType.Bulk));
         PlayerShield shield = health.GetComponentInParent<PlayerShield>();
         if (shield)
         {
-            shield.GrantOneShotBlocks(ShrineSettings.ToughnessShieldBlocks);
+            shield.GrantOneShotBlocks(ShrineSettings.BulkShieldBlocks);
             return;
         }
 
         shield = health.gameObject.AddComponent<PlayerShield>();
         shield.Initialize(health, 0f);
-        shield.GrantOneShotBlocks(Mathf.Max(0, ShrineSettings.ToughnessShieldBlocks - 1));
+        shield.GrantOneShotBlocks(Mathf.Max(0, ShrineSettings.BulkShieldBlocks - 1));
     }
 
     public static float Detonate(IEnumerable<Health> targets)

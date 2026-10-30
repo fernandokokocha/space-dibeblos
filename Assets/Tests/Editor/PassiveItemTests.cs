@@ -206,7 +206,7 @@ public class PassiveItemTests
             stats.gemHealingRanks = 1;
             stats.gemsTowardsHealing = GreedEffects.HealingThreshold(1) - 1;
             GreedEffects.OnGemPickedUp(stats);
-            ShrineEffects.GrantToughness(playerHealth);
+            ShrineEffects.GrantBulk(playerHealth);
             var maxHp = new MaxHpPerk(1f);
             MaxHpPerk.Apply(stats, maxHp);
 
@@ -217,7 +217,7 @@ public class PassiveItemTests
             RunTelemetry telemetry = recorder.Finish();
             CollectionAssert.IsSupersetOf(telemetry.blockedHealing.Select(value => value.source),
                 new[] { "HP regeneration", PrecisionEffects.CritHealingSource,
-                    GreedEffects.GemHealingSource, ShrineSettings.DisplayName(ShrineType.Toughness),
+                    GreedEffects.GemHealingSource, ShrineSettings.DisplayName(ShrineType.Bulk),
                     "Max HP perk" });
         }
         finally

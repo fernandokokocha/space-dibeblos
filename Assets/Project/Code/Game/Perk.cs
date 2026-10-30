@@ -12,7 +12,7 @@ public enum PerkSchool
 {
     Firepower,
     Precision,
-    Toughness,
+    Bulk,
     Swift,
     Greed,
     Control
@@ -91,7 +91,7 @@ public class NormalPerk : IPerk
 
 public class AttackSpeedPerk : NormalPerk
 {
-    public AttackSpeedPerk (float weight) : base("+X% attack speed", Mathf.RoundToInt(Calibration.Current.perks.attackSpeed * 100), weight, Color.green, Apply, PerkSchool.Firepower)
+    public AttackSpeedPerk (float weight) : base("+X% attack speed", Mathf.RoundToInt(Calibration.Current.perks.attackSpeed * 100), weight, Color.green, Apply, PerkSchool.Swift)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -110,32 +110,9 @@ public class DamagePerk : NormalPerk
         stats.damage += stats.baseDamage * Calibration.Current.perks.damage * perk.GetStrengthMultiplier();
     }
 }
-public class LeftoverDamagePerk : NormalPerk
-{
-    private readonly Stats stats;
-
-    public LeftoverDamagePerk(float weight, Stats stats) : base(string.Empty, 0, weight,
-        new Color32(255, 104, 48, 255), Apply, PerkSchool.Firepower)
-    {
-        this.stats = stats;
-    }
-
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.leftoverDamageShare += Calibration.Current.perks.leftoverDamageSharePerPick *
-            perk.GetStrengthMultiplier();
-    }
-
-    public override string GetNameWithRarity()
-    {
-        float share = stats.leftoverDamageShare +
-            Calibration.Current.perks.leftoverDamageSharePerPick * GetStrengthMultiplier();
-        return $"Damage left over from a kill jumps to the nearest mob ({Mathf.RoundToInt(share * 100f)}%)";
-    }
-}
 public class AttackRangePerk : NormalPerk
 {
-    public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply, PerkSchool.Control)
+    public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply, PerkSchool.Firepower)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -210,7 +187,7 @@ public class CritHealingPerk : NormalPerk
 }
 public class ArmorPerk : NormalPerk
 {
-    public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply, PerkSchool.Toughness)
+    public ArmorPerk(float weight) : base("+X armor", Mathf.RoundToInt(Calibration.Current.perks.armor), weight, new Color32(74, 86, 96, 255), Apply, PerkSchool.Control)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -221,7 +198,7 @@ public class ArmorPerk : NormalPerk
 }
 public class HPRegenPerk : NormalPerk
 {
-    public HPRegenPerk(float weight) : base("+X HP per minute", Mathf.RoundToInt(Calibration.Current.perks.hpRegen), weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Toughness)
+    public HPRegenPerk(float weight) : base("+X HP per minute", Mathf.RoundToInt(Calibration.Current.perks.hpRegen), weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Bulk)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
@@ -229,28 +206,28 @@ public class HPRegenPerk : NormalPerk
         stats.hpRegenPerMinute += perk.baseBonus * perk.GetStrengthMultiplier();
     }
 }
-public class ToughnessBurnPerk : NormalPerk
+public class BulkBurnPerk : NormalPerk
 {
-    public ToughnessBurnPerk(float weight) : base(
+    public BulkBurnPerk(float weight) : base(
         "Every hit you take burns the mobs around you", 0, weight,
-        new Color32(255, 132, 45, 255), Apply, PerkSchool.Toughness, true)
+        new Color32(255, 132, 45, 255), Apply, PerkSchool.Bulk, true)
     {
     }
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        if (stats.toughnessBurnUnlocked) return;
-        stats.toughnessBurnUnlocked = true;
-        stats.toughnessBurnStrengthMultiplier = perk.strengthMultiplier;
+        if (stats.bulkBurnUnlocked) return;
+        stats.bulkBurnUnlocked = true;
+        stats.bulkBurnStrengthMultiplier = perk.strengthMultiplier;
         perk.disabled = true;
-        ToughnessEffects runtime = stats.GetComponent<ToughnessEffects>();
-        if (!runtime) runtime = stats.gameObject.AddComponent<ToughnessEffects>();
+        BulkEffects runtime = stats.GetComponent<BulkEffects>();
+        if (!runtime) runtime = stats.gameObject.AddComponent<BulkEffects>();
         runtime.Initialize(stats);
     }
 
     public override void DisableIfNeeded(Stats stats)
     {
-        disabled = stats.toughnessBurnUnlocked;
+        disabled = stats.bulkBurnUnlocked;
     }
 }
 public class ProjectilesPerk : IPerk
@@ -321,7 +298,7 @@ public class ProjectilesPerk : IPerk
 public class MaxHpPerk : NormalPerk
 {
     public MaxHpPerk(float weight) : base("+X max HP", Mathf.RoundToInt(Calibration.Current.perks.maxHp),
-        weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Toughness)
+        weight, new Color32(255, 140, 170, 255), Apply, PerkSchool.Bulk)
     {
     }
 
@@ -413,39 +390,6 @@ public class MovementSpeedPerk : NormalPerk
     {
         stats.movementSpeed += stats.baseMovementSpeed * Calibration.Current.perks.movementSpeed *
             perk.GetStrengthMultiplier();
-    }
-}
-
-public class SwiftCopyPerk : NormalPerk
-{
-    private readonly Stats stats;
-
-    public SwiftCopyPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
-        new Color32(125, 225, 255, 255), Apply, PerkSchool.Swift)
-    {
-        this.stats = stats;
-    }
-
-    public static void Apply(Stats stats, IPerk perk)
-    {
-        stats.swiftCopyRanks += perk.GetRarityMultiplier();
-        stats.swiftCopyDuration = DurationForRanks(stats.swiftCopyRanks) * perk.strengthMultiplier;
-        SwiftCopyRuntime runtime = stats.GetComponent<SwiftCopyRuntime>();
-        if (!runtime) runtime = stats.gameObject.AddComponent<SwiftCopyRuntime>();
-        runtime.Initialize(stats);
-    }
-
-    public override string GetNameWithRarity()
-    {
-        int ranksAfterPick = stats.swiftCopyRanks + GetRarityMultiplier();
-        return $"A dodge leaves a copy of you that mobs chase for {DurationForRanks(ranksAfterPick) * strengthMultiplier:0.#} s";
-    }
-
-    public static float DurationForRanks(int ranks)
-    {
-        if (ranks <= 0) return 0f;
-        return Calibration.Current.perks.swiftCopyBaseDuration +
-            (ranks - 1) * Calibration.Current.perks.swiftCopyDurationPerPick;
     }
 }
 
@@ -574,9 +518,9 @@ public class FreezeChancePerk : NormalPerk
 
 public class SlowAuraPerk : NormalPerk
 {
-    public SlowAuraPerk(float weight) : base("Nearby mobs move X% slower",
+    public SlowAuraPerk(float weight) : base("Mobs near you are intimidated: X% slower",
         Mathf.RoundToInt(Calibration.Current.perks.slowAuraPerPick * 100f), weight,
-        new Color32(75, 175, 235, 255), Apply, PerkSchool.Control)
+        PerkSchoolVisuals.SchoolColor(PerkSchool.Bulk), Apply, PerkSchool.Bulk)
     {
     }
 
