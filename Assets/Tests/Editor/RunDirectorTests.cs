@@ -226,4 +226,22 @@ public class RunDirectorTests
         Assert.That(RunDirector.NextSong(1, 2), Is.EqualTo(0));
     }
 
+    [Test]
+    public void Shuffled_ReordersByTheRollsAndLeavesTheHerosListAlone()
+    {
+        string[] songs = { "a", "b", "c", "d" };
+
+        Assert.That(RunDirector.Shuffled(songs, n => 0), Is.EqualTo(new[] { "b", "c", "d", "a" }));
+        Assert.That(RunDirector.Shuffled(songs, n => n - 1), Is.EqualTo(new[] { "a", "b", "c", "d" }));
+        Assert.That(songs, Is.EqualTo(new[] { "a", "b", "c", "d" }));
+    }
+
+    [Test]
+    public void Shuffled_KeepsEverySongOnce()
+    {
+        string[] songs = { "a", "b", "c", "d" };
+
+        Assert.That(RunDirector.Shuffled(songs, n => UnityEngine.Random.Range(0, n)), Is.EquivalentTo(songs));
+    }
+
 }

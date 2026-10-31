@@ -292,10 +292,10 @@ public class RunDirector : MonoBehaviour
         if (!mainAudioSource)
             return;
 
-        heroSongs = HeroSongs(heroMusic, gameSetup.klass);
+        heroSongs = Shuffled(HeroSongs(heroMusic, gameSetup.klass), n => UnityEngine.Random.Range(0, n));
         if (heroSongs.Length > 0)
         {
-            song = UnityEngine.Random.Range(0, heroSongs.Length);
+            song = 0;
             mainAudioSource.loop = false;
             mainAudioSource.clip = heroSongs[song];
         }
@@ -454,6 +454,17 @@ public class RunDirector : MonoBehaviour
             if (entry.hero == hero)
                 return entry.songs;
         return Array.Empty<AudioClip>();
+    }
+
+    public static T[] Shuffled<T>(T[] items, Func<int, int> roll)
+    {
+        T[] shuffled = (T[])items.Clone();
+        for (int i = shuffled.Length - 1; i > 0; i--)
+        {
+            int j = roll(i + 1);
+            (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+        }
+        return shuffled;
     }
 
     public static int NextSong(int current, int count)
