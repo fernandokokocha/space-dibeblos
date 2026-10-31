@@ -69,8 +69,6 @@ public class PerkRarityTests
             () => Calibration.Current.perks.attackSpeed);
         yield return Case("damage", stats => new DamagePerk(1), stats => stats.damage,
             () => Calibration.Current.player.damage * Calibration.Current.perks.damage);
-        yield return Case("range", stats => new AttackRangePerk(1), stats => stats.range,
-            () => Calibration.Current.player.range * Calibration.Current.perks.range);
         yield return Case("armor", stats => new ArmorPerk(1), stats => stats.armor,
             () => Mathf.RoundToInt(Calibration.Current.perks.armor));
         yield return Case("HP regen", stats => new HPRegenPerk(1), stats => stats.hpRegenPerMinute,

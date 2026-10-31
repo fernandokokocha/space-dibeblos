@@ -110,14 +110,57 @@ public class DamagePerk : NormalPerk
         stats.damage += stats.baseDamage * Calibration.Current.perks.damage * perk.GetStrengthMultiplier();
     }
 }
-public class AttackRangePerk : NormalPerk
+public class FirepowerRangePerk : NormalPerk
 {
-    public AttackRangePerk(float weight) : base("+X% attack range", Mathf.RoundToInt(Calibration.Current.perks.range * 100), weight, Color.magenta, Apply, PerkSchool.Firepower)
+    public FirepowerRangePerk(float weight) : base(string.Empty, 0, weight, Color.magenta, Apply,
+        PerkSchool.Firepower)
     {
     }
     public static void Apply(Stats stats, IPerk perk)
     {
+        stats.damage += stats.baseDamage * Calibration.Current.perks.firepowerRangeDamage *
+            perk.GetStrengthMultiplier();
         stats.range += stats.baseRange * Calibration.Current.perks.range * perk.GetStrengthMultiplier();
+        stats.aimWander += Calibration.Current.perks.firepowerRangeAimWander;
+    }
+
+    public override string GetNameWithRarity()
+    {
+        float strength = GetStrengthMultiplier();
+        return $"+{Calibration.Current.perks.firepowerRangeDamage * strength * 100f:0.##}% damage, " +
+            $"+{Calibration.Current.perks.range * strength * 100f:0.##}% range, shots wander " +
+            $"{Calibration.Current.perks.firepowerRangeAimWander:0.##}° more";
+    }
+}
+
+public class FirepowerStandingStillPerk : NormalPerk
+{
+    private readonly Stats stats;
+
+    public FirepowerStandingStillPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
+        new Color32(255, 190, 65, 255), Apply, PerkSchool.Firepower, true)
+    {
+        this.stats = stats;
+    }
+
+    public static void Apply(Stats stats, IPerk perk)
+    {
+        stats.firepowerStandingStillMaxMultiplier +=
+            Calibration.Current.perks.firepowerStandingStillAttackSpeed * perk.strengthMultiplier;
+        stats.damage += stats.baseDamage * Calibration.Current.perks.firepowerStandingStillDamage *
+            perk.strengthMultiplier;
+        stats.aimWander += Calibration.Current.perks.firepowerStandingStillAimWander;
+    }
+
+    public override string GetNameWithRarity()
+    {
+        float nextMaximum = stats.firepowerStandingStillMaxMultiplier +
+            Calibration.Current.perks.firepowerStandingStillAttackSpeed * strengthMultiplier;
+        float damage = Calibration.Current.perks.firepowerStandingStillDamage *
+            strengthMultiplier * 100f;
+        return $"Stand still to fire up to {(nextMaximum - 1f) * 100f:0.##}% faster; " +
+            $"+{damage:0.##}% damage; shots wander " +
+            $"{Calibration.Current.perks.firepowerStandingStillAimWander:0.##}° more";
     }
 }
 public class BigShotPerk : NormalPerk

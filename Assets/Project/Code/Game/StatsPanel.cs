@@ -45,7 +45,7 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += "\r\n";
         rightTextRun.text += $"{AddStatInt(stats.range, stats.baseRange)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.projectiles, stats.baseProjectiles)}\r\n";
-        rightTextRun.text += "\r\n";
+        rightTextRun.text += stats.aimWander > 0f ? $"Aim: ±{stats.aimWander:0.##}°\r\n" : "\r\n";
         rightTextRun.text += "\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.lifesteal, stats.baseLifesteal)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.critChance, stats.baseCritChance)}\r\n";

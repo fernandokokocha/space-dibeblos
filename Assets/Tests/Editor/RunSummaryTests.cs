@@ -298,6 +298,18 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_ShowsFinalAimWanderAndStandingStillMaximum()
+    {
+        var telemetry = new RunTelemetry { aimWander = 9f, standingStillMaximum = 2f };
+        Run run = new Run(new DateTime(2026, 10, 31), "Welder", new[] { Loadout.Beam }, 10, 180,
+            0, false, "Blob", null, telemetry);
+
+        string summary = RunSummaryView.SummaryText(run);
+        Assert.That(summary, Does.Contain("Aim wander\n±9°"));
+        Assert.That(summary, Does.Contain("Standing-still maximum\n2×"));
+    }
+
+    [Test]
     public void Summary_ShowsDodgesByAttacker()
     {
         var telemetry = new RunTelemetry();

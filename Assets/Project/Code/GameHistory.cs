@@ -218,6 +218,9 @@ public class Run
     public string MobsSwitchedText() => telemetry == null ? "0" : telemetry.mobsSwitched.ToString();
     public string SheepKilledText() => telemetry == null ? "0" : telemetry.sheepKilled.ToString();
     public string AreaText() => $"+{(telemetry == null ? 0f : telemetry.area) * 100f:0.#}%";
+    public string AimWanderText() => $"±{(telemetry == null ? 0f : telemetry.aimWander):0.##}°";
+    public string StandingStillMaximumText() =>
+        $"{(telemetry == null ? 1f : Mathf.Max(1f, telemetry.standingStillMaximum)):0.##}×";
     public string DibeblosFullSpeedTimeText()
     {
         float seconds = telemetry == null ? 0f : telemetry.dibeblosFullSpeedSeconds;

@@ -17,7 +17,7 @@ public class SchoolsReshuffleTests
     }
 
     [TestCase("Virus", PerkSchool.Swift, typeof(AttackSpeedPerk))]
-    [TestCase("Dibeblos", PerkSchool.Firepower, typeof(AttackRangePerk))]
+    [TestCase("Dibeblos", PerkSchool.Firepower, typeof(FirepowerRangePerk))]
     [TestCase("Druid", PerkSchool.Control, typeof(ArmorPerk))]
     [TestCase("Welder", PerkSchool.Bulk, typeof(SlowAuraPerk))]
     public void MovedPerk_ReceivesItsNewHomeHeroBonus(string heroName,
@@ -45,7 +45,7 @@ public class SchoolsReshuffleTests
         Stats stats = CreateStats("N/A");
         var list = new PerkList(stats);
 
-        AssertTypes(list, PerkSchool.Firepower, typeof(DamagePerk), typeof(AttackRangePerk),
+        AssertTypes(list, PerkSchool.Firepower, typeof(DamagePerk), typeof(FirepowerRangePerk),
             typeof(BigShotPerk));
         AssertTypes(list, PerkSchool.Swift, typeof(AttackSpeedPerk), typeof(DodgePerk),
             typeof(MovementSpeedPerk));

@@ -14,8 +14,9 @@ public class PerkList
         float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
             new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]),
-            new AttackRangePerk(weight[2]),
+            new FirepowerRangePerk(weight[2]),
             new BigShotPerk(weight[1], stats),
+            new FirepowerStandingStillPerk(weight[1], stats),
             new CritStatsPerk(weight[3]), new FirstHitCritPerk(weight[4], stats),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
             new BulkBurnPerk(weight[5], stats),

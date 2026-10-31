@@ -6,7 +6,7 @@
   "use strict";
   const RUN_SECONDS = 600;
   const PERK_COUNT = 16;
-  const OFFENSIVE = ["dmg", "big", "as", "crit", "first"];
+  const OFFENSIVE = ["dmg", "firepower_range", "big", "as", "crit", "first"];
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
@@ -70,17 +70,17 @@
       const projectiles=this.damagingProjectiles(st,situation);
       const base=projectiles*this.shotDamage(w,st.damage,phase,situation);
       const critBonus=projectiles*this.shotCritBonus(w,st,phase,situation);
-      const weaponDps=(base+critBonus)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const weaponDps=(base+critBonus)*this.aimHitShare(st,"crowd")*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st);
       return weaponDps+this.petRockCrowdDps(st,phase,situation);
     }
     singleDps(w,st,frenzy=1) {
       const crit=this.singleCritChance(st)*(st.critMult-1);
       const projectiles=this.damagingProjectiles(st,"boss");
-      const weaponDps=projectiles*st.damage*w.factors[0]*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const weaponDps=projectiles*st.damage*w.factors[0]*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"boss");
       return weaponDps+this.petRockSingleDps(st);
     }
     critHealingHps(w,st,phase,situation,ranks,frenzy=1) {
-      let critsPerSecond=this.effectiveProjectiles(st,situation)*this.hits(w,situation)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*this.crowdCritChance(st,phase,st.damage);
+      let critsPerSecond=this.effectiveProjectiles(st,situation)*this.hits(w,situation)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"crowd")*this.crowdCritChance(st,phase,st.damage);
       if(this.passive==="Pet Rock")critsPerSecond+=this.petRockCount()*this.petRockReach(situation)/this.raw.passives.petRockLapDuration*this.crowdCritChance(st,phase,st.damage);
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
     }
@@ -115,7 +115,20 @@
       const p=this.raw.passives, t=(this.itemLevel-1)/4;
       return +p.magicMirrorDamageMultiplierAtLevel1+(+p.magicMirrorDamageMultiplierAtLevel5-+p.magicMirrorDamageMultiplierAtLevel1)*t;
     }
-    heroAttackMultiplier() { return 1; }
+    aimHitShare(st,situation) {
+      if(st.aimWander<=0)return 1;
+      const direct=Math.min(1,(situation==="boss"?15:5)/st.aimWander);
+      return situation==="boss"?direct:.6+.4*direct;
+    }
+    standingStillAttackMultiplier(st) { return 1+(st.standingStillMax-1)*this.raw.perks.firepowerStandingStillModelFraction; }
+    firepowerStrength() {
+      const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
+      return hero.homeSchool==="Firepower"?1+(+hero.homeSchoolBonus||0):1;
+    }
+    firepowerAvailable() {
+      const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
+      return hero.bannedSchool!=="Firepower";
+    }
     naturalCritChance(st) {
       if(this.hero!=="Developer") return st.crit;
       const hero=this.raw.heroes.find(h=>h.name==="Developer")||{}, share=+(hero.duckModelShotShare||0);
@@ -155,23 +168,37 @@
       const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles+(+hero.extraProjectiles||0),
         bigShot:0,crit:+p.critChance,critMult:+p.critMultiplier,
-        firstHits:0,xpMultiplier:1,maxHp:+p.hp};
+        firstHits:0,xpMultiplier:1,maxHp:+p.hp,range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax:1};
     }
     bigShotAverage(st) { return 1+st.bigShot/+this.raw.perks.bigShotInterval; }
     apply(st,perk,amount) {
       const p=this.raw.perks;
       if(perk==="dmg") st.damage+=st.baseDamage*p.damage*amount;
+      if(perk==="firepower_range") {
+        st.damage+=st.baseDamage*p.firepowerRangeDamage*amount*this.firepowerStrength();
+        st.range+=st.baseRange*p.range*amount*this.firepowerStrength();
+        st.aimWander+=p.firepowerRangeAimWander*amount/this.meanRarity();
+      }
+      if(perk==="firepower_special") {
+        st.damage+=st.baseDamage*p.firepowerStandingStillDamage*amount*this.firepowerStrength();
+        st.standingStillMax+=p.firepowerStandingStillAttackSpeed*amount*this.firepowerStrength();
+        st.aimWander+=p.firepowerStandingStillAimWander*amount;
+      }
       if(perk==="big") st.bigShot+=p.bigShotDamageBonus*amount;
       if(perk==="as") st.attackSpeed+=st.baseAs*p.attackSpeed*amount;
       if(perk==="crit") { st.crit+=p.critChance*amount; st.critMult+=p.critMultiplier*amount; }
       if(perk==="first") st.firstHits+=p.firstHitCrits*amount;
       if(perk==="xp") st.xpMultiplier+=p.xpGain*amount;
     }
+    applySpecial(st,picker) {
+      if(!this.firepowerAvailable())return;
+      this.apply(st,"firepower_special",picker==="focused"?1:1/3);
+    }
     levelUp(st,w,picker,phase,quantity=1) {
       if(picker==="random") { OFFENSIVE.forEach(p=>this.apply(st,p,this.meanRarity()/PERK_COUNT*quantity)); this.apply(st,"xp",this.meanRarity()/PERK_COUNT*quantity); return; }
       const now=this.crowdDps(w,st,phase,"typical");
       const ranked=OFFENSIVE.map(p=>{const trial={...st};this.apply(trial,p,this.meanRarity());return [p,this.crowdDps(w,trial,phase,"typical")-now];})
-        .sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+        .sort((a,b)=>Math.round(b[1]*1e10)-Math.round(a[1]*1e10)||OFFENSIVE.indexOf(a[0])-OFFENSIVE.indexOf(b[0])).map(x=>x[0]);
       while(ranked.length<PERK_COUNT) ranked.push(null);
       const offers=PERK_COUNT*(PERK_COUNT-1)*(PERK_COUNT-2)/6;
       ranked.forEach((p,j)=>{const rest=PERK_COUNT-1-j,chance=rest*(rest-1)/2/offers;if(p)this.apply(st,p,chance*this.meanRarity()*quantity);});
@@ -197,7 +224,7 @@
         const readySeconds=Math.floor(Math.max(t+1-this.raw.chests.readyAfter,0));
         const chests=1-Math.exp(-this.raw.chests.readyGrowth*readySeconds*(readySeconds+1)/2);
         if(times.includes(t)){const q=this.raw.shrines.freeLevels/5;level+=q;this.levelUp(st,w,picker,phase,q);xp+=this.shrineBombXp(phase)*xpMultiplier*st.xpMultiplier;}
-        let leveled=false; while(xp>=need){xp-=need;need+=this.raw.xp.perLevel;level++;this.levelUp(st,w,picker,phase);leveled=true;}
+        let leveled=false; while(xp>=need){xp-=need;need+=this.raw.xp.perLevel;level++;if(Math.trunc(level)%this.raw.perks.specialLevelInterval===0)this.applySpecial(st,picker);else this.levelUp(st,w,picker,phase);leveled=true;}
         const levelGap=leveled?gapClock+1:null; gapClock=leveled?0:gapClock+1;
         const averageHp=mix.reduce((s,x)=>s+x[0].hp*x[1],0)/mixCount;
         const crowd=Object.fromEntries(SITUATIONS.map(s=>[s,this.crowdDps(w,st,phase,s,frenzy)]));

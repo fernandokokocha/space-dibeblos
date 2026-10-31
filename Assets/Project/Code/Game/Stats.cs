@@ -20,6 +20,8 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public int baseProjectiles = 1;
     [System.NonSerialized] public int projectiles = 1;
     [System.NonSerialized] public float projectileFanDegrees = 20f;
+    [System.NonSerialized] public float aimWander;
+    [System.NonSerialized] public float firepowerStandingStillMaxMultiplier = 1f;
 
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
@@ -104,6 +106,8 @@ public class Stats : MonoBehaviour
         PlayerCalibration values = Calibration.Current.player;
         baseDamage = damage = values.damage;
         baseProjectiles = projectiles = values.projectiles;
+        aimWander = 0f;
+        firepowerStandingStillMaxMultiplier = 1f;
         baseRange = range = values.range;
         baseMovementSpeed = movementSpeed = values.movementSpeed;
         baseCritChance = critChance = values.critChance;

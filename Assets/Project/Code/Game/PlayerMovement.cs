@@ -119,8 +119,7 @@ public class PlayerMovement : MonoBehaviour
         appearance = appInstance.GetComponent<Appearance>();
         eightDirectionAppearance = appearance as EightDirectionAppearance;
         heroRenderer = appInstance.GetComponent<SpriteRenderer>();
-        standingStillAttackSpeed = new StandingStillAttackSpeed(false,
-            Calibration.Current.Hero(gameSetup.klass), gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass));
+        standingStillAttackSpeed = new StandingStillAttackSpeed(stats);
         CreateFullSpeedGlow(appInstance.transform);
         PlayerHitFeedback hitFeedback = gameObject.AddComponent<PlayerHitFeedback>();
         hitFeedback.Setup(health, heroRenderer);
@@ -289,16 +288,16 @@ public class PlayerMovement : MonoBehaviour
 
     private void CreateFullSpeedGlow(Transform hero)
     {
-        HeroCalibration values = Calibration.Current.Hero(gameSetup.klass);
+        PerkCalibration values = Calibration.Current.perks;
         GameObject glow = new GameObject("Full speed glow");
         glow.transform.SetParent(hero, false);
-        glow.transform.localScale = Vector3.one * values.fullSpeedGlowScale;
+        glow.transform.localScale = Vector3.one * values.firepowerFullSpeedGlowScale;
         fullSpeedGlow = glow.AddComponent<SpriteRenderer>();
         fullSpeedGlow.sortingLayerID = heroRenderer.sortingLayerID;
         fullSpeedGlow.sortingOrder = heroRenderer.sortingOrder - 1;
-        fullSpeedGlow.color = new Color(values.fullSpeedGlowRed / 255f,
-            values.fullSpeedGlowGreen / 255f, values.fullSpeedGlowBlue / 255f,
-            values.fullSpeedGlowAlpha);
+        fullSpeedGlow.color = new Color(values.firepowerFullSpeedGlowRed / 255f,
+            values.firepowerFullSpeedGlowGreen / 255f, values.firepowerFullSpeedGlowBlue / 255f,
+            values.firepowerFullSpeedGlowAlpha);
         fullSpeedGlow.enabled = false;
     }
 
@@ -409,27 +408,45 @@ public class PlayerMovement : MonoBehaviour
 
 public sealed class StandingStillAttackSpeed
 {
-    private readonly bool enabled;
+    private readonly Stats stats;
     private readonly float rampSeconds;
-    private readonly float maximumMultiplier;
+    private readonly bool legacyEnabled;
+    private readonly float legacyMaximumMultiplier;
     private float standingSeconds;
 
     public float AttackSpeedMultiplier { get; private set; } = 1f;
     public float FullSpeedSecondsLastAdvance { get; private set; }
-    public bool AtFullSpeed => enabled && standingSeconds >= rampSeconds;
+    public bool AtFullSpeed => MaximumMultiplier > 1f && standingSeconds >= rampSeconds;
+
+    private float MaximumMultiplier => stats
+        ? Mathf.Max(1f, stats.firepowerStandingStillMaxMultiplier)
+        : legacyEnabled ? legacyMaximumMultiplier : 1f;
+
+    public StandingStillAttackSpeed(Stats stats)
+    {
+        this.stats = stats;
+        rampSeconds = Mathf.Max(.0001f,
+            Calibration.Current.perks.firepowerStandingStillRampSeconds);
+    }
 
     public StandingStillAttackSpeed(bool isEnabled, HeroCalibration values, int level = 1)
     {
-        enabled = isEnabled && values != null &&
+        legacyEnabled = isEnabled && values != null &&
             values.standingStillRampSeconds > 0f && values.standingStillMaxAttackSpeedMultiplier > 1f;
-        rampSeconds = enabled ? values.standingStillRampSeconds : 1f;
-        maximumMultiplier = enabled ? values.standingStillMaxAttackSpeedMultiplier : 1f;
+        rampSeconds = legacyEnabled ? values.standingStillRampSeconds : 1f;
+        legacyMaximumMultiplier = legacyEnabled ? values.standingStillMaxAttackSpeedMultiplier : 1f;
     }
 
     public void Advance(float deltaTime, bool moved)
     {
         FullSpeedSecondsLastAdvance = 0f;
-        if (!enabled) return;
+        float maximumMultiplier = MaximumMultiplier;
+        if (maximumMultiplier <= 1f)
+        {
+            standingSeconds = 0f;
+            AttackSpeedMultiplier = 1f;
+            return;
+        }
         if (moved)
         {
             standingSeconds = 0f;

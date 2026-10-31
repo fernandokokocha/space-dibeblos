@@ -5,7 +5,7 @@ require_relative 'game_data'
 module Calc
   RUN_SECONDS = 600
   PERK_COUNT = 16
-  OFFENSIVE_PERKS = %i[dmg big as crit first].freeze
+  OFFENSIVE_PERKS = %i[dmg firepower_range big as crit first].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -72,7 +72,8 @@ module Calc
       projectiles = damaging_projectiles(st, situation)
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation)
       crit_bonus = projectiles * shot_crit_bonus(weapon, st, phase, situation)
-      weapon_dps = (base + crit_bonus) * big_shot_average(st) * st[:attack_speed] * frenzy * hero_attack_multiplier
+      weapon_dps = (base + crit_bonus) * aim_hit_share(st, :crowd) * big_shot_average(st) *
+        st[:attack_speed] * frenzy * standing_still_attack_multiplier(st)
       weapon_dps + pet_rock_crowd_dps(st, phase, situation)
     end
 
@@ -80,13 +81,14 @@ module Calc
       crit = single_crit_chance(st) * (st[:crit_mult] - 1)
       projectiles = damaging_projectiles(st, :boss)
       weapon_dps = projectiles * st[:damage] * weapon[:factors].first * (1 + crit) * big_shot_average(st) *
-        st[:attack_speed] * frenzy * hero_attack_multiplier
+        st[:attack_speed] * frenzy * standing_still_attack_multiplier(st) * aim_hit_share(st, :boss)
       weapon_dps + pet_rock_single_dps(st)
     end
 
     def crit_healing_hps(weapon, st, phase, situation, ranks, frenzy = 1.0)
       crits_per_second = effective_projectiles(st, situation) * hits(weapon, situation) * st[:attack_speed] *
-                         frenzy * hero_attack_multiplier * crowd_crit_chance(st, phase, st[:damage])
+                         frenzy * standing_still_attack_multiplier(st) * aim_hit_share(st, :crowd) *
+                         crowd_crit_chance(st, phase, st[:damage])
       if @passive == 'Pet Rock'
         crits_per_second += pet_rock_count * pet_rock_reach(situation) /
                             data[:passives]['petRockLapDuration'] * crowd_crit_chance(st, phase, st[:damage])
@@ -148,7 +150,27 @@ module Calc
       start + (finish - start) * (@item_level - 1) / 4.0
     end
 
-    def hero_attack_multiplier = 1.0
+    def aim_hit_share(st, situation)
+      wander = st[:aim_wander]
+      return 1.0 if wander <= 0
+      direct = [1.0, (situation == :boss ? 15.0 : 5.0) / wander].min
+      situation == :boss ? direct : 0.6 + 0.4 * direct
+    end
+
+    def standing_still_attack_multiplier(st)
+      share = data[:perks]['firepowerStandingStillModelFraction'].to_f
+      1 + (st[:standing_still_max] - 1) * share
+    end
+
+    def firepower_strength
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
+      hero['homeSchool'] == 'Firepower' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
+    end
+
+    def firepower_available?
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
+      hero['bannedSchool'] != 'Firepower'
+    end
 
     def natural_crit_chance(st)
       return st[:crit] unless @hero == 'Developer'
@@ -205,7 +227,8 @@ module Calc
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles] + hero.fetch('extraProjectiles', 0).to_f,
         big_shot: 0.0, crit: pl[:crit], crit_mult: pl[:crit_mult], first_hits: 0.0,
-        xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
+        xp_multiplier: 1.0, max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
+        standing_still_max: 1.0 }
     end
 
     def big_shot_average(st)
@@ -215,6 +238,14 @@ module Calc
     def apply(st, perk, amount)
       case perk
       when :dmg then st[:damage] += st[:base_damage] * data[:perks]['damage'] * amount
+      when :firepower_range
+        st[:damage] += st[:base_damage] * data[:perks]['firepowerRangeDamage'] * amount * firepower_strength
+        st[:range] += weapon_range_bonus(st, amount)
+        st[:aim_wander] += data[:perks]['firepowerRangeAimWander'] * amount / mean_rarity
+      when :firepower_special
+        st[:damage] += st[:base_damage] * data[:perks]['firepowerStandingStillDamage'] * amount * firepower_strength
+        st[:standing_still_max] += data[:perks]['firepowerStandingStillAttackSpeed'] * amount * firepower_strength
+        st[:aim_wander] += data[:perks]['firepowerStandingStillAimWander'] * amount
       when :big then st[:big_shot] += data[:perks]['bigShotDamageBonus'] * amount
       when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
       when :crit
@@ -223,6 +254,16 @@ module Calc
       when :first then st[:first_hits] += data[:perks]['firstHitCrits'] * amount
       when :xp then st[:xp_multiplier] += data[:perks]['xpGain'] * amount
       end
+    end
+
+    def weapon_range_bonus(st, amount)
+      st[:base_range] * data[:perks]['range'] * amount * firepower_strength
+    end
+
+    def apply_special(st, picker)
+      return unless firepower_available?
+      share = picker == :focused ? 1.0 : 1.0 / 3.0
+      apply(st, :firepower_special, share)
     end
 
     def level_up(st, weapon, picker, phase, quantity = 1.0)
@@ -237,7 +278,8 @@ module Calc
         apply(trial, perk, mean_rarity)
         [perk, crowd_dps(weapon, trial, phase, :typical) - now]
       end
-      ranked = gains.sort_by { |_, gain| -gain }.map(&:first) + Array.new(PERK_COUNT - OFFENSIVE_PERKS.size)
+      ranked = gains.sort_by { |perk, gain| [-gain.round(10), OFFENSIVE_PERKS.index(perk)] }
+                    .map(&:first) + Array.new(PERK_COUNT - OFFENSIVE_PERKS.size)
       offers = PERK_COUNT * (PERK_COUNT - 1) * (PERK_COUNT - 2) / 6.0
       ranked.each_with_index do |perk, index|
         rest = PERK_COUNT - 1 - index
@@ -295,7 +337,11 @@ module Calc
           xp -= need
           need += data[:xp][:step]
           level += 1
-          level_up(st, weapon, picker, phase)
+          if level.to_i % data[:perks]['specialLevelInterval'] == 0
+            apply_special(st, picker)
+          else
+            level_up(st, weapon, picker, phase)
+          end
           leveled = true
         end
         gap = leveled ? elapsed_since_level + 1 : nil

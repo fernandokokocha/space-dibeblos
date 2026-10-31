@@ -93,7 +93,8 @@ public class Weapon : MonoBehaviour
         {
             bool isMainProjectile = i == mainIndex;
             float angle = SpreadAngle(i, projectileCount, stats.projectileFanDegrees);
-            Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
+            float wander = AimWanderAngle(stats.aimWander, Random.value);
+            Vector3 direction = Quaternion.Euler(0, 0, angle + wander) * baseVelocity;
             FireProjectile(direction, targetPosition, isMainProjectile,
                 ProjectileDamageMultiplier(i, baseProjectileCount, stats.magicMirrorDamageMultiplier),
                 isBigShot);
@@ -153,6 +154,12 @@ public class Weapon : MonoBehaviour
     public static float SpreadAngle(int index, int count, float step)
     {
         return step * (index - MainProjectileIndex(count));
+    }
+
+    public static float AimWanderAngle(float wanderDegrees, float roll)
+    {
+        float wander = Mathf.Max(0f, wanderDegrees);
+        return Mathf.Lerp(-wander, wander, Mathf.Clamp01(roll));
     }
     private Transform GetClosestMob(float maxRange)
     {

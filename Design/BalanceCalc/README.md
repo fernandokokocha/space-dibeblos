@@ -15,7 +15,8 @@ JSON without changing the project; export preserves every field and the editable
 - Level and seconds-between-levels model every second, including excess XP carried through one or
   several level-ups.
 - Crowd DPS uses each weapon's real cooldown, piercing/fetch/blast behaviour, overkill cap, secondary
-  projectiles, crits and the selected passive. Bomb shrine bursts appear on the DPS curve.
+  projectiles, crits, Firepower aim wander and the selected passive. Bomb shrine bursts appear on
+  the DPS curve.
 - Damage ÷ spawned HP/s compares the build with each phase's weighted wave supply. Above 1× clears
   new spawns; below 1× grows the crowd.
 - Boss time is the 100 HP Solbebid at 10:00 under focused fire.
@@ -95,8 +96,11 @@ Today's result is 52,800 matching values with maximum floating-point error below
 ## Model boundary
 
 The prediction is an optimistic upper bound: every XP gem is collected and kills are limited only by
-modeled damage versus HP supply. It does not guess missed shots, player movement, knockback, crowd
-population history, incoming damage, or whether a player reaches a shrine guard. Weapon reach remains
+modeled damage versus HP supply. It does not guess player movement, knockback, crowd population
+history, incoming damage, or whether a player reaches a shrine guard. Firepower wander is the one
+explicit accuracy model: a 5° lone mob or 15° boss is hit with `min(1, width / wander)`, while 60% of
+crowd misses find another mob. Its standing-still special uses the calibrated 50% stationary share.
+Weapon reach remains
 the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch reaches 1 / 2 / 2;
 Plasma Grenade reaches 1 / 2 / 4 for worst / typical / best situations.
 Greedy Wig keeps that same 100% modeled collection share; hot gems expiring after four to eight seconds will
@@ -106,9 +110,17 @@ The Developer model treats `duckModelShotShare` (25% initially) of crowd hits as
 without double-counting hits that already rolled a crit. The duck never marks the boss, so it does
 not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` to select it.
 
-The Dibeblos model includes its fixed side shot instead of a projectile perk or standing-still
-bonus. At hero level 1 the side shot lands 60% of the time in a crowd and 30% on the boss; as its
+The Dibeblos model includes its fixed side shot instead of a projectile perk. At hero level 1 the
+side shot lands 60% of the time in a crowd and 30% on the boss; as its
 fan narrows, those shares rise evenly to 75% and 60% at level 5. Other heroes model one projectile.
+
+## 2026-10-31 Firepower wander and turret special
+
+The damage/range/wander normal perk and repeatable standing-still special participate in both random
+and focused picking. At 10:00, focused typical crowd DPS changed from 5.68 / 6.87 / 10.33 / 5.68 to
+16.16 / 19.57 / 28.52 / 16.16 for Beam / Dog Launcher / Laser / Plasma Grenade; modeled boss time
+changed from 60 / 89 / 54 / 120 seconds to 27 / 41 / 27 / 54 seconds. These are starting values for
+the later whole-rebalance pass, not a claim that Firepower is already final-balanced.
 
 ## 2026-10-25 baseline
 

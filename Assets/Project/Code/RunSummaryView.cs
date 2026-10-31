@@ -57,6 +57,8 @@ public class RunSummaryView : MonoBehaviour
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
             $"Area\n{run.AreaText()}\n\n" +
+            $"Aim wander\n{run.AimWanderText()}\n\n" +
+            $"Standing-still maximum\n{run.StandingStillMaximumText()}\n\n" +
             $"Shockwaves fired\n{run.ShockwavesFiredText()}\n\n" +
             $"Big shots fired\n{run.BigShotsFiredText()}\n\n" +
             (run.CopiesMadeText() == null ? string.Empty :
@@ -134,6 +136,8 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>DODGES</color>  {run.DodgesText()}     " +
             $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +
             $"<color=#AAA6B8>AREA</color>  {run.AreaText()}     " +
+            $"<color=#AAA6B8>AIM WANDER</color>  {run.AimWanderText()}     " +
+            $"<color=#AAA6B8>STANDING-STILL MAX</color>  {run.StandingStillMaximumText()}     " +
             $"<color=#AAA6B8>SHOCKWAVES</color>  {run.ShockwavesFiredText()}     " +
             $"<color=#AAA6B8>BIG SHOTS</color>  {run.BigShotsFiredText()}     " +
             (run.CopiesMadeText() == null ? string.Empty :

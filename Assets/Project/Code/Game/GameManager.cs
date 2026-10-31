@@ -57,6 +57,8 @@ public class GameManager : MonoBehaviour
         isEnding = true;
         Stats finalStats = player ? player.GetComponent<Stats>() : null;
         telemetryRecorder?.RecordFinalArea(finalStats ? finalStats.area : 0f);
+        telemetryRecorder?.RecordFinalFirepower(finalStats ? finalStats.aimWander : 0f,
+            finalStats ? finalStats.firepowerStandingStillMaxMultiplier : 1f);
         Run run = new Run(DateTime.Now, gameSetup.klass,
             gameSetup.EquippedItems(), xp.level, timer.playTime,
             gameSetup.upgrades - upgradesOnStart, success, killedBy, gameSetup.NewUnlocksThisRun,

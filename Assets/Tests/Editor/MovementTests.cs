@@ -29,6 +29,35 @@ public class MovementTests
     }
 
     [Test]
+    public void FirepowerSpecial_RampsOverConfiguredTimeAndDropsImmediatelyOnMovement()
+    {
+        var player = new GameObject("Stats");
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            var standingStill = new StandingStillAttackSpeed(stats);
+
+            standingStill.Advance(30f, false);
+            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1f));
+
+            stats.firepowerStandingStillMaxMultiplier = 1.5f;
+            standingStill.Advance(Calibration.Current.perks.firepowerStandingStillRampSeconds * .5f, false);
+            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1.25f).Within(.001f));
+            standingStill.Advance(Calibration.Current.perks.firepowerStandingStillRampSeconds * .5f, false);
+            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1.5f).Within(.001f));
+            Assert.That(standingStill.AtFullSpeed, Is.True);
+
+            standingStill.Advance(.01f, true);
+            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1f));
+            Assert.That(standingStill.AtFullSpeed, Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
     public void PlayerMovement_DiagonalInputHasSameSpeedAsCardinalInput()
     {
         Vector3 cardinal = PlayerMovement.CalculateMovement(Vector2.right, 9f, 1f);
