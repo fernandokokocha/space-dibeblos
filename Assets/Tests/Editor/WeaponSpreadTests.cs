@@ -43,4 +43,15 @@ public class WeaponSpreadTests
                             Weapon.SpreadAngle(2, 4, 20f), Weapon.SpreadAngle(3, 4, 20f) },
             Is.EqualTo(new[] { -20f, 0f, 20f, 40f }));
     }
+
+    [Test]
+    public void MagicMirror_ProjectilesFlyOppositeTheirOriginals()
+    {
+        Assert.That(Weapon.VolleyAngle(0, 3, false, 20f), Is.EqualTo(-20f));
+        Assert.That(Weapon.VolleyAngle(1, 3, false, 20f), Is.EqualTo(0f));
+        Assert.That(Weapon.VolleyAngle(2, 3, false, 20f), Is.EqualTo(20f));
+        Assert.That(Weapon.VolleyAngle(3, 3, true, 20f), Is.EqualTo(160f));
+        Assert.That(Weapon.VolleyAngle(4, 3, true, 20f), Is.EqualTo(180f));
+        Assert.That(Weapon.VolleyAngle(5, 3, true, 20f), Is.EqualTo(200f));
+    }
 }

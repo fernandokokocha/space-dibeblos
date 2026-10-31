@@ -86,14 +86,19 @@ public class Weapon : MonoBehaviour
         Vector3 baseVelocity = (targetPosition - player.position).normalized;
         int baseProjectileCount = Mathf.Max(0, stats.projectiles);
         int projectileCount = ProjectileCount(baseProjectileCount, stats.magicMirror);
-        int mainIndex = MainProjectileIndex(projectileCount);
+        int mainIndex = MainProjectileIndex(baseProjectileCount);
+        float[] wanderAngles = new float[baseProjectileCount];
+        for (int i = 0; i < baseProjectileCount; i++)
+            wanderAngles[i] = AimWanderAngle(stats.aimWander, Random.value);
         bool isBigShot = BigShot.BeginVolley(stats);
 
         for (int i = 0; i < projectileCount; i++)
         {
             bool isMainProjectile = i == mainIndex;
-            float angle = SpreadAngle(i, projectileCount, stats.projectileFanDegrees);
-            float wander = AimWanderAngle(stats.aimWander, Random.value);
+            int originalIndex = i % baseProjectileCount;
+            float angle = VolleyAngle(i, baseProjectileCount, stats.magicMirror,
+                stats.projectileFanDegrees);
+            float wander = wanderAngles[originalIndex];
             Vector3 direction = Quaternion.Euler(0, 0, angle + wander) * baseVelocity;
             FireProjectile(direction, targetPosition, isMainProjectile,
                 ProjectileDamageMultiplier(i, baseProjectileCount, stats.magicMirrorDamageMultiplier),
@@ -153,6 +158,16 @@ public class Weapon : MonoBehaviour
     public static float SpreadAngle(int index, int count, float step)
     {
         return step * (index - MainProjectileIndex(count));
+    }
+
+    public static float VolleyAngle(int index, int baseProjectileCount, bool magicMirror, float step)
+    {
+        int count = Mathf.Max(0, baseProjectileCount);
+        if (count == 0) return 0f;
+
+        int originalIndex = index % count;
+        float angle = SpreadAngle(originalIndex, count, step);
+        return magicMirror && index >= count ? angle + 180f : angle;
     }
 
     public static float AimWanderAngle(float wanderDegrees, float roll)
