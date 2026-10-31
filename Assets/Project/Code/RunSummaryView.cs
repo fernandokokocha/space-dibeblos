@@ -47,6 +47,7 @@ public class RunSummaryView : MonoBehaviour
             $"Items\n{run.ItemsWithWeaponLevelText()}\n\n" +
             $"Survival time\n{run.PlayTime()}\n\n" +
             $"Level\n{run.level}\n\n" +
+            $"Rerolls used / gained from perks\n{run.RerollsText()}\n\n" +
             $"Dashes used\n{run.DashesUsedText()}\n\n" +
             $"Swift Shrine dashes used\n{run.SwiftShrineDashesUsedText()}\n\n" +
             $"Hits taken while hiccup-stuck\n{run.HiccupHitsTakenText()}\n\n" +
@@ -123,6 +124,7 @@ public class RunSummaryView : MonoBehaviour
             $"<color=#AAA6B8>ITEMS</color>  {run.ItemsWithWeaponLevelText()}\n\n" +
             $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
             $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +
+            $"<color=#AAA6B8>REROLLS USED / GAINED</color>  {run.RerollsText()}     " +
             $"<color=#AAA6B8>DASHES</color>  {run.DashesUsedText()}     " +
             $"<color=#AAA6B8>SWIFT SHRINE DASHES</color>  {run.SwiftShrineDashesUsedText()}     " +
             $"<color=#AAA6B8>HICCUP HITS</color>  {run.HiccupHitsTakenText()}     " +

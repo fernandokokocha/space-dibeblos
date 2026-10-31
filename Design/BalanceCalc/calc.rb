@@ -5,7 +5,7 @@ require_relative 'game_data'
 module Calc
   RUN_SECONDS = 600
   PERK_COUNT = 16
-  OFFENSIVE_PERKS = %i[dmg firepower_range big as crit first].freeze
+  OFFENSIVE_PERKS = %i[dmg firepower_range big as crit first gem_pop double_gem].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -74,7 +74,8 @@ module Calc
       crit_bonus = projectiles * shot_crit_bonus(weapon, st, phase, situation)
       weapon_dps = (base + crit_bonus) * aim_hit_share(st, :crowd) * big_shot_average(st) *
         st[:attack_speed] * frenzy * standing_still_attack_multiplier(st)
-      weapon_dps + pet_rock_crowd_dps(st, phase, situation)
+      direct_dps = weapon_dps + pet_rock_crowd_dps(st, phase, situation)
+      direct_dps + gem_pop_dps(st, phase, situation, direct_dps)
     end
 
     def single_dps(weapon, st, frenzy = 1.0)
@@ -174,6 +175,21 @@ module Calc
       hero['bannedSchool'] != 'Firepower'
     end
 
+    def greed_strength
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
+      hero['homeSchool'] == 'Greed' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
+    end
+
+    def gem_pop_dps(st, phase, situation, direct_dps)
+      return 0.0 if st[:gem_pop_damage] <= 0
+      sup = supply(phase)
+      gems_collected = sup[:xp] * [direct_dps / sup[:hp], 1.0].min
+      reach = data[:perks]['gemPopMobsInRadius'][SITUATIONS.index(situation)].to_f
+      double_multiplier = 1 + st[:double_gem_chance] *
+        (data[:perks]['doubleGemPopMultiplier'] - 1)
+      gems_collected * st[:gem_pop_damage] * double_multiplier * reach
+    end
+
     def natural_crit_chance(st)
       return st[:crit] unless @hero == 'Developer'
       hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Developer' } || {}
@@ -229,7 +245,8 @@ module Calc
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles] + hero.fetch('extraProjectiles', 0).to_f,
         big_shot: 0.0, crit: pl[:crit], crit_mult: pl[:crit_mult], first_hits: 0.0,
-        xp_multiplier: 1.0, max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
+        max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
+        gem_pop_damage: 0.0, double_gem_chance: 0.0,
         standing_still_max: 1.0 }
     end
 
@@ -254,7 +271,11 @@ module Calc
         st[:crit] += data[:perks]['critChance'] * amount
         st[:crit_mult] += data[:perks]['critMultiplier'] * amount
       when :first then st[:first_hits] += data[:perks]['firstHitCrits'] * amount
-      when :xp then st[:xp_multiplier] += data[:perks]['xpGain'] * amount
+      when :gem_pop
+        st[:gem_pop_damage] += data[:perks]['gemPopDamagePerPick'] * amount * greed_strength
+      when :double_gem
+        st[:double_gem_chance] = [1.0, st[:double_gem_chance] +
+          data[:perks]['doubleGemChancePerPick'] * amount * greed_strength].min
       end
     end
 
@@ -271,7 +292,6 @@ module Calc
     def level_up(st, weapon, picker, phase, quantity = 1.0)
       if picker == :random
         OFFENSIVE_PERKS.each { |perk| apply(st, perk, mean_rarity / PERK_COUNT * quantity) }
-        apply(st, :xp, mean_rarity / PERK_COUNT * quantity)
         return
       end
       now = crowd_dps(weapon, st, phase, :typical)
@@ -324,7 +344,7 @@ module Calc
         frenzy = frenzy_at(t)
         dps = crowd_dps(weapon, st, phase, :typical, frenzy)
         kill_share = [dps / sup[:hp], 1.0].min
-        xp += sup[:xp] * kill_share * xp_multiplier * st[:xp_multiplier]
+        xp += sup[:xp] * kill_share * xp_multiplier * (1 + st[:double_gem_chance])
         mix_now = mix(phase)
         ready_seconds = [t + 1 - data[:chests]['readyAfter'], 0].max.floor
         chest_ready = 1 - Math.exp(-data[:chests]['readyGrowth'] * ready_seconds * (ready_seconds + 1) / 2.0)
@@ -332,7 +352,7 @@ module Calc
           quantity = data[:shrines]['freeLevels'] / 5.0
           level += quantity
           level_up(st, weapon, picker, phase, quantity)
-          xp += shrine_bomb_xp(phase) * xp_multiplier * st[:xp_multiplier]
+          xp += shrine_bomb_xp(phase) * xp_multiplier * (1 + st[:double_gem_chance])
         end
         leveled = false
         while xp >= need

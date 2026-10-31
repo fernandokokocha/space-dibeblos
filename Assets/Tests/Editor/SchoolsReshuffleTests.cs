@@ -53,7 +53,7 @@ public class SchoolsReshuffleTests
             typeof(SlowAuraPerk));
         AssertTypes(list, PerkSchool.Control, typeof(FreezeChancePerk), typeof(ArmorPerk),
             typeof(AreaPerk));
-        AssertTypes(list, PerkSchool.Greed, typeof(XpGainPerk), typeof(PullRangePerk),
+        AssertTypes(list, PerkSchool.Greed, typeof(RerollPerk), typeof(GemPopPerk),
             typeof(DoubleGemPerk));
     }
 

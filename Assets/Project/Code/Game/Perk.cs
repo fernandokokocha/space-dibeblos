@@ -469,33 +469,58 @@ public class CloseCallPerk : NormalPerk
     }
 }
 
-public class XpGainPerk : NormalPerk
+public class RerollPerk : NormalPerk
 {
-    public XpGainPerk(float weight) : base("+X% XP gain",
-        Mathf.RoundToInt(Calibration.Current.perks.xpGain * 100), weight,
+    public RerollPerk(float weight) : base(string.Empty, 0, weight,
         new Color32(255, 215, 70, 255), Apply, PerkSchool.Greed)
     {
     }
 
     public static void Apply(Stats stats, IPerk perk)
     {
-        stats.xpGain += Calibration.Current.perks.xpGain * perk.GetStrengthMultiplier();
+        int gained = Amount(perk);
+        stats.rerollsLeft += gained;
+        RunTelemetryRecorder.Active?.RecordRerollsGained(gained);
     }
+
+    public override string GetNameWithRarity()
+    {
+        int amount = Amount(this);
+        return $"+{amount} reroll" + (amount == 1 ? string.Empty : "s");
+    }
+
+    private static int Amount(IPerk perk) =>
+        Mathf.FloorToInt(Calibration.Current.perks.rerollsPerPick *
+            perk.GetStrengthMultiplier() + .5f);
 }
 
-public class PullRangePerk : NormalPerk
+public class GemPopPerk : NormalPerk
 {
-    public PullRangePerk(float weight) : base("+X gem pull range",
-        Mathf.RoundToInt(Calibration.Current.perks.pullRange), weight,
+    private readonly Stats stats;
+
+    public GemPopPerk(float weight, Stats stats) : base(string.Empty, 0, weight,
         new Color32(255, 190, 55, 255), Apply, PerkSchool.Greed)
     {
+        this.stats = stats;
     }
 
     public static void Apply(Stats stats, IPerk perk)
     {
+        stats.gemPopDamage += Calibration.Current.perks.gemPopDamagePerPick *
+            perk.GetStrengthMultiplier();
         stats.pullGemsRange += Calibration.Current.perks.pullRange * perk.GetStrengthMultiplier();
         PlayerMovement movement = stats.GetComponent<PlayerMovement>();
         if (movement) movement.RescalePullGems();
+    }
+
+    public override string GetNameWithRarity()
+    {
+        float strength = GetStrengthMultiplier();
+        float damage = stats.gemPopDamage +
+            Calibration.Current.perks.gemPopDamagePerPick * strength;
+        float pullRange = Calibration.Current.perks.pullRange * strength;
+        return $"Gems pop when picked up: {damage:0.##} damage to nearby mobs, " +
+            $"+{pullRange:0.##} gem pull range";
     }
 }
 

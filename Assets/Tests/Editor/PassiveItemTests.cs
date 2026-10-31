@@ -41,14 +41,14 @@ public class PassiveItemTests
             Is.EqualTo("A rock circles you, bonking mobs away"));
     }
 
-    [TestCase(Loadout.Feather, 0, 3, 1f, 1f, false, false, false)]
-    [TestCase(Loadout.VampireFangs, 0, 3, 1f, 1f, false, true, false)]
-    [TestCase(Loadout.MagicMirror, 0, 3, 1f, 1f, true, false, false)]
-    [TestCase(Loadout.PlotArmor, 0, 3, 1f, 1f, false, false, true)]
-    [TestCase(Loadout.GreedyWig, 0, 3, 1f, 1f, false, false, false)]
-    [TestCase(Loadout.PetRock, 0, 3, 1f, 1f, false, false, false)]
+    [TestCase(Loadout.Feather, 0, 3, 1f, false, false, false)]
+    [TestCase(Loadout.VampireFangs, 0, 3, 1f, false, true, false)]
+    [TestCase(Loadout.MagicMirror, 0, 3, 1f, true, false, false)]
+    [TestCase(Loadout.PlotArmor, 0, 3, 1f, false, false, true)]
+    [TestCase(Loadout.GreedyWig, 0, 3, 1f, false, false, false)]
+    [TestCase(Loadout.PetRock, 0, 3, 1f, false, false, false)]
     public void PassiveItem_AppliesSharedRunStats(string item, int armor, int hp,
-        float damage, float xp, bool mirror, bool vampireFangs, bool plotArmor)
+        float damage, bool mirror, bool vampireFangs, bool plotArmor)
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         GameObject player = new GameObject("Player");
@@ -61,7 +61,6 @@ public class PassiveItemTests
             Assert.That(stats.armor, Is.EqualTo(armor));
             Assert.That(stats.baseHP, Is.EqualTo(hp));
             Assert.That(stats.damage, Is.EqualTo(damage));
-            Assert.That(stats.xpGain, Is.EqualTo(xp));
             Assert.That(stats.magicMirror, Is.EqualTo(mirror));
             Assert.That(stats.vampireFangs, Is.EqualTo(vampireFangs));
             Assert.That(stats.lifesteal, Is.EqualTo(vampireFangs ? .03f : 0f).Within(.001f));
@@ -250,7 +249,7 @@ public class PassiveItemTests
             stats.Setup(setup);
 
             Assert.That(stats.baseHP, Is.EqualTo(Calibration.Current.player.hp));
-            Assert.That(stats.xpGain, Is.EqualTo(1f));
+            Assert.That(GemXP.ExperienceValue(true), Is.EqualTo(2f));
             Assert.That(stats.greedyWig, Is.True);
         }
         finally

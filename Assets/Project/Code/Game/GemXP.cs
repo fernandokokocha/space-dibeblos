@@ -98,8 +98,11 @@ public class GemXP : MonoBehaviour
         if (collider.gameObject.CompareTag("Player"))
         {
             XP xp = collider.gameObject.GetComponent<XP>();
+            Stats stats = collider.gameObject.GetComponent<Stats>();
             RunTelemetryRecorder.Active?.RecordXpGemPickedUp();
-            GreedEffects.OnGemPickedUp(collider.gameObject.GetComponent<Stats>());
+            GreedEffects.OnGemPickedUp(stats);
+            GreedEffects.PopGem(stats, isDouble,
+                GetComponent<SpriteRenderer>() ? GetComponent<SpriteRenderer>().color : Color.yellow);
             xp.Add(ExperienceValue(isHot, isDouble));
             transform.parent.GetComponent<GemPickupAudio>().Play();
             Destroy(gameObject);

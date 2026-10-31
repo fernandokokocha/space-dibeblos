@@ -17,8 +17,7 @@ public class PerkRarityTests
     public void NewStatPerks_BelongToTheirDesignedSchools()
     {
         Assert.That(new MovementSpeedPerk(1).school, Is.EqualTo(PerkSchool.Swift));
-        Assert.That(new XpGainPerk(1).school, Is.EqualTo(PerkSchool.Greed));
-        Assert.That(new PullRangePerk(1).school, Is.EqualTo(PerkSchool.Greed));
+        Assert.That(new RerollPerk(1).school, Is.EqualTo(PerkSchool.Greed));
         Assert.That(new DoubleGemPerk(1).school, Is.EqualTo(PerkSchool.Greed));
     }
 
@@ -54,15 +53,6 @@ public class PerkRarityTests
         }
     }
 
-    [Test]
-    public void XpGainPerk_KeepsXpAbbreviationInDisplayedName()
-    {
-        IPerk perk = new XpGainPerk(1);
-        perk.ApplyRarity(Rarity.Epic);
-
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("+60% XP gain"));
-    }
-
     private static IEnumerable<PerkCase> Cases()
     {
         yield return Case("attack speed", stats => new AttackSpeedPerk(1), stats => stats.attackSpeed,
@@ -77,10 +67,6 @@ public class PerkRarityTests
             () => Calibration.Current.perks.dodge);
         yield return Case("movement speed", stats => new MovementSpeedPerk(1), stats => stats.movementSpeed,
             () => Calibration.Current.player.movementSpeed * Calibration.Current.perks.movementSpeed);
-        yield return Case("XP gain", stats => new XpGainPerk(1), stats => stats.xpGain,
-            () => Calibration.Current.perks.xpGain);
-        yield return Case("gem pull range", stats => new PullRangePerk(1), stats => stats.pullGemsRange,
-            () => Calibration.Current.perks.pullRange);
         yield return Case("double gems", stats => new DoubleGemPerk(1),
             stats => stats.doubleGemChance,
             () => Calibration.Current.perks.doubleGemChancePerPick);

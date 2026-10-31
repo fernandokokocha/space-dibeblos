@@ -127,6 +127,109 @@ public class GreedPerkTests
             value.source == GreedEffects.GemHealingSource).value, Is.EqualTo(.5f));
     }
 
+    [Test]
+    public void GreedSchool_ContainsRerollsGemPopsAndDoubleGems()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        var list = new PerkList(stats);
+
+        CollectionAssert.AreEquivalent(
+            new[] { typeof(RerollPerk), typeof(GemPopPerk), typeof(DoubleGemPerk) },
+            list.RollShrinePerks(PerkSchool.Greed, new System.Random(1))
+                .Select(perk => perk.GetType()));
+    }
+
+    [TestCase(Rarity.Common, 1)]
+    [TestCase(Rarity.Rare, 3)]
+    [TestCase(Rarity.Epic, 6)]
+    public void RerollPerk_AddsRarityScaledWholeRerolls(Rarity rarity, int expected)
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        var perk = new RerollPerk(1f);
+        perk.ApplyRarity(rarity);
+
+        perk.callback(stats, perk);
+
+        Assert.That(stats.rerollsLeft, Is.EqualTo(expected));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo($"+{expected} reroll" +
+            (expected == 1 ? string.Empty : "s")));
+    }
+
+    [Test]
+    public void PoliticianCommonRerollPerk_AddsTwo()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        var perk = new RerollPerk(1f) { strengthMultiplier = 1.5f };
+        perk.ApplyRarity(Rarity.Common);
+
+        perk.callback(stats, perk);
+
+        Assert.That(stats.rerollsLeft, Is.EqualTo(2));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("+2 rerolls"));
+    }
+
+    [Test]
+    public void GemPopPerk_AddsDamageAndPullRangeWithRarity()
+    {
+        Stats stats = CreateObject("Stats").AddComponent<Stats>();
+        var perk = new GemPopPerk(1f, stats);
+        perk.ApplyRarity(Rarity.Rare);
+
+        Assert.That(perk.GetNameWithRarity(),
+            Is.EqualTo("Gems pop when picked up: 1.5 damage to nearby mobs, +3 gem pull range"));
+        perk.callback(stats, perk);
+
+        Assert.That(stats.gemPopDamage, Is.EqualTo(1.5f));
+        Assert.That(stats.pullGemsRange,
+            Is.EqualTo(stats.basePullGemsRange + 3f));
+    }
+
+    [Test]
+    public void GemPickup_OnlyPopsWithPerkAndDoubleGemDealsDoubleDamage()
+    {
+        Stats stats = CreateObject("Player").AddComponent<Stats>();
+        Health inside = CreateMob("Inside", new Vector2(1.4f, 0f), 10f);
+        Health outside = CreateMob("Outside", new Vector2(1.6f, 0f), 10f);
+        Physics2D.SyncTransforms();
+
+        Assert.That(GreedEffects.PopGem(stats, false, Color.green), Is.Zero);
+        Assert.That(inside.currentHP, Is.EqualTo(10f));
+
+        stats.gemPopDamage = .5f;
+        Assert.That(GreedEffects.PopGem(stats, false, Color.green), Is.EqualTo(1));
+        Assert.That(inside.currentHP, Is.EqualTo(9.5f));
+        Assert.That(outside.currentHP, Is.EqualTo(10f));
+
+        Assert.That(GreedEffects.PopGem(stats, true, Color.green), Is.EqualTo(1));
+        Assert.That(inside.currentHP, Is.EqualTo(8.5f));
+    }
+
+    [Test]
+    public void GemPopRadius_GrowsWithArea()
+    {
+        Stats stats = CreateObject("Player").AddComponent<Stats>();
+        stats.gemPopDamage = .5f;
+        stats.area = .2f;
+        Health mob = CreateMob("Area mob", new Vector2(1.7f, 0f), 10f);
+        Physics2D.SyncTransforms();
+
+        Assert.That(GreedEffects.PopGem(stats, false, Color.cyan), Is.EqualTo(1));
+        Assert.That(mob.currentHP, Is.EqualTo(9.5f));
+    }
+
+    private Health CreateMob(string name, Vector2 position, float hp)
+    {
+        GameObject root = CreateObject(name);
+        root.transform.position = position;
+        GameObject hitbox = CreateObject(name + " hitbox");
+        hitbox.transform.SetParent(root.transform, false);
+        hitbox.tag = "MobsToPlayer";
+        hitbox.AddComponent<CircleCollider2D>().radius = .05f;
+        Health health = hitbox.AddComponent<Health>();
+        health.SetMaxHP(hp);
+        return health;
+    }
+
     private Stats PlayerWithHealth(float maxHp, out Health health)
     {
         GameObject player = CreateObject("Player");

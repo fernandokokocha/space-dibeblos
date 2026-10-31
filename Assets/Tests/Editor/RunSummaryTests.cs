@@ -4,6 +4,17 @@ using NUnit.Framework;
 public class RunSummaryTests
 {
     [Test]
+    public void Summary_ShowsRerollsGainedNextToRerollsUsed()
+    {
+        var telemetry = new RunTelemetry { rerollsUsed = 4, rerollsGainedFromPerks = 3 };
+        Run run = new Run(new DateTime(2026, 10, 31), "Politician",
+            new[] { Loadout.Beam }, 10, 300, 2, false, "Blob", null, telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run),
+            Does.Contain("Rerolls used / gained from perks\n4 / +3"));
+    }
+
+    [Test]
     public void Summary_ShowsBigShotsFired()
     {
         var telemetry = new RunTelemetry { bigShotsFired = 7 };

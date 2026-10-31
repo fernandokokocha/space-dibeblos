@@ -17,7 +17,7 @@ public class StatsPanel : MonoBehaviour
     public void Show(Stats stats, XP xp, Health health, GameSetup gameSetup)
     {
         UpdateStats(stats, xp, health);
-        UpdateUpgrades(gameSetup);
+        UpdateUpgrades(gameSetup, stats);
         canvas.gameObject.SetActive(true);
     }
     public void Hide()
@@ -35,7 +35,6 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatFloat(stats.movementSpeed, stats.baseMovementSpeed)}\r\n";
         rightTextRun.text += $"{AddStatInt(stats.armor, stats.baseArmor)} (-{(stats.damageReduction * 100).ToString("n0")}% dmg taken)\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.dodge, stats.baseDodge)}\r\n";
-        rightTextRun.text += $"{AddStatPercent(stats.xpGain, stats.baseXpGain)}\r\n";
         rightTextRun.text += $"{AddStatFloat(stats.pullGemsRange, stats.basePullGemsRange)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.area, stats.baseArea)}\r\n";
         rightTextRun.text += "\r\n";
@@ -51,13 +50,13 @@ public class StatsPanel : MonoBehaviour
         rightTextRun.text += $"{AddStatPercent(stats.critChance, stats.baseCritChance)}\r\n";
         rightTextRun.text += $"{AddStatPercent(stats.critMultiplier, stats.baseCritMultiplier)}\r\n";
     }
-    private void UpdateUpgrades(GameSetup gameSetup)
+    private void UpdateUpgrades(GameSetup gameSetup, Stats stats)
     {
         topTextUpgrades.text = $"LEVELS · {gameSetup.upgrades} currency";
         topTextUpgrades.fontSize = 28f;
 
         bottomTextUpgrades.text = $"Hero level: {gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass)}\r\n";
-        bottomTextUpgrades.text += $"Rerolls: {Calibration.Current.levels.rerollsPerRun}";
+        bottomTextUpgrades.text += $"Rerolls: {stats.rerollsLeft}";
         bottomTextUpgrades.fontSize = 20f;
         bottomTextUpgrades.lineSpacing = 0f;
     }

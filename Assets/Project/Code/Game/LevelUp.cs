@@ -134,6 +134,7 @@ public class LevelUp : MonoBehaviour
     public void Reroll()
     {
         stats.rerollsLeft--;
+        RunTelemetryRecorder.Active?.RecordRerollUsed();
         PreparePerks(true);
     }
 

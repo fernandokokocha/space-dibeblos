@@ -114,6 +114,16 @@ The Dibeblos model includes its two fixed side shots. At hero level 1 each side 
 the time in a crowd and 30% on the boss; as the fan narrows, those shares rise to 69% and 48% at
 level 5. Other heroes model one projectile.
 
+## 2026-10-31 Greed gem pops and rerolls
+
+The XP-gain pick is gone, rerolls have no curve effect, and gem pops now add damage for each
+collected gem to 1 / 3 / 6 mobs in worst / typical / best crowd reach. Double gems multiply both
+their XP and their pop. At 10:00, random typical crowd DPS changed from 8.66 / 11.15 / 16.14 /
+8.66 to 17.79 / 20.29 / 24.91 / 17.79 for Beam / Dog Launcher / Laser / Plasma Grenade; random
+modeled levels changed from 39–40 to 38. Focused typical crowd DPS changed from 35.46 / 39.70 /
+57.73 / 35.46 to 70.55 / 70.33 / 86.69 / 70.55, while focused modeled levels changed from 36
+to 39–40. These intentionally untuned starting values belong to card 58's final-number pass.
+
 ## 2026-10-31 center-biased Firepower aim and three-shot Dibeblos
 
 Aim wander now uses the center-biased hit share, both Firepower damage bonuses are 25%, their

@@ -126,8 +126,11 @@ public class CalibrationTests
         Assert.That(data.xp.perLevel, Is.EqualTo(1));
         Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
         Assert.That(data.perks.movementSpeed, Is.EqualTo(.05f));
-        Assert.That(data.perks.xpGain, Is.EqualTo(.1f));
         Assert.That(data.perks.pullRange, Is.EqualTo(1f));
+        Assert.That(data.perks.rerollsPerPick, Is.EqualTo(1f));
+        Assert.That(data.perks.gemPopDamagePerPick, Is.EqualTo(.5f));
+        Assert.That(data.perks.gemPopRadius, Is.EqualTo(1.5f));
+        Assert.That(data.perks.doubleGemPopMultiplier, Is.EqualTo(2f));
         Assert.That(data.perks.doubleGemChancePerPick, Is.EqualTo(.05f));
         Assert.That(data.perks.doubleGemVisualScale, Is.EqualTo(1.5f));
         Assert.That(data.perks.gemHealingMaxHpShare, Is.EqualTo(.33f));

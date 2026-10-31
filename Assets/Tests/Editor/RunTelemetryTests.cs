@@ -102,6 +102,8 @@ public class RunTelemetryTests
         recorder.RecordDoubleXpGemDropped();
         recorder.RecordDoubleXpGemDropped();
         recorder.RecordXpGemPickedUp();
+        recorder.RecordRerollUsed();
+        recorder.RecordRerollsGained(3);
         recorder.RecordUpgradeGemDropped();
         recorder.RecordUpgradeGemPickedUp();
         time = 26f;
@@ -124,6 +126,8 @@ public class RunTelemetryTests
         Assert.That(result.xpGemsDropped, Is.EqualTo(3));
         Assert.That(result.doubleXpGemsDropped, Is.EqualTo(2));
         Assert.That(result.xpGemsPickedUp, Is.EqualTo(1));
+        Assert.That(result.rerollsUsed, Is.EqualTo(1));
+        Assert.That(result.rerollsGainedFromPerks, Is.EqualTo(3));
         Assert.That(result.upgradeGemsDropped, Is.EqualTo(2));
         Assert.That(result.upgradeGemsPickedUp, Is.EqualTo(2));
         Assert.That(result.bossUpgradeGemsDropped, Is.EqualTo(1));

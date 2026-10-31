@@ -167,6 +167,9 @@ public class Run
     }
 
     public string DashesUsedText() => telemetry == null ? "0" : telemetry.dashesUsed.ToString();
+    public string RerollsText() => telemetry == null
+        ? "0 / +0"
+        : $"{telemetry.rerollsUsed} / +{telemetry.rerollsGainedFromPerks}";
     public string SwiftShrineDashesUsedText() => telemetry == null
         ? "0"
         : telemetry.swiftShrineDashesUsed.ToString();
