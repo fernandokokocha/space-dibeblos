@@ -41,6 +41,8 @@ public class MetaUpgradeTests
     [TestCase("Druid", 1, 6f)] [TestCase("Druid", 3, 4.5f)] [TestCase("Druid", 5, 3f)]
     [TestCase("Welder", 1, 8f)] [TestCase("Welder", 3, 6f)] [TestCase("Welder", 5, 4f)]
     [TestCase("Virus", 1, 4f)] [TestCase("Virus", 3, 3f)] [TestCase("Virus", 5, 2f)]
+    [TestCase("Developer", 1, 0f)] [TestCase("Developer", 5, .5f)]
+    [TestCase("Politician", 1, 5f)] [TestCase("Politician", 5, 9f)]
     public void HeroPerkValuesInterpolateEvenly(string hero, int level, float expected)
     {
         Assert.That(HeroLevels.PerkValue(hero, level), Is.EqualTo(expected).Within(.001f));
@@ -111,6 +113,9 @@ public class MetaUpgradeTests
     [TestCase(Loadout.VampireFangs, 1, .03f)]
     [TestCase(Loadout.VampireFangs, 3, .045f)]
     [TestCase(Loadout.VampireFangs, 5, .06f)]
+    [TestCase(Loadout.Feather, 1, 1f / 3f)]
+    [TestCase(Loadout.Feather, 3, .26666668f)]
+    [TestCase(Loadout.Feather, 5, .2f)]
     public void ItemValuesInterpolateEvenly(string item, int level, float expected)
     {
         Assert.That(ItemLevels.Value(item, level), Is.EqualTo(expected).Within(.001f));
@@ -145,6 +150,30 @@ public class MetaUpgradeTests
             setup.UnlockItem(Loadout.MagicMirror);
             Assert.That(setup.TryLevelUp(ItemLevels.Kind, Loadout.MagicMirror), Is.True);
             Assert.That(setup.LevelOf(ItemLevels.Kind, Loadout.MagicMirror), Is.EqualTo(2));
+        }
+        finally { Object.DestroyImmediate(setup); }
+    }
+
+    [Test]
+    public void FeatherDeveloperAndPoliticianCanLevelOnceUnlocked()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.UnlockItem(Loadout.Feather);
+            setup.RecordBossKill("Dibeblos", .1f);
+            setup.RecordBossKill("Druid", .9f);
+
+            Assert.That(ItemLevels.IsSupported(Loadout.Feather), Is.True);
+            Assert.That(setup.CanLevel(ItemLevels.Kind, Loadout.Feather), Is.True);
+            Assert.That(setup.CanLevel(HeroLevels.Kind, "Developer"), Is.True);
+            Assert.That(setup.CanLevel(HeroLevels.Kind, "Politician"), Is.True);
+            Assert.That(ItemLevels.NextDescription(Loadout.Feather, 2),
+                Is.EqualTo("Level 2: no hit over 30% of max HP"));
+            Assert.That(HeroLevels.NextDescription("Developer", 5),
+                Is.EqualTo("Level 5: duck's mob takes +50% damage"));
+            Assert.That(HeroLevels.NextDescription("Politician", 5),
+                Is.EqualTo("Level 5: switched for 9 s"));
         }
         finally { Object.DestroyImmediate(setup); }
     }

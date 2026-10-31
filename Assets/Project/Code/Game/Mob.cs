@@ -178,8 +178,10 @@ public class Mob : MonoBehaviour
 
     public bool TrySwitch(Transform touchingPlayer, float roll, float now)
     {
-        if (!enabled || IsSwitched || isBoss || isShrineGuard || !touchingPlayer ||
-            !touchingPlayer.GetComponent<PoliticianSwitchRuntime>())
+        PoliticianSwitchRuntime politician = touchingPlayer
+            ? touchingPlayer.GetComponent<PoliticianSwitchRuntime>()
+            : null;
+        if (!enabled || IsSwitched || isBoss || isShrineGuard || !politician)
             return false;
 
         HeroCalibration values = Calibration.Current.Hero("Politician");
@@ -189,7 +191,7 @@ public class Mob : MonoBehaviour
             return false;
 
         IsSwitched = true;
-        switchedUntil = now + values.switchDuration;
+        switchedUntil = now + politician.SwitchDuration;
         visualFeedback?.SetSwitched(true);
         charger?.SetSwitched(true);
         spitter?.SetSwitched(true);

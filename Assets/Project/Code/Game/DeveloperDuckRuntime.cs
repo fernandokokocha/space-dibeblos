@@ -7,6 +7,7 @@ using UnityEngine;
 public sealed class DeveloperDuckMark : MonoBehaviour
 {
     [NonSerialized] public bool active;
+    [NonSerialized] public float damageMultiplier = 1f;
 }
 
 public sealed class PrecisionHitCounter : MonoBehaviour
@@ -32,7 +33,10 @@ public static class CritResolver
         float critMultiplier, int guaranteedFirstCritHits = 0)
     {
         bool firstHit = IsGuaranteedFirstHit(mob, guaranteedFirstCritHits);
-        bool marked = mob && mob.GetComponents<DeveloperDuckMark>().Any(value => value.active);
+        DeveloperDuckMark duck = mob
+            ? mob.GetComponents<DeveloperDuckMark>().FirstOrDefault(value => value.active)
+            : null;
+        bool marked = duck;
         bool forcedByFirstHits = firstHit && !naturalCrit;
         bool forcedByDuck = marked && !naturalCrit && !forcedByFirstHits;
         bool isCrit = naturalCrit || forcedByFirstHits || forcedByDuck;
@@ -42,7 +46,8 @@ public static class CritResolver
             forcedByDuck = forcedByDuck,
             forcedByFirstHits = forcedByFirstHits,
             baseDamage = Mathf.Max(0f, baseDamage),
-            damage = Mathf.Max(0f, baseDamage) * (isCrit ? Mathf.Max(1f, critMultiplier) : 1f)
+            damage = Mathf.Max(0f, baseDamage) * (isCrit ? Mathf.Max(1f, critMultiplier) : 1f) *
+                (marked ? Mathf.Max(1f, duck.damageMultiplier) : 1f)
         };
     }
 
@@ -85,20 +90,23 @@ public sealed class DeveloperDuckRuntime : MonoBehaviour
     private Transform visual;
     private Coroutine hop;
     private bool hasAssignment;
+    private float damageMultiplier = 1f;
 
-    public static DeveloperDuckRuntime AddForHero(GameObject player, Stats playerStats, string hero)
+    public static DeveloperDuckRuntime AddForHero(GameObject player, Stats playerStats, string hero,
+        int level = 1)
     {
         if (!player || hero != "Developer")
             return null;
         DeveloperDuckRuntime runtime = player.AddComponent<DeveloperDuckRuntime>();
-        runtime.Initialize(playerStats);
+        runtime.Initialize(playerStats, level);
         return runtime;
     }
 
-    public void Initialize(Stats playerStats)
+    public void Initialize(Stats playerStats, int level = 1)
     {
         stats = playerStats;
         values = Calibration.Current.Hero("Developer");
+        damageMultiplier = 1f + HeroLevels.PerkValue("Developer", level);
         CreateVisual();
     }
 
@@ -166,6 +174,7 @@ public sealed class DeveloperDuckRuntime : MonoBehaviour
         {
             mark = target.gameObject.AddComponent<DeveloperDuckMark>();
             mark.active = true;
+            mark.damageMultiplier = damageMultiplier;
         }
         Transform destination = target ? target.transform : transform;
         if (hop != null) StopCoroutine(hop);

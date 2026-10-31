@@ -127,6 +127,35 @@ public class PassiveItemTests
         }
     }
 
+    [TestCase(1, 2f)]
+    [TestCase(3, 2.2f)]
+    [TestCase(5, 2.4f)]
+    public void FeatherCapUsesItemLevel(int level, float expectedHp)
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = PlayerWithHealth(out Health health, out Stats stats);
+        try
+        {
+            setup.UnlockItem(Loadout.Feather);
+            setup.upgrades = 10;
+            for (int current = 1; current < level; current++)
+                Assert.That(setup.TryLevelUp(ItemLevels.Kind, Loadout.Feather), Is.True);
+            setup.passiveItem = Loadout.Feather;
+            stats.Setup(setup);
+            health.SetMaxHP(3f);
+            health.playerInvulnerabilityDuration = 0f;
+
+            health.DealDamage(-10f);
+
+            Assert.That(health.currentHP, Is.EqualTo(expectedHp).Within(.001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
+    }
+
     [Test]
     public void Feather_DoublesVirusAndSwiftShrineDashDistance_WithoutChangingRecharge()
     {

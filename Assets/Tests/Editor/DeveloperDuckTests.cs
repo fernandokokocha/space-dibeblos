@@ -36,6 +36,19 @@ public class DeveloperDuckTests
     }
 
     [Test]
+    public void DuckDamageBonusMultipliesTheCritAtHeroLevelFive()
+    {
+        Mob marked = CreateMob("Marked", Vector2.zero);
+        DeveloperDuckMark mark = marked.gameObject.AddComponent<DeveloperDuckMark>();
+        mark.active = true;
+        mark.damageMultiplier = 1f + HeroLevels.PerkValue("Developer", 5);
+
+        CritResult result = CritResolver.Resolve(marked.transform, false, 2f, 2.5f);
+
+        Assert.That(result.damage, Is.EqualTo(7.5f).Within(.001f));
+    }
+
+    [Test]
     public void DuckKeepsLivingOnScreenMob_AndMovesAfterDeathOrLeavingScreen()
     {
         Mob mob = CreateMob("Target", Vector2.zero);

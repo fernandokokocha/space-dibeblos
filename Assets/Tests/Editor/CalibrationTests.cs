@@ -46,6 +46,8 @@ public class CalibrationTests
             Is.EqualTo("A rubber duck marks a mob: hits on it always crit"));
         Assert.That(data.Hero("Developer").hitboxScale, Is.EqualTo(1f));
         Assert.That(data.Hero("Developer").duckModelShotShare, Is.EqualTo(.25f));
+        Assert.That(data.Hero("Developer").duckDamageBonus, Is.Zero);
+        Assert.That(data.Hero("Developer").duckDamageBonusAtLevel5, Is.EqualTo(.5f));
         Assert.That(data.Hero("Developer").duckHopDuration, Is.EqualTo(.25f));
         Assert.That(data.Hero("Politician").homeSchool, Is.EqualTo("Greed"));
         Assert.That(data.Hero("Politician").bannedSchool, Is.EqualTo("Control"));
@@ -55,6 +57,7 @@ public class CalibrationTests
         Assert.That(data.Hero("Politician").hitboxScale, Is.EqualTo(1f));
         Assert.That(data.Hero("Politician").switchChance, Is.EqualTo(1f));
         Assert.That(data.Hero("Politician").switchDuration, Is.EqualTo(5f));
+        Assert.That(data.Hero("Politician").switchDurationAtLevel5, Is.EqualTo(9f));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.shrines.bulkShieldBlocks, Is.EqualTo(1));
@@ -176,6 +179,7 @@ public class CalibrationTests
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));
         Assert.That(data.passives.featherMaxHitMaxHpFraction, Is.EqualTo(1f / 3f).Within(.0001f));
+        Assert.That(data.levels.featherMaxHitMaxHpFractionAtLevel5, Is.EqualTo(.2f));
         Assert.That(data.passives.featherDashDistanceMultiplier, Is.EqualTo(2f));
         Assert.That(data.passives.vampireFangsLifestealAtLevel1, Is.EqualTo(.03f));
         Assert.That(data.passives.vampireFangsLifestealAtLevel5, Is.EqualTo(.06f));

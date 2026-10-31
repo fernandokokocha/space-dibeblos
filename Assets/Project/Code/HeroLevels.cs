@@ -34,6 +34,8 @@ public static class HeroLevels
             case "Druid": start = values.polymorphInterval; end = values.polymorphIntervalAtLevel5; break;
             case "Welder": start = values.shieldRechargeSeconds; end = values.shieldRechargeSecondsAtLevel5; break;
             case "Virus": start = Calibration.Current.dash.recharge; end = values.dashRechargeAtLevel5; break;
+            case "Developer": start = values.duckDamageBonus; end = values.duckDamageBonusAtLevel5; break;
+            case "Politician": start = values.switchDuration; end = values.switchDurationAtLevel5; break;
             default: return 0f;
         }
         float t = Mathf.InverseLerp(Calibration.Current.levels.minimum, Calibration.Current.levels.maximum,
@@ -51,6 +53,8 @@ public static class HeroLevels
             case "Druid": return $"Level {nextLevel}: a sheep every {number} s";
             case "Welder": return $"Level {nextLevel}: shield returns after {number} s";
             case "Virus": return $"Level {nextLevel}: dash recharges in {number} s";
+            case "Developer": return $"Level {nextLevel}: duck's mob takes +{value * 100f:0}% damage";
+            case "Politician": return $"Level {nextLevel}: switched for {number} s";
             default: return $"Level {nextLevel}";
         }
     }

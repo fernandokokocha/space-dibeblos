@@ -112,7 +112,10 @@ public class Health : MonoBehaviour
             if (diff < 0f && stats.feather)
             {
                 float damageBeforeFeather = -diff;
-                float maximumHit = maxHP * Calibration.Current.passives.featherMaxHitMaxHpFraction;
+                float featherFraction = stats.featherMaxHitMaxHpFraction > 0f
+                    ? stats.featherMaxHitMaxHpFraction
+                    : Calibration.Current.passives.featherMaxHitMaxHpFraction;
+                float maximumHit = maxHP * featherFraction;
                 float damageAfterFeather = Mathf.Min(damageBeforeFeather, maximumHit);
                 RunTelemetryRecorder.Active?.RecordDamagePrevented(
                     Loadout.Feather, damageBeforeFeather - damageAfterFeather);

@@ -83,6 +83,7 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float incomingDamageMultiplier = 1f;
     [System.NonSerialized] public bool feather;
+    [System.NonSerialized] public float featherMaxHitMaxHpFraction;
     [System.NonSerialized] public float dashDistanceMultiplier = 1f;
     [System.NonSerialized] public bool vampireFangs;
     [System.NonSerialized] public bool magicMirror;
@@ -112,6 +113,7 @@ public class Stats : MonoBehaviour
         baseCritMultiplier = critMultiplier = values.critMultiplier;
         baseHP = values.hp;
         basePullGemsRange = pullGemsRange = values.pullRange;
+        featherMaxHitMaxHpFraction = Calibration.Current.passives.featherMaxHitMaxHpFraction;
     }
 
     public void Setup(GameSetup gameSetup)
@@ -147,6 +149,8 @@ public class Stats : MonoBehaviour
         {
             case Loadout.Feather:
                 feather = true;
+                featherMaxHitMaxHpFraction = ItemLevels.Value(passiveItem,
+                    gameSetup.LevelOf(ItemLevels.Kind, passiveItem));
                 dashDistanceMultiplier = Calibration.Current.passives.featherDashDistanceMultiplier;
                 break;
             case Loadout.VampireFangs:

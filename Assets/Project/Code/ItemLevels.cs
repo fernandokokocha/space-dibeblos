@@ -7,7 +7,7 @@ public static class ItemLevels
 
     public static bool IsSupported(string item) =>
         item == Loadout.MagicMirror || item == Loadout.PlotArmor || item == Loadout.GreedyWig ||
-        item == Loadout.VampireFangs || item == Loadout.PetRock;
+        item == Loadout.VampireFangs || item == Loadout.PetRock || item == Loadout.Feather;
 
     public static float Value(string item, int level)
     {
@@ -17,6 +17,9 @@ public static class ItemLevels
             Mathf.Clamp(level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum));
         switch (item)
         {
+            case Loadout.Feather:
+                return Mathf.Lerp(values.featherMaxHitMaxHpFraction,
+                    Calibration.Current.levels.featherMaxHitMaxHpFractionAtLevel5, t);
             case Loadout.MagicMirror:
                 return Mathf.Lerp(values.magicMirrorDamageMultiplierAtLevel1,
                     values.magicMirrorDamageMultiplierAtLevel5, t);
@@ -50,6 +53,8 @@ public static class ItemLevels
     {
         switch (item)
         {
+            case Loadout.Feather:
+                return $"Level {nextLevel}: no hit over {Value(item, nextLevel) * 100f:0}% of max HP";
             case Loadout.MagicMirror:
                 return $"Level {nextLevel}: mirrored hits {Value(item, nextLevel) * 100f:0}%";
             case Loadout.PlotArmor:

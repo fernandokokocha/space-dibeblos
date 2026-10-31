@@ -240,8 +240,17 @@ module Calc
       shares.sum do |mob, n|
         normal = [damage, mob[:hp]].min
         critical = [damage * st[:crit_mult], mob[:hp]].min
-        n / total * (critical - normal) *
-          crit_chance_for_mob(st, mob, damage, include_weapon)
+        bonus = (critical - normal) * crit_chance_for_mob(st, mob, damage, include_weapon)
+        if @hero == 'Developer'
+          hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Developer' } || {}
+          share = hero.fetch('duckModelShotShare', 0).to_f
+          level_t = (@hero_level - 1) / 4.0
+          duck_bonus = hero.fetch('duckDamageBonus', 0).to_f +
+            (hero.fetch('duckDamageBonusAtLevel5', 0).to_f - hero.fetch('duckDamageBonus', 0).to_f) * level_t
+          boosted = [damage * st[:crit_mult] * (1 + duck_bonus), mob[:hp]].min
+          bonus += share * (boosted - critical)
+        end
+        n / total * bonus
       end
     end
 
@@ -455,7 +464,10 @@ if $PROGRAM_NAME == __FILE__
   puts 'Upper bound: every gem and shrine is collected; kills are limited by the weapon.'
   hero_values = GameData.raw.fetch('heroes').find { |hero| hero['name'] == options[:hero] } || {}
   if options[:hero] == 'Developer'
-    puts "Hero model: level #{options[:hero_level]} Developer's duck forces crits on #{(hero_values.fetch('duckModelShotShare', 0).to_f * 100).round}% of crowd hits; never on the boss."
+    level_t = (options[:hero_level] - 1) / 4.0
+    duck_bonus = hero_values.fetch('duckDamageBonus', 0).to_f +
+      (hero_values.fetch('duckDamageBonusAtLevel5', 0).to_f - hero_values.fetch('duckDamageBonus', 0).to_f) * level_t
+    puts "Hero model: level #{options[:hero_level]} Developer's duck forces crits on #{(hero_values.fetch('duckModelShotShare', 0).to_f * 100).round}% of crowd hits and makes them take +#{(duck_bonus * 100).round}% damage; never on the boss."
   elsif options[:hero] == 'Dibeblos'
     crowd = model.dibeblos_side_hit_share(:crowd) * 100
     boss_hit = model.dibeblos_side_hit_share(:boss) * 100

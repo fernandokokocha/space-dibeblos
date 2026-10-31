@@ -52,8 +52,9 @@ public sealed class HeroCalibration
         polymorphMaxDuration, polymorphIntervalAtLevel5,
         polymorphVisualDuration, sheepWanderSpeed, shieldRechargeSeconds, shieldVisualRadius,
         shieldVisualWidth, shieldRechargeSecondsAtLevel5, dashRechargeAtLevel5,
-        duckModelShotShare, duckSpriteScale, duckOffsetY, duckHopDuration, duckHopHeight,
-        switchChance, switchDuration, switchedTintStrength, switchedMarkerOffsetY,
+        duckModelShotShare, duckDamageBonus, duckDamageBonusAtLevel5,
+        duckSpriteScale, duckOffsetY, duckHopDuration, duckHopHeight,
+        switchChance, switchDuration, switchDurationAtLevel5, switchedTintStrength, switchedMarkerOffsetY,
         switchedMarkerScale, projectileFanDegrees, projectileFanDegreesAtLevel5;
     public int fullSpeedGlowRed, fullSpeedGlowGreen, fullSpeedGlowBlue,
         switchedTintRed, switchedTintGreen, switchedTintBlue;
@@ -151,7 +152,8 @@ public sealed class LevelCalibration
 {
     public int minimum, maximum, rerollsPerRun;
     public int[] costs;
-    public float weaponDamageMultiplierAtLevel1, weaponDamageMultiplierAtLevel5;
+    public float weaponDamageMultiplierAtLevel1, weaponDamageMultiplierAtLevel5,
+        featherMaxHitMaxHpFractionAtLevel5;
 }
 [Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }
 [Serializable] public sealed class SpitterCalibration { public float movementSpeed, minimumRange, preferredRange, maximumRange, warningDuration, shotCooldown, initialCooldown, projectileSpeed, projectileRange, projectileDamage; }

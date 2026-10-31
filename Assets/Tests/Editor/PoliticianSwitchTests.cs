@@ -98,6 +98,27 @@ public class PoliticianSwitchTests
         }
     }
 
+    [TestCase(1, 5f)]
+    [TestCase(5, 9f)]
+    public void SwitchedMobDurationUsesPoliticianLevel(int level, float duration)
+    {
+        GameObject player = CreatePlayer("Politician", 3f, level);
+        Mob turncoat = CreateMob("Turncoat", Vector2.zero, 3f);
+        try
+        {
+            Assert.That(turncoat.TrySwitch(player.transform, 0f, 10f), Is.True);
+            turncoat.TickSwitchedState(10f + duration - .01f);
+            Assert.That(turncoat.IsSwitched, Is.True);
+            turncoat.TickSwitchedState(10f + duration);
+            Assert.That(turncoat.IsSwitched, Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(turncoat.gameObject);
+        }
+    }
+
     [Test]
     public void BossGuardAndOtherHeroes_NeverSwitchMobs()
     {
@@ -200,13 +221,13 @@ public class PoliticianSwitchTests
         Assert.That(Resources.Load<Sprite>("HeroPerks/PoliticianRosette"), Is.Not.Null);
     }
 
-    private static GameObject CreatePlayer(string hero, float hp)
+    private static GameObject CreatePlayer(string hero, float hp, int level = 1)
     {
         GameObject player = new GameObject(hero);
         GameObject healthObject = new GameObject("Health");
         healthObject.transform.SetParent(player.transform, false);
         healthObject.AddComponent<Health>().SetMaxHP(hp);
-        PoliticianSwitchRuntime.AddForHero(player, hero);
+        PoliticianSwitchRuntime.AddForHero(player, hero, level);
         return player;
     }
 

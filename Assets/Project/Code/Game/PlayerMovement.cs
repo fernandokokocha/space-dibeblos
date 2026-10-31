@@ -150,9 +150,11 @@ public class PlayerMovement : MonoBehaviour
             gameObject.AddComponent<DruidPolymorphRuntime>().Initialize(
                 gameSetup.LevelOf(HeroLevels.Kind, "Druid"));
         else if (gameSetup.klass == "Developer")
-            DeveloperDuckRuntime.AddForHero(gameObject, stats, gameSetup.klass);
+            DeveloperDuckRuntime.AddForHero(gameObject, stats, gameSetup.klass,
+                gameSetup.LevelOf(HeroLevels.Kind, "Developer"));
         else if (gameSetup.klass == "Politician")
-            PoliticianSwitchRuntime.AddForHero(gameObject, gameSetup.klass);
+            PoliticianSwitchRuntime.AddForHero(gameObject, gameSetup.klass,
+                gameSetup.LevelOf(HeroLevels.Kind, "Politician"));
         else if (gameSetup.klass == "Welder")
         {
             HeroCalibration welder = Calibration.Current.Hero("Welder");
