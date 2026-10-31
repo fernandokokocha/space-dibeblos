@@ -161,7 +161,7 @@ public sealed class ShrineManager : MonoBehaviour
         RunTelemetryRecorder.Active?.RecordShrineClaimed(activeType);
         ApplyEffect(activeType);
         activeShrine.GetComponent<ShrineModel>().Spend();
-        ShowReward(ShrineSettings.DisplayName(activeType).ToUpperInvariant() + "!");
+        ShowReward(ShrineSettings.RewardMessage(activeType));
         PlayChime(true);
         StartCoroutine(RewardBurst(activeShrine.transform.position, player.position));
         StartCoroutine(FadeSpentShrine(activeShrine));

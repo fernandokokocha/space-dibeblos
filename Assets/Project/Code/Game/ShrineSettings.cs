@@ -57,6 +57,9 @@ public static class ShrineSettings
         }
     }
     public static string DisplayName(ShrineType type) => type + " Shrine";
+    public static string RewardMessage(ShrineType type) => type == ShrineType.Bulk
+        ? "BULK SHRINE!\nFull heal + a shield that blocks one hit and pops"
+        : DisplayName(type).ToUpperInvariant() + "!";
 }
 
 public static class ShrineSchedule

@@ -93,6 +93,7 @@ public class WelderShieldTests
         Assert.That(welder.shieldVisualRadius, Is.GreaterThan(0f));
         Assert.That(welder.shieldVisualWidth, Is.GreaterThan(0f));
         Assert.That(PickHero.HeroKitText(welder), Does.Contain(
-            "A shield blocks one hit, and comes back after 8 s without being hit"));
+            "A shield blocks one hit and pops, pushing and hurting the mobs around you. " +
+            "Comes back after 8 s without being hit"));
     }
 }

@@ -61,6 +61,9 @@ public class CalibrationTests
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.shrines.bulkShieldBlocks, Is.EqualTo(1));
+        Assert.That(data.perks.shieldPopMaxHpMultiplier, Is.EqualTo(1f));
+        Assert.That(data.perks.shieldPopRadius, Is.EqualTo(3f));
+        Assert.That(data.perks.shieldPopPush, Is.EqualTo(3f));
         Assert.That(data.chests, Is.Not.Null);
         Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
         Assert.That(data.chests.readyGrowth, Is.EqualTo(.000171f));

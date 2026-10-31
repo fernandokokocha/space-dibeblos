@@ -58,6 +58,7 @@ public sealed class PlayerShield : MonoBehaviour
             if (!IsCharged && oneShotBlocks == 0)
                 SoundEffectPlayer.PlayOneShot(breakAudio, SoundEffect.ShieldBreak);
             RefreshVisual();
+            ShieldPopEffects.Trigger(this, health);
             return true;
         }
         if (!IsCharged) return false;
@@ -65,6 +66,7 @@ public sealed class PlayerShield : MonoBehaviour
         timeSinceHit = 0f;
         SoundEffectPlayer.PlayOneShot(breakAudio, SoundEffect.ShieldBreak);
         RefreshVisual();
+        ShieldPopEffects.Trigger(this, health);
         return true;
     }
 
