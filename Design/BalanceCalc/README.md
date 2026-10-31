@@ -98,7 +98,7 @@ Today's result is 52,800 matching values with maximum floating-point error below
 The prediction is an optimistic upper bound: every XP gem is collected and kills are limited only by
 modeled damage versus HP supply. It does not guess player movement, knockback, crowd population
 history, incoming damage, or whether a player reaches a shrine guard. Firepower wander is the one
-explicit accuracy model: a 5° lone mob or 15° boss is hit with `min(1, width / wander)`, while 60% of
+explicit accuracy model: a 5° lone mob or 15° boss is hit with `min(1, sqrt(width / wander))`, while 60% of
 crowd misses find another mob. Its standing-still special uses the calibrated 50% stationary share.
 Weapon reach remains
 the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch reaches 1 / 2 / 2;
@@ -110,9 +110,17 @@ The Developer model treats `duckModelShotShare` (25% initially) of crowd hits as
 without double-counting hits that already rolled a crit. The duck never marks the boss, so it does
 not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` to select it.
 
-The Dibeblos model includes its fixed side shot instead of a projectile perk. At hero level 1 the
-side shot lands 60% of the time in a crowd and 30% on the boss; as its
-fan narrows, those shares rise evenly to 75% and 60% at level 5. Other heroes model one projectile.
+The Dibeblos model includes its two fixed side shots. At hero level 1 each side shot lands 60% of
+the time in a crowd and 30% on the boss; as the fan narrows, those shares rise to 69% and 48% at
+level 5. Other heroes model one projectile.
+
+## 2026-10-31 center-biased Firepower aim and three-shot Dibeblos
+
+Aim wander now uses the center-biased hit share, both Firepower damage bonuses are 25%, their
+wander is 2° / 4°, and Dibeblos has two side shots. At 10:00, focused typical crowd DPS changed
+from 16.16 / 19.56 / 28.52 / 16.16 to 35.46 / 39.70 / 57.73 / 35.46 for Beam / Dog Launcher /
+Laser / Plasma Grenade; modeled boss time changed from 27 / 41 / 27 / 54 seconds to 6 / 8 / 6 / 11
+seconds. These remain starting values for card 58's final tuning.
 
 ## 2026-10-31 Firepower wander and turret special
 

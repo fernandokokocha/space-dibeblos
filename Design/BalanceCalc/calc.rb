@@ -134,13 +134,15 @@ module Calc
 
     def projectile_hit_factor(st, situation)
       return st[:projectiles] unless @hero == 'Dibeblos'
+      1 + (st[:projectiles] - 1) * dibeblos_side_hit_share(situation)
+    end
+
+    def dibeblos_side_hit_share(situation)
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Dibeblos' }
       level_t = (@hero_level - 1) / 4.0
-      side_hit = if situation == :boss
-                   0.30 + 0.30 * level_t
-                 else
-                   0.60 + 0.15 * level_t
-                 end
-      1 + (st[:projectiles] - 1) * side_hit
+      fan = hero.fetch('projectileFanDegrees').to_f +
+        (hero.fetch('projectileFanDegreesAtLevel5').to_f - hero.fetch('projectileFanDegrees').to_f) * level_t
+      (situation == :boss ? 0.9 - 0.03 * fan : 0.9 - 0.015 * fan).clamp(0.0, 1.0)
     end
 
     def mirror_damage_multiplier
@@ -153,7 +155,7 @@ module Calc
     def aim_hit_share(st, situation)
       wander = st[:aim_wander]
       return 1.0 if wander <= 0
-      direct = [1.0, (situation == :boss ? 15.0 : 5.0) / wander].min
+      direct = [1.0, Math.sqrt((situation == :boss ? 15.0 : 5.0) / wander)].min
       situation == :boss ? direct : 0.6 + 0.4 * direct
     end
 
@@ -401,9 +403,9 @@ if $PROGRAM_NAME == __FILE__
   if options[:hero] == 'Developer'
     puts "Hero model: level #{options[:hero_level]} Developer's duck forces crits on #{(hero_values.fetch('duckModelShotShare', 0).to_f * 100).round}% of crowd hits; never on the boss."
   elsif options[:hero] == 'Dibeblos'
-    crowd = 60 + 15 * (options[:hero_level] - 1) / 4.0
-    boss_hit = 30 + 30 * (options[:hero_level] - 1) / 4.0
-    puts "Hero model: level #{options[:hero_level]} Dibeblos's side shot hits #{crowd.round}% in crowds and #{boss_hit.round}% on the boss."
+    crowd = model.dibeblos_side_hit_share(:crowd) * 100
+    boss_hit = model.dibeblos_side_hit_share(:boss) * 100
+    puts "Hero model: level #{options[:hero_level]} Dibeblos's two side shots each hit #{crowd.round}% in crowds and #{boss_hit.round}% on the boss."
   else
     puts "Hero model: level #{options[:hero_level]} #{options[:hero]} has one projectile."
   end

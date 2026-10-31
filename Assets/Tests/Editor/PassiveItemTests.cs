@@ -231,7 +231,7 @@ public class PassiveItemTests
     public void MagicMirror_DoublesEachHerosProjectilesAndLevelsMirroredDamage()
     {
         Assert.That(Weapon.ProjectileCount(1, true), Is.EqualTo(2));
-        Assert.That(Weapon.ProjectileCount(2, true), Is.EqualTo(4));
+        Assert.That(Weapon.ProjectileCount(3, true), Is.EqualTo(6));
         Assert.That(Weapon.ProjectileDamageMultiplier(0, 2, .5f), Is.EqualTo(1f));
         Assert.That(Weapon.ProjectileDamageMultiplier(1, 2, .5f), Is.EqualTo(1f));
         Assert.That(Weapon.ProjectileDamageMultiplier(2, 2, .5f), Is.EqualTo(.5f));

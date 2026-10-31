@@ -18,10 +18,10 @@ public class CalibrationTests
         Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));
         Assert.That(data.Hero("Dibeblos").jokeLine, Is.EqualTo("Doesn't aim."));
         Assert.That(data.Hero("Dibeblos").heroPerkText,
-            Is.EqualTo("Shoots two at a time"));
-        Assert.That(data.Hero("Dibeblos").extraProjectiles, Is.EqualTo(1));
+            Is.EqualTo("Shoots three at a time"));
+        Assert.That(data.Hero("Dibeblos").extraProjectiles, Is.EqualTo(2));
         Assert.That(data.Hero("Dibeblos").projectileFanDegrees, Is.EqualTo(20f));
-        Assert.That(data.Hero("Dibeblos").projectileFanDegreesAtLevel5, Is.EqualTo(10f));
+        Assert.That(data.Hero("Dibeblos").projectileFanDegreesAtLevel5, Is.EqualTo(14f));
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
         Assert.That(data.Hero("Druid").polymorphInterval, Is.EqualTo(6f));

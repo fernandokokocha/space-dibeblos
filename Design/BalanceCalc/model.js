@@ -108,8 +108,12 @@
     damagingProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
     projectileHitFactor(st,situation) {
       if(this.hero!=="Dibeblos")return st.projectiles;
-      const t=(this.heroLevel-1)/4, sideHit=situation==="boss"?.30+.30*t:.60+.15*t;
-      return 1+(st.projectiles-1)*sideHit;
+      return 1+(st.projectiles-1)*this.dibeblosSideHitShare(situation);
+    }
+    dibeblosSideHitShare(situation) {
+      const hero=this.raw.heroes.find(h=>h.name==="Dibeblos"),t=(this.heroLevel-1)/4;
+      const fan=+hero.projectileFanDegrees+(+hero.projectileFanDegreesAtLevel5-+hero.projectileFanDegrees)*t;
+      return Math.max(0,Math.min(1,situation==="boss"?.9-.03*fan:.9-.015*fan));
     }
     mirrorDamageMultiplier() {
       const p=this.raw.passives, t=(this.itemLevel-1)/4;
@@ -117,7 +121,7 @@
     }
     aimHitShare(st,situation) {
       if(st.aimWander<=0)return 1;
-      const direct=Math.min(1,(situation==="boss"?15:5)/st.aimWander);
+      const direct=Math.min(1,Math.sqrt((situation==="boss"?15:5)/st.aimWander));
       return situation==="boss"?direct:.6+.4*direct;
     }
     standingStillAttackMultiplier(st) { return 1+(st.standingStillMax-1)*this.raw.perks.firepowerStandingStillModelFraction; }

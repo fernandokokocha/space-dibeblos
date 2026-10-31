@@ -159,7 +159,10 @@ public class Weapon : MonoBehaviour
     public static float AimWanderAngle(float wanderDegrees, float roll)
     {
         float wander = Mathf.Max(0f, wanderDegrees);
-        return Mathf.Lerp(-wander, wander, Mathf.Clamp01(roll));
+        float unitRoll = Mathf.Clamp01(roll);
+        float distanceFromCenter = unitRoll < .5f ? unitRoll * 2f : (unitRoll - .5f) * 2f;
+        float sign = unitRoll < .5f ? -1f : 1f;
+        return sign * wander * distanceFromCenter * distanceFromCenter;
     }
     private Transform GetClosestMob(float maxRange)
     {

@@ -24,19 +24,18 @@ public class FirepowerPerkTests
     }
 
     [Test]
-    public void AimWander_ZeroIsExactAndPositiveWanderUsesTheWholeRange()
+    public void AimWander_LeansTowardTheTargetWithoutExceedingTheRange()
     {
         Assert.That(Weapon.AimWanderAngle(0f, 0f), Is.EqualTo(0f));
         Assert.That(Weapon.AimWanderAngle(0f, 1f), Is.EqualTo(0f));
 
-        float[] rolls = Enumerable.Range(0, 101)
-            .Select(index => Weapon.AimWanderAngle(7f, index / 100f)).ToArray();
+        float[] rolls = Enumerable.Range(0, 10000)
+            .Select(index => Weapon.AimWanderAngle(7f, (index + .5f) / 10000f)).ToArray();
 
         Assert.That(rolls.All(angle => angle >= -7f && angle <= 7f), Is.True);
-        Assert.That(rolls.Min(), Is.EqualTo(-7f));
-        Assert.That(rolls.Max(), Is.EqualTo(7f));
-        Assert.That(rolls.Any(angle => angle < -3f), Is.True);
-        Assert.That(rolls.Any(angle => angle > 3f), Is.True);
+        float centeredShare = rolls.Count(angle => Mathf.Abs(angle) <= 7f / 4f) /
+            (float)rolls.Length;
+        Assert.That(centeredShare, Is.EqualTo(.5f).Within(.01f));
     }
 
     [TestCase(Rarity.Common, 1f)]
@@ -59,6 +58,8 @@ public class FirepowerPerkTests
                     .Within(.001f));
             Assert.That(stats.aimWander,
                 Is.EqualTo(Calibration.Current.perks.firepowerRangeAimWander).Within(.001f));
+            Assert.That(Calibration.Current.perks.firepowerRangeDamage, Is.EqualTo(.25f));
+            Assert.That(Calibration.Current.perks.firepowerRangeAimWander, Is.EqualTo(2f));
         }
         finally
         {
@@ -78,8 +79,10 @@ public class FirepowerPerkTests
 
             Assert.That(stats.firepowerStandingStillMaxMultiplier, Is.EqualTo(2f).Within(.001f));
             Assert.That(stats.damage - stats.baseDamage,
-                Is.EqualTo(stats.baseDamage * .2f).Within(.001f));
-            Assert.That(stats.aimWander, Is.EqualTo(12f).Within(.001f));
+                Is.EqualTo(stats.baseDamage * .5f).Within(.001f));
+            Assert.That(stats.aimWander, Is.EqualTo(8f).Within(.001f));
+            Assert.That(Calibration.Current.perks.firepowerStandingStillDamage, Is.EqualTo(.25f));
+            Assert.That(Calibration.Current.perks.firepowerStandingStillAimWander, Is.EqualTo(4f));
         }
         finally
         {
