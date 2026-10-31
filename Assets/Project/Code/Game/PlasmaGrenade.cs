@@ -21,8 +21,9 @@ public class PlasmaGrenade : MonoBehaviour
     private float blastRadius;
     private bool isBigShot;
 
-    public static float BlastRadiusForLevel(int weaponLevel) =>
-        WeaponLevels.Value(Loadout.PlasmaGrenade, weaponLevel);
+    public static float BlastRadiusForLevel(int weaponLevel, float area = 0f) =>
+        WeaponLevels.Value(Loadout.PlasmaGrenade, weaponLevel) *
+        ControlEffects.AreaMultiplier(area);
 
     public static Vector2 LandingPoint(Vector2 origin, Vector2 requestedPoint, float range)
     {
@@ -48,7 +49,7 @@ public class PlasmaGrenade : MonoBehaviour
         this.messageManager = messageManager;
         this.damageMultiplier = damageMultiplier;
         this.isBigShot = isBigShot;
-        blastRadius = BlastRadiusForLevel(weaponLevel);
+        blastRadius = BlastRadiusForLevel(weaponLevel, stats ? stats.area : 0f);
         ProjectileVisuals.Apply(gameObject, Loadout.PlasmaGrenade, true, isBigShot);
 
         if (flightDuration <= 0f)

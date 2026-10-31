@@ -97,14 +97,15 @@ public class Bullet : MonoBehaviour
                 DogFetch.ApplyKnockback(mob, player.position);
                 if (biteIndex == 0)
                 {
-                    fetchTarget = DogFetch.FindNextMob(transform.position, mob);
+                    float fetchRadius = DogFetch.FetchRadiusForArea(stats ? stats.area : 0f);
+                    fetchTarget = DogFetch.FindNextMob(transform.position, mob, fetchRadius);
                     if (fetchTarget)
                     {
                         biteIndex = 1;
                         CalcDamage(DogFetch.DamageForBite(baseDamage, biteIndex, weaponLevel));
                         Rigidbody2D rb = GetComponent<Rigidbody2D>();
                         rb.velocity = (fetchTarget.position - transform.position).normalized * speed;
-                        RestartLifetime(DogFetch.FetchRadius / speed);
+                        RestartLifetime(fetchRadius / speed);
                         return;
                     }
                 }

@@ -55,22 +55,33 @@ module Calc
       end
     end
 
-    def hits(weapon, situation) = SITUATIONS.zip(weapon[:reach] || default_reach(weapon)).to_h.fetch(situation)
+    def hits(weapon, st, situation)
+      reach = weapon[:reach] || default_reach(weapon)
+      value = SITUATIONS.zip(reach).to_h.fetch(situation)
+      if weapon[:kind] == 'grenade'
+        value *= 1 + st[:area]
+      elsif weapon[:kind] == 'dog' && situation == :typical &&
+            st[:area] >= weapon[:fetch_area_threshold]
+        value = weapon[:fetch_typical_mobs_with_area]
+      end
+      value
+    end
     def default_reach(weapon) = weapon[:kind] == 'bullet' ? [1, 1, 1] : [1, 2, weapon[:factors].size]
 
-    def shot_damage(weapon, dmg, phase, situation)
-      n = hits(weapon, situation)
+    def shot_damage(weapon, dmg, phase, situation, st)
+      n = hits(weapon, st, situation)
       return n * effective(dmg, phase) if weapon[:kind] == 'grenade'
-      n = [n, weapon[:factors].size].min
+      n = [n, weapon[:factors].size].min unless weapon[:kind] == 'dog'
       full = n.floor
-      result = (0...full).sum { |i| effective(dmg * weapon[:factors][i], phase) }
-      result += (n - full) * effective(dmg * weapon[:factors][full], phase) if n > full
+      factor = ->(index) { weapon[:factors][[index, weapon[:factors].size - 1].min] }
+      result = (0...full).sum { |i| effective(dmg * factor.call(i), phase) }
+      result += (n - full) * effective(dmg * factor.call(full), phase) if n > full
       result
     end
 
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
       projectiles = damaging_projectiles(st, situation)
-      base = projectiles * shot_damage(weapon, st[:damage], phase, situation)
+      base = projectiles * shot_damage(weapon, st[:damage], phase, situation, st)
       crit_bonus = projectiles * shot_crit_bonus(weapon, st, phase, situation)
       weapon_dps = (base + crit_bonus) * aim_hit_share(st, :crowd) * big_shot_average(st) *
         st[:attack_speed] * frenzy * standing_still_attack_multiplier(st)
@@ -87,7 +98,7 @@ module Calc
     end
 
     def crit_healing_hps(weapon, st, phase, situation, ranks, frenzy = 1.0)
-      crits_per_second = effective_projectiles(st, situation) * hits(weapon, situation) * st[:attack_speed] *
+      crits_per_second = effective_projectiles(st, situation) * hits(weapon, st, situation) * st[:attack_speed] *
                          frenzy * standing_still_attack_multiplier(st) * aim_hit_share(st, :crowd) *
                          crowd_crit_chance(st, phase, st[:damage])
       if @passive == 'Pet Rock'
@@ -180,6 +191,11 @@ module Calc
       hero['homeSchool'] == 'Greed' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
     end
 
+    def control_strength
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
+      hero['homeSchool'] == 'Control' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
+    end
+
     def gem_pop_dps(st, phase, situation, direct_dps)
       return 0.0 if st[:gem_pop_damage] <= 0
       sup = supply(phase)
@@ -226,15 +242,18 @@ module Calc
     end
 
     def shot_crit_bonus(weapon, st, phase, situation)
-      count = hits(weapon, situation)
+      count = hits(weapon, st, situation)
       return count * crit_bonus_for_phase(st, phase, st[:damage]) if weapon[:kind] == 'grenade'
-      count = [count, weapon[:factors].size].min
+      count = [count, weapon[:factors].size].min unless weapon[:kind] == 'dog'
       full = count.floor
       result = (0...full).sum do |index|
-        crit_bonus_for_phase(st, phase, st[:damage] * weapon[:factors][index])
+        factor = weapon[:factors][[index, weapon[:factors].size - 1].min]
+        crit_bonus_for_phase(st, phase, st[:damage] * factor)
       end
-      result += (count - full) * crit_bonus_for_phase(st, phase,
-        st[:damage] * weapon[:factors][full]) if count > full
+      if count > full
+        factor = weapon[:factors][[full, weapon[:factors].size - 1].min]
+        result += (count - full) * crit_bonus_for_phase(st, phase, st[:damage] * factor)
+      end
       result
     end
 
@@ -246,7 +265,7 @@ module Calc
         projectiles: pl[:projectiles] + hero.fetch('extraProjectiles', 0).to_f,
         big_shot: 0.0, crit: pl[:crit], crit_mult: pl[:crit_mult], first_hits: 0.0,
         max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
-        gem_pop_damage: 0.0, double_gem_chance: 0.0,
+        gem_pop_damage: 0.0, double_gem_chance: 0.0, area: 0.0,
         standing_still_max: 1.0 }
     end
 
@@ -276,7 +295,15 @@ module Calc
       when :double_gem
         st[:double_gem_chance] = [1.0, st[:double_gem_chance] +
           data[:perks]['doubleGemChancePerPick'] * amount * greed_strength].min
+      when :area
+        st[:area] += data[:perks]['area'] * amount * control_strength
       end
+    end
+
+    def offensive_perks(weapon)
+      perks = OFFENSIVE_PERKS
+      perks += [:area] if @hero == 'Druid' && %w[dog grenade].include?(weapon[:kind].to_s)
+      perks
     end
 
     def weapon_range_bonus(st, amount)
@@ -291,17 +318,18 @@ module Calc
 
     def level_up(st, weapon, picker, phase, quantity = 1.0)
       if picker == :random
-        OFFENSIVE_PERKS.each { |perk| apply(st, perk, mean_rarity / PERK_COUNT * quantity) }
+        offensive_perks(weapon).each { |perk| apply(st, perk, mean_rarity / PERK_COUNT * quantity) }
         return
       end
       now = crowd_dps(weapon, st, phase, :typical)
-      gains = OFFENSIVE_PERKS.map do |perk|
+      available = offensive_perks(weapon)
+      gains = available.map do |perk|
         trial = st.dup
         apply(trial, perk, mean_rarity)
         [perk, crowd_dps(weapon, trial, phase, :typical) - now]
       end
-      ranked = gains.sort_by { |perk, gain| [-gain.round(10), OFFENSIVE_PERKS.index(perk)] }
-                    .map(&:first) + Array.new(PERK_COUNT - OFFENSIVE_PERKS.size)
+      ranked = gains.sort_by { |perk, gain| [-gain.round(10), available.index(perk)] }
+                    .map(&:first) + Array.new(PERK_COUNT - available.size)
       offers = PERK_COUNT * (PERK_COUNT - 1) * (PERK_COUNT - 2) / 6.0
       ranked.each_with_index do |perk, index|
         rest = PERK_COUNT - 1 - index

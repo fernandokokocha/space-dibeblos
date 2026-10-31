@@ -37,6 +37,24 @@ public class DogFetchTests
     }
 
     [Test]
+    public void Area_MultipliesFetchRadius()
+    {
+        Assert.That(DogFetch.FetchRadiusForArea(.5f),
+            Is.EqualTo(DogFetch.FetchRadius * 1.5f).Within(.0001f));
+    }
+
+    [Test]
+    public void Area_LetsDogFetchAMoreDistantMob()
+    {
+        Transform bitten = CreateMob("Bitten", Vector2.zero);
+        Transform farther = CreateMob("Farther", new Vector2(5.5f, 0f));
+
+        Assert.That(DogFetch.FindNextMob(Vector2.zero, bitten), Is.Null);
+        Assert.That(DogFetch.FindNextMob(Vector2.zero, bitten,
+            DogFetch.FetchRadiusForArea(.5f)), Is.SameAs(farther));
+    }
+
+    [Test]
     public void BiteDamage_IsFullThenHalf()
     {
         Assert.That(DogFetch.DamageForBite(10f, 0), Is.EqualTo(10f));

@@ -64,7 +64,7 @@ module GameData
         factors.map! { |value| value * damage_multiplier }
       end
       reach = case kind
-              when 'dog' then [1, 2, 2]
+              when 'dog' then [1, w.fetch('fetchTypicalMobs'), w.fetch('fetchTypicalMobs')]
               when 'grenade'
                 radius_multiplier = lerp(w.fetch('blastRadiusMultiplierAtLevel1'),
                                          w.fetch('blastRadiusMultiplierAtLevel5'), level_t)
@@ -72,7 +72,9 @@ module GameData
               end
       [w['name'], { kind: kind, cd: w['cooldown'].to_f,
                     range: w['range'].to_f,
-                    factors: factors, reach: reach }]
+                    factors: factors, reach: reach,
+                    fetch_area_threshold: w.fetch('fetchAreaThreshold', 0).to_f,
+                    fetch_typical_mobs_with_area: w.fetch('fetchTypicalMobsWithArea', 0).to_f }]
     end
   end
   def lerp(start, finish, amount) = start.to_f + (finish.to_f - start.to_f) * amount

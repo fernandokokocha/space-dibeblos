@@ -13,8 +13,9 @@
   function weapon(raw) {
     let kind = raw.name === "Dog Launcher" ? "dog" : raw.name === "Plasma Grenade" ? "grenade" : raw.piercing ? "pierce" : "bullet";
     let factors = kind === "dog" ? [1, +raw.secondaryHitDamage] : kind === "grenade" ? [1] : raw.piercing ? Array.from({length: raw.pierce + 1}, (_, i) => Math.pow(raw.piercingFactor, i)) : [1];
-    let reach = kind === "dog" ? [1, 2, 2] : kind === "grenade" ? [1, 2, 4] : null;
-    return {name: raw.name, kind, cd: +raw.cooldown, range: +raw.range, factors, reach};
+    let reach = kind === "dog" ? [1, +raw.fetchTypicalMobs, +raw.fetchTypicalMobs] : kind === "grenade" ? [1, 2, 4] : null;
+    return {name: raw.name, kind, cd: +raw.cooldown, range: +raw.range, factors, reach,
+      fetchAreaThreshold:+raw.fetchAreaThreshold||0, fetchTypicalMobsWithArea:+raw.fetchTypicalMobsWithArea||0};
   }
 
   class Model {
@@ -54,21 +55,25 @@
       const mix=this.mix(phase), total=mix.reduce((s,x)=>s+x[1],0);
       return mix.reduce((s,x)=>s+x[1]/total*Math.min(dmg,x[0].hp),0);
     }
-    hits(w, situation) {
+    hits(w, st, situation) {
       const reach=w.reach || (w.kind==="bullet" ? [1,1,1] : [1,2,w.factors.length]);
-      return reach[SITUATIONS.indexOf(situation)];
+      let value=reach[SITUATIONS.indexOf(situation)];
+      if(w.kind==="grenade")value*=1+st.area;
+      else if(w.kind==="dog"&&situation==="typical"&&st.area>=w.fetchAreaThreshold)value=w.fetchTypicalMobsWithArea;
+      return value;
     }
-    shotDamage(w,dmg,phase,situation) {
-      let n=this.hits(w,situation);
+    shotDamage(w,dmg,phase,situation,st) {
+      let n=this.hits(w,st,situation);
       if(w.kind==="grenade") return n*this.effective(dmg,phase);
-      n=Math.min(n,w.factors.length); const full=Math.floor(n);
-      let result=0; for(let i=0;i<full;i++) result+=this.effective(dmg*w.factors[i],phase);
-      if(n>full) result+=(n-full)*this.effective(dmg*w.factors[full],phase);
+      if(w.kind!=="dog")n=Math.min(n,w.factors.length); const full=Math.floor(n);
+      const factor=i=>w.factors[Math.min(i,w.factors.length-1)];
+      let result=0; for(let i=0;i<full;i++) result+=this.effective(dmg*factor(i),phase);
+      if(n>full) result+=(n-full)*this.effective(dmg*factor(full),phase);
       return result;
     }
     crowdDps(w,st,phase,situation,frenzy=1) {
       const projectiles=this.damagingProjectiles(st,situation);
-      const base=projectiles*this.shotDamage(w,st.damage,phase,situation);
+      const base=projectiles*this.shotDamage(w,st.damage,phase,situation,st);
       const critBonus=projectiles*this.shotCritBonus(w,st,phase,situation);
       const weaponDps=(base+critBonus)*this.aimHitShare(st,"crowd")*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st);
       const directDps=weaponDps+this.petRockCrowdDps(st,phase,situation);
@@ -81,7 +86,7 @@
       return weaponDps+this.petRockSingleDps(st);
     }
     critHealingHps(w,st,phase,situation,ranks,frenzy=1) {
-      let critsPerSecond=this.effectiveProjectiles(st,situation)*this.hits(w,situation)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"crowd")*this.crowdCritChance(st,phase,st.damage);
+      let critsPerSecond=this.effectiveProjectiles(st,situation)*this.hits(w,st,situation)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"crowd")*this.crowdCritChance(st,phase,st.damage);
       if(this.passive==="Pet Rock")critsPerSecond+=this.petRockCount()*this.petRockReach(situation)/this.raw.passives.petRockLapDuration*this.crowdCritChance(st,phase,st.damage);
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
     }
@@ -138,6 +143,10 @@
       const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
       return hero.homeSchool==="Greed"?1+(+hero.homeSchoolBonus||0):1;
     }
+    controlStrength() {
+      const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
+      return hero.homeSchool==="Control"?1+(+hero.homeSchoolBonus||0):1;
+    }
     gemPopDps(st,phase,situation,directDps) {
       if(st.gemPopDamage<=0)return 0;
       const sup=this.supply(phase),gems=sup.xp*Math.min(directDps/sup.hp,1);
@@ -172,11 +181,12 @@
       },0);
     }
     shotCritBonus(w,st,phase,situation) {
-      let count=this.hits(w,situation);
+      let count=this.hits(w,st,situation);
       if(w.kind==="grenade")return count*this.critBonusForPhase(st,phase,st.damage);
-      count=Math.min(count,w.factors.length);const full=Math.floor(count);let result=0;
-      for(let i=0;i<full;i++)result+=this.critBonusForPhase(st,phase,st.damage*w.factors[i]);
-      if(count>full)result+=(count-full)*this.critBonusForPhase(st,phase,st.damage*w.factors[full]);
+      if(w.kind!=="dog")count=Math.min(count,w.factors.length);const full=Math.floor(count);let result=0;
+      const factor=i=>w.factors[Math.min(i,w.factors.length-1)];
+      for(let i=0;i<full;i++)result+=this.critBonusForPhase(st,phase,st.damage*factor(i));
+      if(count>full)result+=(count-full)*this.critBonusForPhase(st,phase,st.damage*factor(full));
       return result;
     }
     startStats(w) {
@@ -185,7 +195,7 @@
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles+(+hero.extraProjectiles||0),
         bigShot:0,crit:+p.critChance,critMult:+p.critMultiplier,
         firstHits:0,maxHp:+p.hp,range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax:1,
-        gemPopDamage:0,doubleGemChance:0};
+        gemPopDamage:0,doubleGemChance:0,area:0};
     }
     bigShotAverage(st) { return 1+st.bigShot/+this.raw.perks.bigShotInterval; }
     apply(st,perk,amount) {
@@ -207,16 +217,23 @@
       if(perk==="first") st.firstHits+=p.firstHitCrits*amount;
       if(perk==="gem_pop") st.gemPopDamage+=p.gemPopDamagePerPick*amount*this.greedStrength();
       if(perk==="double_gem") st.doubleGemChance=Math.min(1,st.doubleGemChance+p.doubleGemChancePerPick*amount*this.greedStrength());
+      if(perk==="area") st.area+=p.area*amount*this.controlStrength();
+    }
+    offensivePerks(w) {
+      const perks=[...OFFENSIVE];
+      if(this.hero==="Druid"&&(w.kind==="dog"||w.kind==="grenade"))perks.push("area");
+      return perks;
     }
     applySpecial(st,picker) {
       if(!this.firepowerAvailable())return;
       this.apply(st,"firepower_special",picker==="focused"?1:1/3);
     }
     levelUp(st,w,picker,phase,quantity=1) {
-      if(picker==="random") { OFFENSIVE.forEach(p=>this.apply(st,p,this.meanRarity()/PERK_COUNT*quantity)); return; }
+      const available=this.offensivePerks(w);
+      if(picker==="random") { available.forEach(p=>this.apply(st,p,this.meanRarity()/PERK_COUNT*quantity)); return; }
       const now=this.crowdDps(w,st,phase,"typical");
-      const ranked=OFFENSIVE.map(p=>{const trial={...st};this.apply(trial,p,this.meanRarity());return [p,this.crowdDps(w,trial,phase,"typical")-now];})
-        .sort((a,b)=>Math.round(b[1]*1e10)-Math.round(a[1]*1e10)||OFFENSIVE.indexOf(a[0])-OFFENSIVE.indexOf(b[0])).map(x=>x[0]);
+      const ranked=available.map(p=>{const trial={...st};this.apply(trial,p,this.meanRarity());return [p,this.crowdDps(w,trial,phase,"typical")-now];})
+        .sort((a,b)=>Math.round(b[1]*1e10)-Math.round(a[1]*1e10)||available.indexOf(a[0])-available.indexOf(b[0])).map(x=>x[0]);
       while(ranked.length<PERK_COUNT) ranked.push(null);
       const offers=PERK_COUNT*(PERK_COUNT-1)*(PERK_COUNT-2)/6;
       ranked.forEach((p,j)=>{const rest=PERK_COUNT-1-j,chance=rest*(rest-1)/2/offers;if(p)this.apply(st,p,chance*this.meanRarity()*quantity);});

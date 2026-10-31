@@ -51,6 +51,15 @@ public class PlasmaGrenadeTests
     }
 
     [Test]
+    public void Area_MultipliesBlastRadiusOnTopOfWeaponLevel()
+    {
+        Assert.That(PlasmaGrenade.BlastRadiusForLevel(1, .5f),
+            Is.EqualTo(PlasmaGrenade.BlastRadius * 1.5f).Within(.0001f));
+        Assert.That(PlasmaGrenade.BlastRadiusForLevel(5, .5f),
+            Is.EqualTo(PlasmaGrenade.BlastRadius * 1.4f * 1.5f).Within(.0001f));
+    }
+
+    [Test]
     public void SideGrenade_DealsFullDamageCritsAndHeals()
     {
         Transform player = CreatePlayer(5f);

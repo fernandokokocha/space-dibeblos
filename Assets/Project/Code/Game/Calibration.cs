@@ -109,8 +109,9 @@ public sealed class WeaponCalibration
         fetchRadius, blastRadius, blastDuration, hitDamageMultiplierAtLevel1,
         hitDamageMultiplierAtLevel5, piercingFactorAtLevel1, piercingFactorAtLevel5,
         blastRadiusMultiplierAtLevel1, blastRadiusMultiplierAtLevel5,
-        secondaryHitDamageMultiplierAtLevel1, secondaryHitDamageMultiplierAtLevel5;
-    public int pierce;
+        secondaryHitDamageMultiplierAtLevel1, secondaryHitDamageMultiplierAtLevel5,
+        fetchAreaThreshold;
+    public int pierce, fetchTypicalMobs, fetchTypicalMobsWithArea;
     public bool piercing;
 }
 [Serializable] public sealed class RunEnemyCalibration { public string mob; public int weight, groupSize; public float groupSpread; }

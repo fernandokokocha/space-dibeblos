@@ -32,7 +32,7 @@ public class ControlPerkTests
     }
 
     [Test]
-    public void Area_DoesNotChangeWeaponShapes()
+    public void Area_DoesNotChangeBeamOrLaserShapes()
     {
         var player = new GameObject("Player");
         var bullet = new GameObject("Bullet");
@@ -50,11 +50,8 @@ public class ControlPerkTests
             ProjectileVisuals.Apply(bullet, Loadout.Beam, true);
 
             Assert.That(collider.radius * bullet.transform.lossyScale.x, Is.EqualTo(bulletRadius));
-            Assert.That(PlasmaGrenade.BlastRadiusForLevel(1),
-                Is.EqualTo(Calibration.Current.Weapon(Loadout.PlasmaGrenade).blastRadius));
-            Assert.That(DogFetch.FetchRadius,
-                Is.EqualTo(Calibration.Current.Weapon(Loadout.DogLauncher).fetchRadius));
             Assert.That(LaserShot.MainWidth, Is.EqualTo(.2f));
+            Assert.That(LaserShot.SideWidth, Is.EqualTo(.13f));
         }
         finally
         {

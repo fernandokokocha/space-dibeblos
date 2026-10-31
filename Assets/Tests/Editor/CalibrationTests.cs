@@ -103,6 +103,16 @@ public class CalibrationTests
     }
 
     [Test]
+    public void DogAreaReachModel_UsesCalibratedStartingValues()
+    {
+        WeaponCalibration dog = Calibration.LoadRequired().Weapon(Loadout.DogLauncher);
+
+        Assert.That(dog.fetchTypicalMobs, Is.EqualTo(2));
+        Assert.That(dog.fetchTypicalMobsWithArea, Is.EqualTo(3));
+        Assert.That(dog.fetchAreaThreshold, Is.EqualTo(.5f));
+    }
+
+    [Test]
     public void RunSchedule_MatchesPreMigrationValues()
     {
         CalibrationData data = Calibration.LoadRequired();
