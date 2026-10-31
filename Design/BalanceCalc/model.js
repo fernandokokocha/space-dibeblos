@@ -10,11 +10,13 @@
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
-  function weapon(raw) {
+  function weapon(raw, levels) {
     let kind = raw.name === "Dog Launcher" ? "dog" : raw.name === "Plasma Grenade" ? "grenade" : raw.piercing ? "pierce" : "bullet";
     let factors = kind === "dog" ? [1, +raw.secondaryHitDamage] : kind === "grenade" ? [1] : raw.piercing ? Array.from({length: raw.pierce + 1}, (_, i) => Math.pow(raw.piercingFactor, i)) : [1];
+    factors=factors.map(value=>value*(+levels.weaponDamageMultiplierAtLevel1));
     let reach = kind === "dog" ? [1, +raw.fetchTypicalMobs, +raw.fetchTypicalMobs] : kind === "grenade" ? [1, 2, 4] : null;
-    return {name: raw.name, kind, cd: +raw.cooldown, range: +raw.range, factors, reach,
+    return {name: raw.name, kind, cd: kind==="grenade"?+raw.cooldownAtLevel1:+raw.cooldown,
+      critBonus:raw.name==="Beam"?+raw.critChanceBonusAtLevel1:0, range: +raw.range, factors, reach,
       fetchAreaThreshold:+raw.fetchAreaThreshold||0, fetchTypicalMobsWithArea:+raw.fetchTypicalMobsWithArea||0};
   }
 
@@ -26,7 +28,7 @@
       this.hero = hero;
       this.heroLevel = Math.max(1, Math.min(5, +heroLevel || 1));
       this.mobs = Object.fromEntries(this.raw.mobs.map(m => [m.name, {...m, hp:+m.hp, speed:+m.speed}]));
-      this.weapons = this.raw.weapons.map(weapon);
+      this.weapons = this.raw.weapons.map(w=>weapon(w,this.raw.levels));
       this.phases = this.raw.phases.map(p => ({...p, start:+p.start, end:+p.end, interval:+p.spawnInterval,
         population:+p.populationTarget, continues:!!p.continuesAfterEnd,
         enemies:p.enemies.map(e => ({mob:this.mobs[e.mob], weight:+e.weight, group:+e.groupSize}))}));
@@ -64,7 +66,7 @@
     }
     shotDamage(w,dmg,phase,situation,st) {
       let n=this.hits(w,st,situation);
-      if(w.kind==="grenade") return n*this.effective(dmg,phase);
+      if(w.kind==="grenade") return n*this.effective(dmg*w.factors[0],phase);
       if(w.kind!=="dog")n=Math.min(n,w.factors.length); const full=Math.floor(n);
       const factor=i=>w.factors[Math.min(i,w.factors.length-1)];
       let result=0; for(let i=0;i<full;i++) result+=this.effective(dmg*factor(i),phase);
@@ -87,7 +89,7 @@
     }
     critHealingHps(w,st,phase,situation,ranks,frenzy=1) {
       let critsPerSecond=this.effectiveProjectiles(st,situation)*this.hits(w,st,situation)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"crowd")*this.crowdCritChance(st,phase,st.damage);
-      if(this.passive==="Pet Rock")critsPerSecond+=this.petRockCount()*this.petRockReach(situation)/this.raw.passives.petRockLapDuration*this.crowdCritChance(st,phase,st.damage);
+      if(this.passive==="Pet Rock")critsPerSecond+=this.petRockCount()*this.petRockReach(situation)/this.raw.passives.petRockLapDuration*this.crowdCritChance(st,phase,st.damage,false);
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
     }
     petRockCount() {
@@ -102,13 +104,13 @@
       if(this.passive!=="Pet Rock")return 0;
       const p=this.raw.passives,damage=st.damage*p.petRockDamageMultiplier;
       const normal=this.effective(damage,phase);
-      const expected=normal+this.critBonusForPhase(st,phase,damage);
+      const expected=normal+this.critBonusForPhase(st,phase,damage,false);
       return this.petRockCount()*this.petRockReach(situation)*expected/p.petRockLapDuration;
     }
     petRockSingleDps(st) {
       if(this.passive!=="Pet Rock")return 0;
       const p=this.raw.passives,damage=st.damage*p.petRockDamageMultiplier;
-      return this.petRockCount()*damage*(1+this.singleCritChance(st)*(st.critMult-1))/p.petRockLapDuration;
+      return this.petRockCount()*damage*(1+this.singleCritChance(st,false)*(st.critMult-1))/p.petRockLapDuration;
     }
     effectiveProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?2:1); }
     damagingProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
@@ -154,35 +156,36 @@
       const doubleMultiplier=1+st.doubleGemChance*(this.raw.perks.doubleGemPopMultiplier-1);
       return gems*st.gemPopDamage*doubleMultiplier*reach;
     }
-    naturalCritChance(st) {
-      if(this.hero!=="Developer") return st.crit;
+    naturalCritChance(st,includeWeapon=true) {
+      const crit=st.crit+(includeWeapon?st.weaponCrit:0);
+      if(this.hero!=="Developer") return crit;
       const hero=this.raw.heroes.find(h=>h.name==="Developer")||{}, share=+(hero.duckModelShotShare||0);
-      return st.crit+share*(1-st.crit);
+      return crit+share*(1-crit);
     }
-    critChanceForMob(st,mob,damage) {
-      const natural=this.naturalCritChance(st);
+    critChanceForMob(st,mob,damage,includeWeapon=true) {
+      const natural=this.naturalCritChance(st,includeWeapon);
       const hitsToKill=Math.max(Math.ceil(mob.hp/Math.max(damage,.0001)),1);
       const forced=Math.min(st.firstHits/hitsToKill,1);
       return natural+forced*(1-natural);
     }
-    crowdCritChance(st,phase,damage) {
+    crowdCritChance(st,phase,damage,includeWeapon=true) {
       const mix=this.mix(phase),total=mix.reduce((sum,x)=>sum+x[1],0);
-      return mix.reduce((sum,x)=>sum+x[1]/total*this.critChanceForMob(st,x[0],damage),0);
+      return mix.reduce((sum,x)=>sum+x[1]/total*this.critChanceForMob(st,x[0],damage,includeWeapon),0);
     }
-    singleCritChance(st) {
+    singleCritChance(st,includeWeapon=true) {
       const boss=this.events.find(event=>event.boss);
-      return boss?this.critChanceForMob(st,boss.mob,st.damage):this.naturalCritChance(st);
+      return boss?this.critChanceForMob(st,boss.mob,st.damage,includeWeapon):this.naturalCritChance(st,includeWeapon);
     }
-    critBonusForPhase(st,phase,damage) {
+    critBonusForPhase(st,phase,damage,includeWeapon=true) {
       const mix=this.mix(phase),total=mix.reduce((sum,x)=>sum+x[1],0);
       return mix.reduce((sum,x)=>{
         const normal=Math.min(damage,x[0].hp),critical=Math.min(damage*st.critMult,x[0].hp);
-        return sum+x[1]/total*(critical-normal)*this.critChanceForMob(st,x[0],damage);
+        return sum+x[1]/total*(critical-normal)*this.critChanceForMob(st,x[0],damage,includeWeapon);
       },0);
     }
     shotCritBonus(w,st,phase,situation) {
       let count=this.hits(w,st,situation);
-      if(w.kind==="grenade")return count*this.critBonusForPhase(st,phase,st.damage);
+      if(w.kind==="grenade")return count*this.critBonusForPhase(st,phase,st.damage*w.factors[0]);
       if(w.kind!=="dog")count=Math.min(count,w.factors.length);const full=Math.floor(count);let result=0;
       const factor=i=>w.factors[Math.min(i,w.factors.length-1)];
       for(let i=0;i<full;i++)result+=this.critBonusForPhase(st,phase,st.damage*factor(i));
@@ -193,7 +196,7 @@
       const p=this.raw.player, damage=p.damage;
       const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
       return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles+(+hero.extraProjectiles||0),
-        bigShot:0,crit:+p.critChance,critMult:+p.critMultiplier,
+        bigShot:0,crit:+p.critChance,weaponCrit:w.critBonus,critMult:+p.critMultiplier,
         firstHits:0,maxHp:+p.hp,range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax:1,
         gemPopDamage:0,doubleGemChance:0,area:0};
     }

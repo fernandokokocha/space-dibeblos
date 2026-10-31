@@ -26,7 +26,7 @@ public static class LaserShot
 
     private static int MaxHits => Calibration.Current.Weapon(Loadout.Laser).pierce + 1;
     private static float PiercingFactor(int weaponLevel) =>
-        WeaponLevels.Value(Loadout.Laser, weaponLevel);
+        WeaponLevels.TraitValue(Loadout.Laser, weaponLevel);
 
     public static LaserHit[] FindHits(Vector2 origin, Vector2 direction, float range, float width,
         int weaponLevel = 1)

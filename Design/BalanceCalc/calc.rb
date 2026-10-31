@@ -70,7 +70,7 @@ module Calc
 
     def shot_damage(weapon, dmg, phase, situation, st)
       n = hits(weapon, st, situation)
-      return n * effective(dmg, phase) if weapon[:kind] == 'grenade'
+      return n * effective(dmg * weapon[:factors].first, phase) if weapon[:kind] == 'grenade'
       n = [n, weapon[:factors].size].min unless weapon[:kind] == 'dog'
       full = n.floor
       factor = ->(index) { weapon[:factors][[index, weapon[:factors].size - 1].min] }
@@ -103,7 +103,8 @@ module Calc
                          crowd_crit_chance(st, phase, st[:damage])
       if @passive == 'Pet Rock'
         crits_per_second += pet_rock_count * pet_rock_reach(situation) /
-                            data[:passives]['petRockLapDuration'] * crowd_crit_chance(st, phase, st[:damage])
+                            data[:passives]['petRockLapDuration'] *
+                            crowd_crit_chance(st, phase, st[:damage], false)
       end
       st[:max_hp] * data[:perks]['critHealMaxHpSharePerLevel'] * ranks * crits_per_second
     end
@@ -123,7 +124,7 @@ module Calc
       return 0.0 unless @passive == 'Pet Rock'
       damage = st[:damage] * data[:passives]['petRockDamageMultiplier']
       normal = effective(damage, phase)
-      expected = normal + crit_bonus_for_phase(st, phase, damage)
+      expected = normal + crit_bonus_for_phase(st, phase, damage, false)
       pet_rock_count * pet_rock_reach(situation) * expected /
         data[:passives]['petRockLapDuration']
     end
@@ -131,7 +132,7 @@ module Calc
     def pet_rock_single_dps(st)
       return 0.0 unless @passive == 'Pet Rock'
       damage = st[:damage] * data[:passives]['petRockDamageMultiplier']
-      pet_rock_count * damage * (1 + single_crit_chance(st) * (st[:crit_mult] - 1)) /
+      pet_rock_count * damage * (1 + single_crit_chance(st, false) * (st[:crit_mult] - 1)) /
         data[:passives]['petRockLapDuration']
     end
 
@@ -206,44 +207,48 @@ module Calc
       gems_collected * st[:gem_pop_damage] * double_multiplier * reach
     end
 
-    def natural_crit_chance(st)
-      return st[:crit] unless @hero == 'Developer'
+    def natural_crit_chance(st, include_weapon = true)
+      crit = st[:crit] + (include_weapon ? st[:weapon_crit] : 0.0)
+      return crit unless @hero == 'Developer'
       hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Developer' } || {}
       share = hero.fetch('duckModelShotShare', 0).to_f
-      st[:crit] + share * (1 - st[:crit])
+      crit + share * (1 - crit)
     end
 
-    def crit_chance_for_mob(st, mob, damage)
-      natural = natural_crit_chance(st)
+    def crit_chance_for_mob(st, mob, damage, include_weapon = true)
+      natural = natural_crit_chance(st, include_weapon)
       hits_to_kill = [(mob[:hp] / [damage, 0.0001].max).ceil, 1].max
       forced = [st[:first_hits] / hits_to_kill.to_f, 1.0].min
       natural + forced * (1 - natural)
     end
 
-    def crowd_crit_chance(st, phase, damage)
+    def crowd_crit_chance(st, phase, damage, include_weapon = true)
       shares = mix(phase)
       total = shares.sum { |_, n| n }
-      shares.sum { |mob, n| n / total * crit_chance_for_mob(st, mob, damage) }
+      shares.sum { |mob, n| n / total * crit_chance_for_mob(st, mob, damage, include_weapon) }
     end
 
-    def single_crit_chance(st)
+    def single_crit_chance(st, include_weapon = true)
       boss = data[:events].find { |event| event[:boss] }&.dig(:mob)
-      boss ? crit_chance_for_mob(st, boss, st[:damage]) : natural_crit_chance(st)
+      boss ? crit_chance_for_mob(st, boss, st[:damage], include_weapon) :
+        natural_crit_chance(st, include_weapon)
     end
 
-    def crit_bonus_for_phase(st, phase, damage)
+    def crit_bonus_for_phase(st, phase, damage, include_weapon = true)
       shares = mix(phase)
       total = shares.sum { |_, n| n }
       shares.sum do |mob, n|
         normal = [damage, mob[:hp]].min
         critical = [damage * st[:crit_mult], mob[:hp]].min
-        n / total * (critical - normal) * crit_chance_for_mob(st, mob, damage)
+        n / total * (critical - normal) *
+          crit_chance_for_mob(st, mob, damage, include_weapon)
       end
     end
 
     def shot_crit_bonus(weapon, st, phase, situation)
       count = hits(weapon, st, situation)
-      return count * crit_bonus_for_phase(st, phase, st[:damage]) if weapon[:kind] == 'grenade'
+      return count * crit_bonus_for_phase(st, phase,
+        st[:damage] * weapon[:factors].first) if weapon[:kind] == 'grenade'
       count = [count, weapon[:factors].size].min unless weapon[:kind] == 'dog'
       full = count.floor
       result = (0...full).sum do |index|
@@ -263,7 +268,8 @@ module Calc
       hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles] + hero.fetch('extraProjectiles', 0).to_f,
-        big_shot: 0.0, crit: pl[:crit], crit_mult: pl[:crit_mult], first_hits: 0.0,
+        big_shot: 0.0, crit: pl[:crit], weapon_crit: weapon[:crit_bonus],
+        crit_mult: pl[:crit_mult], first_hits: 0.0,
         max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
         gem_pop_damage: 0.0, double_gem_chance: 0.0, area: 0.0,
         standing_still_max: 1.0 }

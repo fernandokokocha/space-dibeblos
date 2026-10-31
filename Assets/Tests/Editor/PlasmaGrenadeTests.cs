@@ -44,19 +44,19 @@ public class PlasmaGrenadeTests
     }
 
     [Test]
-    public void LevelFive_BlastRadiusIsFortyPercentLarger()
+    public void WeaponLevel_DoesNotChangeBlastRadius()
     {
         Assert.That(PlasmaGrenade.BlastRadiusForLevel(5),
-            Is.EqualTo(PlasmaGrenade.BlastRadius * 1.4f).Within(.0001f));
+            Is.EqualTo(PlasmaGrenade.BlastRadius).Within(.0001f));
     }
 
     [Test]
-    public void Area_MultipliesBlastRadiusOnTopOfWeaponLevel()
+    public void Area_MultipliesBlastRadiusAtEveryWeaponLevel()
     {
         Assert.That(PlasmaGrenade.BlastRadiusForLevel(1, .5f),
             Is.EqualTo(PlasmaGrenade.BlastRadius * 1.5f).Within(.0001f));
         Assert.That(PlasmaGrenade.BlastRadiusForLevel(5, .5f),
-            Is.EqualTo(PlasmaGrenade.BlastRadius * 1.4f * 1.5f).Within(.0001f));
+            Is.EqualTo(PlasmaGrenade.BlastRadius * 1.5f).Within(.0001f));
     }
 
     [Test]

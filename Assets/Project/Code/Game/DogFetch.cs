@@ -35,7 +35,7 @@ public static class DogFetch
     public static float DamageForBite(float baseDamage, int biteIndex, int weaponLevel = 1)
     {
         return baseDamage * (biteIndex == 0 ? 1f :
-            WeaponLevels.Value(Loadout.DogLauncher, weaponLevel));
+            WeaponLevels.TraitValue(Loadout.DogLauncher, weaponLevel));
     }
 
     public static Vector2 KnockbackTarget(Vector2 mobPosition, Vector2 playerPosition,

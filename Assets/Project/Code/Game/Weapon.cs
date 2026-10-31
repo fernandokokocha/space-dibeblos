@@ -31,7 +31,7 @@ public class Weapon : MonoBehaviour
         audio = transform.GetChild(0).GetComponent<AudioSource>();
         player.GetComponent<PlayerMovement>().OnAutoAttackToggle += ToggleAutoAttack;
         stats = player.GetComponent<Stats>();
-        ApplyWeaponStats(stats, range, cooldown);
+        ApplyWeaponStats(stats, range, WeaponLevels.Cooldown(itemName, weaponLevel));
         gameManager.OnTogglePause += TogglePaused;
     }
     public void Update()
@@ -106,6 +106,7 @@ public class Weapon : MonoBehaviour
     private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,
         float damageMultiplier, bool isBigShot)
     {
+        damageMultiplier *= WeaponLevels.DamageMultiplier(itemName, weaponLevel);
 
         if (itemName == Loadout.PlasmaGrenade)
         {
@@ -127,8 +128,6 @@ public class Weapon : MonoBehaviour
         var newBullet = Instantiate(bulletPrefab, player.position, Quaternion.identity);
         Rigidbody2D rb = newBullet.GetComponent<Rigidbody2D>();
         Bullet bullet = newBullet.GetComponent<Bullet>();
-        if (itemName == Loadout.Beam)
-            damageMultiplier *= WeaponLevels.Value(Loadout.Beam, weaponLevel);
         bullet.Setup(stats, speed, isMainProjectile, hasPiercing, messageManager, itemName,
             damageMultiplier, weaponLevel, isBigShot);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;

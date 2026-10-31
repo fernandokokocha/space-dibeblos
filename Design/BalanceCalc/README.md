@@ -158,15 +158,16 @@ At 10:00 with no passive, random perks predict Beam 1.98 typical crowd DPS / 79 
 76 s, Fetch 2.07 / 118 s and Plasma Grenade 1.98 / 158 s. Focused perks are shown beside them on the
 page; use the live curves rather than treating these endpoint numbers as the whole story.
 
-## 2026-10-29 weapon levels
+## 2026-10-31 weapon levels
 
-`--weapon-level 1` preserves the game baseline. At level 5, Beam's direct-hit multiplier is 1.4,
-Laser keeps 70% rather than 40% of the previous hit after each pierce, Plasma Grenade's modeled
-reach grows with its 1.4× blast radius, and Dog Launcher's second-hit factor rises from .5 to .8.
-With focused perks at 10:00, typical crowd DPS changes Beam 131.91 → 151.04, Laser 146.31 →
-219.23, Dog Launcher 100.76 → 150.83 and Plasma Grenade 131.91 → 184.67. Focused boss time changes
-Beam 21 s → 15 s and remains 21 s / 31–32 s / 42 s for Laser, Dog Launcher and Plasma Grenade,
-whose levels deliberately improve their crowd behaviour rather than the first hit.
+`--weapon-level 1` preserves the game baseline. Every weapon now reaches 1.4× damage at level 5,
+in addition to its own trait: Beam gains +10% crit chance, Laser keeps 70% rather than 40% after
+each pierce, Dog Launcher's second-hit factor rises from .5 to .8, and Plasma Grenade's cooldown
+falls from 2 s to 1.6 s while its radius stays level-independent. With focused perks at 10:00,
+level-5 typical crowd DPS changed from 78.35 / 74.21 / 91.99 / 84.72 to 78.47 / 89.27 / 105.17 /
+89.40 for Beam / Dog Launcher / Laser / Plasma Grenade. Modeled boss time changed from 4 / 10 / 7 /
+12 seconds to 4 / 6 / 5 / 7 seconds. The Beam's rounded boss time stays at 4 seconds, while its
+modeled single-target DPS rises from 92.18 to 101.22.
 
 ## 2026-10-29 item levels
 

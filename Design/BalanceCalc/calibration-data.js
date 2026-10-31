@@ -24,10 +24,10 @@ window.EMBEDDED_CALIBRATION = {
     { "name":"Solbebid", "hp":400, "speed":1, "damage":2, "contactCooldown":0.1, "gemChance":0, "gemsPerDrop":1, "upgradeGemChance":0, "upgradeReplacesGems":true }
   ],
   "weapons": [
-    { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9, "hitDamageMultiplierAtLevel1":1.0, "hitDamageMultiplierAtLevel5":1.4 },
+    { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9, "critChanceBonusAtLevel1":0.0, "critChanceBonusAtLevel5":0.1 },
     { "name":"Dog Launcher", "speed":10, "range":6, "cooldown":1.5, "piercing":false, "pierce":0, "secondaryHitDamage":0.5, "secondaryHitDamageMultiplierAtLevel1":1.0, "secondaryHitDamageMultiplierAtLevel5":1.6, "knockback":2.0, "fetchRadius":4, "fetchTypicalMobs":2, "fetchTypicalMobsWithArea":3, "fetchAreaThreshold":0.5 },
     { "name":"Laser", "speed":50, "range":14, "cooldown":1, "piercing":true, "pierce":2, "piercingFactor":0.4, "piercingFactorAtLevel1":0.4, "piercingFactorAtLevel5":0.7 },
-    { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":2, "piercing":false, "pierce":0, "blastRadius":1.2, "blastDuration":0.22, "blastRadiusMultiplierAtLevel1":1.0, "blastRadiusMultiplierAtLevel5":1.4 }
+    { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":2, "cooldownAtLevel1":2.0, "cooldownAtLevel5":1.6, "piercing":false, "pierce":0, "blastRadius":1.2, "blastDuration":0.22 }
   ],
   "phases": [
     { "title":"Dock Rats", "start":0, "end":120, "spawnInterval":1, "populationTarget":14, "enemies":[{"mob":"Blob","weight":9,"groupSize":1,"groupSpread":0},{"mob":"Swarmer","weight":1,"groupSize":3,"groupSpread":1.1}] },
@@ -43,7 +43,7 @@ window.EMBEDDED_CALIBRATION = {
   "shrines": { "spawnTimes":[150,270,360,450], "spawnDistanceScreens":1.5, "guardHp":[{"mob":"Blob","times":1},{"mob":"Charger","times":1},{"mob":"Brute","times":1},{"mob":"Brute","times":2}], "guardRange":8, "guardDamage":0.6, "guardWarningDuration":0.85, "guardFireInterval":2.4, "guardInitialDelay":1.2, "guardProjectileSpeed":6, "guardProjectileRange":15, "frenzyAttackSpeedMultiplier":2, "frenzyDuration":10, "freezeDuration":5, "bulkShieldBlocks":1, "swiftDashCharges":1 },
   "chests": { "readyAfter":360, "readyGrowth":0.000171, "droppedBy":["Brute","Charger"] },
   "currency": { "perRunCap":3, "guaranteeAfter":240, "bossDrops":2 },
-  "levels": { "minimum":1, "maximum":5, "costs":[1,2,3,4], "rerollsPerRun":3 },
+  "levels": { "minimum":1, "maximum":5, "costs":[1,2,3,4], "rerollsPerRun":3, "weaponDamageMultiplierAtLevel1":1.0, "weaponDamageMultiplierAtLevel5":1.4 },
   "charger": { "approachSpeed":2.4, "triggerDistance":6.5, "approachCooldown":0.8, "warningDuration":0.9, "chargeSpeed":15, "chargeDistance":9, "recoveryDuration":0.9 },
   "spitter": { "movementSpeed":2.2, "minimumRange":4.5, "preferredRange":6, "maximumRange":7.5, "warningDuration":0.85, "shotCooldown":2.4, "initialCooldown":1.2, "projectileSpeed":6, "projectileRange":15, "projectileDamage":0.6 },
   "balanceTargets": { "levelAtTenMinutes":[24,36], "secondsBetweenLevels":[8,30], "damageToSupply":[0.35,1.15], "bossSeconds":[45,150] }

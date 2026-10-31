@@ -126,7 +126,8 @@ public class Bullet : MonoBehaviour
     {
         baseDamage = damage;
         uncriticalDamage = damage;
-        isCrit = Random.Range(0f, 1f) < stats.critChance;
+        isCrit = Random.Range(0f, 1f) <
+            WeaponLevels.CritChance(damageSource, weaponLevel, stats.critChance);
 
         this.damage = damage;
         if (isCrit) this.damage *= stats.critMultiplier;

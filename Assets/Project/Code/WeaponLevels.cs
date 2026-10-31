@@ -4,23 +4,27 @@ public static class WeaponLevels
 {
     public const string Kind = "weapon";
 
-    public static float Value(string weapon, int level)
+    public static float DamageMultiplier(string weapon, int level)
+    {
+        LevelCalibration values = Calibration.Current.levels;
+        return Mathf.Lerp(values.weaponDamageMultiplierAtLevel1,
+            values.weaponDamageMultiplierAtLevel5, LevelProgress(level));
+    }
+
+    public static float TraitValue(string weapon, int level)
     {
         WeaponCalibration values = Calibration.Current.Weapon(weapon);
-        float t = Mathf.InverseLerp(Calibration.Current.levels.minimum,
-            Calibration.Current.levels.maximum,
-            Mathf.Clamp(level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum));
+        float t = LevelProgress(level);
         switch (weapon)
         {
             case Loadout.Beam:
-                return Mathf.Lerp(values.hitDamageMultiplierAtLevel1,
-                    values.hitDamageMultiplierAtLevel5, t);
+                return Mathf.Lerp(values.critChanceBonusAtLevel1,
+                    values.critChanceBonusAtLevel5, t);
             case Loadout.Laser:
                 return Mathf.Lerp(values.piercingFactorAtLevel1,
                     values.piercingFactorAtLevel5, t);
             case Loadout.PlasmaGrenade:
-                return values.blastRadius * Mathf.Lerp(values.blastRadiusMultiplierAtLevel1,
-                    values.blastRadiusMultiplierAtLevel5, t);
+                return Mathf.Lerp(values.cooldownAtLevel1, values.cooldownAtLevel5, t);
             case Loadout.DogLauncher:
                 return values.secondaryHitDamage * Mathf.Lerp(
                     values.secondaryHitDamageMultiplierAtLevel1,
@@ -30,22 +34,38 @@ public static class WeaponLevels
         }
     }
 
+    public static float CritChance(string weapon, int level, float runCritChance) =>
+        runCritChance + (weapon == Loadout.Beam ? TraitValue(weapon, level) : 0f);
+
+    public static float Cooldown(string weapon, int level)
+    {
+        WeaponCalibration values = Calibration.Current.Weapon(weapon);
+        return weapon == Loadout.PlasmaGrenade ? TraitValue(weapon, level) : values.cooldown;
+    }
+
     public static string NextDescription(string weapon, int nextLevel)
     {
         WeaponCalibration values = Calibration.Current.Weapon(weapon);
-        float value = Value(weapon, nextLevel);
+        float damage = (DamageMultiplier(weapon, nextLevel) - 1f) * 100f;
+        float value = TraitValue(weapon, nextLevel);
+        string prefix = $"Level {nextLevel}: +{Mathf.RoundToInt(damage)}% damage, ";
         switch (weapon)
         {
             case Loadout.Beam:
-                return $"Level {nextLevel}: hit damage +{Mathf.RoundToInt((value - 1f) * 100f)}%";
+                return prefix + $"+{Mathf.RoundToInt(value * 100f)}% crit chance";
             case Loadout.Laser:
-                return $"Level {nextLevel}: loses {Mathf.RoundToInt((1f - value) * 100f)}% per pierce";
+                return prefix + $"loses {Mathf.RoundToInt((1f - value) * 100f)}% per pierce";
             case Loadout.PlasmaGrenade:
-                return $"Level {nextLevel}: blast radius +{Mathf.RoundToInt((value / values.blastRadius - 1f) * 100f)}%";
+                return prefix + $"{value:0.#} s cooldown";
             case Loadout.DogLauncher:
-                return $"Level {nextLevel}: second hit +{Mathf.RoundToInt((value / values.secondaryHitDamage - 1f) * 100f)}%";
+                return prefix + $"second hit +{Mathf.RoundToInt((value / values.secondaryHitDamage - 1f) * 100f)}%";
             default:
                 return $"Level {nextLevel}";
         }
     }
+
+    private static float LevelProgress(int level) =>
+        Mathf.InverseLerp(Calibration.Current.levels.minimum,
+            Calibration.Current.levels.maximum,
+            Mathf.Clamp(level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum));
 }

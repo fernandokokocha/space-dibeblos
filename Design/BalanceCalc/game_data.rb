@@ -40,6 +40,9 @@ module GameData
   end
   def weapons(source = raw, weapon_level = 1)
     level_t = (weapon_level.clamp(1, 5) - 1) / 4.0
+    levels = source.fetch('levels')
+    damage_multiplier = lerp(levels.fetch('weaponDamageMultiplierAtLevel1'),
+                             levels.fetch('weaponDamageMultiplierAtLevel5'), level_t)
     source.fetch('weapons').to_h do |w|
       factor = w.fetch('piercingFactor', 0).to_f
       kind = case w['name']
@@ -50,27 +53,26 @@ module GameData
       factors = if kind == 'dog'
                   second_multiplier = lerp(w.fetch('secondaryHitDamageMultiplierAtLevel1'),
                                            w.fetch('secondaryHitDamageMultiplierAtLevel5'), level_t)
-                  [1.0, w.fetch('secondaryHitDamage').to_f * second_multiplier]
+                  [damage_multiplier,
+                   w.fetch('secondaryHitDamage').to_f * second_multiplier * damage_multiplier]
                 elsif kind == 'grenade'
-                  [1.0]
+                  [damage_multiplier]
                 else
                   factor = lerp(w.fetch('piercingFactorAtLevel1'),
                                 w.fetch('piercingFactorAtLevel5'), level_t) if kind == 'pierce'
-                  w['piercing'] ? (0..w['pierce'].to_i).map { |i| factor**i } : [1.0]
+                  base = w['piercing'] ? (0..w['pierce'].to_i).map { |i| factor**i } : [1.0]
+                  base.map { |value| value * damage_multiplier }
                 end
-      if w['name'] == 'Beam'
-        damage_multiplier = lerp(w.fetch('hitDamageMultiplierAtLevel1'),
-                                 w.fetch('hitDamageMultiplierAtLevel5'), level_t)
-        factors.map! { |value| value * damage_multiplier }
-      end
       reach = case kind
               when 'dog' then [1, w.fetch('fetchTypicalMobs'), w.fetch('fetchTypicalMobs')]
-              when 'grenade'
-                radius_multiplier = lerp(w.fetch('blastRadiusMultiplierAtLevel1'),
-                                         w.fetch('blastRadiusMultiplierAtLevel5'), level_t)
-                [1, 2, 4].map { |value| value * radius_multiplier }
+              when 'grenade' then [1, 2, 4]
               end
-      [w['name'], { kind: kind, cd: w['cooldown'].to_f,
+      cooldown = kind == 'grenade' ?
+        lerp(w.fetch('cooldownAtLevel1'), w.fetch('cooldownAtLevel5'), level_t) :
+        w['cooldown'].to_f
+      crit_bonus = w['name'] == 'Beam' ?
+        lerp(w.fetch('critChanceBonusAtLevel1'), w.fetch('critChanceBonusAtLevel5'), level_t) : 0.0
+      [w['name'], { kind: kind, cd: cooldown, crit_bonus: crit_bonus,
                     range: w['range'].to_f,
                     factors: factors, reach: reach,
                     fetch_area_threshold: w.fetch('fetchAreaThreshold', 0).to_f,

@@ -106,9 +106,9 @@ public sealed class WeaponCalibration
 {
     public string name;
     public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback,
-        fetchRadius, blastRadius, blastDuration, hitDamageMultiplierAtLevel1,
-        hitDamageMultiplierAtLevel5, piercingFactorAtLevel1, piercingFactorAtLevel5,
-        blastRadiusMultiplierAtLevel1, blastRadiusMultiplierAtLevel5,
+        fetchRadius, blastRadius, blastDuration, critChanceBonusAtLevel1,
+        critChanceBonusAtLevel5, piercingFactorAtLevel1, piercingFactorAtLevel5,
+        cooldownAtLevel1, cooldownAtLevel5,
         secondaryHitDamageMultiplierAtLevel1, secondaryHitDamageMultiplierAtLevel5,
         fetchAreaThreshold;
     public int pierce, fetchTypicalMobs, fetchTypicalMobsWithArea;
@@ -146,7 +146,13 @@ public sealed class BossCalibration
 }
 [Serializable] public sealed class ChestCalibration { public float readyAfter, readyGrowth; public string[] droppedBy; }
 [Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter; }
-[Serializable] public sealed class LevelCalibration { public int minimum, maximum, rerollsPerRun; public int[] costs; }
+[Serializable]
+public sealed class LevelCalibration
+{
+    public int minimum, maximum, rerollsPerRun;
+    public int[] costs;
+    public float weaponDamageMultiplierAtLevel1, weaponDamageMultiplierAtLevel5;
+}
 [Serializable] public sealed class ChargerCalibration { public float approachSpeed, triggerDistance, approachCooldown, warningDuration, chargeSpeed, chargeDistance, recoveryDuration; }
 [Serializable] public sealed class SpitterCalibration { public float movementSpeed, minimumRange, preferredRange, maximumRange, warningDuration, shotCooldown, initialCooldown, projectileSpeed, projectileRange, projectileDamage; }
 [Serializable] public sealed class BalanceTargetCalibration { public float[] levelAtTenMinutes, secondsBetweenLevels, damageToSupply, bossSeconds; }
