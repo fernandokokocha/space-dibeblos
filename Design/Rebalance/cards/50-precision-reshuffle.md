@@ -40,4 +40,4 @@ Record first-hit crits. Pop damage keeps its source.
 
 ## Not in this card
 
-Crit healing; the duck (card 39); final numbers (card 52).
+Crit healing; the duck (card 39); final numbers (card 58).

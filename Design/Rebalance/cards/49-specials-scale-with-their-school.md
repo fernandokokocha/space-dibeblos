@@ -31,4 +31,4 @@ Damage sources stay ("Bulk Sparks", the zap's).
 
 ## Not in this card
 
-Other specials (48, 50, 51); final numbers (card 52).
+Other specials (48, 50, 51); final numbers (card 58).

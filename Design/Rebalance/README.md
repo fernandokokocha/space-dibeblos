@@ -75,6 +75,7 @@ level-up pace was within ~10% of the model's.
 
 "Decent build" = the calculator's focused perk picking. Balance checks: weapons within 1.3× of each
 other on crowd damage and 1.5× on boss time (the boss is one target, so splash may be slower);
+Firepower (without Dibeblos) and Precision within 1.3× of each other, the other schools below both on damage;
 every hero (all six) can finish a run; each of every hero's 6 school builds (home school plus 2 of the 4 it
 may take) is survivable; no single loadout dominates.
 
@@ -123,13 +124,29 @@ When the kill frees a hostage hero, its cage drops too (section 4).
 
 Common stays small; **Rare ×3, Epic ×6** (today ×2 and ×3). Luck already shifts the roll.
 
-### Simpler projectiles
+### Projectiles
 
 Every projectile hits equally hard and can crit (and so heal, with Precision's special). The "secondary projectile
 damage" perk and the "projectiles with effect" meta upgrade are removed, and so is the "max
-projectiles" meta upgrade. Extra projectiles come only from Firepower's special perk; a fixed
-safety cap (~5 total) lives in the calibration file. The Magic Mirror (section 5) doubles the count
-after the cap.
+projectiles" meta upgrade.
+
+**Changed 2026-10-31** (card 52). Projectiles were the one multiplier that dwarfed everything (four
+picks for ×5), and the Druid could never get any. No perk adds projectiles any more, and the cap
+goes. **Dibeblos's hero perk becomes +1 projectile** (2 shots), its only bonus; everyone else has 1. The Magic Mirror (section 5)
+doubles the count: 2, or 4 for Dibeblos.
+
+### Damage schools and aim
+
+**Added 2026-10-31** (card 53). Firepower and Precision are the main damage schools; the other
+four can deal damage too, but less. They play differently:
+
+- **Precision:** few exact hits that crit. Its numbers are raised in the rebalance so it matches
+  Firepower.
+- **Firepower:** volume and sloppiness. A new stat, **aim wander**, is 0 by default (perfect aim);
+  only Firepower makes it worse. Every shot leaves within ±wander of its aim. In a crowd a stray
+  shot still finds someone; a lone mob or the boss gets missed. Nothing makes aim better.
+- Dibeblos's old standing-still fire rate moves into Firepower's special, so any hero with
+  Firepower can play turret (card 53).
 
 ### Schools
 
@@ -142,7 +159,7 @@ Perks are grouped into six schools, like the gods' boons in Hades. Each hero ban
   card from each, and no other school appears.
 - **Every 5th level** is a special pick: the offer shows special perks from your schools only (if
   you have fewer than three schools, from the ones you have).
-- 3 cards per offer, as today. Normal perks stack. "+1 projectile", the dodge counter-shot, crit
+- 3 cards per offer, as today. Normal perks stack. Firepower's faster fire, the dodge counter-shot, crit
   healing and the gem healing grow with repeat picks at later 5th levels; the other specials are
   once per run.
 - Each of every hero's 6 school builds has to be survivable; being cut off from Bulk must not
@@ -161,22 +178,24 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
   only works for whoever also took Firepower. Burn grows with max HP, the zap with movement speed,
   the shockwave with area and the crowd.
 - **Area** is Control's stat: it makes Control's shockwave bigger, the Bulk intimidate aura, the
-  Precision crit pop, the Pet Rock's orbit, and the Druid's sheep last longer. It never touches
-  weapons: bigger projectiles would turn it into a Grenade and Laser perk. Outside Control it does
-  little, and that is accepted.
+  Precision crit pop, the Greed gem pop, the Pet Rock's orbit, and the Druid's sheep last longer.
+  **Since 2026-10-31 (card 55) it also grows the Plasma Grenade's blast and the Dog Launcher's
+  fetch radius**, which makes those two the Druid's weapons. Beam bullets and the Laser still
+  ignore it, so area doesn't become a general damage perk. Outside Control it does little, and
+  that is accepted.
 
 | school | main job | second job | normal perks | special perk |
 |---|---|---|---|---|
-| **Firepower** | hit hard | safety | +% damage · +% range (was Control's) · **every 5th shot is a big one: +X% damage, knocks mobs back** | +1 projectile |
+| **Firepower** | hit hard, sloppily | — (range and knockback only; a pure damage school by choice) | +% damage · **+X% damage, +Y% range, shots wander Z° more** (replaces +% range) · **every 5th shot is a big one: +X% damage, knocks mobs back** | **stand still to fire up to X% faster (ramps over ~1.5 s), +Y% damage, shots wander Z° more** (replaces +1 projectile) |
 | **Precision** | crit damage | healing | **+X% crit chance and +Y% crit multiplier** (one perk) · **the first X hits on each mob always crit** · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
 | **Bulk** | tank | damage | HP regen · +X max HP · **intimidate aura: nearby mobs move slower** (was Control's) | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
 | **Swift** | don't get hit | damage | +% attack speed (was Firepower's) · dodge · movement speed | every dodged hit zaps the attacker for **damage that grows with movement speed**, more per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
-| **Greed** | grow faster | healing | +% XP · gem pull range · **X% of gems are worth double** (replaces luck) | **every N gems picked up heal X% of max HP** (fewer gems per further pick) |
+| **Greed** | grow faster, more choice | healing, a little damage | **+X reroll** (replaces +% XP, card 54) · **gems pop when picked up: X damage around you, +1 pull range** (replaces gem pull range, card 54) · **X% of gems are worth double** (replaces luck) | **every N gems picked up heal X% of max HP** (fewer gems per further pick) |
 | **Control** | manage the crowd | damage | freeze chance (**frozen mobs take ×2 damage**) · **+X armor** (was Toughness's) · **+X% area** | shockwave: every few seconds, pushes mobs away **and hits each one for X per mob caught** (capped at ~10 mobs) |
 
 - Crits have a **1% base chance**, so a crit is never impossible.
-- Attack speed stays the Dibeblos hero perk and the Firepower Shrine's effect, although the stat
-  moved to Swift: both are Dibeblos's own thing.
+- Standing-still fire rate is Firepower's special (card 53; it was the Dibeblos hero perk) and
+  the Firepower Shrine gives a taste of it; plain attack speed is Swift's.
 - Removed in the redesign: +% damage to Brutes, Chargers and the boss (boring); crits knock back;
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
   currency" special. Removed in the reshuffle: leftover damage jumping to the nearest mob, the
@@ -212,7 +231,7 @@ lasting version.
 
 | school | shrine | instant effect |
 |---|---|---|
-| Firepower | Firepower Shrine (was Frenzy) | 2× attack speed for 10 s (a taste of Dibeblos's standing-still fire rate) |
+| Firepower | Firepower Shrine (was Frenzy) | 2× attack speed for 10 s (a taste of Firepower's standing-still special) |
 | Precision | Precision Shrine (was Bomb) | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
 | Control | Control Shrine (was Freeze) | every mob freezes for 5 s (a taste of the Druid's) |
 | Greed | Greed Shrine (was Magnet) | pulls in every gem |
@@ -240,12 +259,12 @@ Signature perks are gone too; the hero perk replaces them.
 
 | hero | home | bans | joke line | hero perk |
 |---|---|---|---|---|
-| **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots faster while standing still, up to 2× after ~1.5 s |
+| **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots two at a time (+1 projectile, card 52; was: faster while standing still) |
 | **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
 | **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
 | **Virus** | Swift | Bulk | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
 | **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |
-| **Politician** | Greed | Control | "No self-control." | a mob that touches the Politician sometimes (~25%) switches sides for ~5 s: that touch doesn't hurt, and the mob chases and hurts other mobs |
+| **Politician** | Greed | Control | "No self-control." | the first mob that touches the Politician switches sides for ~5 s (one switched mob at a time): that touch doesn't hurt, and the mob chases and hurts other mobs |
 
 - Every school is home to one hero and banned by one. The bans form two loops: Firepower →
   Precision → Greed → Control → Firepower (Dibeblos, Developer, Politician, Druid), and
@@ -280,10 +299,13 @@ Heroes are their own kind of unlock: the chest stays items-only.
 
 Roughly the same total strength in typical fights; they differ in how they are used.
 
-- **Beam:** single target, hard hits.
-- **Laser:** like the Beam, but pierces, each mob behind taking less.
-- **Plasma Grenade:** splash; every mob in the blast takes equal damage, lower per target than the Beam.
-- **Dog Launcher:** the fetch hit, a weaker second hit, and knockback.
+- **Beam:** the basic one: single target, hard hits, best on the boss. Fits Precision.
+- **Laser:** like the Beam, but pierces, each mob behind taking less; long range, so it suits
+  standing still (Firepower's special) and crowds, and doesn't need aim.
+- **Plasma Grenade:** splash; every mob in the blast takes equal damage, lower per target than the
+  Beam. The blast grows with area (card 55).
+- **Dog Launcher:** the fetch hit, a weaker second hit, and knockback. The fetch radius grows with
+  area (card 55). With the Grenade, the Druid's weapons.
 
 Today the model puts the Laser ~50% ahead and the Grenade at 158 s on the boss; the rebalance
 brings them inside the checks in "Stage targets".
@@ -297,7 +319,7 @@ school**: Dibeblos may wear the Fangs.
 
 | school | item | what it does | card |
 |---|---|---|---|
-| Firepower | **Magic Mirror** | doubles your projectiles, after the ~5 cap; replaces the backward copies at 50% | 29 |
+| Firepower | **Magic Mirror** | doubles your projectiles (2, or 4 for Dibeblos); replaces the backward copies at 50% | 29, 52 |
 | Bulk | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
 | Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's and the Swift Shrine's); the description never says so | 36 |
 | Greed | **Greedy Wig** | hot gems: XP gems are worth ×2 but cool down and vanish 4 s after they drop (replaces +XP / −1 max HP) | 29 |
@@ -328,24 +350,28 @@ goes, rerolls included.
 - **No refunds.** A level bought stays.
 - **Where:** a level-up button next to each hero in the picker and each weapon and item in the
   loadout, with the level shown and what the next one gives. No separate shop panel.
-- Each level changes the thing's own number, never adds a perk. Starting values (level 1 → level 5,
-  evenly in between unless noted); the rebalance sets the final ones:
+- Each level changes the thing's own number, never adds a perk. **Weapons also gain +10% damage
+  per level** (+40% at level 5) on top of their trait (card 56): weapon levels carry most of the
+  between-run power, and a trait alone (the Laser behind its first mob) can feel like nothing.
+  Starting values (level 1 → level 5, evenly in between unless noted); the rebalance sets the
+  final ones:
 
 | | thing | level 1 → level 5 |
 |---|---|---|
-| hero | Dibeblos | standing-still fire rate up to 2× → 3× |
+| hero | Dibeblos | the two shots fan 20° → 10° apart (card 52) |
 | | Druid | a sheep every 6 s → 3 s |
 | | Welder | the shield comes back after 8 s → 4 s |
 | | Virus | dash recharge 4 s → 2 s |
 | | Developer | the duck's mob takes +0% → +50% damage, on top of the crit |
-| | Politician | switch chance 25% → 45%, for 5 s → 9 s |
-| weapon | Beam | hit damage +0% → +40% |
+| | Politician | switched for 5 s → 9 s (card 57) |
+| weapon | every weapon | damage +0% → +40% (card 56) |
+| | Beam | crit chance +0% → +10% (card 56; was hit damage +40%) |
 | | Laser | each mob behind loses half as much of the hit per pierce at level 5 |
-| | Plasma Grenade | blast radius +0% → +40% |
+| | Plasma Grenade | cooldown 2 s → 1.6 s (card 56; was blast radius +40%, now area's job) |
 | | Dog Launcher | second hit +0% → +60% |
 | item | Magic Mirror | the mirrored shots hit at 50% → 100% |
 | | Plot Armor | 1 save → 2 from level 3, 3 at level 5 |
-| | Feather | no hit takes more than ⅓ → ⅕ of max HP |
+| | Feather | no hit takes more than ⅓ → ⅕ of max HP (card 57) |
 | | Greedy Wig | hot gems last 4 s → 8 s |
 | | Vampire Fangs | heals 3% → 6% of the damage dealt |
 | | Pet Rock | 1 rock → 2 from level 3, 3 at level 5 |
@@ -394,6 +420,12 @@ goes, rerolls included.
 A new biome after the first win; a "better than last time" line on the run summary; weapon-specific
 special perks (pierce, second dog, bigger blast); new calculator features (survival or multi-run
 modelling) — the playtest answers those better.
+
+**Kept for later (2026-10-31): a 4th normal perk per school, each a trade-off.** The bonus grows
+with rarity, the cost doesn't. Firepower already has two (card 53), so it may not need one.
+Precision: +X% crit chance, −Y% range. Bulk: +X max HP, −Y% movement speed. Swift: +X% dodge, but
+undodged hits do +Y% damage. Greed: +X% double-gem chance, −Y% damage. Control: +X% area, −Y% damage. Shrines
+would then offer 3 of the 4.
 
 ## Conventions for every card
 

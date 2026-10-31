@@ -45,4 +45,4 @@ Drop the leftover-damage source and copies made. School names change: new runs r
 
 ## Not in this card
 
-The new perks (46–51); final numbers (card 52).
+The new perks (46–51); final numbers (card 58).

@@ -38,4 +38,4 @@ Record big shots fired. Their damage stays the weapon's damage source.
 
 ## Not in this card
 
-Other Firepower perks; final numbers (card 52).
+Other Firepower perks; final numbers (card 58).

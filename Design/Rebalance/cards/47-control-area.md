@@ -44,4 +44,4 @@ Record area at the end of the run. Damage dealt to frozen mobs needs no new sour
 
 ## Not in this card
 
-The shockwave's damage (card 48); final numbers (card 52).
+The shockwave's damage (card 48); final numbers (card 58).

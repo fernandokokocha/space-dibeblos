@@ -32,4 +32,4 @@ Record double gems dropped. Gem-healing amounts are already recorded.
 
 ## Not in this card
 
-Final numbers (card 52).
+Final numbers (card 58).

@@ -34,4 +34,4 @@ Its damage gets its own source, "Shockwave".
 
 ## Not in this card
 
-Final numbers (card 52).
+Final numbers (card 58).

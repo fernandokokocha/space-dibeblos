@@ -42,4 +42,4 @@ Record the hero freed in the run. The run summary says "The Developer is free!" 
 
 ## Not in this card
 
-New biome; hero balance (52).
+New biome; hero balance (58).
