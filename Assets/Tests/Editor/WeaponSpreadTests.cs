@@ -2,6 +2,20 @@ using NUnit.Framework;
 
 public class WeaponSpreadTests
 {
+    [TestCase(1, 20f)]
+    [TestCase(3, 15f)]
+    [TestCase(5, 10f)]
+    public void DibeblosFanNarrowsWithHeroLevel(int level, float expected)
+    {
+        Assert.That(HeroLevels.PerkValue("Dibeblos", level), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void OtherHeroesMirrorFanDoesNotUseDibeblosLevel()
+    {
+        Assert.That(Weapon.SpreadAngle(0, 2, 20f), Is.EqualTo(0f));
+        Assert.That(Weapon.SpreadAngle(1, 2, 20f), Is.EqualTo(20f));
+    }
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]

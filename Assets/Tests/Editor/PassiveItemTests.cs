@@ -228,13 +228,13 @@ public class PassiveItemTests
     }
 
     [Test]
-    public void MagicMirror_DoublesProjectilesAfterTheCap_AndLevelsMirroredDamage()
+    public void MagicMirror_DoublesEachHerosProjectilesAndLevelsMirroredDamage()
     {
         Assert.That(Weapon.ProjectileCount(1, true), Is.EqualTo(2));
-        Assert.That(Weapon.ProjectileCount(5, true), Is.EqualTo(10));
-        Assert.That(Weapon.ProjectileDamageMultiplier(0, 5, .5f), Is.EqualTo(1f));
-        Assert.That(Weapon.ProjectileDamageMultiplier(4, 5, .5f), Is.EqualTo(1f));
-        Assert.That(Weapon.ProjectileDamageMultiplier(5, 5, .5f), Is.EqualTo(.5f));
+        Assert.That(Weapon.ProjectileCount(2, true), Is.EqualTo(4));
+        Assert.That(Weapon.ProjectileDamageMultiplier(0, 2, .5f), Is.EqualTo(1f));
+        Assert.That(Weapon.ProjectileDamageMultiplier(1, 2, .5f), Is.EqualTo(1f));
+        Assert.That(Weapon.ProjectileDamageMultiplier(2, 2, .5f), Is.EqualTo(.5f));
         Assert.That(LaserShot.DamageForHit(10f, 0), Is.EqualTo(10f));
     }
 

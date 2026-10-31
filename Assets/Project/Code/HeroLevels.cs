@@ -30,7 +30,7 @@ public static class HeroLevels
         float end;
         switch (hero)
         {
-            case "Dibeblos": start = values.standingStillMaxAttackSpeedMultiplier; end = values.standingStillMaxAttackSpeedMultiplierAtLevel5; break;
+            case "Dibeblos": start = values.projectileFanDegrees; end = values.projectileFanDegreesAtLevel5; break;
             case "Druid": start = values.polymorphInterval; end = values.polymorphIntervalAtLevel5; break;
             case "Welder": start = values.shieldRechargeSeconds; end = values.shieldRechargeSecondsAtLevel5; break;
             case "Virus": start = Calibration.Current.dash.recharge; end = values.dashRechargeAtLevel5; break;
@@ -47,7 +47,7 @@ public static class HeroLevels
         string number = value.ToString("0.##", CultureInfo.InvariantCulture);
         switch (hero)
         {
-            case "Dibeblos": return $"Level {nextLevel}: up to {number}× fire rate";
+            case "Dibeblos": return $"Level {nextLevel}: shots fan {number}° apart";
             case "Druid": return $"Level {nextLevel}: a sheep every {number} s";
             case "Welder": return $"Level {nextLevel}: shield returns after {number} s";
             case "Virus": return $"Level {nextLevel}: dash recharges in {number} s";

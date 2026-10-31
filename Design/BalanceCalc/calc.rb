@@ -5,7 +5,7 @@ require_relative 'game_data'
 module Calc
   RUN_SECONDS = 600
   PERK_COUNT = 16
-  OFFENSIVE_PERKS = %i[dmg big as proj crit first].freeze
+  OFFENSIVE_PERKS = %i[dmg big as crit first].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -69,7 +69,7 @@ module Calc
     end
 
     def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
-      projectiles = damaging_projectiles(st)
+      projectiles = damaging_projectiles(st, situation)
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation)
       crit_bonus = projectiles * shot_crit_bonus(weapon, st, phase, situation)
       weapon_dps = (base + crit_bonus) * big_shot_average(st) * st[:attack_speed] * frenzy * hero_attack_multiplier
@@ -78,14 +78,14 @@ module Calc
 
     def single_dps(weapon, st, frenzy = 1.0)
       crit = single_crit_chance(st) * (st[:crit_mult] - 1)
-      mirror = @passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1
-      weapon_dps = mirror * st[:damage] * weapon[:factors].first * (1 + crit) * big_shot_average(st) *
+      projectiles = damaging_projectiles(st, :boss)
+      weapon_dps = projectiles * st[:damage] * weapon[:factors].first * (1 + crit) * big_shot_average(st) *
         st[:attack_speed] * frenzy * hero_attack_multiplier
       weapon_dps + pet_rock_single_dps(st)
     end
 
     def crit_healing_hps(weapon, st, phase, situation, ranks, frenzy = 1.0)
-      crits_per_second = effective_projectiles(st) * hits(weapon, situation) * st[:attack_speed] *
+      crits_per_second = effective_projectiles(st, situation) * hits(weapon, situation) * st[:attack_speed] *
                          frenzy * hero_attack_multiplier * crowd_crit_chance(st, phase, st[:damage])
       if @passive == 'Pet Rock'
         crits_per_second += pet_rock_count * pet_rock_reach(situation) /
@@ -121,12 +121,24 @@ module Calc
         data[:passives]['petRockLapDuration']
     end
 
-    def effective_projectiles(st)
-      st[:projectiles] * (@passive == 'Magic Mirror' ? 2 : 1)
+    def effective_projectiles(st, situation)
+      projectile_hit_factor(st, situation) * (@passive == 'Magic Mirror' ? 2 : 1)
     end
 
-    def damaging_projectiles(st)
-      st[:projectiles] * (@passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1)
+    def damaging_projectiles(st, situation)
+      projectile_hit_factor(st, situation) *
+        (@passive == 'Magic Mirror' ? 1 + mirror_damage_multiplier : 1)
+    end
+
+    def projectile_hit_factor(st, situation)
+      return st[:projectiles] unless @hero == 'Dibeblos'
+      level_t = (@hero_level - 1) / 4.0
+      side_hit = if situation == :boss
+                   0.30 + 0.30 * level_t
+                 else
+                   0.60 + 0.15 * level_t
+                 end
+      1 + (st[:projectiles] - 1) * side_hit
     end
 
     def mirror_damage_multiplier
@@ -136,14 +148,7 @@ module Calc
       start + (finish - start) * (@item_level - 1) / 4.0
     end
 
-    def hero_attack_multiplier
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
-      fraction = hero.fetch('standingStillModelFraction', 0).to_f
-      start = hero.fetch('standingStillMaxAttackSpeedMultiplier', 1).to_f
-      finish = hero.fetch('standingStillMaxAttackSpeedMultiplierAtLevel5', start).to_f
-      maximum = start + (finish - start) * (@hero_level - 1) / 4.0
-      1 + fraction * (maximum - 1)
-    end
+    def hero_attack_multiplier = 1.0
 
     def natural_crit_chance(st)
       return st[:crit] unless @hero == 'Developer'
@@ -196,8 +201,9 @@ module Calc
     def start_stats(weapon)
       pl = data[:player]
       damage = pl[:damage]
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
-        projectiles: pl[:projectiles], max_projectiles: pl[:max_projectiles],
+        projectiles: pl[:projectiles] + hero.fetch('extraProjectiles', 0).to_f,
         big_shot: 0.0, crit: pl[:crit], crit_mult: pl[:crit_mult], first_hits: 0.0,
         xp_multiplier: 1.0, max_hp: pl[:hp].to_f }
     end
@@ -211,7 +217,6 @@ module Calc
       when :dmg then st[:damage] += st[:base_damage] * data[:perks]['damage'] * amount
       when :big then st[:big_shot] += data[:perks]['bigShotDamageBonus'] * amount
       when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
-      when :proj then st[:projectiles] = [st[:projectiles] + data[:perks]['projectiles'] * amount, st[:max_projectiles]].min
       when :crit
         st[:crit] += data[:perks]['critChance'] * amount
         st[:crit_mult] += data[:perks]['critMultiplier'] * amount
@@ -349,8 +354,12 @@ if $PROGRAM_NAME == __FILE__
   hero_values = GameData.raw.fetch('heroes').find { |hero| hero['name'] == options[:hero] } || {}
   if options[:hero] == 'Developer'
     puts "Hero model: level #{options[:hero_level]} Developer's duck forces crits on #{(hero_values.fetch('duckModelShotShare', 0).to_f * 100).round}% of crowd hits; never on the boss."
+  elsif options[:hero] == 'Dibeblos'
+    crowd = 60 + 15 * (options[:hero_level] - 1) / 4.0
+    boss_hit = 30 + 30 * (options[:hero_level] - 1) / 4.0
+    puts "Hero model: level #{options[:hero_level]} Dibeblos's side shot hits #{crowd.round}% in crowds and #{boss_hit.round}% on the boss."
   else
-    puts "Hero model: level #{options[:hero_level]} #{options[:hero]} stands still #{(hero_values.fetch('standingStillModelFraction', 0).to_f * 100).round}% of the time."
+    puts "Hero model: level #{options[:hero_level]} #{options[:hero]} has one projectile."
   end
   puts "Weapon level: #{options[:weapon_level]}"
   puts "Passive: #{options[:passive]}"

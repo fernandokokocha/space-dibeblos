@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 public class Stats : MonoBehaviour
@@ -18,7 +19,7 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public int baseProjectiles = 1;
     [System.NonSerialized] public int projectiles = 1;
-    [System.NonSerialized] public int maxProjectiles = 5;
+    [System.NonSerialized] public float projectileFanDegrees = 20f;
 
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
@@ -103,7 +104,6 @@ public class Stats : MonoBehaviour
         PlayerCalibration values = Calibration.Current.player;
         baseDamage = damage = values.damage;
         baseProjectiles = projectiles = values.projectiles;
-        maxProjectiles = values.maxProjectiles;
         baseRange = range = values.range;
         baseMovementSpeed = movementSpeed = values.movementSpeed;
         baseCritChance = critChance = values.critChance;
@@ -115,6 +115,13 @@ public class Stats : MonoBehaviour
     public void Setup(GameSetup gameSetup)
     {
         klass = gameSetup.klass;
+
+        HeroCalibration hero = Calibration.Current.heroes.FirstOrDefault(value => value.name == klass);
+        int heroLevel = gameSetup.LevelOf(HeroLevels.Kind, klass);
+        projectiles = baseProjectiles + (hero == null ? 0 : hero.extraProjectiles);
+        projectileFanDegrees = hero != null && hero.projectileFanDegrees > 0f
+            ? HeroLevels.PerkValue(klass, heroLevel)
+            : 20f;
 
         movementSpeed = baseMovementSpeed;
         hpRegenPerMinute = baseHpRegenPerMinute;

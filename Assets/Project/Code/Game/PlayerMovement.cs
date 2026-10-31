@@ -119,7 +119,7 @@ public class PlayerMovement : MonoBehaviour
         appearance = appInstance.GetComponent<Appearance>();
         eightDirectionAppearance = appearance as EightDirectionAppearance;
         heroRenderer = appInstance.GetComponent<SpriteRenderer>();
-        standingStillAttackSpeed = new StandingStillAttackSpeed(gameSetup.klass,
+        standingStillAttackSpeed = new StandingStillAttackSpeed(false,
             Calibration.Current.Hero(gameSetup.klass), gameSetup.LevelOf(HeroLevels.Kind, gameSetup.klass));
         CreateFullSpeedGlow(appInstance.transform);
         PlayerHitFeedback hitFeedback = gameObject.AddComponent<PlayerHitFeedback>();
@@ -418,12 +418,12 @@ public sealed class StandingStillAttackSpeed
     public float FullSpeedSecondsLastAdvance { get; private set; }
     public bool AtFullSpeed => enabled && standingSeconds >= rampSeconds;
 
-    public StandingStillAttackSpeed(string heroName, HeroCalibration values, int level = 1)
+    public StandingStillAttackSpeed(bool isEnabled, HeroCalibration values, int level = 1)
     {
-        enabled = heroName == "Dibeblos" && values != null &&
+        enabled = isEnabled && values != null &&
             values.standingStillRampSeconds > 0f && values.standingStillMaxAttackSpeedMultiplier > 1f;
         rampSeconds = enabled ? values.standingStillRampSeconds : 1f;
-        maximumMultiplier = enabled ? HeroLevels.PerkValue("Dibeblos", level) : 1f;
+        maximumMultiplier = enabled ? values.standingStillMaxAttackSpeedMultiplier : 1f;
     }
 
     public void Advance(float deltaTime, bool moved)

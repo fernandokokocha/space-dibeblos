@@ -18,9 +18,10 @@ public class CalibrationTests
         Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));
         Assert.That(data.Hero("Dibeblos").jokeLine, Is.EqualTo("Doesn't aim."));
         Assert.That(data.Hero("Dibeblos").heroPerkText,
-            Is.EqualTo("Shoots faster while standing still"));
-        Assert.That(data.Hero("Dibeblos").standingStillRampSeconds, Is.EqualTo(1.5f));
-        Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplier, Is.EqualTo(2f));
+            Is.EqualTo("Shoots two at a time"));
+        Assert.That(data.Hero("Dibeblos").extraProjectiles, Is.EqualTo(1));
+        Assert.That(data.Hero("Dibeblos").projectileFanDegrees, Is.EqualTo(20f));
+        Assert.That(data.Hero("Dibeblos").projectileFanDegreesAtLevel5, Is.EqualTo(10f));
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
         Assert.That(data.Hero("Druid").polymorphInterval, Is.EqualTo(6f));
@@ -54,7 +55,6 @@ public class CalibrationTests
         Assert.That(data.Hero("Politician").hitboxScale, Is.EqualTo(1f));
         Assert.That(data.Hero("Politician").switchChance, Is.EqualTo(1f));
         Assert.That(data.Hero("Politician").switchDuration, Is.EqualTo(5f));
-        Assert.That(data.player.maxProjectiles, Is.EqualTo(5));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
         Assert.That(data.shrines.bulkShieldBlocks, Is.EqualTo(1));

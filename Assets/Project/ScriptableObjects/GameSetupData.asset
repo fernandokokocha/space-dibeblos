@@ -19,8 +19,6 @@ MonoBehaviour:
   bonusArmor: 0
   bonusDodge: 0
   upgrades: 0
-  maxProjectiles: 3
-  maxProjectilesLifesteal: 1
   pullRange: 6
   xpGain: 100
   rerolls: 0

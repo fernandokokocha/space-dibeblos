@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -36,13 +37,31 @@ public class MetaUpgradeTests
         finally { Object.DestroyImmediate(setup); }
     }
 
-    [TestCase("Dibeblos", 1, 2f)] [TestCase("Dibeblos", 3, 2.5f)] [TestCase("Dibeblos", 5, 3f)]
+    [TestCase("Dibeblos", 1, 20f)] [TestCase("Dibeblos", 3, 15f)] [TestCase("Dibeblos", 5, 10f)]
     [TestCase("Druid", 1, 6f)] [TestCase("Druid", 3, 4.5f)] [TestCase("Druid", 5, 3f)]
     [TestCase("Welder", 1, 8f)] [TestCase("Welder", 3, 6f)] [TestCase("Welder", 5, 4f)]
     [TestCase("Virus", 1, 4f)] [TestCase("Virus", 3, 3f)] [TestCase("Virus", 5, 2f)]
     public void HeroPerkValuesInterpolateEvenly(string hero, int level, float expected)
     {
         Assert.That(HeroLevels.PerkValue(hero, level), Is.EqualTo(expected).Within(.001f));
+    }
+
+    [Test]
+    public void DibeblosStartsWithTwoProjectilesAndOtherHeroesStartWithOne()
+    {
+        foreach (string hero in Calibration.Current.heroes.Select(value => value.name))
+        {
+            GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+            GameObject player = new GameObject(hero);
+            try
+            {
+                setup.klass = hero;
+                Stats stats = player.AddComponent<Stats>();
+                stats.Setup(setup);
+                Assert.That(stats.projectiles, Is.EqualTo(hero == "Dibeblos" ? 2 : 1), hero);
+            }
+            finally { Object.DestroyImmediate(player); Object.DestroyImmediate(setup); }
+        }
     }
 
     [Test]

@@ -175,44 +175,44 @@ public class PerkListTests
     }
 
     [Test]
-    public void EveryFifthLevel_UsesOnlyEligibleSpecialsFromHeldSchools()
+    public void EveryFifthLevel_UsesEligibleSpecialsAndFallsBackWhenFirepowerHasNone()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Firepower, PerkSchool.Swift, PerkSchool.Control };
 
         List<IPerk> offer = list.RollPerks(3, 10, held, new System.Random(2));
 
-        Assert.That(offer, Has.Count.EqualTo(3));
+        Assert.That(offer, Has.Count.EqualTo(2));
         Assert.That(offer.All(perk => perk.isSpecial), Is.True);
-        CollectionAssert.AreEquivalent(held, offer.Select(perk => perk.school));
-        Assert.That(offer.Any(perk => perk.school == PerkSchool.Firepower), Is.True);
+        CollectionAssert.AreEquivalent(new[] { PerkSchool.Swift, PerkSchool.Control },
+            offer.Select(perk => perk.school));
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Swift), Is.True);
         Assert.That(offer.Any(perk => perk.school == PerkSchool.Control), Is.True);
-        Assert.That(offer.Select(perk => perk.GetType()).Distinct().Count(), Is.EqualTo(3));
+        Assert.That(offer.Select(perk => perk.GetType()).Distinct().Count(), Is.EqualTo(2));
     }
 
     [Test]
-    public void EveryFifthLevel_WithOneAvailableSpecial_ShowsOneOption()
+    public void EveryFifthLevel_WithOnlyFirepowerFallsBackToNormalOffer()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
 
         List<IPerk> offer = list.RollPerks(3, 5,
             new[] { PerkSchool.Firepower }, new System.Random(2));
 
-        Assert.That(offer, Has.Count.EqualTo(1));
-        Assert.That(offer[0], Is.TypeOf<ProjectilesPerk>());
+        Assert.That(offer, Has.Count.EqualTo(3));
+        Assert.That(offer.All(perk => !perk.isSpecial), Is.True);
+        Assert.That(offer.All(perk => !(perk.GetNameWithRarity().Contains("projectile"))), Is.True);
     }
 
     [Test]
-    public void EveryFifthLevel_OffersSpecialsFromBulkPrecisionAndFirepower()
+    public void EveryFifthLevel_OffersSpecialsFromBulkAndPrecisionButNotFirepower()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());
         var held = new[] { PerkSchool.Precision, PerkSchool.Bulk, PerkSchool.Firepower };
 
         List<IPerk> offer = list.RollPerks(3, 5, held, new System.Random(9));
 
-        Assert.That(offer, Has.Count.EqualTo(3));
-        Assert.That(offer.Any(perk => perk is ProjectilesPerk), Is.True);
+        Assert.That(offer, Has.Count.EqualTo(2));
         Assert.That(offer.Any(perk => perk is CritHealingPerk), Is.True);
         Assert.That(offer.Any(perk => perk is BulkBurnPerk), Is.True);
     }
@@ -256,16 +256,14 @@ public class PerkListTests
     }
 
     [Test]
-    public void ProjectileSpecial_AtProjectileCap_IsSkipped()
+    public void ProjectilePerk_IsNeverOffered()
     {
-        Stats stats = statsObject.AddComponent<Stats>();
-        stats.projectiles = stats.maxProjectiles;
-        var list = new PerkList(stats);
-
-        List<IPerk> offer = list.RollPerks(3, 5,
-            new[] { PerkSchool.Firepower }, new System.Random(1));
-
-        Assert.That(offer.All(perk => !perk.isSpecial), Is.True);
+        var list = new PerkList(statsObject.AddComponent<Stats>());
+        for (int level = 1; level <= 15; level++)
+            for (int seed = 0; seed < 100; seed++)
+                Assert.That(list.RollPerks(3, level, new[] { PerkSchool.Firepower },
+                    new System.Random(seed)).Any(perk => perk.GetNameWithRarity().Contains("projectile")),
+                    Is.False, $"level {level}, seed {seed}");
     }
 
     [Test]

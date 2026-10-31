@@ -92,7 +92,7 @@ public class Weapon : MonoBehaviour
         for (int i = 0; i < projectileCount; i++)
         {
             bool isMainProjectile = i == mainIndex;
-            float angle = SpreadAngle(i, projectileCount, SpreadStepDegrees);
+            float angle = SpreadAngle(i, projectileCount, stats.projectileFanDegrees);
             Vector3 direction = Quaternion.Euler(0, 0, angle) * baseVelocity;
             FireProjectile(direction, targetPosition, isMainProjectile,
                 ProjectileDamageMultiplier(i, baseProjectileCount, stats.magicMirrorDamageMultiplier),
@@ -134,11 +134,9 @@ public class Weapon : MonoBehaviour
         rb.velocity = direction * speed;
     }
 
-    private const float SpreadStepDegrees = 20.0f;
-
-    public static int ProjectileCount(int cappedProjectileCount, bool magicMirror)
+    public static int ProjectileCount(int baseProjectileCount, bool magicMirror)
     {
-        return Mathf.Max(0, cappedProjectileCount) * (magicMirror ? 2 : 1);
+        return Mathf.Max(0, baseProjectileCount) * (magicMirror ? 2 : 1);
     }
 
     public static int MainProjectileIndex(int count)

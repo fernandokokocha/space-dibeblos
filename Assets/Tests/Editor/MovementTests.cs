@@ -5,22 +5,12 @@ using UnityEngine;
 public class MovementTests
 {
     [Test]
-    public void DibeblosStandingStill_RampsToFullSpeedThenMovementResetsImmediately()
+    public void StandingStill_NoLongerChangesDibeblosAttackSpeed()
     {
         HeroCalibration values = Calibration.Current.Hero("Dibeblos");
-        var perk = new StandingStillAttackSpeed("Dibeblos", values);
+        var perk = new StandingStillAttackSpeed(false, values);
 
-        perk.Advance(values.standingStillRampSeconds * .5f, false);
-        Assert.That(perk.AttackSpeedMultiplier,
-            Is.EqualTo(1f + (values.standingStillMaxAttackSpeedMultiplier - 1f) * .5f).Within(.001f));
-        Assert.That(perk.AtFullSpeed, Is.False);
-
-        perk.Advance(values.standingStillRampSeconds * .5f, false);
-        Assert.That(perk.AttackSpeedMultiplier,
-            Is.EqualTo(values.standingStillMaxAttackSpeedMultiplier).Within(.001f));
-        Assert.That(perk.AtFullSpeed, Is.True);
-
-        perk.Advance(.01f, true);
+        perk.Advance(30f, false);
         Assert.That(perk.AttackSpeedMultiplier, Is.EqualTo(1f));
         Assert.That(perk.AtFullSpeed, Is.False);
     }
@@ -30,7 +20,7 @@ public class MovementTests
     [TestCase("Virus")]
     public void StandingStillAttackSpeed_DoesNotApplyToOtherHeroes(string hero)
     {
-        var perk = new StandingStillAttackSpeed(hero, Calibration.Current.Hero(hero));
+        var perk = new StandingStillAttackSpeed(false, Calibration.Current.Hero(hero));
 
         perk.Advance(30f, false);
 

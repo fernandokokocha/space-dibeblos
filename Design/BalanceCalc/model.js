@@ -6,7 +6,7 @@
   "use strict";
   const RUN_SECONDS = 600;
   const PERK_COUNT = 16;
-  const OFFENSIVE = ["dmg", "big", "as", "proj", "crit", "first"];
+  const OFFENSIVE = ["dmg", "big", "as", "crit", "first"];
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
@@ -18,11 +18,12 @@
   }
 
   class Model {
-    constructor(raw, passive = "None", itemLevel = 1, hero = "Dibeblos") {
+    constructor(raw, passive = "None", itemLevel = 1, hero = "Dibeblos", heroLevel = 1) {
       this.raw = deepCopy(raw);
       this.passive = passive;
       this.itemLevel = Math.max(1, Math.min(5, +itemLevel || 1));
       this.hero = hero;
+      this.heroLevel = Math.max(1, Math.min(5, +heroLevel || 1));
       this.mobs = Object.fromEntries(this.raw.mobs.map(m => [m.name, {...m, hp:+m.hp, speed:+m.speed}]));
       this.weapons = this.raw.weapons.map(weapon);
       this.phases = this.raw.phases.map(p => ({...p, start:+p.start, end:+p.end, interval:+p.spawnInterval,
@@ -66,7 +67,7 @@
       return result;
     }
     crowdDps(w,st,phase,situation,frenzy=1) {
-      const projectiles=this.damagingProjectiles(st);
+      const projectiles=this.damagingProjectiles(st,situation);
       const base=projectiles*this.shotDamage(w,st.damage,phase,situation);
       const critBonus=projectiles*this.shotCritBonus(w,st,phase,situation);
       const weaponDps=(base+critBonus)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
@@ -74,12 +75,12 @@
     }
     singleDps(w,st,frenzy=1) {
       const crit=this.singleCritChance(st)*(st.critMult-1);
-      const mirror=this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1;
-      const weaponDps=mirror*st.damage*w.factors[0]*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
+      const projectiles=this.damagingProjectiles(st,"boss");
+      const weaponDps=projectiles*st.damage*w.factors[0]*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.heroAttackMultiplier();
       return weaponDps+this.petRockSingleDps(st);
     }
     critHealingHps(w,st,phase,situation,ranks,frenzy=1) {
-      let critsPerSecond=this.effectiveProjectiles(st)*this.hits(w,situation)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*this.crowdCritChance(st,phase,st.damage);
+      let critsPerSecond=this.effectiveProjectiles(st,situation)*this.hits(w,situation)*st.attackSpeed*frenzy*this.heroAttackMultiplier()*this.crowdCritChance(st,phase,st.damage);
       if(this.passive==="Pet Rock")critsPerSecond+=this.petRockCount()*this.petRockReach(situation)/this.raw.passives.petRockLapDuration*this.crowdCritChance(st,phase,st.damage);
       return st.maxHp*this.raw.perks.critHealMaxHpSharePerLevel*ranks*critsPerSecond;
     }
@@ -103,17 +104,18 @@
       const p=this.raw.passives,damage=st.damage*p.petRockDamageMultiplier;
       return this.petRockCount()*damage*(1+this.singleCritChance(st)*(st.critMult-1))/p.petRockLapDuration;
     }
-    effectiveProjectiles(st) { return st.projectiles*(this.passive==="Magic Mirror"?2:1); }
-    damagingProjectiles(st) { return st.projectiles*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
+    effectiveProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?2:1); }
+    damagingProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
+    projectileHitFactor(st,situation) {
+      if(this.hero!=="Dibeblos")return st.projectiles;
+      const t=(this.heroLevel-1)/4, sideHit=situation==="boss"?.30+.30*t:.60+.15*t;
+      return 1+(st.projectiles-1)*sideHit;
+    }
     mirrorDamageMultiplier() {
       const p=this.raw.passives, t=(this.itemLevel-1)/4;
       return +p.magicMirrorDamageMultiplierAtLevel1+(+p.magicMirrorDamageMultiplierAtLevel5-+p.magicMirrorDamageMultiplierAtLevel1)*t;
     }
-    heroAttackMultiplier() {
-      const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
-      const fraction=+(hero.standingStillModelFraction||0), maximum=+(hero.standingStillMaxAttackSpeedMultiplier||1);
-      return 1+fraction*(maximum-1);
-    }
+    heroAttackMultiplier() { return 1; }
     naturalCritChance(st) {
       if(this.hero!=="Developer") return st.crit;
       const hero=this.raw.heroes.find(h=>h.name==="Developer")||{}, share=+(hero.duckModelShotShare||0);
@@ -150,8 +152,9 @@
     }
     startStats(w) {
       const p=this.raw.player, damage=p.damage;
-      return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
-        maxProjectiles:+p.maxProjectiles,bigShot:0,crit:+p.critChance,critMult:+p.critMultiplier,
+      const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
+      return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles+(+hero.extraProjectiles||0),
+        bigShot:0,crit:+p.critChance,critMult:+p.critMultiplier,
         firstHits:0,xpMultiplier:1,maxHp:+p.hp};
     }
     bigShotAverage(st) { return 1+st.bigShot/+this.raw.perks.bigShotInterval; }
@@ -160,7 +163,6 @@
       if(perk==="dmg") st.damage+=st.baseDamage*p.damage*amount;
       if(perk==="big") st.bigShot+=p.bigShotDamageBonus*amount;
       if(perk==="as") st.attackSpeed+=st.baseAs*p.attackSpeed*amount;
-      if(perk==="proj") st.projectiles=Math.min(st.projectiles+p.projectiles*amount,st.maxProjectiles);
       if(perk==="crit") { st.crit+=p.critChance*amount; st.critMult+=p.critMultiplier*amount; }
       if(perk==="first") st.firstHits+=p.firstHitCrits*amount;
       if(perk==="xp") st.xpMultiplier+=p.xpGain*amount;

@@ -34,7 +34,6 @@ public class PerkRarityTests
             try
             {
                 Stats stats = player.AddComponent<Stats>();
-                stats.maxProjectiles = 100;
                 IPerk perk = testCase.create(stats);
                 float before = testCase.appliedBonus(stats);
 
@@ -76,8 +75,6 @@ public class PerkRarityTests
             () => Mathf.RoundToInt(Calibration.Current.perks.armor));
         yield return Case("HP regen", stats => new HPRegenPerk(1), stats => stats.hpRegenPerMinute,
             () => Mathf.RoundToInt(Calibration.Current.perks.hpRegen));
-        yield return Case("projectiles", stats => new ProjectilesPerk(1, stats), stats => stats.projectiles,
-            () => Mathf.RoundToInt(Calibration.Current.perks.projectiles));
         yield return Case("dodge", stats => new DodgePerk(1, stats), stats => stats.dodge,
             () => Calibration.Current.perks.dodge);
         yield return Case("movement speed", stats => new MovementSpeedPerk(1), stats => stats.movementSpeed,

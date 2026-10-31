@@ -19,7 +19,7 @@ public class PerkList
             new CritStatsPerk(weight[3]), new FirstHitCritPerk(weight[4], stats),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
             new BulkBurnPerk(weight[5], stats),
-            new ProjectilesPerk(weight[7], stats), new DodgePerk(weight[8], stats),
+            new DodgePerk(weight[8], stats),
             new MaxHpPerk(weight[7]),
             new MovementSpeedPerk(weight[9]),
             new XpGainPerk(weight[10]),

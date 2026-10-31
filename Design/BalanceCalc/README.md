@@ -26,7 +26,7 @@ JSON without changing the project; export preserves every field and the editable
 - `Design/Telemetry/runs/` is currently empty. **Overlay run JSONs** accepts all future files at once;
   level-up timestamps and per-minute actual damage are drawn as pale dashed lines over predictions.
 - The passive selector models Greedy Wig's doubled XP per collected gem, Pet Rock's orbit hits and
-  Magic Mirror's extra projectiles after the five-projectile cap. Pet Rock assumes each rock hits
+  Magic Mirror doubling the hero's projectiles. Pet Rock assumes each rock hits
   1 / 3 / 6 mobs per two-second lap in worst / typical / best crowd reach, with one boss hit per lap
   during focused fire. Mirror damage uses `--item-level`
   (50% at level 1 through 100% at level 5). Feather, Vampire Fangs
@@ -105,6 +105,10 @@ lower the real collection share in practice.
 The Developer model treats `duckModelShotShare` (25% initially) of crowd hits as guaranteed crits,
 without double-counting hits that already rolled a crit. The duck never marks the boss, so it does
 not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` to select it.
+
+The Dibeblos model includes its fixed side shot instead of a projectile perk or standing-still
+bonus. At hero level 1 the side shot lands 60% of the time in a crowd and 30% on the boss; as its
+fan narrows, those shares rise evenly to 75% and 60% at level 5. Other heroes model one projectile.
 
 ## 2026-10-25 baseline
 

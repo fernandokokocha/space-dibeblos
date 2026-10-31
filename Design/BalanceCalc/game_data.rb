@@ -28,9 +28,9 @@ module GameData
   def event(e, mobs) = { time: e['time'].to_f, mob: mobs.fetch(e['mob']), count: e['count'].to_i, boss: !!e['boss'] }
   def player(source = raw)
     p = source.fetch('player')
-    { hp: p['hp'], ms: p['movementSpeed'].to_f, damage: p['damage'].to_f, projectiles: p['projectiles'].to_f,
-      crit: p['critChance'].to_f, crit_mult: p['critMultiplier'].to_f,
-      max_projectiles: p['maxProjectiles'].to_i }
+    { hp: p['hp'], ms: p['movementSpeed'].to_f, damage: p['damage'].to_f,
+      projectiles: p['projectiles'].to_f, crit: p['critChance'].to_f,
+      crit_mult: p['critMultiplier'].to_f }
   end
   def heroes(source = raw)
     source.fetch('heroes').to_h do |h|
