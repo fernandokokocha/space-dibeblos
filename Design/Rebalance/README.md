@@ -236,7 +236,7 @@ lasting version.
 | Precision | Precision Shrine (was Bomb) | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
 | Control | Control Shrine (was Freeze) | every mob freezes for 5 s (a taste of the Druid's) |
 | Greed | Greed Shrine (was Magnet) | pulls in every gem |
-| Bulk | **Bulk Shrine** (new) | full heal plus a shield that blocks one hit and doesn't come back (a taste of the Welder's) |
+| Bulk | **Bulk Shrine** (new) | full heal plus a shield that blocks one hit, pops like the Welder's (card 57b) and doesn't come back (a taste of the Welder's) |
 | Swift | **Swift Shrine** (new) | one dash on Space, kept until used (a taste of the Virus's) |
 
 - The Free Level shrine is removed: every shrine now includes a level-up.
@@ -262,7 +262,7 @@ Signature perks are gone too; the hero perk replaces them.
 |---|---|---|---|---|
 | **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots three at a time (+2 projectiles, cards 52 and 53b; was: faster while standing still) |
 | **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
-| **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
+| **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit and pops like a shockwave, pushing and hurting the mobs around for the Welder's max HP (card 57b); it comes back after ~8 s without being hit |
 | **Virus** | Swift | Bulk | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
 | **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |
 | **Politician** | Greed | Control | "No self-control." | the first mob that touches the Politician switches sides for ~5 s (one switched mob at a time): that touch doesn't hurt, and the mob chases and hurts other mobs |
