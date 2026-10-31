@@ -135,7 +135,7 @@ public class CalibrationTests
         Assert.That(data.perks.freezeDuration, Is.EqualTo(1.5f));
         Assert.That(data.perks.frozenDamageMultiplier, Is.EqualTo(2f));
         Assert.That(data.perks.area, Is.EqualTo(.15f));
-        Assert.That(data.perks.slowAuraRadius, Is.EqualTo(3f));
+        Assert.That(data.perks.slowAuraRadius, Is.EqualTo(4.5f));
         Assert.That(data.perks.slowAuraPerPick, Is.EqualTo(.1f));
         Assert.That(data.perks.slowAuraVisualAlpha, Is.EqualTo(.16f));
         Assert.That(data.perks.shockwaveInterval, Is.EqualTo(6f));
@@ -166,7 +166,7 @@ public class CalibrationTests
         Assert.That(data.passives.featherDashDistanceMultiplier, Is.EqualTo(2f));
         Assert.That(data.passives.vampireFangsLifestealAtLevel1, Is.EqualTo(.03f));
         Assert.That(data.passives.vampireFangsLifestealAtLevel5, Is.EqualTo(.06f));
-        Assert.That(data.passives.petRockOrbitRadius, Is.EqualTo(1.6f));
+        Assert.That(data.passives.petRockOrbitRadius, Is.EqualTo(2.4f));
         Assert.That(data.passives.petRockLapDuration, Is.EqualTo(2f));
         Assert.That(data.passives.petRockHitCooldown, Is.EqualTo(.5f));
         Assert.That(data.passives.petRockDamageMultiplier, Is.EqualTo(1f));

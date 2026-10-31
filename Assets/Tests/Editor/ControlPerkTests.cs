@@ -79,8 +79,8 @@ public class ControlPerkTests
         Assert.That(ControlEffects.MovementMultiplier(3f, 3f, .1f), Is.EqualTo(.9f));
         Assert.That(ControlEffects.MovementMultiplier(3.01f, 3f, .1f), Is.EqualTo(1f));
         Assert.That(ControlEffects.MovementMultiplier(1f, 3f, .6f), Is.EqualTo(.4f).Within(.0001f));
-        Assert.That(Calibration.Current.perks.slowAuraRadius, Is.EqualTo(3f));
-        Assert.That(ControlEffects.AuraRadius(.3f), Is.EqualTo(3.9f).Within(.0001f));
+        Assert.That(Calibration.Current.perks.slowAuraRadius, Is.EqualTo(4.5f));
+        Assert.That(ControlEffects.AuraRadius(.3f), Is.EqualTo(5.85f).Within(.0001f));
     }
 
     [Test]
@@ -97,7 +97,7 @@ public class ControlPerkTests
 
             Assert.That(stats.nearbyMobSlow, Is.EqualTo(.1f).Within(.0001f));
             Assert.That(player.GetComponent<SlowAuraRuntime>(), Is.Not.Null);
-            Assert.That(player.GetComponent<SlowAuraRuntime>().WorldRadius, Is.EqualTo(3f));
+            Assert.That(player.GetComponent<SlowAuraRuntime>().WorldRadius, Is.EqualTo(4.5f));
         }
         finally
         {
