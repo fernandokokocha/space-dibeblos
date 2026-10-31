@@ -132,8 +132,8 @@ projectiles" meta upgrade.
 
 **Changed 2026-10-31** (card 52). Projectiles were the one multiplier that dwarfed everything (four
 picks for ×5), and the Druid could never get any. No perk adds projectiles any more, and the cap
-goes. **Dibeblos's hero perk becomes +1 projectile** (2 shots), its only bonus; everyone else has 1. The Magic Mirror (section 5)
-doubles the count: 2, or 4 for Dibeblos.
+goes. **Dibeblos's hero perk becomes +2 projectiles** (3 shots; +1 in card 52, +2 since card 53b), its only bonus; everyone else has 1. The Magic Mirror (section 5)
+doubles the count: 2, or 6 for Dibeblos.
 
 ### Damage schools and aim
 
@@ -143,7 +143,8 @@ four can deal damage too, but less. They play differently:
 - **Precision:** few exact hits that crit. Its numbers are raised in the rebalance so it matches
   Firepower.
 - **Firepower:** volume and sloppiness. A new stat, **aim wander**, is 0 by default (perfect aim);
-  only Firepower makes it worse. Every shot leaves within ±wander of its aim. In a crowd a stray
+  only Firepower makes it worse. Every shot leaves within ±wander of its aim, leaning to the center
+  (card 53b): most shots hit, the occasional one flies wide. In a crowd a stray
   shot still finds someone; a lone mob or the boss gets missed. Nothing makes aim better.
 - Dibeblos's old standing-still fire rate moves into Firepower's special, so any hero with
   Firepower can play turret (card 53).
@@ -186,7 +187,7 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
 
 | school | main job | second job | normal perks | special perk |
 |---|---|---|---|---|
-| **Firepower** | hit hard, sloppily | — (range and knockback only; a pure damage school by choice) | +% damage · **+X% damage, +Y% range, shots wander Z° more** (replaces +% range) · **every 5th shot is a big one: +X% damage, knocks mobs back** | **stand still to fire up to X% faster (ramps over ~1.5 s), +Y% damage, shots wander Z° more** (replaces +1 projectile) |
+| **Firepower** | hit hard, sloppily | — (range and knockback only; a pure damage school by choice) | +% damage · **+25% damage, +10% range, shots wander 2° more** (replaces +% range) · **every 5th shot is a big one: +X% damage, knocks mobs back** | **stand still to fire up to 50% faster (ramps over ~1.5 s), +25% damage, shots wander 4° more** (replaces +1 projectile) |
 | **Precision** | crit damage | healing | **+X% crit chance and +Y% crit multiplier** (one perk) · **the first X hits on each mob always crit** · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
 | **Bulk** | tank | damage | HP regen · +X max HP · **intimidate aura: nearby mobs move slower** (was Control's) | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
 | **Swift** | don't get hit | damage | +% attack speed (was Firepower's) · dodge · movement speed | every dodged hit zaps the attacker for **damage that grows with movement speed**, more per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
@@ -259,7 +260,7 @@ Signature perks are gone too; the hero perk replaces them.
 
 | hero | home | bans | joke line | hero perk |
 |---|---|---|---|---|
-| **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots two at a time (+1 projectile, card 52; was: faster while standing still) |
+| **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots three at a time (+2 projectiles, cards 52 and 53b; was: faster while standing still) |
 | **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
 | **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit, and comes back after ~8 s without being hit |
 | **Virus** | Swift | Bulk | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
@@ -319,7 +320,7 @@ school**: Dibeblos may wear the Fangs.
 
 | school | item | what it does | card |
 |---|---|---|---|
-| Firepower | **Magic Mirror** | doubles your projectiles (2, or 4 for Dibeblos); replaces the backward copies at 50% | 29, 52 |
+| Firepower | **Magic Mirror** | doubles your projectiles (2, or 6 for Dibeblos); replaces the backward copies at 50% | 29, 52 |
 | Bulk | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
 | Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's and the Swift Shrine's); the description never says so | 36 |
 | Greed | **Greedy Wig** | hot gems: XP gems are worth ×2 but cool down and vanish 4 s after they drop (replaces +XP / −1 max HP) | 29 |
@@ -358,7 +359,7 @@ goes, rerolls included.
 
 | | thing | level 1 → level 5 |
 |---|---|---|
-| hero | Dibeblos | the two shots fan 20° → 10° apart (card 52) |
+| hero | Dibeblos | the shots fan 20° → 14° apart (cards 52, 53b) |
 | | Druid | a sheep every 6 s → 3 s |
 | | Welder | the shield comes back after 8 s → 4 s |
 | | Virus | dash recharge 4 s → 2 s |
