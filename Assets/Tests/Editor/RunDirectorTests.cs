@@ -210,7 +210,7 @@ public class RunDirectorTests
         EditorSceneManager.OpenScene("Assets/Project/Scenes/Game.unity");
         RunDirector.HeroMusic[] music = Object.FindObjectOfType<RunDirector>().heroMusic;
 
-        foreach (string hero in new[] { "Dibeblos", "Druid", "Welder", "Virus" })
+        foreach (string hero in new[] { "Dibeblos", "Druid", "Welder", "Virus", "Developer", "Politician" })
         {
             AudioClip[] songs = RunDirector.HeroSongs(music, hero);
             Assert.That(songs, Is.Not.Empty.And.All.Not.Null, hero);

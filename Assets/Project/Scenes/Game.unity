@@ -457,17 +457,38 @@ MonoBehaviour:
     songs:
     - {fileID: 8300000, guid: ff64d01702997e194ef717925319fab1, type: 3}
     - {fileID: 8300000, guid: d9308a9898552973b2c796ceb71b57fe, type: 3}
+    - {fileID: 8300000, guid: e2acc3ec54a1978281d602f549aa18f6, type: 3}
+    - {fileID: 8300000, guid: 7d446333541fa7ead6bba2c7e2298fca, type: 3}
   - hero: Druid
     songs:
     - {fileID: 8300000, guid: d341930a9c6edd0d6b714ea3f289834d, type: 3}
     - {fileID: 8300000, guid: 26929656ff7be407d81f2319c4b76556, type: 3}
+    - {fileID: 8300000, guid: 4ef2ee96d9aa067933b6e039c7767aa9, type: 3}
+    - {fileID: 8300000, guid: e67e066e3459d273608a7763c83639b6, type: 3}
   - hero: Welder
     songs:
     - {fileID: 8300000, guid: 230c8a1a2e41758cef41e5efdec0ffe3, type: 3}
+    - {fileID: 8300000, guid: e3a9098abcd91c6dc1d488b4e8f71138, type: 3}
+    - {fileID: 8300000, guid: 93dec31fde517ec6d66c6e0ca90d08e9, type: 3}
+    - {fileID: 8300000, guid: 6bc2b405d33596b31f40b34793bda6bf, type: 3}
   - hero: Virus
     songs:
     - {fileID: 8300000, guid: bf9bd69d767909cd71e654f0c0d3f471, type: 3}
     - {fileID: 8300000, guid: 5a49ea6eb7c7e04e9ae562f2ce6997eb, type: 3}
+    - {fileID: 8300000, guid: 9cad644dc0afab6bb7acc394d98ac3f0, type: 3}
+    - {fileID: 8300000, guid: 067ea95cd125e2fd102986bebced7d4e, type: 3}
+  - hero: Developer
+    songs:
+    - {fileID: 8300000, guid: e21b5abe7bcf2c7f132048c2e8e2d915, type: 3}
+    - {fileID: 8300000, guid: 4b2b202b10f6dcc96d80c42f4f6c3b03, type: 3}
+    - {fileID: 8300000, guid: 3158fdcd977ca3d11909b5c6a70017a0, type: 3}
+    - {fileID: 8300000, guid: 84e21b0e8e0d11f690588999a1362cfe, type: 3}
+  - hero: Politician
+    songs:
+    - {fileID: 8300000, guid: 34965cc7f196b57c39d5be15cc4730ba, type: 3}
+    - {fileID: 8300000, guid: 154fc8186a3710054ac1f3401104b322, type: 3}
+    - {fileID: 8300000, guid: 545d300a38ddfc9819091b417a94ea6f, type: 3}
+    - {fileID: 8300000, guid: a8a8b34a96a9dd4efc1fe5ac7f7bff08, type: 3}
   ui: {fileID: 551704264}
   healthBarBossPrefab: {fileID: 2550602017088713339, guid: 99a194ab40454974791bcfcca99c8943, type: 3}
   developerAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000001, type: 3}
