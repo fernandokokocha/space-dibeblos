@@ -138,7 +138,7 @@ public sealed class BossCalibration
 [Serializable] public sealed class ShrineGuardCalibration { public string mob; public float times; }
 [Serializable] public sealed class ShrineCalibration
 {
-    public float[] spawnTimes;
+    public float[] spawnTimes, typeWeights;
     public ShrineGuardCalibration[] guardHp;
     public float spawnDistanceScreens, guardRange, guardDamage, guardWarningDuration,
         guardFireInterval, guardInitialDelay, guardProjectileSpeed, guardProjectileRange,

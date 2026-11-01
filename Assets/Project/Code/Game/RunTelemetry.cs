@@ -63,6 +63,7 @@ public class ShrineTelemetry
     public string type;
     public float guardHp;
     public bool claimed;
+    public bool bannedSchool;
     public PerkOffer perkPicked;
 }
 
@@ -106,7 +107,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 33;
+    public const int CurrentVersion = 34;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -292,12 +293,16 @@ public class RunTelemetryRecorder
             guardHp = Math.Max(0f, guardHp)
         });
     }
-    public void RecordShrineClaimed(ShrineType type)
+    public void RecordShrineClaimed(ShrineType type, bool bannedSchool = false)
     {
         Add(shrinesClaimed, type.ToString(), 1);
         ShrineTelemetry shrine = result.shrines.LastOrDefault(value =>
             value.type == ShrineSettings.DisplayName(type) && !value.claimed);
-        if (shrine != null) shrine.claimed = true;
+        if (shrine != null)
+        {
+            shrine.claimed = true;
+            shrine.bannedSchool = bannedSchool;
+        }
     }
 
     public void RecordUnlock(string item)

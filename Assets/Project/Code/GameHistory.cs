@@ -147,7 +147,8 @@ public class Run
             return "None";
         return string.Join(", ", telemetry.shrines.Select(value =>
         {
-            string guard = $"{RunTelemetryNames.Display(value.type)} ({value.guardHp:0.#} HP)";
+            string banned = value.bannedSchool ? ", BANNED" : string.Empty;
+            string guard = $"{RunTelemetryNames.Display(value.type)} ({value.guardHp:0.#} HP{banned})";
             if (!value.claimed) return guard + ": unclaimed";
             if (value.perkPicked == null) return guard + ": claimed";
             return $"{guard}: {value.perkPicked.name} [{value.perkPicked.rarity}]";

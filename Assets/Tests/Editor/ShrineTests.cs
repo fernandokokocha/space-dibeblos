@@ -7,47 +7,43 @@ public class ShrineTests
     [Test]
     public void Schedule_UsesTheFourConfiguredSpawnTimes()
     {
-        Assert.That(ShrineSchedule.SpawnIndexAt(149.99f), Is.EqualTo(-1));
-        Assert.That(ShrineSchedule.SpawnIndexAt(150f), Is.EqualTo(0));
-        Assert.That(ShrineSchedule.SpawnIndexAt(269.99f), Is.EqualTo(0));
-        Assert.That(ShrineSchedule.SpawnIndexAt(270f), Is.EqualTo(1));
-        Assert.That(ShrineSchedule.SpawnIndexAt(360f), Is.EqualTo(2));
+        Assert.That(ShrineSchedule.SpawnIndexAt(89.99f), Is.EqualTo(-1));
+        Assert.That(ShrineSchedule.SpawnIndexAt(90f), Is.EqualTo(0));
+        Assert.That(ShrineSchedule.SpawnIndexAt(179.99f), Is.EqualTo(0));
+        Assert.That(ShrineSchedule.SpawnIndexAt(180f), Is.EqualTo(1));
+        Assert.That(ShrineSchedule.SpawnIndexAt(300f), Is.EqualTo(2));
         Assert.That(ShrineSchedule.SpawnIndexAt(450f), Is.EqualTo(3));
         Assert.That(ShrineSchedule.SpawnIndexAt(900f), Is.EqualTo(3));
     }
 
     [Test]
-    public void TypeDeck_NeverRepeatsATypeDuringTheRun()
+    public void TypeRoller_OverManyRollsIncludesEverySchoolAndRepeats()
     {
-        var deck = new ShrineTypeDeck(null);
+        var roller = new ShrineTypeRoller(ShrineSettings.TypeWeights);
         var seen = new HashSet<ShrineType>();
+        var random = new System.Random(7);
+        bool repeated = false;
+        ShrineType? previous = null;
 
-        while (deck.Count > 0)
-            Assert.That(seen.Add(deck.Draw(0)), Is.True);
+        for (int i = 0; i < 1000; i++)
+        {
+            ShrineType type = roller.Roll(random.NextDouble());
+            seen.Add(type);
+            repeated |= previous == type;
+            previous = type;
+        }
 
         Assert.That(seen, Has.Count.EqualTo(6));
+        Assert.That(repeated, Is.True);
     }
 
     [Test]
-    public void TypeDeck_RemovesTheHeroBannedSchool()
+    public void TypeRoller_CanRollTheHeroBannedSchool()
     {
-        var deck = new ShrineTypeDeck(PerkSchool.Firepower);
-        var seen = new HashSet<ShrineType>();
+        var roller = new ShrineTypeRoller(ShrineSettings.TypeWeights);
+        PerkSchool banned = Calibration.Current.Hero("Druid").BannedSchool;
 
-        while (deck.Count > 0)
-            seen.Add(deck.Draw(0));
-
-        Assert.That(seen.Contains(ShrineType.Firepower), Is.False);
-        Assert.That(seen, Has.Count.EqualTo(5));
-    }
-
-    [Test]
-    public void Politician_TypeDeckNeverContainsControlShrine()
-    {
-        var deck = new ShrineTypeDeck(Calibration.Current.Hero("Politician").BannedSchool);
-
-        while (deck.Count > 0)
-            Assert.That(deck.Draw(0), Is.Not.EqualTo(ShrineType.Control));
+        Assert.That(ShrineSettings.School(roller.Roll(0d)), Is.EqualTo(banned));
     }
 
     [Test]
@@ -97,6 +93,58 @@ public class ShrineTests
             Assert.That(offer.TrueForAll(perk => perk.school == PerkSchool.Firepower), Is.True);
             Assert.That(offer.TrueForAll(perk => !perk.isSpecial), Is.True);
             Assert.That(offer.TrueForAll(perk => perk.rarity == Rarity.Common), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void BannedSchoolShrine_OffersAndAppliesForbiddenPerksWithoutCommittingSchool()
+    {
+        HeroCalibration hero = Calibration.Current.Hero("Druid");
+        var player = new GameObject(hero.name);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = hero.name;
+            stats.damage = 10f;
+            var list = new PerkList(stats, hero);
+            var commitments = new SchoolCommitments(hero.HomeSchool);
+            List<IPerk> offer = list.RollShrinePerks(hero.BannedSchool, new System.Random(7));
+            float damageBefore = stats.damage;
+
+            Assert.That(offer, Has.Count.EqualTo(3));
+            Assert.That(offer.TrueForAll(perk => perk.school == hero.BannedSchool), Is.True);
+            IPerk damagePerk = offer.Find(perk => perk is DamagePerk);
+            damagePerk.callback(stats, damagePerk);
+            commitments.RecordPick(damagePerk.school, true);
+
+            Assert.That(stats.damage, Is.Not.EqualTo(damageBefore));
+            CollectionAssert.AreEqual(new[] { hero.HomeSchool }, commitments.Schools);
+            Assert.That(ShrineSettings.LevelUpSubtitle(ShrineType.Firepower, hero),
+                Does.Contain("Hates violence."));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void HomeSchoolShrine_AppliesTheHomeBonus()
+    {
+        HeroCalibration hero = Calibration.Current.Hero("Druid");
+        var player = new GameObject(hero.name);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = hero.name;
+            var list = new PerkList(stats, hero);
+            IPerk perk = list.RollShrinePerks(hero.HomeSchool, new System.Random(7))[0];
+
+            Assert.That(perk.strengthMultiplier, Is.EqualTo(1f + hero.homeSchoolBonus));
         }
         finally
         {
@@ -277,7 +325,7 @@ public class ShrineTests
         var recorder = new RunTelemetryRecorder(() => 180f);
         recorder.RecordShrineSpawned(ShrineType.Control, 20f);
         recorder.RecordShrineSpawned(ShrineType.Precision, 14f);
-        recorder.RecordShrineClaimed(ShrineType.Control);
+        recorder.RecordShrineClaimed(ShrineType.Control, true);
 
         RunTelemetry telemetry = recorder.Finish();
 
@@ -285,5 +333,6 @@ public class ShrineTests
         Assert.That(telemetry.shrinesSpawned.Exists(entry => entry.source == "Precision" && entry.count == 1), Is.True);
         Assert.That(telemetry.shrinesClaimed.Exists(entry => entry.source == "Control" && entry.count == 1), Is.True);
         Assert.That(telemetry.shrines[0].guardHp, Is.EqualTo(20f));
+        Assert.That(telemetry.shrines[0].bannedSchool, Is.True);
     }
 }

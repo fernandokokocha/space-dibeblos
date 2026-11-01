@@ -15,6 +15,7 @@ public class LevelUp : MonoBehaviour
     private PerkButton[] choices;
     private LevelUpChoiceQueue choiceQueue;
     private SchoolCommitments committedSchools;
+    private HeroCalibration hero;
     private readonly Queue<ShrineType> shrineChoices = new Queue<ShrineType>();
     private ShrineType? activeShrine;
     private TextMeshProUGUI shrineTitle;
@@ -56,7 +57,7 @@ public class LevelUp : MonoBehaviour
     {
         this.stats = player.GetComponent<Stats>();
         this.gameManager = gameManager;
-        HeroCalibration hero = Calibration.Current.Hero(gameManager.gameSetup.klass);
+        hero = Calibration.Current.Hero(gameManager.gameSetup.klass);
         perkList = new PerkList(stats, hero);
         committedSchools = new SchoolCommitments(hero.HomeSchool);
         choiceQueue = new LevelUpChoiceQueue(gameManager.PauseGame, ShowChoice, gameManager.ResumeGame);
@@ -109,9 +110,8 @@ public class LevelUp : MonoBehaviour
 
         if (activeShrine.HasValue)
         {
-            string school = ShrineSettings.School(activeShrine.Value).ToString();
             shrineTitle.text = ShrineSettings.DisplayName(activeShrine.Value);
-            shrineSubtitle.text = $"one free {school} perk";
+            shrineSubtitle.text = ShrineSettings.LevelUpSubtitle(activeShrine.Value, hero);
             shrineTitle.gameObject.SetActive(true);
             shrineSubtitle.gameObject.SetActive(true);
         }

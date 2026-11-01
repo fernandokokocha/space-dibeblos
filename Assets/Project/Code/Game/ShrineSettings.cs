@@ -16,6 +16,7 @@ public enum ShrineType
 public static class ShrineSettings
 {
     public static float[] SpawnTimes => Calibration.Current.shrines.spawnTimes;
+    public static float[] TypeWeights => Calibration.Current.shrines.typeWeights;
     public static int SpawnCount => SpawnTimes == null ? 0 : SpawnTimes.Length;
     public static float SpawnDistanceScreens => Calibration.Current.shrines.spawnDistanceScreens;
     public const float BannerDuration = 3f;
@@ -57,6 +58,13 @@ public static class ShrineSettings
         }
     }
     public static string DisplayName(ShrineType type) => type + " Shrine";
+    public static string LevelUpSubtitle(ShrineType type, HeroCalibration hero)
+    {
+        string subtitle = $"one free {School(type)} perk";
+        return hero != null && School(type) == hero.BannedSchool
+            ? subtitle + "\n" + hero.jokeLine
+            : subtitle;
+    }
     public static string RewardMessage(ShrineType type) => type == ShrineType.Bulk
         ? "BULK SHRINE!\nFull heal + a shield that blocks one hit and pops"
         : DisplayName(type).ToUpperInvariant() + "!";
@@ -76,28 +84,37 @@ public static class ShrineSchedule
     }
 }
 
-public sealed class ShrineTypeDeck
+public sealed class ShrineTypeRoller
 {
-    private readonly List<ShrineType> remaining = new List<ShrineType>();
+    private readonly float[] weights;
+    private readonly float totalWeight;
 
-    public int Count => remaining.Count;
-
-    public ShrineTypeDeck(PerkSchool? bannedSchool)
+    public ShrineTypeRoller(float[] weights)
     {
-        foreach (ShrineType type in Enum.GetValues(typeof(ShrineType)))
-            if (!bannedSchool.HasValue || ShrineSettings.School(type) != bannedSchool.Value)
-                remaining.Add(type);
+        int typeCount = Enum.GetValues(typeof(ShrineType)).Length;
+        if (weights == null || weights.Length != typeCount)
+            throw new ArgumentException($"Shrines need exactly {typeCount} type weights.", nameof(weights));
+
+        this.weights = new float[typeCount];
+        for (int i = 0; i < typeCount; i++)
+        {
+            this.weights[i] = Mathf.Max(0f, weights[i]);
+            totalWeight += this.weights[i];
+        }
+        if (totalWeight <= 0f)
+            throw new ArgumentException("At least one shrine type weight must be positive.", nameof(weights));
     }
 
-    public ShrineType Draw(int roll)
+    public ShrineType Roll(double roll)
     {
-        if (remaining.Count == 0)
-            throw new InvalidOperationException("Every shrine type has already appeared this run.");
-
-        int index = Mathf.Abs(roll == int.MinValue ? 0 : roll) % remaining.Count;
-        ShrineType result = remaining[index];
-        remaining.RemoveAt(index);
-        return result;
+        float target = Mathf.Clamp01((float)roll) * totalWeight;
+        float cumulative = 0f;
+        for (int i = 0; i < weights.Length; i++)
+        {
+            cumulative += weights[i];
+            if (target < cumulative) return (ShrineType)i;
+        }
+        return (ShrineType)(weights.Length - 1);
     }
 }
 

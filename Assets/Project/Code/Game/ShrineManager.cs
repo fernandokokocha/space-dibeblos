@@ -12,7 +12,8 @@ public sealed class ShrineManager : MonoBehaviour
     private Camera worldCamera;
     private Canvas canvas;
     private XP xp;
-    private ShrineTypeDeck typeDeck;
+    private ShrineTypeRoller typeRoller;
+    private HeroCalibration hero;
     private int spawnedThrough = -1;
     private GameObject activeShrine;
     private ShrineGuard activeGuard;
@@ -38,7 +39,8 @@ public sealed class ShrineManager : MonoBehaviour
         this.guardPrefabs = guardPrefabs ?? new GameObject[0];
         worldCamera = canvas && canvas.worldCamera ? canvas.worldCamera : Camera.main;
         xp = player ? player.GetComponent<XP>() : null;
-        typeDeck = new ShrineTypeDeck(hero == null ? (PerkSchool?)null : hero.BannedSchool);
+        this.hero = hero;
+        typeRoller = new ShrineTypeRoller(ShrineSettings.TypeWeights);
         ShrineEffectRuntime.Reset();
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.spatialBlend = 0f;
@@ -52,8 +54,7 @@ public sealed class ShrineManager : MonoBehaviour
         while (spawnedThrough < due && spawnedThrough + 1 < ShrineSettings.SpawnCount)
         {
             spawnedThrough++;
-            if (typeDeck.Count > 0)
-                SpawnShrine(typeDeck.Draw(Random.Range(0, int.MaxValue)), spawnedThrough);
+            SpawnShrine(typeRoller.Roll(Random.value), spawnedThrough);
         }
 
         UpdateArrow();
@@ -158,7 +159,8 @@ public sealed class ShrineManager : MonoBehaviour
         if (!activeShrine || !activeGuard)
             return;
 
-        RunTelemetryRecorder.Active?.RecordShrineClaimed(activeType);
+        bool bannedSchool = hero != null && ShrineSettings.School(activeType) == hero.BannedSchool;
+        RunTelemetryRecorder.Active?.RecordShrineClaimed(activeType, bannedSchool);
         ApplyEffect(activeType);
         activeShrine.GetComponent<ShrineModel>().Spend();
         ShowReward(ShrineSettings.RewardMessage(activeType));

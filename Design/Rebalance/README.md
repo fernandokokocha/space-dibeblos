@@ -212,7 +212,8 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
 
 One shrine per school, named only after it: **Firepower Shrine**, **Bulk Shrine** and so on,
 everywhere the name shows (the map, the banner, the reward pop-up, the HUD, the run summary).
-**A hero's banned school's shrine never appears** for that hero.
+Every spawn rolls independently among all six schools, at equal weight to start. Repeats, the
+hero's home school and the hero's banned school can all appear.
 
 Claiming one fires its **instant effect**, then opens a **shrine level-up**, which has to read as
 different from a normal one:
@@ -226,6 +227,9 @@ different from a normal one:
 - no reroll button: the three cards are all that school has;
 - it works even outside your three schools: it does not count as one of your schools and does
   not take a reserved card.
+- a banned-school shrine is the one loophole: its instant effect still fires, its three cards are
+  that forbidden school's perks, and the shrine level-up shows the hero's joke line. Taking one
+  still does not add the school to the hero's schools.
 
 Four shrines are a **taste of a hero perk** (section 4): the effect once, without the hero's
 lasting version.
@@ -240,11 +244,13 @@ lasting version.
 | Swift | **Swift Shrine** (new) | one dash on Space, kept until used (a taste of the Virus's) |
 
 - The Free Level shrine is removed: every shrine now includes a level-up.
-- **Schedule:** 2:30, 4:30, 6:00, 7:30 — four of the hero's five types per run, without repeats.
+- **Schedule:** 1:30, 3:00, 5:00, 7:30 — four independent rolls per run. A fresh run gets two
+  shrines before the earliest 4:00 target death and may discover the third; the widening gaps keep
+  later shrines special.
 - **Guards** stay static and shooting; their HP follows the run: 1st shrine a Blob's HP, 2nd a
   Charger's, 3rd a Brute's, 4th twice a Brute's (using whatever those HP values are).
-- A first run sees the 2:30 shrine and usually the 4:30 shrine; the 6:00 and 7:30 shrines remain
-  discoveries for runs that break into the late game.
+- A first run sees the 1:30 and 3:00 shrines and may reach the 5:00 shrine; the 7:30 shrine remains
+  a discovery for runs that break into the late game.
 
 ## 4. Heroes
 

@@ -277,6 +277,25 @@ public class RunSummaryTests
     }
 
     [Test]
+    public void Summary_MarksClaimedBannedSchoolShrineAndItsPick()
+    {
+        var telemetry = new RunTelemetry();
+        telemetry.shrines.Add(new ShrineTelemetry
+        {
+            type = "Firepower Shrine",
+            guardHp = 1f,
+            claimed = true,
+            bannedSchool = true,
+            perkPicked = new PerkOffer { name = "+X% damage", rarity = "Common" }
+        });
+        Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 5, 70,
+            0, false, "Blob", null, telemetry);
+
+        Assert.That(run.ShrinesText(),
+            Does.Contain("Firepower Shrine (1 HP, BANNED): +X% damage [Common]"));
+    }
+
+    [Test]
     public void Summary_KeepsHistoricalSlipperySchoolName()
     {
         var telemetry = new RunTelemetry { version = 9 };

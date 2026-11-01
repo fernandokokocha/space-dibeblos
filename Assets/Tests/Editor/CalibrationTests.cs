@@ -60,6 +60,7 @@ public class CalibrationTests
         Assert.That(data.Hero("Politician").switchDurationAtLevel5, Is.EqualTo(8f));
         Assert.That(data.boss, Is.Not.Null);
         Assert.That(data.shrines, Is.Not.Null);
+        Assert.That(data.shrines.typeWeights, Is.EqualTo(new[] { 1f, 1f, 1f, 1f, 1f, 1f }));
         Assert.That(data.shrines.bulkShieldBlocks, Is.EqualTo(1));
         Assert.That(data.perks.shieldPopMaxHpMultiplier, Is.EqualTo(1f));
         Assert.That(data.perks.shieldPopRadius, Is.EqualTo(3f));
@@ -222,7 +223,7 @@ public class CalibrationTests
         Assert.That(data.boss.projectiles, Is.EqualTo(16));
         Assert.That(data.boss.cooldown, Is.EqualTo(4.5f));
         Assert.That(data.boss.victoryLap, Is.EqualTo(10f));
-        CollectionAssert.AreEqual(new[] { 150f, 270f, 360f, 450f }, data.shrines.spawnTimes);
+        CollectionAssert.AreEqual(new[] { 90f, 180f, 300f, 450f }, data.shrines.spawnTimes);
         CollectionAssert.AreEqual(new[] { "Blob", "Charger", "Brute", "Brute" },
             System.Array.ConvertAll(data.shrines.guardHp, value => value.mob));
         CollectionAssert.AreEqual(new[] { 1f, 1f, 1f, 2f },
