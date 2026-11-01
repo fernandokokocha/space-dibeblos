@@ -7,6 +7,15 @@ Sections: all, especially "Stage targets".
 
 All the new systems need numbers that make the two curves work.
 
+## Targets from the user (2026-11-01)
+
+These replace the README's "Stage targets" and the checks below wherever they disagree.
+
+- **No levels bought (fresh save): the run ends around 4:00–6:00**, not 2:00–4:00. The first run should already see the middle of the game.
+- **Every decent run gives something.** A run past 5:00 (and most runs should get that far) always earns at least one level-up's worth of currency or the chest. Re-check the currency guarantee (4:00) and the chest timing (from 6:00) against the longer fresh run.
+- **A maxed kit reaches the boss, but beating it takes skill.** Hero, weapon and item all at level 5 (12 level-ups, 30 currency at 1/2/3/4; more in practice, since players spread levels while experimenting) should almost always get to the boss fight. Killing the boss should still need good play.
+- **Item slots.** Tune with one passive item slot as the baseline. A second (and later a third) is fun: easier runs and more build combinations. Measure how much a second item adds, and recommend in the report how many slots there should be and when each opens (today slot 3 opens once all 8 items are unlocked). Don't build new slots in this card.
+
 ## Build
 
 - Revisit every value in `calibration.json`: XP drops and curve, perk values and weights, mob HP and spawn rates (stronger mobs, as the playtest feedback asks), elites, boss and its events, shrine timing and guards, currency and chest rates, hero perks, items, level costs and level values (30–32).
@@ -26,8 +35,8 @@ Check every field still makes sense with the final numbers; note in the report a
 
 ## How to check (playtest)
 
-1. Fresh save: you die between 2:00 and 4:00.
-2. A ~30-currency save (a favourite hero, weapon and item near level 5): levels every 20–30 s, ahead of the waves between 4:00 and 7:00, caught again before 10:00.
+1. Fresh save: you die between 4:00 and 6:00, and a run past 5:00 leaves with currency or the chest.
+2. A ~30-currency save (a favourite hero, weapon and item at level 5): levels every 20–30 s, ahead of the waves between 4:00 and 7:00, and you reach the boss. The kill takes good play.
 3. A ~75-currency save: the boss dies without much effort.
 
 
