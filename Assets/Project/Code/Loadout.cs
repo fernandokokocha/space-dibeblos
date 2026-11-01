@@ -31,10 +31,10 @@ public static class Loadout
         switch (item)
         {
             case Feather: return "No hit takes more than 1/3 of your max HP";
-            case VampireFangs: return "Every hit heals 3% of its damage. No other healing works.";
+            case VampireFangs: return "Every hit heals 2% of its damage. No other healing works.";
             case MagicMirror: return "Doubles your projectiles; mirrored shots start at 50% damage";
             case PlotArmor: return "Survive a lethal hit at 1 HP";
-            case GreedyWig: return "Gems are worth ×2 XP, but start by vanishing after 4 s";
+            case GreedyWig: return "Gems are worth ×1.5 XP, but start by vanishing after 4 s";
             case PetRock: return "A rock circles you, bonking mobs away";
             default: return "No passive item";
         }

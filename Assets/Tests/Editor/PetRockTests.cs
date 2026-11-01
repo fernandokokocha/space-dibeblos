@@ -32,11 +32,11 @@ public class PetRockTests
             player, null, true);
 
         Assert.That(hit, Is.True);
-        Assert.That(mobHealth.currentHP, Is.EqualTo(6f));
+        Assert.That(mobHealth.currentHP, Is.EqualTo(7f));
         Assert.That(mobHealth.transform.parent.position.x, Is.EqualTo(3f).Within(.001f));
-        Assert.That(playerHealth.currentHP, Is.EqualTo(6f));
+        Assert.That(playerHealth.currentHP, Is.EqualTo(5.75f));
         Assert.That(recorder.Finish().damageDealt.Single(value => value.source == Loadout.PetRock).value,
-            Is.EqualTo(4f));
+            Is.EqualTo(3f));
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class PetRockTests
 
         Assert.That(PetRockRuntime.Hit(stats, bossHealth.GetComponentInParent<Mob>(),
             player, null, false), Is.True);
-        Assert.That(bossHealth.currentHP, Is.EqualTo(8f));
+        Assert.That(bossHealth.currentHP, Is.EqualTo(8.5f));
         Assert.That((Vector2)bossHealth.transform.parent.position, Is.EqualTo(new Vector2(1f, 0f)));
     }
 

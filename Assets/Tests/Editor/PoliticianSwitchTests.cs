@@ -99,7 +99,7 @@ public class PoliticianSwitchTests
     }
 
     [TestCase(1, 5f)]
-    [TestCase(5, 9f)]
+    [TestCase(5, 8f)]
     public void SwitchedMobDurationUsesPoliticianLevel(int level, float duration)
     {
         GameObject player = CreatePlayer("Politician", 3f, level);

@@ -33,7 +33,7 @@ Two causes found in the calculator and the four real runs:
 **Two curves.**
 
 - *Within a run:* level up often, discover things, get progressively stronger, but hit a ceiling.
-  Early runs hit it early: **the first run ends between 2:00 and 4:00.**
+  Early runs hit it early: **the first run ends between 4:00 and 6:00.**
 - *Across runs:* every run gives something — a lesson, a new build to try, or something that makes
   future runs stronger (unlocks, currency). With decent play, each run lasts longer than the last,
   roughly linearly.
@@ -69,8 +69,8 @@ level-up pace was within ~10% of the model's.
 
 | stage | what a run should feel like |
 |---|---|
-| **Run 1** (all level 1, nothing unlocked) | fast levels for two minutes, then the waves outgrow you; death between 2:00 and 4:00 |
-| **Run ~12** (about 30 currency: a favourite hero, weapon and item near level 5; decent build) | a level every 20–30 s all run; power 4–6× by 8:00; a window 4:00–7:00 where a decent build pulls ahead of the waves; the waves catch up before the boss |
+| **Run 1** (all level 1, nothing unlocked) | fast levels for two minutes, then the waves outgrow you; death between 4:00 and 6:00; a run past 5:00 always leaves with currency or the chest |
+| **Run ~12** (about 30 currency: a favourite hero, weapon and item at level 5; decent build) | a level every 20–30 s all run; a window 4:00–7:00 where a decent build pulls ahead; almost always reaches the boss, but the kill takes good play |
 | **Run ~30** (≈ 75 currency: several kits maxed) | comfortably ahead; the boss dies almost by accident |
 
 "Decent build" = the calculator's focused perk picking. Balance checks: weapons within 1.3× of each
@@ -88,11 +88,11 @@ may take) is survivable; no single loadout dominates.
 - **At most 3 per run.**
 - **Guarantee:** if nothing has dropped by 4:00, the next eligible kill drops one.
 - **Boss:** drops 2 currency gems on death, on top of the cap.
-- Expected: a 3:00 run gets 1 most of the time (~80%), past 4:00 at least 1 and usually 2; about 3
-  from a ~5:00 run. Totals ≈ 10 by run 5, ≈ 30 by run 12, ≈ 75 by run 30 — the levels are sized to
+- Expected: a run that ends before 4:00 may get 1; past 4:00 gets at least 1 and usually 2; a good
+  ~5:00 run approaches the cap of 3. Totals ≈ 10 by run 5, ≈ 30 by run 12, ≈ 75 by run 30 — the levels are sized to
   match (~75 points).
-- A first run that dies before ~2:30 may earn 0; if the playtest shows that too often, raise the
-  Rogue chance rather than moving the guarantee earlier.
+- An unusually short run may earn 0; the 4:00 guarantee makes that exceptional under the final
+  4:00–6:00 fresh-run target.
 
 ### Chest
 
@@ -243,7 +243,8 @@ lasting version.
 - **Schedule:** 2:30, 4:30, 6:00, 7:30 — four of the hero's five types per run, without repeats.
 - **Guards** stay static and shooting; their HP follows the run: 1st shrine a Blob's HP, 2nd a
   Charger's, 3rd a Brute's, 4th twice a Brute's (using whatever those HP values are).
-- First runs end before or near the first shrine, so shrines are naturally discovered in runs 2–3.
+- A first run sees the 2:30 shrine and usually the 4:30 shrine; the 6:00 and 7:30 shrines remain
+  discoveries for runs that break into the late game.
 
 ## 4. Heroes
 

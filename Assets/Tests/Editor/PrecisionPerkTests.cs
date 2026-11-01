@@ -60,10 +60,10 @@ public class PrecisionPerkTests
 
         perk.callback(stats, perk);
 
-        Assert.That(stats.critChance, Is.EqualTo(.01f + .05f * strength).Within(.0001f));
-        Assert.That(stats.critMultiplier, Is.EqualTo(2f + .1f * strength).Within(.0001f));
-        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{5 * strength:0}% crit chance"));
-        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{10 * strength:0}% crit multiplier"));
+        Assert.That(stats.critChance, Is.EqualTo(.01f + .08f * strength).Within(.0001f));
+        Assert.That(stats.critMultiplier, Is.EqualTo(2f + .3f * strength).Within(.0001f));
+        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{8 * strength:0}% crit chance"));
+        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{30 * strength:0}% crit multiplier"));
     }
 
     [Test]
@@ -125,7 +125,7 @@ public class PrecisionPerkTests
         Transform mob = CreateObject("Mob").transform;
 
         PrecisionEffects.AfterHit(stats, mob, true, false, 1f);
-        Assert.That(health.currentHP, Is.EqualTo(9.975f).Within(.001f));
+        Assert.That(health.currentHP, Is.EqualTo(9.95f).Within(.001f));
         PrecisionEffects.AfterHit(stats, mob, true, false, 1f);
         Assert.That(health.currentHP, Is.EqualTo(10f));
         Assert.That(PrecisionEffects.TryHealFromCrit(stats), Is.False);
@@ -164,14 +164,14 @@ public class PrecisionPerkTests
         CritHealingPerk perk = offer.Single() as CritHealingPerk;
 
         Assert.That(perk, Is.Not.Null);
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every crit heals 0.75% of max HP"));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("Every crit heals 0.5% of max HP"));
         perk.callback(stats, perk);
 
         List<IPerk> nextOffer = list.RollPerks(3, 10,
             new[] { PerkSchool.Precision }, new System.Random(2));
         CritHealingPerk nextPerk = nextOffer.Single() as CritHealingPerk;
         Assert.That(nextPerk, Is.Not.Null);
-        Assert.That(nextPerk.GetNameWithRarity(), Is.EqualTo("Every crit heals 1.5% of max HP"));
+        Assert.That(nextPerk.GetNameWithRarity(), Is.EqualTo("Every crit heals 1% of max HP"));
     }
 
     [Test]
@@ -191,7 +191,7 @@ public class PrecisionPerkTests
 
         RunTelemetry telemetry = recorder.Finish();
         Assert.That(telemetry.healing.Single(value =>
-            value.source == PrecisionEffects.CritHealingSource).value, Is.EqualTo(.075f).Within(.001f));
+            value.source == PrecisionEffects.CritHealingSource).value, Is.EqualTo(.05f).Within(.001f));
     }
 
     [Test]
@@ -216,18 +216,18 @@ public class PrecisionPerkTests
         Assert.That(inside.currentHP, Is.EqualTo(10f));
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(9f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(9.2f).Within(.001f));
         Assert.That(outside.currentHP, Is.EqualTo(10f));
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(8f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(8.4f).Within(.001f));
 
         stats.critKillPopDamageShare += Calibration.Current.perks.critPopDamageFraction;
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(6f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(6.8f).Within(.001f));
         Assert.That(outside.currentHP, Is.EqualTo(10f), "a second pick must not widen the pop");
         Assert.That(Calibration.Current.perks.critPopRadius, Is.EqualTo(1.2f));
-        Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.25f));
+        Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.2f));
     }
 
     [Test]
@@ -242,7 +242,7 @@ public class PrecisionPerkTests
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
 
-        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(9f));
+        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(9.2f).Within(.001f));
     }
 
     [Test]
@@ -258,7 +258,8 @@ public class PrecisionPerkTests
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
 
         Assert.That(recorder.Finish().damageDealt.Any(entry =>
-            entry.source == PrecisionEffects.PopDamageSource && entry.value == 1f), Is.True);
+            entry.source == PrecisionEffects.PopDamageSource &&
+            Mathf.Abs(entry.value - .8f) < .001f), Is.True);
     }
 
     private GameObject CreateObject(string name)

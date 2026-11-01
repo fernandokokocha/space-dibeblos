@@ -14,7 +14,8 @@
     let kind = raw.name === "Dog Launcher" ? "dog" : raw.name === "Plasma Grenade" ? "grenade" : raw.piercing ? "pierce" : "bullet";
     let factors = kind === "dog" ? [1, +raw.secondaryHitDamage] : kind === "grenade" ? [1] : raw.piercing ? Array.from({length: raw.pierce + 1}, (_, i) => Math.pow(raw.piercingFactor, i)) : [1];
     factors=factors.map(value=>value*(+levels.weaponDamageMultiplierAtLevel1));
-    let reach = kind === "dog" ? [1, +raw.fetchTypicalMobs, +raw.fetchTypicalMobs] : kind === "grenade" ? [1, 2, 4] : null;
+    const grenadeScale = kind === "grenade" ? Math.pow(+raw.blastRadius / 1.2, 2) : 1;
+    let reach = kind === "dog" ? [1, +raw.fetchTypicalMobs, +raw.fetchTypicalMobs] : kind === "grenade" ? [1, 2 * grenadeScale, 4 * grenadeScale] : null;
     return {name: raw.name, kind, cd: kind==="grenade"?+raw.cooldownAtLevel1:+raw.cooldown,
       critBonus:raw.name==="Beam"?+raw.critChanceBonusAtLevel1:0, range: +raw.range, factors, reach,
       fetchAreaThreshold:+raw.fetchAreaThreshold||0, fetchTypicalMobsWithArea:+raw.fetchTypicalMobsWithArea||0};
@@ -84,7 +85,8 @@
     singleDps(w,st,frenzy=1) {
       const crit=this.singleCritChance(st)*(st.critMult-1);
       const projectiles=this.damagingProjectiles(st,"boss");
-      const weaponDps=projectiles*st.damage*w.factors[0]*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"boss");
+      const directFactor=w.kind==="dog"?w.factors.reduce((sum,value)=>sum+value,0):w.factors[0];
+      const weaponDps=projectiles*st.damage*directFactor*(1+crit)*this.bigShotAverage(st)*st.attackSpeed*frenzy*this.standingStillAttackMultiplier(st)*this.aimHitShare(st,"boss");
       return weaponDps+this.petRockSingleDps(st);
     }
     critHealingHps(w,st,phase,situation,ranks,frenzy=1) {

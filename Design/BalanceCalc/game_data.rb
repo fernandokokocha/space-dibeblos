@@ -65,7 +65,9 @@ module GameData
                 end
       reach = case kind
               when 'dog' then [1, w.fetch('fetchTypicalMobs'), w.fetch('fetchTypicalMobs')]
-              when 'grenade' then [1, 2, 4]
+              when 'grenade'
+                radius_scale = (w.fetch('blastRadius').to_f / 1.2)**2
+                [1, 2 * radius_scale, 4 * radius_scale]
               end
       cooldown = kind == 'grenade' ?
         lerp(w.fetch('cooldownAtLevel1'), w.fetch('cooldownAtLevel5'), level_t) :

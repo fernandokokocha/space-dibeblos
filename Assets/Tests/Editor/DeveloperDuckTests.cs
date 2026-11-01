@@ -45,7 +45,7 @@ public class DeveloperDuckTests
 
         CritResult result = CritResolver.Resolve(marked.transform, false, 2f, 2.5f);
 
-        Assert.That(result.damage, Is.EqualTo(7.5f).Within(.001f));
+        Assert.That(result.damage, Is.EqualTo(7f).Within(.001f));
     }
 
     [Test]

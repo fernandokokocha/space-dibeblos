@@ -24,12 +24,12 @@ public class WeaponLevelTests
 
     [TestCase(Loadout.Beam, 1, 0f)]
     [TestCase(Loadout.Beam, 5, .1f)]
-    [TestCase(Loadout.Laser, 1, .4f)]
-    [TestCase(Loadout.Laser, 5, .7f)]
-    [TestCase(Loadout.PlasmaGrenade, 1, 2f)]
-    [TestCase(Loadout.PlasmaGrenade, 5, 1.6f)]
+    [TestCase(Loadout.Laser, 1, .2f)]
+    [TestCase(Loadout.Laser, 5, .45f)]
+    [TestCase(Loadout.PlasmaGrenade, 1, 1.35f)]
+    [TestCase(Loadout.PlasmaGrenade, 5, 1.15f)]
     [TestCase(Loadout.DogLauncher, 1, .5f)]
-    [TestCase(Loadout.DogLauncher, 5, .8f)]
+    [TestCase(Loadout.DogLauncher, 5, .7f)]
     public void WeaponTrait_HasExpectedLevelOneAndFiveValues(
         string weapon, int level, float expected)
     {
@@ -45,9 +45,9 @@ public class WeaponLevelTests
     }
 
     [TestCase(Loadout.Beam, 3, "Level 3: +20% damage, +5% crit chance")]
-    [TestCase(Loadout.Laser, 3, "Level 3: +20% damage, loses 45% per pierce")]
-    [TestCase(Loadout.DogLauncher, 3, "Level 3: +20% damage, second hit +30%")]
-    [TestCase(Loadout.PlasmaGrenade, 3, "Level 3: +20% damage, 1.8 s cooldown")]
+    [TestCase(Loadout.Laser, 3, "Level 3: +20% damage, loses 68% per pierce")]
+    [TestCase(Loadout.DogLauncher, 3, "Level 3: +20% damage, second hit +20%")]
+    [TestCase(Loadout.PlasmaGrenade, 3, "Level 3: +20% damage, 1.3 s cooldown")]
     public void NextDescription_NamesDamageAndWeaponTrait(
         string weapon, int level, string expected)
     {

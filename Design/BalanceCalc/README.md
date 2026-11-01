@@ -102,8 +102,8 @@ explicit accuracy model: a 5° lone mob or 15° boss is hit with `min(1, sqrt(wi
 crowd misses find another mob. Its standing-still special uses the calibrated 50% stationary share.
 Weapon reach remains
 the one judgement call: bullets hit 1; Laser reaches 1 / 2 / all pierces; Fetch reaches 1 / 2 / 2,
-with its typical estimate stepping to 3 at +50% area; Plasma Grenade reaches 1 / 2 / 4 for worst /
-typical / best situations, multiplied by its level-radius and area multipliers. The Dog step is a
+with its typical estimate stepping to 3 at +50% area; Plasma Grenade's 1 / 2 / 4 worst / typical /
+best reach is scaled by blast area relative to the old 1.2-unit radius, then by the area perk. The Dog step is a
 rough estimate of the extra crowd contact made possible by a longer fetch, not a literal third bite.
 Greedy Wig keeps that same 100% modeled collection share; hot gems expiring after four to eight seconds will
 lower the real collection share in practice.
@@ -115,6 +115,10 @@ not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` 
 The Dibeblos model includes its two fixed side shots. At hero level 1 each side shot lands 60% of
 the time in a crowd and 30% on the boss; as the fan narrows, those shares rise to 69% and 48% at
 level 5. Other heroes model one projectile.
+
+The Dog Launcher boss forecast includes both the launch hit and the returning fetch hit. Crowd
+reach and boss damage therefore use the same two-hit promise instead of silently dropping the dog
+on its way home.
 
 ## 2026-10-31 area for the Druid's crowd weapons
 

@@ -36,7 +36,7 @@ public class PassiveItemTests
         Assert.That(Loadout.PassiveDescription(Loadout.GreedyWig),
             Does.Contain("vanishing after 4 s"));
         Assert.That(Loadout.PassiveDescription(Loadout.VampireFangs),
-            Is.EqualTo("Every hit heals 3% of its damage. No other healing works."));
+            Is.EqualTo("Every hit heals 2% of its damage. No other healing works."));
         Assert.That(Loadout.PassiveDescription(Loadout.PetRock),
             Is.EqualTo("A rock circles you, bonking mobs away"));
     }
@@ -63,7 +63,7 @@ public class PassiveItemTests
             Assert.That(stats.damage, Is.EqualTo(damage));
             Assert.That(stats.magicMirror, Is.EqualTo(mirror));
             Assert.That(stats.vampireFangs, Is.EqualTo(vampireFangs));
-            Assert.That(stats.lifesteal, Is.EqualTo(vampireFangs ? .03f : 0f).Within(.001f));
+            Assert.That(stats.lifesteal, Is.EqualTo(vampireFangs ? .02f : 0f).Within(.001f));
             Assert.That(stats.plotArmorAvailable, Is.EqualTo(plotArmor));
         }
         finally
@@ -278,7 +278,7 @@ public class PassiveItemTests
             stats.Setup(setup);
 
             Assert.That(stats.baseHP, Is.EqualTo(Calibration.Current.player.hp));
-            Assert.That(GemXP.ExperienceValue(true), Is.EqualTo(2f));
+            Assert.That(GemXP.ExperienceValue(true), Is.EqualTo(1.5f));
             Assert.That(stats.greedyWig, Is.True);
         }
         finally

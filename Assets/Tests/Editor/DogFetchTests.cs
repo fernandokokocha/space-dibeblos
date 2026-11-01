@@ -62,10 +62,10 @@ public class DogFetchTests
     }
 
     [Test]
-    public void LevelFive_SecondBiteGrowsBySixtyPercent()
+    public void LevelFive_SecondBiteGrowsByFortyPercent()
     {
         Assert.That(DogFetch.DamageForBite(10f, 0, 5), Is.EqualTo(10f));
-        Assert.That(DogFetch.DamageForBite(10f, 1, 5), Is.EqualTo(8f));
+        Assert.That(DogFetch.DamageForBite(10f, 1, 5), Is.EqualTo(7f));
     }
 
     [Test]

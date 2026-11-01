@@ -92,7 +92,8 @@ module Calc
     def single_dps(weapon, st, frenzy = 1.0)
       crit = single_crit_chance(st) * (st[:crit_mult] - 1)
       projectiles = damaging_projectiles(st, :boss)
-      weapon_dps = projectiles * st[:damage] * weapon[:factors].first * (1 + crit) * big_shot_average(st) *
+      direct_factor = weapon[:kind] == 'dog' ? weapon[:factors].sum : weapon[:factors].first
+      weapon_dps = projectiles * st[:damage] * direct_factor * (1 + crit) * big_shot_average(st) *
         st[:attack_speed] * frenzy * standing_still_attack_multiplier(st) * aim_hit_share(st, :boss)
       weapon_dps + pet_rock_single_dps(st)
     end

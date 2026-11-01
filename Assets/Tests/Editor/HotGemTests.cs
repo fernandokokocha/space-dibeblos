@@ -4,9 +4,9 @@ using UnityEngine;
 public class HotGemTests
 {
     [Test]
-    public void GreedyWigGem_IsWorthDoubleXp()
+    public void GreedyWigGem_IsWorthOneAndAHalfXp()
     {
-        Assert.That(GemXP.ExperienceValue(true), Is.EqualTo(2f));
+        Assert.That(GemXP.ExperienceValue(true), Is.EqualTo(1.5f));
         Assert.That(GemXP.ExperienceValue(false), Is.EqualTo(1f));
     }
 

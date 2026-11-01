@@ -41,8 +41,8 @@ public class MetaUpgradeTests
     [TestCase("Druid", 1, 6f)] [TestCase("Druid", 3, 4.5f)] [TestCase("Druid", 5, 3f)]
     [TestCase("Welder", 1, 8f)] [TestCase("Welder", 3, 6f)] [TestCase("Welder", 5, 4f)]
     [TestCase("Virus", 1, 4f)] [TestCase("Virus", 3, 3f)] [TestCase("Virus", 5, 2f)]
-    [TestCase("Developer", 1, 0f)] [TestCase("Developer", 5, .5f)]
-    [TestCase("Politician", 1, 5f)] [TestCase("Politician", 5, 9f)]
+    [TestCase("Developer", 1, 0f)] [TestCase("Developer", 5, .4f)]
+    [TestCase("Politician", 1, 5f)] [TestCase("Politician", 5, 8f)]
     public void HeroPerkValuesInterpolateEvenly(string hero, int level, float expected)
     {
         Assert.That(HeroLevels.PerkValue(hero, level), Is.EqualTo(expected).Within(.001f));
@@ -110,9 +110,9 @@ public class MetaUpgradeTests
     [TestCase(Loadout.GreedyWig, 1, 4f)]
     [TestCase(Loadout.GreedyWig, 3, 6f)]
     [TestCase(Loadout.GreedyWig, 5, 8f)]
-    [TestCase(Loadout.VampireFangs, 1, .03f)]
-    [TestCase(Loadout.VampireFangs, 3, .045f)]
-    [TestCase(Loadout.VampireFangs, 5, .06f)]
+    [TestCase(Loadout.VampireFangs, 1, .02f)]
+    [TestCase(Loadout.VampireFangs, 3, .035f)]
+    [TestCase(Loadout.VampireFangs, 5, .05f)]
     [TestCase(Loadout.Feather, 1, 1f / 3f)]
     [TestCase(Loadout.Feather, 3, .26666668f)]
     [TestCase(Loadout.Feather, 5, .2f)]
@@ -171,9 +171,9 @@ public class MetaUpgradeTests
             Assert.That(ItemLevels.NextDescription(Loadout.Feather, 2),
                 Is.EqualTo("Level 2: no hit over 30% of max HP"));
             Assert.That(HeroLevels.NextDescription("Developer", 5),
-                Is.EqualTo("Level 5: duck's mob takes +50% damage"));
+                Is.EqualTo("Level 5: duck's mob takes +40% damage"));
             Assert.That(HeroLevels.NextDescription("Politician", 5),
-                Is.EqualTo("Level 5: switched for 9 s"));
+                Is.EqualTo("Level 5: switched for 8 s"));
         }
         finally { Object.DestroyImmediate(setup); }
     }

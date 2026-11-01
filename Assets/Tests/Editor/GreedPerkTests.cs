@@ -24,8 +24,8 @@ public class GreedPerkTests
         perk.ApplyRarity(Rarity.Rare);
 
         perk.callback(stats, perk);
-        Assert.That(stats.doubleGemChance, Is.EqualTo(.225f).Within(.0001f));
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("22.5% of gems are worth double"));
+        Assert.That(stats.doubleGemChance, Is.EqualTo(.18f).Within(.0001f));
+        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("18% of gems are worth double"));
 
         for (int i = 0; i < 10; i++)
             perk.callback(stats, perk);
@@ -45,7 +45,7 @@ public class GreedPerkTests
     {
         Assert.That(GemXP.ExperienceValue(false, false), Is.EqualTo(1f));
         Assert.That(GemXP.ExperienceValue(false, true), Is.EqualTo(2f));
-        Assert.That(GemXP.ExperienceValue(true, true), Is.EqualTo(4f));
+        Assert.That(GemXP.ExperienceValue(true, true), Is.EqualTo(3f));
     }
 
     [Test]
@@ -176,10 +176,10 @@ public class GreedPerkTests
         perk.ApplyRarity(Rarity.Rare);
 
         Assert.That(perk.GetNameWithRarity(),
-            Is.EqualTo("Gems pop when picked up: 1.5 damage to nearby mobs, +3 gem pull range"));
+            Is.EqualTo("Gems pop when picked up: 1.05 damage to nearby mobs, +3 gem pull range"));
         perk.callback(stats, perk);
 
-        Assert.That(stats.gemPopDamage, Is.EqualTo(1.5f));
+        Assert.That(stats.gemPopDamage, Is.EqualTo(1.05f).Within(.0001f));
         Assert.That(stats.pullGemsRange,
             Is.EqualTo(stats.basePullGemsRange + 3f));
     }
