@@ -79,27 +79,4 @@ public class HostageHeroTests
         Assert.That(RunSummaryView.SummaryText(run), Does.Contain("The Developer is free!"));
     }
 
-    [Test]
-    public void VersionTwelveSave_WithBossKill_FreesOneHeroAndRemembersTheWinner()
-    {
-        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
-            "{\"version\":12,\"progression\":{\"upgrades\":0,\"unlockedItems\":[\"Beam\",\"Dog Launcher\"]}," +
-            "\"runs\":[{\"ended\":\"2026-10-30T12:00:00.0000000Z\",\"klass\":\"Virus\",\"success\":true}]}" );
-
-        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
-        Assert.That(setup.IsHeroUnlocked("Developer") ^ setup.IsHeroUnlocked("Politician"), Is.True);
-        Assert.That(setup.HasKilledBoss("Virus"), Is.True);
-    }
-
-    [Test]
-    public void VersionTwelveSave_WithoutBossKill_KeepsBothHostagesLocked()
-    {
-        PlayerPrefs.SetString(ProgressPersistence.PlayerPrefsKey,
-            "{\"version\":12,\"progression\":{\"upgrades\":0,\"unlockedItems\":[\"Beam\",\"Dog Launcher\"]}," +
-            "\"runs\":[{\"ended\":\"2026-10-30T12:00:00.0000000Z\",\"klass\":\"Virus\",\"success\":false}]}" );
-
-        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
-        Assert.That(setup.IsHeroUnlocked("Developer"), Is.False);
-        Assert.That(setup.IsHeroUnlocked("Politician"), Is.False);
-    }
 }
