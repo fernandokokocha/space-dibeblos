@@ -19,6 +19,7 @@ public class BulletBoss : MonoBehaviour
         this.source = source;
         TTL = range / speed;
         player = GameObject.FindWithTag("Player").transform;
+        EnemyProjectileVisuals.Apply(gameObject);
         StartCoroutine(DestroyAfter(TTL));
     }
     private void FixedUpdate()

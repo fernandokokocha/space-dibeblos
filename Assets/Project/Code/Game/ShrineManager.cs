@@ -429,20 +429,9 @@ public sealed class ShrineGuard : MonoBehaviour
 
     private void Fire()
     {
-        GameObject projectile = new GameObject("Shrine Guard Spit");
-        projectile.transform.position = transform.position + (Vector3)(lockedDirection * 0.65f);
-        projectile.transform.localScale = Vector3.one * 0.28f;
-        SpriteRenderer renderer = projectile.AddComponent<SpriteRenderer>();
-        renderer.sprite = ShrineArt.CircleSprite;
-        renderer.color = ShrineArt.ColorFor(type);
-        DrawOrder.Put(renderer, DrawOrder.Projectiles);
-        Rigidbody2D body = projectile.AddComponent<Rigidbody2D>();
-        body.gravityScale = 0f;
-        CircleCollider2D collider = projectile.AddComponent<CircleCollider2D>();
-        collider.isTrigger = true;
-        projectile.AddComponent<SpitterProjectile>().Setup(player, lockedDirection,
-            ShrineSettings.GuardProjectileSpeed, ShrineSettings.GuardProjectileRange,
-            ShrineSettings.GuardDamage, null, health);
+        ShrineGuardProjectile.Create(
+            transform.position + (Vector3)(lockedDirection * 0.65f), lockedDirection,
+            type, player, health);
     }
 
     private void CreateAimLine()
@@ -468,6 +457,32 @@ public sealed class ShrineGuard : MonoBehaviour
         if (health)
             health.OnDeath -= Defeated;
         if (aimLine && aimLine.sharedMaterial) Destroy(aimLine.sharedMaterial);
+    }
+}
+
+public static class ShrineGuardProjectile
+{
+    public static GameObject Create(Vector3 position, Vector2 direction, ShrineType type,
+        Transform player, Health source)
+    {
+        GameObject projectile = new GameObject("Shrine Guard Spit");
+        projectile.transform.position = position;
+        projectile.transform.localScale = Vector3.one * ShrineSettings.GuardProjectileSize;
+
+        SpriteRenderer renderer = projectile.AddComponent<SpriteRenderer>();
+        renderer.sprite = ShrineArt.CircleSprite;
+        renderer.color = ShrineArt.ColorFor(type);
+        DrawOrder.Put(renderer, DrawOrder.Projectiles);
+
+        Rigidbody2D body = projectile.AddComponent<Rigidbody2D>();
+        body.gravityScale = 0f;
+        CircleCollider2D collider = projectile.AddComponent<CircleCollider2D>();
+        collider.radius = 0.5f;
+        collider.isTrigger = true;
+        projectile.AddComponent<SpitterProjectile>().Setup(player, direction,
+            ShrineSettings.GuardProjectileSpeed, ShrineSettings.GuardProjectileRange,
+            ShrineSettings.GuardDamage, null, source);
+        return projectile;
     }
 }
 

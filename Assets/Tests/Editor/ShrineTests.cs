@@ -78,6 +78,27 @@ public class ShrineTests
     }
 
     [Test]
+    public void GuardProjectile_HitboxScalesWithItsConfiguredSize()
+    {
+        GameObject projectile = ShrineGuardProjectile.Create(Vector3.zero, Vector2.right,
+            ShrineType.Firepower, null, null);
+        try
+        {
+            SpriteRenderer sprite = projectile.GetComponent<SpriteRenderer>();
+            CircleCollider2D hitbox = projectile.GetComponent<CircleCollider2D>();
+            float expectedDiameter = ShrineSettings.GuardProjectileSize;
+
+            Assert.That(sprite.bounds.size.x, Is.EqualTo(expectedDiameter).Within(.001f));
+            Assert.That(hitbox.bounds.size.x, Is.EqualTo(sprite.bounds.size.x).Within(.001f));
+            Assert.That(hitbox.bounds.size.y, Is.EqualTo(sprite.bounds.size.y).Within(.001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(projectile);
+        }
+    }
+
+    [Test]
     public void ShrineLevelUp_OffersNormalSchoolPerksAtCommonRarity()
     {
         var player = new GameObject("Druid");

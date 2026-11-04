@@ -37,6 +37,7 @@ public static class ShrineSettings
     public static float GuardInitialDelay => Calibration.Current.shrines.guardInitialDelay;
     public static float GuardProjectileSpeed => Calibration.Current.shrines.guardProjectileSpeed;
     public static float GuardProjectileRange => Calibration.Current.shrines.guardProjectileRange;
+    public static float GuardProjectileSize => Calibration.Current.shrines.guardProjectileSize;
 
     public static float FrenzyAttackSpeedMultiplier => Calibration.Current.shrines.frenzyAttackSpeedMultiplier;
     public static float FrenzyDuration => Calibration.Current.shrines.frenzyDuration;

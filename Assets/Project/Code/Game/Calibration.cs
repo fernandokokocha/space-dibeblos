@@ -142,6 +142,7 @@ public sealed class BossCalibration
     public ShrineGuardCalibration[] guardHp;
     public float spawnDistanceScreens, guardRange, guardDamage, guardWarningDuration,
         guardFireInterval, guardInitialDelay, guardProjectileSpeed, guardProjectileRange,
+        guardProjectileSize,
         frenzyAttackSpeedMultiplier, frenzyDuration, freezeDuration;
     public int bulkShieldBlocks, swiftDashCharges;
 }

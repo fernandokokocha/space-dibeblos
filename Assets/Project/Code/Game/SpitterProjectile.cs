@@ -28,6 +28,7 @@ public class SpitterProjectile : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         movingVelocity = direction.normalized * Mathf.Max(0f, speed);
         body.velocity = movingVelocity;
+        EnemyProjectileVisuals.Apply(gameObject);
         StartCoroutine(DestroyAfter(CalculateLifetime(range, speed)));
     }
 

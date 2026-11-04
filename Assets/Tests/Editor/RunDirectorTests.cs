@@ -158,6 +158,50 @@ public class RunDirectorTests
     }
 
     [Test]
+    public void EveryEnemyProjectile_GetsTheSameDarkOutlineAndBrightCore()
+    {
+        GameObject player = new GameObject("Player");
+        player.tag = "Player";
+        GameObject[] projectiles =
+        {
+            Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Project/Prefabs/Bullet Boss.prefab")),
+            Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Project/Prefabs/Spitter Projectile.prefab")),
+            ShrineGuardProjectile.Create(Vector3.zero, Vector2.right,
+                ShrineType.Control, null, null)
+        };
+
+        try
+        {
+            projectiles[0].GetComponent<BulletBoss>().Setup(1f, 1f, 1f, null);
+            projectiles[1].GetComponent<SpitterProjectile>().Setup(
+                null, Vector2.right, 1f, 1f, 1f, null);
+
+            foreach (GameObject projectile in projectiles)
+            {
+                SpriteRenderer outline = projectile.transform
+                    .Find(EnemyProjectileVisuals.OutlineName).GetComponent<SpriteRenderer>();
+                SpriteRenderer core = projectile.transform
+                    .Find(EnemyProjectileVisuals.CoreName).GetComponent<SpriteRenderer>();
+
+                Assert.That(outline.color, Is.EqualTo(EnemyProjectileVisuals.OutlineColor),
+                    projectile.name);
+                Assert.That(core.color, Is.EqualTo(EnemyProjectileVisuals.CoreColor),
+                    projectile.name);
+                Assert.That(outline.transform.localScale.x, Is.GreaterThan(1f), projectile.name);
+                Assert.That(core.transform.localScale.x, Is.LessThan(1f), projectile.name);
+            }
+        }
+        finally
+        {
+            foreach (GameObject projectile in projectiles)
+                Object.DestroyImmediate(projectile);
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
     public void WeightedPick_UsesTheWholeAuthoredWeightTable()
     {
         int[] weights = { 2, 3, 5 };
