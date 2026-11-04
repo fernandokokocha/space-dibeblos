@@ -5,8 +5,9 @@ loads them (one folder per sound under `Assets/Project/Resources/Sounds/Approved
 
 ## Why
 
-Some moments in the game are still silent. Shrine appears, chest pickup, hero unlock and player
-death already have their sounds; this card covers the rest.
+Some moments in the game are still silent. Shrine appears, shrine claim (the beep is gone), chest
+pickup, hero unlock and player death already have their sounds, and the music stops on player
+death; this card covers the rest.
 
 ## The sounds
 
