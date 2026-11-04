@@ -64,7 +64,7 @@ public class ChargerStateMachineTests
     }
 
     [Test]
-    public void ChargeEffects_MatchMobSortingLayer()
+    public void ChargeEffects_UseEffectLayerAboveMobs()
     {
         GameObject mobObject = new GameObject("Meteor Ram");
         GameObject effectObject = new GameObject("Charge Lane");
@@ -73,13 +73,15 @@ public class ChargerStateMachineTests
 
         try
         {
-            mobRenderer.sortingLayerName = "Mob";
+            mobRenderer.sortingLayerName = DrawOrder.Mobs;
             mobRenderer.sortingOrder = 4;
 
             ChargerController.MatchMobSorting(effectRenderer, mobRenderer, 1);
 
-            Assert.That(effectRenderer.sortingLayerID, Is.EqualTo(mobRenderer.sortingLayerID));
-            Assert.That(effectRenderer.sortingOrder, Is.EqualTo(5));
+            Assert.That(effectRenderer.sortingLayerName, Is.EqualTo(DrawOrder.Effects));
+            Assert.That(effectRenderer.sortingOrder, Is.EqualTo(1));
+            Assert.That(SortingLayer.GetLayerValueFromName(effectRenderer.sortingLayerName),
+                Is.GreaterThan(SortingLayer.GetLayerValueFromName(mobRenderer.sortingLayerName)));
         }
         finally
         {

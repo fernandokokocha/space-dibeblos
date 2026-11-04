@@ -147,8 +147,7 @@ public sealed class SlowAuraRuntime : MonoBehaviour
         visual.transform.localScale = Vector3.one * WorldRadius * 2f;
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
-        renderer.sortingLayerName = "Bullet";
-        renderer.sortingOrder = -20;
+        DrawOrder.Put(renderer, DrawOrder.Effects);
     }
 
     private void OnDestroy()
@@ -232,8 +231,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         ring.startWidth = ring.endWidth = 0.14f;
         ring.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         ring.startColor = ring.endColor = new Color(0.2f, 0.86f, 1f, 0.9f);
-        ring.sortingLayerName = "Bullet";
-        ring.sortingOrder = 20;
+        DrawOrder.Put(ring, DrawOrder.Effects);
 
         float duration = Calibration.Current.perks.shockwaveVisualDuration;
         float pushDuration = Calibration.Current.perks.shockwavePushDuration;

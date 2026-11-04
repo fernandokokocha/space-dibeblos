@@ -171,7 +171,7 @@ public class MobVisualFeedback : MonoBehaviour
         eliteHalo = halo.AddComponent<SpriteRenderer>();
         CopyRenderer(sourceRenderer, eliteHalo);
         eliteHalo.color = new Color(0.15f, 0.85f, 1f, 0.28f);
-        eliteHalo.sortingOrder = visualRenderer.sortingOrder - 1;
+        DrawOrder.Put(eliteHalo, DrawOrder.Mobs, visualRenderer.sortingOrder - 1);
     }
 
     private void CreateSwitchedMarker()
@@ -183,8 +183,7 @@ public class MobVisualFeedback : MonoBehaviour
         marker.transform.localScale = Vector3.one * values.switchedMarkerScale;
         switchedMarker = marker.AddComponent<SpriteRenderer>();
         switchedMarker.sprite = Resources.Load<Sprite>("HeroPerks/PoliticianRosette");
-        switchedMarker.sortingLayerID = visualRenderer.sortingLayerID;
-        switchedMarker.sortingOrder = visualRenderer.sortingOrder + 2;
+        DrawOrder.Put(switchedMarker, DrawOrder.Mobs, visualRenderer.sortingOrder + 2);
     }
 
     private void ApplyPaletteMaterial()

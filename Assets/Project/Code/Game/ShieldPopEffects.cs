@@ -89,8 +89,7 @@ public static class ShieldPopEffects
         ring.useWorldSpace = false;
         ring.startWidth = ring.endWidth = 0.14f;
         ring.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
-        ring.sortingLayerName = "Bullet";
-        ring.sortingOrder = 20;
+        DrawOrder.Put(ring, DrawOrder.Effects);
 
         float elapsed = 0f;
         while (elapsed < duration + pushDuration)

@@ -80,7 +80,7 @@ public sealed class BulkEffects : MonoBehaviour
         ParticleSystem.ShapeModule shape = particles.shape;
         shape.shapeType = ParticleSystemShapeType.Circle;
         shape.radius = 0f;
-        particles.GetComponent<ParticleSystemRenderer>().sortingLayerName = "Bullet";
+        DrawOrder.Put(particles.GetComponent<ParticleSystemRenderer>(), DrawOrder.Effects);
         particles.Play();
     }
 

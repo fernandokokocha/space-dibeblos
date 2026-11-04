@@ -75,8 +75,7 @@ public static class PrecisionEffects
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = ShrineArt.CircleSprite;
         renderer.color = new Color(1f, .28f, .72f, .8f);
-        renderer.sortingLayerName = "Bullet";
-        renderer.sortingOrder = 4;
+        DrawOrder.Put(renderer, DrawOrder.Effects);
         visual.AddComponent<CritPopVisual>().Setup(renderer);
     }
 }

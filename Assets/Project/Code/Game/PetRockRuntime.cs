@@ -62,8 +62,7 @@ public sealed class PetRockRuntime : MonoBehaviour
             rock.transform.SetParent(transform, false);
             SpriteRenderer renderer = rock.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            renderer.sortingLayerName = "Bullet";
-            renderer.sortingOrder = 6;
+            DrawOrder.Put(renderer, DrawOrder.Projectiles);
             if (sprite)
             {
                 float width = Mathf.Max(.01f, sprite.bounds.size.x);

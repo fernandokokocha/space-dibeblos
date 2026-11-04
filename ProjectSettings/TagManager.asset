@@ -42,24 +42,36 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
   - name: Background
     uniqueID: 2803935749
     locked: 0
-  - name: Gem
+  - name: Pickups
     uniqueID: 3913751193
     locked: 0
-  - name: Mob
+  - name: World objects
+    uniqueID: 174519901
+    locked: 0
+  - name: Mobs
     uniqueID: 2053310103
     locked: 0
-  - name: Bullet
+  - name: Effects
+    uniqueID: 174519902
+    locked: 0
+  - name: Projectiles
     uniqueID: 2036629657
     locked: 0
   - name: Hero
     uniqueID: 2817427487
     locked: 0
-  - name: Level up UI
-    uniqueID: 488651255
+  - name: World bars
+    uniqueID: 174519903
     locked: 0
-  - name: Default
-    uniqueID: 0
+  - name: HUD
+    uniqueID: 174519904
+    locked: 0
+  - name: Panels
+    uniqueID: 488651255
     locked: 0

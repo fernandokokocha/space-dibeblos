@@ -295,8 +295,7 @@ public class PlayerMovement : MonoBehaviour
         glow.transform.SetParent(hero, false);
         glow.transform.localScale = Vector3.one * values.firepowerFullSpeedGlowScale;
         fullSpeedGlow = glow.AddComponent<SpriteRenderer>();
-        fullSpeedGlow.sortingLayerID = heroRenderer.sortingLayerID;
-        fullSpeedGlow.sortingOrder = heroRenderer.sortingOrder - 1;
+        DrawOrder.Put(fullSpeedGlow, DrawOrder.Effects);
         fullSpeedGlow.color = new Color(values.firepowerFullSpeedGlowRed / 255f,
             values.firepowerFullSpeedGlowGreen / 255f, values.firepowerFullSpeedGlowBlue / 255f,
             values.firepowerFullSpeedGlowAlpha);
@@ -403,7 +402,7 @@ public class PlayerMovement : MonoBehaviour
         SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.color = color;
-        renderer.sortingOrder = sortingOrder;
+        DrawOrder.Put(renderer, DrawOrder.WorldBars, sortingOrder);
         return renderer;
     }
 }

@@ -241,8 +241,7 @@ public sealed class DruidPolymorphBurstVisual : MonoBehaviour
         SpriteRenderer renderer = puff.AddComponent<SpriteRenderer>();
         renderer.sprite = ShrineArt.CircleSprite;
         renderer.color = color;
-        renderer.sortingLayerName = "Bullet";
-        renderer.sortingOrder = 18 + sortingOrder;
+        DrawOrder.Put(renderer, DrawOrder.Effects, sortingOrder);
         return renderer;
     }
 

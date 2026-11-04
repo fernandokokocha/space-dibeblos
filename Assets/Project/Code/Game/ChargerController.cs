@@ -304,8 +304,7 @@ public class ChargerController : MonoBehaviour
 
     public static void MatchMobSorting(Renderer effect, SpriteRenderer mobRenderer, int orderOffset)
     {
-        effect.sortingLayerID = mobRenderer.sortingLayerID;
-        effect.sortingOrder = mobRenderer.sortingOrder + orderOffset;
+        DrawOrder.Put(effect, DrawOrder.Effects, orderOffset);
     }
 
     private static Gradient CreateTrailGradient()

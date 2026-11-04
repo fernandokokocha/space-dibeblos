@@ -77,7 +77,7 @@ public sealed class HostageCage : MonoBehaviour
         line.startWidth = line.endWidth = width;
         line.startColor = line.endColor = color;
         line.material = new Material(Shader.Find("Sprites/Default"));
-        line.sortingOrder = 20;
+        DrawOrder.Put(line, DrawOrder.WorldObjects);
         bars.Add(line);
     }
 

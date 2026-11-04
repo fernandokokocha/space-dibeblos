@@ -69,8 +69,8 @@ public class MeadowManager : MonoBehaviour
         SpriteRenderer renderer = decoration.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.flipX = placement.flipX;
-        renderer.sortingLayerName = "Background";
-        renderer.sortingOrder = placement.decoration < MeadowDecoration.CraterA ? -11 : -10;
+        DrawOrder.Put(renderer, DrawOrder.Background,
+            placement.decoration < MeadowDecoration.CraterA ? -11 : -10);
     }
 
     private Sprite GetSprite(MeadowDecoration decoration)

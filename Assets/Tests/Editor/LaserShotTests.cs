@@ -58,7 +58,7 @@ public class LaserShotTests
     }
 
     [Test]
-    public void ConfigureVisualSorting_PutsLaserOnBulletLayerBehindLevelUpUi()
+    public void ConfigureVisualSorting_PutsLaserOnProjectileLayerBehindPanels()
     {
         GameObject lineObject = new GameObject("Laser line");
         objects.Add(lineObject);
@@ -66,10 +66,10 @@ public class LaserShotTests
 
         LaserShot.ConfigureVisualSorting(line);
 
-        Assert.That(line.sortingLayerName, Is.EqualTo("Bullet"));
+        Assert.That(line.sortingLayerName, Is.EqualTo(DrawOrder.Projectiles));
         Assert.That(line.sortingOrder, Is.Zero);
         Assert.That(SortingLayer.GetLayerValueFromName(line.sortingLayerName),
-            Is.LessThan(SortingLayer.GetLayerValueFromName("Level up UI")));
+            Is.LessThan(SortingLayer.GetLayerValueFromName(DrawOrder.Panels)));
     }
 
     private Collider2D CreateMob(string name, Vector2 position)

@@ -112,7 +112,7 @@ public sealed class HiccupEffect : MonoBehaviour
         bubble.color = new Color32(255, 244, 119, 255);
         bubble.outlineWidth = .25f;
         bubble.outlineColor = Color.black;
-        bubble.sortingOrder = 110;
+        DrawOrder.Put(bubble.GetComponent<Renderer>(), DrawOrder.WorldBars, 2);
 
         Sprite barSprite = health && health.transform.Find("MaxHealth")
             ? health.transform.Find("MaxHealth").GetComponent<SpriteRenderer>().sprite
@@ -133,7 +133,7 @@ public sealed class HiccupEffect : MonoBehaviour
         SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.color = color;
-        renderer.sortingOrder = sortingOrder;
+        DrawOrder.Put(renderer, DrawOrder.WorldBars, sortingOrder);
         return renderer;
     }
 

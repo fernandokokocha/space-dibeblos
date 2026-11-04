@@ -95,8 +95,7 @@ public sealed class PlayerShield : MonoBehaviour
         bubble.startColor = new Color32(90, 225, 255, 210);
         bubble.endColor = new Color32(130, 115, 255, 210);
         bubble.material = new Material(Shader.Find("Sprites/Default"));
-        bubble.sortingLayerName = "Bullet";
-        bubble.sortingOrder = -1;
+        DrawOrder.Put(bubble, DrawOrder.Effects);
         for (int i = 0; i < bubble.positionCount; i++)
         {
             float angle = Mathf.PI * 2f * i / bubble.positionCount;
@@ -158,7 +157,7 @@ public sealed class PlayerShield : MonoBehaviour
         SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.color = color;
-        renderer.sortingOrder = sortingOrder;
+        DrawOrder.Put(renderer, DrawOrder.WorldBars, sortingOrder);
         return renderer;
     }
 

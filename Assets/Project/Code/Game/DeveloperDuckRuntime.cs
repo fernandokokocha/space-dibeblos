@@ -198,8 +198,7 @@ public sealed class DeveloperDuckRuntime : MonoBehaviour
         visual.localScale = Vector3.one * values.duckSpriteScale;
         SpriteRenderer renderer = duck.AddComponent<SpriteRenderer>();
         renderer.sprite = LoadDuckSprite();
-        renderer.sortingLayerName = "Bullet";
-        renderer.sortingOrder = 5;
+        DrawOrder.Put(renderer, DrawOrder.Projectiles);
     }
 
     private IEnumerator HopTo(Transform destination)

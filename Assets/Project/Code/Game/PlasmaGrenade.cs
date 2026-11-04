@@ -133,8 +133,7 @@ public class PlasmaGrenade : MonoBehaviour
         visual.transform.localScale = Vector3.one * (blastRadius * 2f * BigShot.VisualScale(isBigShot));
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = blastSprite;
-        renderer.sortingLayerName = "Bullet";
-        renderer.sortingOrder = 1;
+        DrawOrder.Put(renderer, DrawOrder.Effects);
         renderer.color = BigShot.Brighter(Color.white, isBigShot);
         visual.AddComponent<PlasmaBlastFade>().Setup(renderer, blastRadius, isBigShot);
     }

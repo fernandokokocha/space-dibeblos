@@ -1334,8 +1334,8 @@ Canvas:
   m_VertexColorAlwaysGammaSpace: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 1
-  m_SortingLayerID: 0
-  m_SortingOrder: 4
+  m_SortingLayerID: 488651255
+  m_SortingOrder: 0
   m_TargetDisplay: 0
 --- !u!224 &1551814669
 RectTransform:
@@ -1624,7 +1624,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
+  m_SortingLayerID: -1491031547
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: 2c8cfc513e9384f17a75c3d1ec7f711b, type: 3}

@@ -81,8 +81,7 @@ public static class GreedEffects
         renderer.sprite = ShrineArt.CircleSprite;
         color.a = .8f;
         renderer.color = color;
-        renderer.sortingLayerName = "Bullet";
-        renderer.sortingOrder = 4;
+        DrawOrder.Put(renderer, DrawOrder.Effects);
         visual.AddComponent<GemPopVisual>().Setup(renderer);
     }
 }

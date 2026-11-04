@@ -60,7 +60,7 @@ public static class CloseCallEffects
         line.startWidth = Calibration.Current.perks.closeCallZapStartWidth;
         line.endWidth = Calibration.Current.perks.closeCallZapEndWidth;
         line.numCapVertices = 2;
-        line.sortingLayerName = "Bullet";
+        DrawOrder.Put(line, DrawOrder.Effects);
         line.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         line.startColor = Color.cyan;
         line.endColor = Color.magenta;

@@ -435,7 +435,7 @@ public sealed class ShrineGuard : MonoBehaviour
         SpriteRenderer renderer = projectile.AddComponent<SpriteRenderer>();
         renderer.sprite = ShrineArt.CircleSprite;
         renderer.color = ShrineArt.ColorFor(type);
-        renderer.sortingLayerName = "Bullet";
+        DrawOrder.Put(renderer, DrawOrder.Projectiles);
         Rigidbody2D body = projectile.AddComponent<Rigidbody2D>();
         body.gravityScale = 0f;
         CircleCollider2D collider = projectile.AddComponent<CircleCollider2D>();
@@ -454,7 +454,7 @@ public sealed class ShrineGuard : MonoBehaviour
         aimLine.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         aimLine.startColor = ShrineArt.ColorFor(type);
         aimLine.endColor = new Color(1f, 0.25f, 0.85f, 0.35f);
-        aimLine.sortingLayerName = "Bullet";
+        DrawOrder.Put(aimLine, DrawOrder.Effects);
         aimLine.enabled = false;
     }
 
@@ -485,8 +485,7 @@ public sealed class ShrineModel : MonoBehaviour
         art.localScale = Vector3.one * 0.68f;
         renderer = artObject.AddComponent<SpriteRenderer>();
         renderer.sprite = Resources.Load<Sprite>("Shrines/" + type);
-        renderer.sortingLayerName = "Mob";
-        renderer.sortingOrder = 1;
+        DrawOrder.Put(renderer, DrawOrder.WorldObjects);
         if (!renderer.sprite)
             Debug.LogError("Missing shrine sprite for " + type + ".", this);
         StartCoroutine(Pulse());
@@ -577,8 +576,7 @@ public static class ShrineArt
         SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
         renderer.sprite = WhiteSprite;
         renderer.color = color;
-        renderer.sortingLayerName = "Mob";
-        renderer.sortingOrder = order;
+        DrawOrder.Put(renderer, DrawOrder.WorldObjects, order);
         return part;
     }
 

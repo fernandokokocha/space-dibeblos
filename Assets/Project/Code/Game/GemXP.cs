@@ -122,8 +122,7 @@ public class GemXP : MonoBehaviour
     private void CoolDown()
     {
         RunTelemetryRecorder.Active?.RecordHotGemVanished(ExperienceValue(true));
-        CreateSteamPuff(transform.position, spriteRenderer ? spriteRenderer.sortingLayerID : 0,
-            spriteRenderer ? spriteRenderer.sortingOrder : 0);
+        CreateSteamPuff(transform.position);
         Destroy(gameObject);
     }
 
@@ -133,7 +132,7 @@ public class GemXP : MonoBehaviour
             (byte)values.hotGemBlue, (byte)(Mathf.Clamp01(alpha) * 255f));
     }
 
-    private static void CreateSteamPuff(Vector3 position, int sortingLayerId, int sortingOrder)
+    private static void CreateSteamPuff(Vector3 position)
     {
         PassiveCalibration values = Calibration.Current.passives;
         GameObject puff = new GameObject("Cooled gem steam");
@@ -159,8 +158,7 @@ public class GemXP : MonoBehaviour
         shape.shapeType = ParticleSystemShapeType.Circle;
         shape.radius = values.hotGemSteamRadius;
         ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
-        renderer.sortingLayerID = sortingLayerId;
-        renderer.sortingOrder = sortingOrder;
+        DrawOrder.Put(renderer, DrawOrder.Effects);
         particles.Play();
         Destroy(puff, values.hotGemSteamDuration);
     }

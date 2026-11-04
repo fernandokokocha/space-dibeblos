@@ -318,7 +318,7 @@ public sealed class BossFightController : MonoBehaviour
         announcement.color = color;
         announcement.outlineWidth = .25f;
         announcement.outlineColor = Color.black;
-        announcement.sortingOrder = 100;
+        DrawOrder.Put(announcement.GetComponent<Renderer>(), DrawOrder.WorldBars);
     }
 
     private void PlayEventSound(SoundEffect effect) => SoundEffectPlayer.PlayOneShot(eventAudio, effect);
@@ -385,7 +385,7 @@ public sealed class BossFightController : MonoBehaviour
         line.startWidth = line.endWidth = width;
         line.material = new Material(Shader.Find("Sprites/Default"));
         line.startColor = line.endColor = color;
-        line.sortingOrder = 90;
+        DrawOrder.Put(line, DrawOrder.Effects);
         return line;
     }
 

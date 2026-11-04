@@ -129,8 +129,7 @@ public static class LaserShot
 
     public static void ConfigureVisualSorting(LineRenderer line)
     {
-        line.sortingLayerName = "Bullet";
-        line.sortingOrder = 0;
+        DrawOrder.Put(line, DrawOrder.Projectiles);
     }
 }
 

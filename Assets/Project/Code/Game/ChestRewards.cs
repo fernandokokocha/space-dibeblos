@@ -125,7 +125,7 @@ public class ChestRewards : MonoBehaviour
             typeof(CanvasScaler), typeof(GraphicRaycaster));
         Canvas canvas = openView.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 110;
+        DrawOrder.Put(canvas, DrawOrder.Panels);
         CanvasScaler scaler = openView.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(800, 600);
@@ -170,7 +170,7 @@ public class ChestRewards : MonoBehaviour
         SpriteRenderer renderer = root.gameObject.AddComponent<SpriteRenderer>();
         renderer.sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
             new Vector2(.5f, .5f), 128f);
-        renderer.sortingOrder = 5;
+        DrawOrder.Put(renderer, DrawOrder.WorldObjects);
     }
 
     private static Button CreateButton(Transform parent, string label, Vector2 position, Vector2 size, Color color)
