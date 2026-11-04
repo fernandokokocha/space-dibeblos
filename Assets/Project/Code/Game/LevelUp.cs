@@ -18,7 +18,8 @@ public class LevelUp : MonoBehaviour
     private HeroCalibration hero;
     private readonly Queue<ShrineType> shrineChoices = new Queue<ShrineType>();
     private ShrineType? activeShrine;
-    private TextMeshProUGUI shrineTitle;
+    private TMP_Text heading;
+    private Color headingColor;
     private TextMeshProUGUI shrineSubtitle;
 
     void Awake()
@@ -32,9 +33,11 @@ public class LevelUp : MonoBehaviour
             transform.Find("Choice 2").GetComponent<PerkButton>(),
             transform.Find("Choice 3").GetComponent<PerkButton>()
         };
-        shrineTitle = CreateShrineHeading("Shrine Level-Up Title", new Vector2(0f, -42f), 38f);
-        shrineSubtitle = CreateShrineHeading("Shrine Level-Up Subtitle", new Vector2(0f, -82f), 23f);
-        HideShrineHeading();
+        heading = transform.Find("Level Up").GetComponent<TMP_Text>();
+        heading.enableWordWrapping = false;
+        headingColor = heading.color;
+        shrineSubtitle = CreateShrineSubtitle();
+        shrineSubtitle.gameObject.SetActive(false);
     }
     private void Update()
     {
@@ -80,13 +83,19 @@ public class LevelUp : MonoBehaviour
     {
         Assert.IsTrue(gameManager.paused, "LevelUp.ShowChoice: Expected game to be paused but it is not.");
 
-        SoundEffectPlayer.PlayOneShot(GetComponent<AudioSource>(), SoundEffect.LevelUp);
         activeShrine = choiceQueue.CurrentLevel == LevelUpChoiceQueue.ExtraChoiceLevel
             ? shrineChoices.Dequeue()
             : (ShrineType?)null;
+        SoundEffectPlayer.PlayOneShot(GetComponent<AudioSource>(), ChoiceSound(activeShrine.HasValue));
         PreparePerks();
         canvas.enabled = true;
     }
+    public static SoundEffect ChoiceSound(bool isShrine) =>
+        isShrine ? SoundEffect.ShrineLevelUp : SoundEffect.LevelUp;
+
+    public static string Heading(ShrineType? shrine) =>
+        shrine.HasValue ? ShrineSettings.DisplayName(shrine.Value) : "Level Up";
+
     public void PreparePerks(bool isReroll = false)
     {
         IPerk[] perksRolled = activeShrine.HasValue
@@ -108,15 +117,11 @@ public class LevelUp : MonoBehaviour
                     !activeShrine.HasValue && committedSchools.Contains(perksRolled[i].school));
         }
 
+        heading.text = Heading(activeShrine);
+        heading.color = activeShrine.HasValue ? ShrineArt.ColorFor(activeShrine.Value) : headingColor;
+        shrineSubtitle.gameObject.SetActive(activeShrine.HasValue);
         if (activeShrine.HasValue)
-        {
-            shrineTitle.text = ShrineSettings.DisplayName(activeShrine.Value);
             shrineSubtitle.text = ShrineSettings.LevelUpSubtitle(activeShrine.Value, hero);
-            shrineTitle.gameObject.SetActive(true);
-            shrineSubtitle.gameObject.SetActive(true);
-        }
-        else
-            HideShrineHeading();
 
         rerollButton.transform.GetChild(0).GetComponent<TMP_Text>().text = $"Reroll ({stats.rerollsLeft}) left";
         rerollButton.gameObject.SetActive(!activeShrine.HasValue && stats.rerollsLeft > 0);
@@ -138,26 +143,20 @@ public class LevelUp : MonoBehaviour
         PreparePerks(true);
     }
 
-    private TextMeshProUGUI CreateShrineHeading(string name, Vector2 position, float size)
+    private TextMeshProUGUI CreateShrineSubtitle()
     {
-        GameObject heading = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
-        heading.transform.SetParent(canvas.transform, false);
-        RectTransform rect = heading.GetComponent<RectTransform>();
+        GameObject subtitle = new GameObject("Shrine Level-Up Subtitle", typeof(RectTransform), typeof(CanvasRenderer));
+        subtitle.transform.SetParent(canvas.transform, false);
+        RectTransform rect = subtitle.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
         rect.pivot = new Vector2(.5f, 1f);
-        rect.anchoredPosition = position;
+        rect.anchoredPosition = new Vector2(0f, -118f);
         rect.sizeDelta = new Vector2(760f, 48f);
-        TextMeshProUGUI text = heading.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI text = subtitle.AddComponent<TextMeshProUGUI>();
         text.alignment = TextAlignmentOptions.Center;
-        text.fontSize = size;
+        text.fontSize = 23f;
         text.fontStyle = FontStyles.Bold;
         text.color = Color.white;
         return text;
-    }
-
-    private void HideShrineHeading()
-    {
-        if (shrineTitle) shrineTitle.gameObject.SetActive(false);
-        if (shrineSubtitle) shrineSubtitle.gameObject.SetActive(false);
     }
 }

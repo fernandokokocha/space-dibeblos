@@ -31,7 +31,8 @@ public enum SoundEffect
     BossLastGasp,
     BossSlamImpact,
     Hiccup,
-    PetRockBonk
+    PetRockBonk,
+    ShrineLevelUp
 }
 
 public static class SoundEffectPlayer

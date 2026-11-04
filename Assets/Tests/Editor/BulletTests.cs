@@ -83,6 +83,32 @@ public class BulletTests
     }
 
     [Test]
+    public void Setup_KeepsTheSpeedTheDogRunsToItsNextMobWith()
+    {
+        GameObject playerObject = new GameObject("Player");
+        GameObject statsObject = new GameObject("Stats");
+        GameObject dogObject = CreateProjectile("Dog");
+
+        try
+        {
+            playerObject.tag = "Player";
+            Stats stats = statsObject.AddComponent<Stats>();
+            stats.range = 6f;
+
+            Bullet dog = dogObject.AddComponent<Bullet>();
+            dog.Setup(stats, 10f, true, false, null, Loadout.DogLauncher);
+
+            Assert.That(dog.speed, Is.EqualTo(10f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(dogObject);
+            Object.DestroyImmediate(statsObject);
+            Object.DestroyImmediate(playerObject);
+        }
+    }
+
+    [Test]
     public void ProjectileRoleVisuals_DoNotChangeColliderSize()
     {
         GameObject unmodified = CreateProjectile("Unmodified");

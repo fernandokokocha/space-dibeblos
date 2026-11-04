@@ -165,7 +165,7 @@ public sealed class ShrineManager : MonoBehaviour
         activeShrine.GetComponent<ShrineModel>().Spend();
         ShowReward(ShrineSettings.RewardMessage(activeType));
         PlayChime(true);
-        StartCoroutine(RewardBurst(activeShrine.transform.position, player.position));
+        StartCoroutine(RewardBurst(activeType, activeShrine.transform.position, player));
         StartCoroutine(FadeSpentShrine(activeShrine));
         activeGuard = null;
         if (xp) xp.GrantShrineLevelUp(activeType);
@@ -321,16 +321,22 @@ public sealed class ShrineManager : MonoBehaviour
         effects.gameObject.SetActive(text.Length > 0);
     }
 
-    private IEnumerator RewardBurst(Vector3 start, Vector3 end)
+    private IEnumerator RewardBurst(ShrineType type, Vector3 start, Transform target)
     {
-        GameObject burst = ShrineArt.CreatePart("Reward Burst", start, new Vector2(0.45f, 0.45f), Color.white, null, 8);
+        GameObject burst = new GameObject("Reward Burst");
+        burst.transform.position = start;
+        SpriteRenderer renderer = burst.AddComponent<SpriteRenderer>();
+        renderer.sprite = Resources.Load<Sprite>("Shrines/" + type);
+        DrawOrder.Put(renderer, DrawOrder.WorldObjects, 8);
         float elapsed = 0f;
         const float duration = 0.45f;
-        while (elapsed < duration && burst)
+        while (elapsed < duration && burst && target)
         {
             elapsed += Time.deltaTime;
-            burst.transform.position = Vector3.Lerp(start, end, elapsed / duration);
-            burst.transform.localScale = Vector3.one * (0.45f + elapsed * 1.8f);
+            float progress = elapsed / duration;
+            burst.transform.position = Vector3.Lerp(start, target.position, progress);
+            burst.transform.localScale = Vector3.one * Mathf.Lerp(0.22f, 0.1f, progress);
+            burst.transform.localEulerAngles = new Vector3(0f, 0f, progress * 360f);
             yield return null;
         }
         if (burst) Destroy(burst);

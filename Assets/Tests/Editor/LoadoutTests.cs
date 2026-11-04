@@ -263,8 +263,11 @@ public class LoadoutTests
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
         GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
         try
         {
+            setup.SetUnlockedItems(Loadout.UnlockableItems);
             instance.GetComponent<PickHero>().Pick("Dibeblos");
             string[] labels = System.Array.ConvertAll(
                 instance.GetComponentsInChildren<TMP_Text>(true), label => label.text);
@@ -280,6 +283,32 @@ public class LoadoutTests
         }
         finally
         {
+            setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
+    public void LoadoutPicker_HidesWhatALockedWeaponIs()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
+        try
+        {
+            setup.SetUnlockedItems(Loadout.StartingItems);
+            instance.GetComponent<PickHero>().Pick("Dibeblos");
+            TMP_Text[] labels = instance.GetComponentsInChildren<TMP_Text>(true);
+
+            Assert.That(System.Array.Exists(labels, label => label.text.StartsWith(Loadout.Laser.ToUpperInvariant())),
+                Is.False);
+            Assert.That(System.Array.Exists(labels, label => label.text == "???"), Is.True);
+        }
+        finally
+        {
+            setup.SetUnlockedItems(originalUnlocks);
             Object.DestroyImmediate(instance);
         }
     }

@@ -60,6 +60,7 @@ public class SoundEffectPlayerTests
         [SoundEffect.BossSlamImpact] = new[] { "slam_impact" },
         [SoundEffect.Hiccup] = new[] { "hic_a", "hic_b" },
         [SoundEffect.PetRockBonk] = new[] { "pet_rock_bonk" },
+        [SoundEffect.ShrineLevelUp] = new[] { "shrine_level_up" },
         [SoundEffect.BlobDeath] = new[] { "jelly_bloop_a", "jelly_bloop_b", "jelly_bloop_c" },
         [SoundEffect.RogueDeath] = new[] { "spaceman_ugh_a", "spaceman_ugh_b", "spaceman_ugh_c" },
         [SoundEffect.SwarmerDeath] = new[] { "bug_scatter_a", "bug_scatter_b", "bug_scatter_c" },

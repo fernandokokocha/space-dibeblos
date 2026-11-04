@@ -33,6 +33,7 @@ public class Bullet : MonoBehaviour
         weaponName = weaponName ?? (hasPiercing ? Loadout.Laser : Loadout.Beam);
         this.messageManager = messageManager;
         this.stats = stats;
+        this.speed = speed;
         isDog = weaponName == Loadout.DogLauncher;
         damageSource = weaponName;
         this.weaponLevel = weaponLevel;
@@ -54,12 +55,7 @@ public class Bullet : MonoBehaviour
     void Update()
     {
         if (TickLifetime(Time.deltaTime))
-        {
-            if (isDog && biteIndex > 0)
-                DogFetch.FinishFetch();
-            else
-                Destroy(gameObject);
-        }
+            Destroy(gameObject);
     }
     void OnTriggerEnter2D(Collider2D collider)
     {
@@ -111,15 +107,11 @@ public class Bullet : MonoBehaviour
                         Rigidbody2D rb = GetComponent<Rigidbody2D>();
                         rb.velocity = (fetchTarget.position - transform.position).normalized * speed;
                         RestartLifetime(fetchRadius / speed);
-                        DogFetch.BeginFetch(gameObject);
                         return;
                     }
                 }
 
-                if (biteIndex > 0)
-                    DogFetch.FinishFetch();
-                else
-                    Destroy(gameObject);
+                Destroy(gameObject);
             }
             else if (piercingsLeft >= 0)
             {
@@ -154,10 +146,5 @@ public class Bullet : MonoBehaviour
     private void RestartLifetime(float seconds)
     {
         lifetimeRemaining = Mathf.Max(0f, seconds);
-    }
-
-    private void OnDestroy()
-    {
-        if (isDog) DogFetch.CancelFetch(gameObject);
     }
 }

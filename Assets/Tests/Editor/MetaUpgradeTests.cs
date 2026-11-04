@@ -5,6 +5,13 @@ using UnityEngine;
 public class MetaUpgradeTests
 {
     [Test]
+    public void LockedCards_ShowQuestionMarksInsteadOfTheirName()
+    {
+        Assert.That(PickHero.Concealed("DOG LAUNCHER", false), Is.EqualTo("???"));
+        Assert.That(PickHero.Concealed("DOG LAUNCHER", true), Is.EqualTo("DOG LAUNCHER"));
+    }
+
+    [Test]
     public void HeroLevelCostsAreOneTwoThreeFourAndFiveIsTheCap()
     {
         CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, Calibration.Current.levels.costs);

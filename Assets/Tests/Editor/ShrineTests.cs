@@ -99,6 +99,27 @@ public class ShrineTests
     }
 
     [Test]
+    public void ShrineLevelUpSubtitle_SaysThePerkIsFreeAndDoesNotLockTheSchool()
+    {
+        Assert.That(ShrineSettings.LevelUpSubtitle(ShrineType.Swift, null),
+            Is.EqualTo("Free Swift perk. Doesn't lock the school."));
+    }
+
+    [Test]
+    public void ShrineLevelUp_SoundsDifferentFromARegularOne()
+    {
+        Assert.That(LevelUp.ChoiceSound(true), Is.EqualTo(SoundEffect.ShrineLevelUp));
+        Assert.That(LevelUp.ChoiceSound(false), Is.EqualTo(SoundEffect.LevelUp));
+    }
+
+    [Test]
+    public void ShrineLevelUp_IsHeadedWithTheShrineInsteadOfLevelUp()
+    {
+        Assert.That(LevelUp.Heading(ShrineType.Control), Is.EqualTo("Control Shrine"));
+        Assert.That(LevelUp.Heading(null), Is.EqualTo("Level Up"));
+    }
+
+    [Test]
     public void ShrineLevelUp_OffersNormalSchoolPerksAtCommonRarity()
     {
         var player = new GameObject("Druid");

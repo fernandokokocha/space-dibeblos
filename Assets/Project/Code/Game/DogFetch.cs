@@ -1,41 +1,12 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public static class DogFetch
 {
-    private static readonly HashSet<GameObject> fetchedProjectiles = new HashSet<GameObject>();
-
     public static float FetchRadius => Calibration.Current.Weapon(Loadout.DogLauncher).fetchRadius;
     public static float KnockbackDistance => Calibration.Current.Weapon(Loadout.DogLauncher).knockback;
 
     public static float FetchRadiusForArea(float area) =>
         FetchRadius * ControlEffects.AreaMultiplier(area);
-
-    public static void BeginFetch(GameObject projectile)
-    {
-        if (projectile) fetchedProjectiles.Add(projectile);
-    }
-
-    public static void CancelFetch(GameObject projectile)
-    {
-        if (projectile) fetchedProjectiles.Remove(projectile);
-    }
-
-    public static void FinishFetch()
-    {
-        var projectiles = new GameObject[fetchedProjectiles.Count];
-        fetchedProjectiles.CopyTo(projectiles);
-        fetchedProjectiles.Clear();
-        foreach (GameObject projectile in projectiles)
-        {
-            if (!projectile) continue;
-            projectile.SetActive(false);
-            if (Application.isPlaying)
-                Object.Destroy(projectile);
-            else
-                Object.DestroyImmediate(projectile);
-        }
-    }
 
     public static Transform FindNextMob(Vector2 origin, Transform bittenMob, float maxDistance = -1f)
     {
@@ -86,7 +57,10 @@ public static class DogFetch
         if (mobComponent && mobComponent.isBoss)
             return false;
 
-        mob.position = KnockbackTarget(mob.position, playerPosition, distance);
+        Vector2 target = KnockbackTarget(mob.position, playerPosition, distance);
+        Rigidbody2D body = mob.GetComponent<Rigidbody2D>();
+        if (body) body.position = target;
+        mob.position = target;
         return true;
     }
 }

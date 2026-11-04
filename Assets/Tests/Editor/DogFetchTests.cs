@@ -92,19 +92,15 @@ public class DogFetchTests
     }
 
     [Test]
-    public void FinishFetch_RemovesEveryFetchedProjectileFromTheScene()
+    public void ApplyKnockback_MovesTheMobsBodySoItsMovementCannotUndoIt()
     {
-        GameObject first = new GameObject("Fetched dog 1");
-        GameObject second = new GameObject("Fetched dog 2");
-        objects.Add(first);
-        objects.Add(second);
-        DogFetch.BeginFetch(first);
-        DogFetch.BeginFetch(second);
+        Transform mob = CreateMob("Mob", new Vector2(3f, 4f));
 
-        DogFetch.FinishFetch();
+        DogFetch.ApplyKnockback(mob, Vector2.zero);
 
-        Assert.That(first == null || !first.activeInHierarchy, Is.True);
-        Assert.That(second == null || !second.activeInHierarchy, Is.True);
+        Vector2 expected = DogFetch.KnockbackTarget(new Vector2(3f, 4f), Vector2.zero);
+        Assert.That(Vector2.Distance(mob.GetComponent<Rigidbody2D>().position, expected),
+            Is.LessThan(0.0001f));
     }
 
     private Transform CreateMob(string name, Vector2 position)
