@@ -279,6 +279,32 @@ public class ShrineTests
     }
 
     [Test]
+    public void Bulk_OneOffShieldIsCenteredOnTheHero()
+    {
+        var player = new GameObject("Hero");
+        player.transform.position = new Vector3(4f, -2f, 0f);
+        Stats stats = player.AddComponent<Stats>();
+        var healthObject = new GameObject("Health");
+        healthObject.transform.SetParent(player.transform, false);
+        healthObject.transform.localPosition = new Vector3(0f, 1.25f, 0f);
+        Health health = healthObject.AddComponent<Health>();
+        health.stats = stats;
+        health.SetMaxHP(3f);
+        try
+        {
+            ShrineEffects.GrantBulk(health);
+
+            PlayerShield shield = player.GetComponentInChildren<PlayerShield>();
+            Assert.That(shield, Is.Not.Null);
+            Assert.That(shield.transform.position, Is.EqualTo(player.transform.position));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
     public void GuardProjectileSprite_IsRoundAndTransparentAtItsCorners()
     {
         Texture2D texture = ShrineArt.CircleSprite.texture;

@@ -54,7 +54,12 @@ public class Bullet : MonoBehaviour
     void Update()
     {
         if (TickLifetime(Time.deltaTime))
-            Destroy(gameObject);
+        {
+            if (isDog && biteIndex > 0)
+                DogFetch.FinishFetch();
+            else
+                Destroy(gameObject);
+        }
     }
     void OnTriggerEnter2D(Collider2D collider)
     {
@@ -106,11 +111,15 @@ public class Bullet : MonoBehaviour
                         Rigidbody2D rb = GetComponent<Rigidbody2D>();
                         rb.velocity = (fetchTarget.position - transform.position).normalized * speed;
                         RestartLifetime(fetchRadius / speed);
+                        DogFetch.BeginFetch(gameObject);
                         return;
                     }
                 }
 
-                Destroy(gameObject);
+                if (biteIndex > 0)
+                    DogFetch.FinishFetch();
+                else
+                    Destroy(gameObject);
             }
             else if (piercingsLeft >= 0)
             {
@@ -145,5 +154,10 @@ public class Bullet : MonoBehaviour
     private void RestartLifetime(float seconds)
     {
         lifetimeRemaining = Mathf.Max(0f, seconds);
+    }
+
+    private void OnDestroy()
+    {
+        if (isDog) DogFetch.CancelFetch(gameObject);
     }
 }

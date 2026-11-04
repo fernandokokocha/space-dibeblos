@@ -156,7 +156,8 @@ public static class ShrineEffects
             return;
         }
 
-        shield = health.gameObject.AddComponent<PlayerShield>();
+        Transform shieldOwner = health.transform.parent ? health.transform.parent : health.transform;
+        shield = shieldOwner.gameObject.AddComponent<PlayerShield>();
         shield.Initialize(health, 0f);
         shield.GrantOneShotBlocks(Mathf.Max(0, ShrineSettings.BulkShieldBlocks - 1));
     }

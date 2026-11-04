@@ -91,6 +91,22 @@ public class DogFetchTests
         Assert.That((Vector2)boss.position, Is.EqualTo(new Vector2(3f, 4f)));
     }
 
+    [Test]
+    public void FinishFetch_RemovesEveryFetchedProjectileFromTheScene()
+    {
+        GameObject first = new GameObject("Fetched dog 1");
+        GameObject second = new GameObject("Fetched dog 2");
+        objects.Add(first);
+        objects.Add(second);
+        DogFetch.BeginFetch(first);
+        DogFetch.BeginFetch(second);
+
+        DogFetch.FinishFetch();
+
+        Assert.That(first == null || !first.activeInHierarchy, Is.True);
+        Assert.That(second == null || !second.activeInHierarchy, Is.True);
+    }
+
     private Transform CreateMob(string name, Vector2 position)
     {
         GameObject mob = new GameObject(name);
