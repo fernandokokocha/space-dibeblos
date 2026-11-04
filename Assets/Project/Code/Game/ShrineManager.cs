@@ -86,7 +86,7 @@ public sealed class ShrineManager : MonoBehaviour
 
         RunTelemetryRecorder.Active?.RecordShrineSpawned(type, activeGuardHp);
         ShowBanner($"A {ShrineSettings.DisplayName(type)} has appeared!");
-        PlayChime(false);
+        SoundEffectPlayer.PlayOneShot(audioSource, SoundEffect.ShrineAppears);
     }
 
     private ShrineGuard CreateGuard(Transform shrine, ShrineType type, int spawnIndex)
@@ -164,7 +164,6 @@ public sealed class ShrineManager : MonoBehaviour
         ApplyEffect(activeType);
         activeShrine.GetComponent<ShrineModel>().Spend();
         ShowReward(ShrineSettings.RewardMessage(activeType));
-        PlayChime(true);
         StartCoroutine(RewardBurst(activeType, activeShrine.transform.position, player));
         StartCoroutine(FadeSpentShrine(activeShrine));
         activeGuard = null;
@@ -366,14 +365,6 @@ public sealed class ShrineManager : MonoBehaviour
             if (activeShrine == shrine) activeShrine = null;
             Destroy(shrine);
         }
-    }
-
-    private void PlayChime(bool claimed)
-    {
-        AudioClip clip = ShrineArt.CreateChime(claimed);
-        audioSource.pitch = 1f;
-        audioSource.PlayOneShot(clip, 0.45f);
-        Destroy(clip, clip.length + 0.1f);
     }
 
     private static string IconLetter(ShrineType type) => type.ToString().Substring(0, 1).ToUpperInvariant();
@@ -599,25 +590,5 @@ public static class ShrineArt
         renderer.color = color;
         DrawOrder.Put(renderer, DrawOrder.WorldObjects, order);
         return part;
-    }
-
-    public static AudioClip CreateChime(bool claimed)
-    {
-        const int sampleRate = 22050;
-        float duration = claimed ? 0.42f : 0.3f;
-        int samples = Mathf.CeilToInt(sampleRate * duration);
-        float[] data = new float[samples];
-        float startFrequency = claimed ? 520f : 330f;
-        float endFrequency = claimed ? 920f : 560f;
-        for (int i = 0; i < samples; i++)
-        {
-            float t = i / (float)sampleRate;
-            float progress = i / (float)samples;
-            float frequency = Mathf.Lerp(startFrequency, endFrequency, progress);
-            data[i] = Mathf.Sin(2f * Mathf.PI * frequency * t) * (1f - progress) * 0.3f;
-        }
-        AudioClip clip = AudioClip.Create(claimed ? "Shrine Claimed" : "Shrine Appeared", samples, 1, sampleRate, false);
-        clip.SetData(data, 0);
-        return clip;
     }
 }

@@ -1,5 +1,5 @@
 window.SOUNDBOARD = {
- "music": "../../Assets/Project/Sound/Music Game.mp3",
+ "music": "../../Assets/Project/Sound/Music/dibeblos1.mp3",
  "groups": [
   {
    "id": "xp_pickup",
@@ -548,6 +548,76 @@ window.SOUNDBOARD = {
      "title": "Meteor Crack C (lower)",
      "path": "sounds/death_charger_meteor_crack_c.wav",
      "kind": "new"
+    }
+   ]
+  },
+  {
+   "id": "shrine_level_up",
+   "title": "Shrine level up",
+   "event": "ShrineLevelUp",
+   "description": "Opens the shrine's perk pick, on every shrine claim. The regular level-up as a robot.",
+   "choices": [
+    {
+     "id": "shrine_lvl_robot",
+     "title": "Robot Barcelona",
+     "path": "../../Assets/Project/Resources/Sounds/Approved/ShrineLevelUp/shrine_level_up.wav",
+     "kind": "current"
+    }
+   ]
+  },
+  {
+   "id": "shrine_appears",
+   "title": "Shrine appears",
+   "event": "ShrineAppears",
+   "description": "A shrine shows up on the map. Replaces the generated beep.",
+   "choices": [
+    {
+     "id": "shrine_appears",
+     "title": "Shrine appears",
+     "path": "../../Assets/Project/Resources/Sounds/Approved/ShrineAppears/shrine_appears.wav",
+     "kind": "current"
+    }
+   ]
+  },
+  {
+   "id": "chest_pickup",
+   "title": "Chest pickup",
+   "event": "ChestPickup",
+   "description": "Picking up a chest.",
+   "choices": [
+    {
+     "id": "chest_pickup",
+     "title": "Chest pickup",
+     "path": "../../Assets/Project/Resources/Sounds/Approved/ChestPickup/chest_pickup.wav",
+     "kind": "current"
+    }
+   ]
+  },
+  {
+   "id": "hero_unlock",
+   "title": "Hero unlock",
+   "event": "HeroUnlock",
+   "description": "A hero gets unlocked: hostage rescue, menu. The big one.",
+   "choices": [
+    {
+     "id": "hero_unlock",
+     "title": "Hero unlock",
+     "path": "../../Assets/Project/Resources/Sounds/Approved/HeroUnlock/hero_unlock.wav",
+     "kind": "current"
+    }
+   ]
+  },
+  {
+   "id": "player_death",
+   "title": "Player death",
+   "event": "PlayerDeath",
+   "description": "The run is lost.",
+   "choices": [
+    {
+     "id": "player_death",
+     "title": "Player death",
+     "path": "../../Assets/Project/Resources/Sounds/Approved/PlayerDeath/player_death.wav",
+     "kind": "current"
     }
    ]
   }

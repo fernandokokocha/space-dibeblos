@@ -17,7 +17,12 @@ public static class SoundAuditionMenu
         camera.backgroundColor = new Color(0.05f, 0.04f, 0.12f);
         root.AddComponent<AudioListener>();
         SoundAudition audition = root.AddComponent<SoundAudition>();
-        audition.music = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Project/Sound/Music Game.mp3");
+        audition.music = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Project/Sound/Music/dibeblos1.mp3");
+        audition.events = new[]
+        {
+            SoundEffect.LevelUp, SoundEffect.ShrineLevelUp, SoundEffect.ShrineAppears,
+            SoundEffect.ChestPickup, SoundEffect.HeroUnlock, SoundEffect.PlayerDeath
+        };
         EditorApplication.EnterPlaymode();
     }
 }

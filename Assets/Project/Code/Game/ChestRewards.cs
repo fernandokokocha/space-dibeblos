@@ -18,6 +18,7 @@ public class ChestRewards : MonoBehaviour
     private Transform player;
     private GameObject openView;
     private ChestDropSchedule schedule;
+    private AudioSource audioSource;
 
     public void Initialize(GameSetup setup, GameManager manager, Transform playerTransform)
     {
@@ -25,6 +26,7 @@ public class ChestRewards : MonoBehaviour
         gameManager = manager;
         player = playerTransform;
         schedule = new ChestDropSchedule(Calibration.Current.chests);
+        audioSource = gameObject.AddComponent<AudioSource>();
     }
 
     public void UpdateSchedule(float elapsed)
@@ -73,6 +75,7 @@ public class ChestRewards : MonoBehaviour
     public void OpenChest(string droppedBy, Action afterOpened)
     {
         RunTelemetryRecorder.Active?.RecordChestOpened(droppedBy);
+        SoundEffectPlayer.PlayOneShot(audioSource, SoundEffect.ChestPickup);
         List<string> locked = LockedItems(gameSetup).ToList();
         if (locked.Count == 0)
         {

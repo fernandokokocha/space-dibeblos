@@ -32,7 +32,11 @@ public enum SoundEffect
     BossSlamImpact,
     Hiccup,
     PetRockBonk,
-    ShrineLevelUp
+    ShrineLevelUp,
+    ShrineAppears,
+    ChestPickup,
+    HeroUnlock,
+    PlayerDeath
 }
 
 public static class SoundEffectPlayer

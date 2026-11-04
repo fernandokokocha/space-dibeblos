@@ -69,6 +69,8 @@ public class RunDirector : MonoBehaviour
     private int index;
     private AudioClip[] heroSongs = Array.Empty<AudioClip>();
     private int song;
+    private AudioSource bossMusic;
+    private bool runLost;
     private int regularUpgradeGemsDropped;
     private Stats playerStats;
     private ChestRewards chestRewards;
@@ -97,6 +99,7 @@ public class RunDirector : MonoBehaviour
         HeroCalibration hero = gameSetup ? Calibration.Current.Hero(gameSetup.klass) : null;
         shrineManager.Initialize(player, mobsContainer, gemsXPContainer, timer, ui,
             ShrineGuardPrefabs(), hero);
+        gameManager.OnRunLost += StopMusic;
         StartMainMusic();
     }
 
@@ -307,7 +310,7 @@ public class RunDirector : MonoBehaviour
         if (!mainAudioSource)
             return;
 
-        if (heroSongs.Length > 0 && !mainAudioSource.isPlaying && elapsed < bossMusicFadeEnd)
+        if (ShouldStartNextSong(heroSongs.Length, mainAudioSource.isPlaying, elapsed, bossMusicFadeEnd, runLost))
         {
             song = NextSong(song, heroSongs.Length);
             mainAudioSource.clip = heroSongs[song];
@@ -319,8 +322,19 @@ public class RunDirector : MonoBehaviour
             mainAudioSource.Stop();
     }
 
+    private void StopMusic()
+    {
+        runLost = true;
+        if (mainAudioSource) mainAudioSource.Stop();
+        if (bossMusic) bossMusic.Stop();
+    }
+
+    public static bool ShouldStartNextSong(int songCount, bool playing, float elapsed, float bossMusicFadeEnd, bool runLost) =>
+        songCount > 0 && !playing && elapsed < bossMusicFadeEnd && !runLost;
+
     private void SetupBoss(Mob boss)
     {
+        bossMusic = boss.GetComponent<AudioSource>();
         boss.isBoss = true;
         BossFightController fight = boss.gameObject.AddComponent<BossFightController>();
         fight.Initialize(boss, player);

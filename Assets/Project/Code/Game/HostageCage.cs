@@ -97,6 +97,7 @@ public sealed class HostageCage : MonoBehaviour
             if (bar) Destroy(bar.gameObject);
         bars.Clear();
         ShowBanner();
+        SoundEffectPlayer.PlayOneShot(gameObject.AddComponent<AudioSource>(), SoundEffect.HeroUnlock);
         if (captive) StartCoroutine(HopOut());
     }
 

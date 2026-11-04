@@ -11,6 +11,7 @@ public class GameManager : MonoBehaviour
     [NonSerialized] public ChestRewards chestRewards;
 
     public event Action<bool> OnTogglePause;
+    public event Action OnRunLost;
 
     private XP xp;
     private Health playerHealth;
@@ -36,6 +37,11 @@ public class GameManager : MonoBehaviour
         if (victorySecured)
             return;
         FindObjectOfType<BossFightController>()?.RecordPlayerDeath();
+        if (!isEnding)
+        {
+            SoundEffectPlayer.PlayOneShot(gameObject.AddComponent<AudioSource>(), SoundEffect.PlayerDeath);
+            OnRunLost?.Invoke();
+        }
         EndRun(false, playerHealth ? playerHealth.LastDamageSource : Run.UnknownKiller);
     }
     public void SecureVictory()

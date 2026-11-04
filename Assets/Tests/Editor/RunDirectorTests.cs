@@ -263,6 +263,16 @@ public class RunDirectorTests
         }
     }
 
+    [TestCase(false, false, 100f, true)]
+    [TestCase(true, false, 100f, false)]
+    [TestCase(false, false, 600f, false)]
+    [TestCase(false, true, 100f, false)]
+    public void ShouldStartNextSong_OnlyWhenTheLastOneEndedBeforeTheBossAndTheRunIsNotLost(
+        bool playing, bool runLost, float elapsed, bool expected)
+    {
+        Assert.That(RunDirector.ShouldStartNextSong(2, playing, elapsed, 595f, runLost), Is.EqualTo(expected));
+    }
+
     [Test]
     public void NextSong_PlaysThePairInTurnAndStartsOver()
     {
