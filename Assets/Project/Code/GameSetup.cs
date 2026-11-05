@@ -8,6 +8,7 @@ public class GameSetup : ScriptableObject
 {
     public static readonly string[] StartingHeroes = { "Dibeblos", "Druid", "Welder", "Virus" };
     public static readonly string[] HostageHeroes = { "Developer", "Politician" };
+    public const int UnlockEverythingUpgrades = 50;
 
     public string klass;
     public string weapon;
@@ -70,12 +71,24 @@ public class GameSetup : ScriptableObject
 
     public void ResetProgression()
     {
-        upgrades = 0;
         playerId = Guid.NewGuid().ToString("N");
+        LockEverything();
+    }
+
+    public void LockEverything()
+    {
+        upgrades = 0;
         levels = new List<ThingLevel>();
         LockAllItems();
         unlockedHeroes = new List<string>(StartingHeroes);
         bossKillHeroes = new List<string>();
+    }
+
+    public void UnlockEverything()
+    {
+        upgrades = UnlockEverythingUpgrades;
+        unlockedItems = Loadout.StartingItems.Concat(Loadout.UnlockableItems).ToList();
+        unlockedHeroes = StartingHeroes.Concat(HostageHeroes).ToList();
     }
 
     public bool IsItemUnlocked(string item)
