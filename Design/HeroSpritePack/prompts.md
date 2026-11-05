@@ -90,3 +90,17 @@ Output: exactly four separate full-body figures in one horizontal row, evenly sp
 Invariants: change only legs and free-arm counter-swing; preserve face, hair, glasses, expression, hoodie, duck, laptop, body scale, angle, line weight and palette.
 Avoid: A-B-A-B repetition, subtle sliding, both feet planted in passing, deep lunge, splits, karate stance, crouch, body bounce, color drift, teal trousers, extra limbs/props, shadow, ground, grid, labels, text, watermark.
 ```
+
+### Developer down — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity front-facing/down walk row, reduced to 96 px per frame
+Input image 1: identity and front-view reference — established Developer turnaround; replace only its down-facing walk row (third row). Input image 2: approved motion reference — Developer side row; copy its readable moderate A-B-C-D step rhythm, steady body height, and four distinct silhouettes, while redrawing the poses from the front.
+Primary request: draw one exact 4x1 strip of the Developer walking toward the viewer. Frame 1 contact: screen-left/front leg steps visibly toward the viewer with heel down and shoe larger/lower; screen-right/back leg extends behind on its toe, making a clear diagonal split. Frame 2 passing: screen-right/back leg swings forward with knee bent and shoe clearly off the ground near the center; screen-left standing leg is straight. Frame 3 opposite contact: screen-right/front leg steps toward the viewer with heel down and shoe larger/lower; screen-left/back leg extends behind on its toe. Make this contact silhouette visibly different from frame 1 through the leg diagonal and opposite free-arm swing. Frame 4 opposite passing: screen-left leg is bent and clearly airborne, offset to the other side; screen-right standing leg is straight. The four silhouettes must read A-B-C-D at 96 px.
+Subject/style: preserve the exact messy-haired, square-glasses Developer, teal hoodie with yellow duck pin, dark charcoal trousers, teal-and-white sneakers, charcoal laptop, compact rounded proportions, strong dark ink, smooth cel shading.
+Motion constraints: moderate readable step, no lunge; planted shoes share one baseline; head top, shoulders, hoodie hem and hips remain at the same height across all frames; head centered in equal cells, no sideways drift. Free fist counter-swings opposite the leading leg; laptop remains fixed against the same side.
+Output: exactly four evenly spaced separate full-body figures in one horizontal row, genuinely transparent background.
+Invariants: change only legs and free-arm counter-swing; keep front-facing identity, face, hair, glasses, expression, hoodie, duck, laptop, body scale, line weight and palette unchanged.
+Avoid: subtle foot sliding, A-B-A-B repetition, both feet planted in passing, running or jumping, deep lunge, splits, karate stance, crouching, body bounce, color drift, teal trousers, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
