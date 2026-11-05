@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space Dibeblos — walk row review</title>
+<style>
+  :root { color-scheme: dark; font-family: Inter, ui-rounded, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #f8f1dd; background: #101721; }
+  main { width: min(100%, 1120px); margin: auto; padding: 20px; }
+  h1 { margin: 0 0 4px; font-size: clamp(23px, 4vw, 34px); }
+  .subtitle, output { color: #b8cad9; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 18px 0; padding: 13px; border: 1px solid #496273; border-radius: 12px; background: #1b2937; }
+  button { border: 1px solid #6d8797; border-radius: 9px; padding: 8px 12px; color: inherit; background: #293d50; font: inherit; cursor: pointer; }
+  button:hover, button:focus-visible { outline: 2px solid #ffd75a; outline-offset: 2px; }
+  button[aria-pressed="true"] { color: #19212a; border-color: #ffd75a; background: #ffd75a; }
+  label { display: inline-flex; align-items: center; gap: 8px; }
+  input[type="range"] { width: 180px; }
+  .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { overflow: hidden; border: 2px solid #455d6e; border-radius: 14px; background: #182534; }
+  .card h2 { margin: 0; padding: 11px 14px; border-bottom: 1px solid #455d6e; font-size: 18px; }
+  .views { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 22px; padding: 22px; background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
+  figure { margin: 0; text-align: center; }
+  figcaption { margin-top: 7px; color: #d5e0e7; font-size: 13px; }
+  canvas { display: block; image-rendering: auto; }
+  .strip-card { margin-top: 16px; padding: 14px; border: 2px solid #455d6e; border-radius: 14px; background: #182534; }
+  .strip-card h2 { margin: 0 0 11px; font-size: 18px; }
+  .strip-wrap { overflow-x: auto; }
+  #strip { border-radius: 9px; background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
+  .error { color: #ff9b9b; }
+  @media (max-width: 720px) { .comparison { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <h1>Developer — side walk</h1>
+  <div class="subtitle">Original and current candidate · frame <span id="frame-label">1</span> of 4</div>
+  <div class="toolbar">
+    <button id="play" type="button" aria-pressed="false">Pause</button>
+    <button id="previous" type="button">← Previous frame</button>
+    <button id="next" type="button">Next frame →</button>
+    <label>Frame rate <input id="fps" type="range" min="1" max="16" step="1" value="8"><output id="fps-label">8 fps</output></label>
+    <button id="silhouette" type="button" aria-pressed="false">Silhouette: off</button>
+    <span id="status" role="status">Loading…</span>
+  </div>
+  <section class="comparison">
+    <article class="card"><h2>Original</h2><div class="views"><figure><canvas id="original-actual" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure><figure><canvas id="original-zoom" width="288" height="288"></canvas><figcaption>3× zoom</figcaption></figure></div></article>
+    <article class="card"><h2>Candidate</h2><div class="views"><figure><canvas id="candidate-actual" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure><figure><canvas id="candidate-zoom" width="288" height="288"></canvas><figcaption>3× zoom</figcaption></figure></div></article>
+  </section>
+  <section class="strip-card"><h2>Candidate’s four frames</h2><div class="strip-wrap"><canvas id="strip" width="384" height="96"></canvas></div></section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const FRAME = 96;
+  const paths = {
+    original: 'candidates/developer-side-original.png',
+    candidate: 'candidates/developer-side-candidate.png'
+  };
+  const images = { original: new Image(), candidate: new Image() };
+  const state = { frame: 0, fps: 8, playing: true, silhouette: false, then: performance.now() };
+  const status = document.getElementById('status');
+
+  function paint(canvas, image, frame, scale) {
+    const context = canvas.getContext('2d');
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, frame * FRAME, 0, FRAME, FRAME, 0, 0, FRAME * scale, FRAME * scale);
+    if (state.silhouette) {
+      context.globalCompositeOperation = 'source-in';
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  function draw() {
+    paint(document.getElementById('original-actual'), images.original, state.frame, 1);
+    paint(document.getElementById('original-zoom'), images.original, state.frame, 3);
+    paint(document.getElementById('candidate-actual'), images.candidate, state.frame, 1);
+    paint(document.getElementById('candidate-zoom'), images.candidate, state.frame, 3);
+    const strip = document.getElementById('strip');
+    const context = strip.getContext('2d');
+    context.clearRect(0, 0, strip.width, strip.height);
+    context.drawImage(images.candidate, 0, 0);
+    if (state.silhouette) {
+      context.globalCompositeOperation = 'source-in';
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, strip.width, strip.height);
+      context.globalCompositeOperation = 'source-over';
+    }
+    context.strokeStyle = '#ffd75a';
+    context.lineWidth = 2;
+    context.strokeRect(state.frame * FRAME + 1, 1, FRAME - 2, FRAME - 2);
+    document.getElementById('frame-label').textContent = state.frame + 1;
+  }
+
+  function setFrame(frame) { state.frame = (frame + 4) % 4; state.then = performance.now(); draw(); }
+  function loop(now) {
+    if (state.playing && now - state.then >= 1000 / state.fps) setFrame(state.frame + 1);
+    requestAnimationFrame(loop);
+  }
+
+  document.getElementById('play').addEventListener('click', event => {
+    state.playing = !state.playing;
+    event.currentTarget.textContent = state.playing ? 'Pause' : 'Play';
+    event.currentTarget.setAttribute('aria-pressed', String(!state.playing));
+    state.then = performance.now();
+  });
+  document.getElementById('previous').addEventListener('click', () => { state.playing = false; document.getElementById('play').textContent = 'Play'; setFrame(state.frame - 1); });
+  document.getElementById('next').addEventListener('click', () => { state.playing = false; document.getElementById('play').textContent = 'Play'; setFrame(state.frame + 1); });
+  document.getElementById('fps').addEventListener('input', event => { state.fps = Number(event.target.value); document.getElementById('fps-label').textContent = `${state.fps} fps`; });
+  document.getElementById('silhouette').addEventListener('click', event => {
+    state.silhouette = !state.silhouette;
+    event.currentTarget.textContent = `Silhouette: ${state.silhouette ? 'on' : 'off'}`;
+    event.currentTarget.setAttribute('aria-pressed', String(state.silhouette));
+    draw();
+  });
+
+  Promise.all(Object.entries(images).map(([name, image]) => new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new Error(`Could not load ${paths[name]}`));
+    image.src = `${paths[name]}?v=${Date.now()}`;
+  }))).then(() => { status.textContent = 'Ready'; draw(); requestAnimationFrame(loop); })
+    .catch(error => { status.textContent = error.message; status.className = 'error'; });
+})();
+</script>
