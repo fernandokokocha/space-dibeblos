@@ -38,8 +38,8 @@
   @media (max-width: 720px) { .comparison { grid-template-columns: 1fr; } }
 </style>
 <main>
-  <h1>Developer — remaining walk rows</h1>
-  <div class="subtitle">Up, down-right and up-right · frame <span id="frame-label">1</span> of 4</div>
+  <h1>Politician — side walk</h1>
+  <div class="subtitle">Original and current candidate · frame <span id="frame-label">1</span> of 4</div>
   <div class="toolbar">
     <button id="play" type="button" aria-pressed="false">Pause</button>
     <button id="previous" type="button">← Previous frame</button>
@@ -51,7 +51,7 @@
   <section class="walk-card">
     <h2>Full candidate animation</h2>
     <p>Click the field, then walk with the arrow keys. Diagonals use two keys together.</p>
-    <canvas id="walk-field" width="768" height="360" tabindex="0" aria-label="Walk the Developer with the arrow keys"></canvas>
+    <canvas id="walk-field" width="768" height="360" tabindex="0" aria-label="Walk the Politician with the arrow keys"></canvas>
   </section>
   <div id="reviews"></div>
 </main>
@@ -60,10 +60,9 @@
   'use strict';
   const FRAME = 96;
   const rows = [
-    { id: 'up', label: 'Up', originalPath: 'candidates/developer-up-original.png', candidatePath: 'candidates/developer-up-candidate.png' },
-    { id: 'down-right', label: 'Down-right', originalPath: 'candidates/developer-down-right-original.png', candidatePath: 'candidates/developer-down-right-candidate.png' },
-    { id: 'up-right', label: 'Up-right', originalPath: 'candidates/developer-up-right-original.png', candidatePath: 'candidates/developer-up-right-candidate.png' }
+    { id: 'side', label: 'Side', originalPath: 'candidates/politician-side-original.png', candidatePath: 'candidates/politician-side-candidate.png' }
   ];
+  const sheetRows = { up: 1, 'up-right': 2, down: 3, 'down-right': 4, side: 5 };
   const state = { frame: 0, fps: 8, playing: true, silhouette: false, then: performance.now() };
   const status = document.getElementById('status');
   const field = document.getElementById('walk-field');
@@ -78,7 +77,7 @@
 
   document.getElementById('reviews').innerHTML = rows.map(row => `
     <section class="row-review">
-      <h2 class="row-title">Developer — ${row.label}</h2>
+      <h2 class="row-title">Politician — ${row.label}</h2>
       <div class="comparison">
         <article class="card"><h2>Original</h2><div class="views"><figure>${canvas(`${row.id}-original-actual`, 96, 96)}<figcaption>Actual game size · 96 px</figcaption></figure><figure>${canvas(`${row.id}-original-zoom`, 288, 288)}<figcaption>3× zoom</figcaption></figure></div></article>
         <article class="card"><h2>Candidate</h2><div class="views"><figure>${canvas(`${row.id}-candidate-actual`, 96, 96)}<figcaption>Actual game size · 96 px</figcaption></figure><figure>${canvas(`${row.id}-candidate-zoom`, 288, 288)}<figcaption>3× zoom</figcaption></figure></div></article>
@@ -134,15 +133,15 @@
 
     const sourceDirection = player.direction.endsWith('left') ? player.direction.replace('left', 'right') : player.direction;
     const rowId = sourceDirection === 'left' || sourceDirection === 'right' ? 'side' : sourceDirection;
-    const stripRow = rows.find(row => row.id === rowId);
-    const directionImage = rowId === 'side' ? sideCandidate : (rowId === 'down' ? downCandidate : stripRow?.candidate);
-    const image = player.moving ? directionImage : idleSheet;
+    const candidateRow = rows.find(row => row.id === rowId);
+    const image = player.moving && candidateRow ? candidateRow.candidate : idleSheet;
     const sourceX = state.frame * FRAME;
+    const sourceY = player.moving && !candidateRow ? sheetRows[rowId] * FRAME : 0;
     const facingLeft = player.moving && player.direction.endsWith('left');
     fieldContext.save();
     fieldContext.translate(player.x, player.y);
     if (facingLeft) fieldContext.scale(-1, 1);
-    fieldContext.drawImage(image, sourceX, 0, FRAME, FRAME, -FRAME / 2, -FRAME * 0.68, FRAME, FRAME);
+    fieldContext.drawImage(image, sourceX, sourceY, FRAME, FRAME, -FRAME / 2, -FRAME * 0.68, FRAME, FRAME);
     fieldContext.restore();
   }
 
@@ -217,10 +216,8 @@
   window.addEventListener('blur', () => keys.clear());
   field.addEventListener('pointerdown', () => field.focus());
 
-  const sideCandidate = new Image();
-  const downCandidate = new Image();
   Promise.all(rows.flatMap(row => [['original', row.original, row.originalPath], ['candidate', row.candidate, row.candidatePath]])
-    .concat([['idle', idleSheet, '../../Assets/Project/Art/Heroes/Developer.png'], ['side', sideCandidate, 'candidates/developer-side-candidate.png'], ['down', downCandidate, 'candidates/developer-down-candidate.png']])
+    .concat([['base sheet', idleSheet, '../../Assets/Project/Art/Heroes/Politician.png']])
     .map(([kind, image, path]) => new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = () => reject(new Error(`Could not load ${kind}: ${path}`));

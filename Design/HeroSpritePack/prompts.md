@@ -260,3 +260,54 @@ At 96 pixels, frame 3 must have a visibly different silhouette from frame 1: sho
 
 Keep frame 3's entire upper body exactly fixed: same head, face, hair, glasses, hoodie, duck, laptop, torso angle, anchor point, height, scale, lighting, linework, and colours. Change only frame 3's legs and the minimum necessary free-arm counter-swing. Transparent background. Exactly four figures in one horizontal row; no ground, shadow, text, labels, guides, or extra objects.
 ```
+
+### Politician side — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity side-view walk row, reduced to 96 px per frame
+Input image 1: edit target and exact Politician side-view identity — current aligned side strip. Input image 2: approved motion reference — Developer side row; copy its compact, readable four-pose cadence and steady body height, not the character. Input image 3: high-resolution Politician identity and costume reference.
+
+Primary request: redraw the Politician's legs and matching free-arm counter-swing into a classic four-pose regular walk toward screen-right. Frame 1 CONTACT: anatomical right/front leg reaches clearly forward to screen-right with heel down; anatomical left/back leg extends behind to screen-left on its toe; clear moderate upside-down V. Frame 2 PASSING: the left/back leg swings forward past the hips, knee naturally bent and shoe clearly airborne toward screen-right; the right supporting leg is nearly straight. Frame 3 OPPOSITE CONTACT: anatomical left leg reaches clearly forward to screen-right with heel down while anatomical right leg extends behind to screen-left on its toe; reverse thigh overlap, knee shapes and arm swing so it is visibly different from frame 1 at 96 px. Frame 4 OPPOSITE PASSING: anatomical right leg swings forward past the hips, knee naturally bent and shoe clearly airborne toward screen-right; left supporting leg nearly straight. Every physical foot progresses back → airborne forward → front; it never collapses toward the body's centre.
+
+Subject/style: preserve the exact established Politician in clean right-facing profile: swept blond hair, large cheerful face and grin, navy suit and trousers, white shirt, bright red tie, patriotic rosette, brown dress shoes, compact rounded proportions, strong dark ink and smooth cel shading. Keep the thumbs-up hand and torso orientation recognizable; counter-swing only the other free arm as needed. Keep the tie and rosette attached and stable.
+
+Motion constraints: ordinary confident walking, compact moderate stride like the approved Developer reference; no running, high knees, goose-step, deep lunge, splits or comedy march. Keep head top, shoulders, jacket hem and hips at one steady height. Keep the head centred in each equal cell with no body drift. Both legs remain equal-length, fully attached hip-to-shoe, and use one horizontal travel axis. Contact poses and passing poses must all be distinguishable at 96 px; no A-B-A-B duplicate silhouettes.
+
+Output: exactly four evenly spaced separate full-body figures in one horizontal row on a genuinely transparent background. Preserve identity, face, hair, suit, shirt, tie, rosette, shoes, body scale, line weight and lighting. Change only legs and the minimum matching free-arm movement. Keep the existing colours; deterministic palette locking follows. No ground, shadow, grid, labels, text, watermark, extra objects or extra limbs.
+```
+
+### Politician side — generation attempt 2 (distinguish the second half-cycle)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame 2D Unity side-view walk row
+Input image 1: edit target — generated Politician side strip. Input image 2: approved Developer side cadence reference.
+
+Primary request: preserve frames 1 and 2 exactly. Correct ONLY frames 3 and 4 because frames 2 and 4 currently have nearly the same silhouette at 96 px. Keep one screen-right travel direction and show the other physical leg completing the second half of the stride.
+
+FRAME 3 — SHORT OPPOSITE CONTACT: the anatomical left leg originates at the far hip, crosses visibly in front through the trouser seam, and plants its heel forward toward screen-right. The anatomical right leg originates at the near hip and trails toward screen-left on its toe with heel raised. Make the contact about 20 percent shorter than frame 1, with visibly reversed thigh overlap and knee folds. Both legs remain full-length and attached. This is a grounded contact, not a lifted rear-foot passing pose.
+
+FRAME 4 — LATE OPPOSITE PASSING: the anatomical left leg is straight and planted beneath/slightly behind the hip. The anatomical right leg has swung past the hip toward screen-right; bend its knee gently and keep its airborne brown shoe low, clearly farther forward and lower than the raised shoe in frame 2. The foot must travel forward, never inward toward the body centre. Reverse the rear/free arm counter-swing from frame 2. At 96 px, frame 4 must have a longer, lower forward-reaching silhouette than frame 2.
+
+Invariants: keep the exact Politician identity and clean right-facing profile; head, blond hair, grin, navy jacket, white shirt, red tie, rosette, thumbs-up arm, torso, hips, scale, lighting, colours, anchor point and head height fixed. Change only frames 3 and 4 legs plus the minimum matching free-arm motion. Ordinary compact walk: no deep lunge, splits, high knee, march, kick, body bounce, body drift, short leg, detached shoe, extra limb or altered costume. Exactly four evenly spaced figures on a genuinely transparent background; no ground, shadow, text, labels, guides or watermark.
+```
+
+### Politician side — generation attempt 3 (copy approved Developer leg geometry)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame 2D Unity side-view walk row
+Input image 1: edit target — current high-resolution Politician side strip. Input image 2: exact pose reference — approved Developer side walk strip.
+
+Primary request: redraw the Politician's legs in every frame by transferring the Developer reference's hip-knee-ankle geometry FRAME FOR FRAME. Scale the bone lengths and shoe size to the Politician, but copy each frame's joint angles, planted-versus-airborne state, stride direction and compact timing. This is not a loose style reference: frame N of the Politician must use the same readable leg mechanics as frame N of the Developer.
+
+FRAME 1: copy Developer frame 1's contact V — front leg nearly straight to screen-right with heel down, rear leg nearly straight to screen-left, moderate separation.
+FRAME 2: copy Developer frame 2's strongly bent passing knee — one supporting leg straight and vertical, while the swinging thigh comes forward and the lower leg folds back beneath it at an obvious roughly right angle; airborne shoe directly below/slightly behind the knee. The knee bend must be unmistakable at 96 px.
+FRAME 3: copy Developer frame 3's opposite contact — front leg straight to screen-right, trailing thigh toward screen-left with a visibly flexed knee and raised heel; shorter and different from frame 1.
+FRAME 4: copy Developer frame 4's rear passing pose — supporting leg straight and planted, while the other thigh trails behind and the knee bends strongly so the airborne heel lifts backward. The bent knee must be unmistakable and clearly different from frame 2.
+
+Keep the Politician's hips at one fixed position so the knees bend rather than the whole body bobbing. Keep both legs full-length and connected; the shin must visibly meet the knee and shoe. Preserve the exact right-facing Politician upper body: head, swept blond hair, grin, thumbs-up arm, navy jacket, white shirt, red tie, rosette, torso, lighting, scale, anchor point and steady head height. Change only legs and the minimum rear/free-arm counter-swing. Retain the existing colours for later palette locking.
+
+Avoid stiff straight-leg scissors, tiny knee bends, sliding feet, high-knee march, goose-step, running, deep lunge, splits, karate stance, detached or shortened legs, body bounce, body drift, altered face/costume, extra limbs or props. Exactly four evenly spaced full-body figures in one horizontal row on a genuinely transparent background; no ground, shadow, text, labels, guides or watermark.
+```
