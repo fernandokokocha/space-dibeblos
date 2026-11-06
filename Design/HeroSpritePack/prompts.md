@@ -332,3 +332,24 @@ Motion constraints: obvious but ordinary walking, matching the approved Develope
 
 Avoid stiff legs, subtle sliding, both feet planted in passing frames, A-B-A-B duplicates, high-knee march, running, deep lunge, crouch, body bounce, body drift, short or floating leg, colour drift, changed face/costume, extra limbs or props. Output exactly four evenly spaced full-body figures in one horizontal row on a genuinely transparent background. No ground, shadow, grid, labels, text or watermark. Keep existing colours for deterministic palette locking afterward.
 ```
+
+### Politician up — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity rear-facing/up walk row, reduced to 96 px per frame
+Input image 1: edit target and exact Politician rear-view identity — current aligned up strip. Input image 2: exact motion reference — approved Developer up row. Input image 3: high-resolution Politician identity and costume reference.
+
+Primary request: redraw the Politician's legs and minimum free-arm counter-swing by transferring the Developer reference's frame-by-frame rear-view hip-knee-ankle geometry. Scale it to the Politician's proportions, but preserve the exact alternating screen sides, visible knee bends, shoe depth cues and steady body height. The Politician walks straight away from the viewer and never turns sideways.
+
+FRAME 1 — CONTACT: forward/away leg reaches toward the top of the screen with a smaller, higher shoe on screen-left; trailing/near leg extends toward the viewer with a larger, lower shoe on screen-right, heel raised with toe contact. Clear moderate depth split.
+FRAME 2 — PASSING: screen-left leg is straight and supporting. Screen-right thigh swings forward/away; knee bends clearly and its sole is visibly airborne, higher and smaller on screen-right. Copy Developer frame 2's knee angle and silhouette.
+FRAME 3 — OPPOSITE CONTACT: forward/away leg reaches higher with a smaller shoe on screen-right; trailing/near leg extends lower with the larger shoe on screen-left, heel raised with toe contact. This visibly reverses frame 1.
+FRAME 4 — OPPOSITE PASSING: screen-right leg is straight and supporting. Screen-left thigh swings forward/away; knee bends clearly and its sole is visibly airborne, higher and smaller on screen-left. This visibly reverses frame 2.
+
+Subject/style: preserve the exact established rear-facing Politician — swept blond hair from behind, navy suit jacket and trousers, white cuffs, brown dress shoes, small visible red tie tail, compact rounded proportions, strong dark ink and smooth cel shading. Keep his back and hips square to the viewer; no face or rosette should appear from this angle.
+
+Motion constraints: ordinary confident walk matching the approved Developer up cadence. Knees visibly bend in frames 2 and 4. Both legs stay equal-length and attached hip-to-shoe. Head top, shoulders, jacket hem and hips stay at one height; head centred with no drift. Frame 1/3 and frame 2/4 clearly swap screen sides at 96 px.
+
+Avoid stiff legs, subtle sliding, both feet planted in passing frames, A-B-A-B duplicates, turning three-quarter or showing the face, high-knee march, running, lunge, crouch, bounce, drift, short/floating leg, colour drift, altered costume, extra limbs or props. Output exactly four evenly spaced full-body figures in one horizontal row on a genuinely transparent background. No ground, shadow, grid, labels, text or watermark. Keep existing colours for deterministic palette locking afterward.
+```
