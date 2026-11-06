@@ -15,15 +15,22 @@ make_sheet() {
   name=$1
   source=$2
   diagonals=$3
+  slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
   mkdir -p "$WORK/aligned"
   ruby "$PACK/align_frames.rb" "$source" "$WORK/aligned" "$name"
   ruby "$PACK/align_frames.rb" "$diagonals" "$WORK/aligned" "$name" --size-of "$source" up-right down-right
   inputs=""
   for direction in idle up up-right down down-right side; do
+    candidate="$PACK/candidates/$slug-$direction-candidate.png"
     for column in 0 1 2 3; do
       frame="$WORK/${name}-${direction}-${column}.png"
-      ffmpeg -v error -y -i "$WORK/aligned/${name}-${direction}-${column}.png" \
-        -vf "scale=96:96:flags=lanczos" -frames:v 1 "$frame"
+      if [ "$direction" != idle ] && [ -f "$candidate" ]; then
+        ffmpeg -v error -y -i "$candidate" \
+          -vf "crop=96:96:$((column * 96)):0" -frames:v 1 "$frame"
+      else
+        ffmpeg -v error -y -i "$WORK/aligned/${name}-${direction}-${column}.png" \
+          -vf "scale=96:96:flags=lanczos" -frames:v 1 "$frame"
+      fi
       inputs="$inputs -i $frame"
     done
   done
@@ -67,4 +74,3 @@ body{margin:0;background:#17202a;color:#f4f1de;font:18px system-ui;text-align:ce
 <section class="card"><h2>Politician</h2><div class="walks"><figure><img src="previews/Politician-idle.png"><figcaption>Idle</figcaption></figure><figure><img src="previews/Politician-up.png"><figcaption>Walk up</figcaption></figure><figure><img src="previews/Politician-up-right.png"><figcaption>Walk up-right</figcaption></figure><figure><img src="previews/Politician-down.png"><figcaption>Walk down</figcaption></figure><figure><img src="previews/Politician-down-right.png"><figcaption>Walk down-right</figcaption></figure><figure><img src="previews/Politician-side.png"><figcaption>Walk right</figcaption></figure></div><p class="markers"><img src="../../Assets/Project/Resources/HeroPerks/PoliticianRosette.png"></p><small>Handshake loaded; promises optional</small></section>
 </div></main>
 HTML
-
