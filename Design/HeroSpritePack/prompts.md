@@ -353,3 +353,74 @@ Motion constraints: ordinary confident walk matching the approved Developer up c
 
 Avoid stiff legs, subtle sliding, both feet planted in passing frames, A-B-A-B duplicates, turning three-quarter or showing the face, high-knee march, running, lunge, crouch, bounce, drift, short/floating leg, colour drift, altered costume, extra limbs or props. Output exactly four evenly spaced full-body figures in one horizontal row on a genuinely transparent background. No ground, shadow, grid, labels, text or watermark. Keep existing colours for deterministic palette locking afterward.
 ```
+
+### Politician down-right — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity front-three-quarter down-right walk row, reduced to 96 px per frame
+Input image 1: edit target and exact Politician down-right identity — current aligned diagonal strip. Input image 2: exact travel-axis and cadence reference — approved Developer down-right row; transfer its frame-by-frame leg geometry, fixed diagonal and compact stride. Input image 3: approved Politician side row; use its clearly bent passing knees and full connected leg anatomy. Input image 4: high-resolution Politician diagonal identity and costume reference.
+
+Primary request: redraw the Politician's legs and minimum free-arm counter-swing as a natural regular walk toward screen DOWN-RIGHT. Every thigh, knee, shin and shoe must move along one unchanging DOWN-RIGHT / UP-LEFT world-space travel axis. Transfer the approved Developer down-right row frame for frame, scaled to the Politician, while retaining the strong knee bends of his approved side walk. Never rotate the stride onto a down-left/up-right axis and never swing feet sideways toward the body's centre.
+
+FRAME 1 — LONG CONTACT: one fully connected leg extends forward toward screen down-right with heel planted; the other equally long leg extends back toward screen up-left on its toe. Clear moderate V on the fixed travel axis.
+FRAME 2 — FORWARD PASSING: the trailing leg swings forward along that same down-right axis. Its knee bends clearly, lower leg folds beneath it, and shoe is visibly airborne beyond the hip toward down-right; the supporting leg is straight. The foot travels forward, not inward.
+FRAME 3 — SHORT OPPOSITE CONTACT: the other physical leg now leads toward down-right while the first trails toward up-left, still on exactly the same ground axis. Use reversed thigh overlap, knee folds and free-arm swing plus a roughly 20-percent shorter V so it is visibly distinct from frame 1 without changing direction.
+FRAME 4 — OPPOSITE PASSING: the other leg supports straight while the first leg bends clearly and swings through along the same axis. Match Developer frame 4's lower, compact silhouette; airborne shoe stays attached and does not collapse under the pelvis.
+
+Subject/style: preserve the exact established Politician at a front-three-quarter down-right angle — swept blond hair, cheerful grin, navy suit and trousers, white shirt, red tie, patriotic rosette, brown dress shoes, thumbs-up gesture, compact rounded proportions, strong dark ink and smooth cel shading. Keep face, torso and gaze aimed down-right in every frame.
+
+Motion constraints: ordinary confident walk, compact moderate stride, obvious knee bends, equal full leg lengths, steady head/shoulder/jacket/hip height, centred cells and no drift. Frame 1/3 and 2/4 must be distinguishable at 96 px. Keep tie and rosette attached and stable.
+
+Avoid pendulum legs, feet moving down-left, legs converging toward centre, stiff straight passing legs, tiny knee bends, detached/short foot, high-knee march, running, deep lunge, splits, karate stance, body bounce, body drift, altered identity/costume, colour drift, extra limbs or props. Output exactly four evenly spaced full-body figures in one horizontal row on a genuinely transparent background. No ground, shadow, grid, labels, text or watermark. Keep existing colours for deterministic palette locking afterward.
+```
+
+### Politician down-right — generation attempt 2 (separate the passing poses)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame front-three-quarter down-right walk row
+Input image 1: edit target — generated Politician down-right strip. Input image 2: approved Politician side row showing distinct forward and rear passing knees. Input image 3: approved Developer down-right row fixing the world-space travel axis.
+
+Primary request: preserve frames 1 and 3 exactly. Correct ONLY frames 2 and 4 because their passing silhouettes are currently too similar at 96 px. Both feet must continue along one fixed screen DOWN-RIGHT / UP-LEFT travel axis; do not swing sideways and do not rotate the stride.
+
+FRAME 2 — EARLY PASSING: keep the supporting leg straight. The swinging thigh has just moved forward along the down-right axis; bend the knee strongly so the airborne shoe sits high, close to but clearly just beyond the hip toward down-right. The shoe remains fully attached below the knee. This is the compact high part of the swing.
+
+FRAME 4 — LATE OPPOSITE PASSING: the other physical leg supports straight. The swinging thigh has progressed farther forward along the same down-right axis; knee remains visibly bent but opens more than frame 2, placing the airborne shoe distinctly LOWER and FARTHER DOWN-RIGHT, well beyond the hip and close to the ground. It must look like a forward step about to land, not a kick. Its silhouette must be clearly longer and lower than frame 2.
+
+In both frames, keep full equal leg lengths and show different thigh overlap to identify the physical leg swap. The foot trajectory from frame 2 to the contact and from frame 4 to the next contact is forward/down-right, never inward toward centre. Preserve exact Politician face, swept blond hair, navy suit, white shirt, red tie, rosette, thumbs-up arm, torso angle, scale, anchor, head height, colours, lighting and transparent background. Change only frames 2 and 4 legs and the minimum rear/free-arm counter-swing.
+
+Avoid A-B-A-B repetition, identical passing poses, pendulum motion, down-left shoe movement, foot tucked under the pelvis in frame 4, stiff knee, high-knee march, lunge, running, body bounce/drift, detached/short leg, changed costume or extra limbs. Output exactly four evenly spaced figures in one horizontal transparent strip; no ground, shadow, text, labels, guides or watermark.
+```
+
+### Politician down-right — generation attempt 3 (bend frame-4 landing step)
+
+```text
+Use case: precise-object-edit
+Asset type: focused correction to four-frame front-three-quarter down-right walk row
+Input image 1: edit target — current generated Politician down-right strip. Input image 2: approved Politician side row as the knee-anatomy reference.
+
+Preserve frames 1, 2 and 3 exactly. Correct ONLY frame 4. Its forward leg is currently too straight and reads like a kick. Keep the same lower, farther-forward DOWN-RIGHT shoe position and the same straight planted supporting leg, but introduce a clear natural landing-step knee bend.
+
+In frame 4, angle the swinging thigh forward and downward toward screen down-right. Bend the knee approximately 40 degrees so the shin continues downward and forward rather than forming one rigid line with the thigh. Keep the brown shoe low, nearly level with the planted shoe and clearly ahead toward down-right, toe slightly raised as it prepares to land. The thigh, knee, shin and shoe must form one fully connected leg of normal length. It should read as a relaxed late passing/heel-strike preparation, not a kick, lunge or march. Keep this silhouette longer and lower than frame 2's compact high bent-knee passing pose.
+
+Keep frame 4's entire upper body, face, hair, navy suit, white shirt, red tie, rosette, thumbs-up arm, torso angle, hip position, scale, anchor, lighting, colours and head height fixed. Keep the fixed DOWN-RIGHT / UP-LEFT travel axis. Change only the forward leg below the hip and the smallest necessary trouser folds. Transparent background; exactly four figures in one row. No body bounce, drift, stiff knee, detached foot, extra limb, ground, shadow, text, labels, guides or watermark.
+```
+
+### Politician down-right — first leg-only alternative (rejected: vector legs lost the art style)
+
+No further image-model prompt was used. `rig_politician_down_right_legs.rb` freezes one generated
+front-three-quarter upper body and draws four separate leg pairs: long contact, compact high passing,
+short opposite contact and lower forward passing. Every shoe stays on the down-right/up-left axis,
+the planted shoes share one baseline, and the fixed body removes the alternating vertical rise that
+made the generated cycle look like a horse trot. The resulting legs are palette-locked against the
+original Politician down-right row.
+
+### Politician down-right — literal Developer-leg transfer
+
+No image-model prompt was used. `copy_developer_walk_legs.rb` copies the approved Developer
+down-right leg pixels frame-for-frame at their original game-size coordinates beneath one fixed
+Politician upper body. It deterministically recolours charcoal trousers and teal/white sneakers to
+the Politician's navy trouser and brown-shoe palette, then the standard palette lock runs afterward.
+This makes the Politician use the Developer's exact accepted knee shapes, foot trajectory and timing
+rather than approximating them with newly drawn geometry.

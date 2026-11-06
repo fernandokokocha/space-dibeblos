@@ -38,7 +38,7 @@
   @media (max-width: 720px) { .comparison { grid-template-columns: 1fr; } }
 </style>
 <main>
-  <h1>Politician — up walk</h1>
+  <h1>Politician — down-right walk</h1>
   <div class="subtitle">Original and current candidate · frame <span id="frame-label">1</span> of 4</div>
   <div class="toolbar">
     <button id="play" type="button" aria-pressed="false">Pause</button>
@@ -60,7 +60,7 @@
   'use strict';
   const FRAME = 96;
   const rows = [
-    { id: 'up', label: 'Up', originalPath: 'candidates/politician-up-original.png', candidatePath: 'candidates/politician-up-candidate.png' }
+    { id: 'down-right', label: 'Down-right', originalPath: 'candidates/politician-down-right-original.png', candidatePath: 'candidates/politician-down-right-candidate.png' }
   ];
   const sheetRows = { up: 1, 'up-right': 2, down: 3, 'down-right': 4, side: 5 };
   const state = { frame: 0, fps: 8, playing: true, silhouette: false, then: performance.now() };
