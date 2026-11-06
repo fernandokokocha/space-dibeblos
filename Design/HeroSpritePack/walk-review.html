@@ -25,13 +25,21 @@
   .strip-card { margin-top: 16px; padding: 14px; border: 2px solid #455d6e; border-radius: 14px; background: #182534; }
   .strip-card h2 { margin: 0 0 11px; font-size: 18px; }
   .strip-wrap { overflow-x: auto; }
-  #strip { border-radius: 9px; background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
+  .strip { border-radius: 9px; background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
+  .row-review { margin-top: 28px; padding-top: 20px; border-top: 1px solid #455d6e; }
+  .row-review:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .row-title { margin: 0 0 12px; color: #ffd75a; font-size: 23px; }
+  .walk-card { margin: 18px 0 28px; padding: 14px; border: 2px solid #607a8c; border-radius: 14px; background: #182534; }
+  .walk-card h2 { margin: 0 0 4px; font-size: 20px; }
+  .walk-card p { margin: 0 0 12px; color: #b8cad9; }
+  #walk-field { width: 100%; height: auto; border: 2px solid #78906f; border-radius: 10px; background: #315b4b; outline: none; }
+  #walk-field:focus { border-color: #ffd75a; box-shadow: 0 0 0 2px #ffd75a55; }
   .error { color: #ff9b9b; }
   @media (max-width: 720px) { .comparison { grid-template-columns: 1fr; } }
 </style>
 <main>
-  <h1>Developer — down walk</h1>
-  <div class="subtitle">Original and current candidate · frame <span id="frame-label">1</span> of 4</div>
+  <h1>Developer — remaining walk rows</h1>
+  <div class="subtitle">Up, down-right and up-right · frame <span id="frame-label">1</span> of 4</div>
   <div class="toolbar">
     <button id="play" type="button" aria-pressed="false">Pause</button>
     <button id="previous" type="button">← Previous frame</button>
@@ -40,23 +48,103 @@
     <button id="silhouette" type="button" aria-pressed="false">Silhouette: off</button>
     <span id="status" role="status">Loading…</span>
   </div>
-  <section class="comparison">
-    <article class="card"><h2>Original</h2><div class="views"><figure><canvas id="original-actual" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure><figure><canvas id="original-zoom" width="288" height="288"></canvas><figcaption>3× zoom</figcaption></figure></div></article>
-    <article class="card"><h2>Candidate</h2><div class="views"><figure><canvas id="candidate-actual" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure><figure><canvas id="candidate-zoom" width="288" height="288"></canvas><figcaption>3× zoom</figcaption></figure></div></article>
+  <section class="walk-card">
+    <h2>Full candidate animation</h2>
+    <p>Click the field, then walk with the arrow keys. Diagonals use two keys together.</p>
+    <canvas id="walk-field" width="768" height="360" tabindex="0" aria-label="Walk the Developer with the arrow keys"></canvas>
   </section>
-  <section class="strip-card"><h2>Candidate’s four frames</h2><div class="strip-wrap"><canvas id="strip" width="384" height="96"></canvas></div></section>
+  <div id="reviews"></div>
 </main>
 <script>
 (() => {
   'use strict';
   const FRAME = 96;
-  const paths = {
-    original: 'candidates/developer-down-original.png',
-    candidate: 'candidates/developer-down-candidate.png'
-  };
-  const images = { original: new Image(), candidate: new Image() };
+  const rows = [
+    { id: 'up', label: 'Up', originalPath: 'candidates/developer-up-original.png', candidatePath: 'candidates/developer-up-candidate.png' },
+    { id: 'down-right', label: 'Down-right', originalPath: 'candidates/developer-down-right-original.png', candidatePath: 'candidates/developer-down-right-candidate.png' },
+    { id: 'up-right', label: 'Up-right', originalPath: 'candidates/developer-up-right-original.png', candidatePath: 'candidates/developer-up-right-candidate.png' }
+  ];
   const state = { frame: 0, fps: 8, playing: true, silhouette: false, then: performance.now() };
   const status = document.getElementById('status');
+  const field = document.getElementById('walk-field');
+  const fieldContext = field.getContext('2d');
+  const idleSheet = new Image();
+  const keys = new Set();
+  const player = { x: field.width / 2, y: field.height * 0.58, direction: 'down', moving: false, lastTime: performance.now() };
+
+  function canvas(id, width, height, className = '') {
+    return `<canvas id="${id}" class="${className}" width="${width}" height="${height}"></canvas>`;
+  }
+
+  document.getElementById('reviews').innerHTML = rows.map(row => `
+    <section class="row-review">
+      <h2 class="row-title">Developer — ${row.label}</h2>
+      <div class="comparison">
+        <article class="card"><h2>Original</h2><div class="views"><figure>${canvas(`${row.id}-original-actual`, 96, 96)}<figcaption>Actual game size · 96 px</figcaption></figure><figure>${canvas(`${row.id}-original-zoom`, 288, 288)}<figcaption>3× zoom</figcaption></figure></div></article>
+        <article class="card"><h2>Candidate</h2><div class="views"><figure>${canvas(`${row.id}-candidate-actual`, 96, 96)}<figcaption>Actual game size · 96 px</figcaption></figure><figure>${canvas(`${row.id}-candidate-zoom`, 288, 288)}<figcaption>3× zoom</figcaption></figure></div></article>
+      </div>
+      <section class="strip-card"><h2>Candidate’s four frames</h2><div class="strip-wrap">${canvas(`${row.id}-strip`, 384, 96, 'strip')}</div></section>
+    </section>`).join('');
+
+  rows.forEach(row => {
+    row.original = new Image();
+    row.candidate = new Image();
+  });
+
+  function pressed(...names) { return names.some(name => keys.has(name)); }
+
+  function updatePlayer(now) {
+    const delta = Math.min(0.05, (now - player.lastTime) / 1000 || 0);
+    player.lastTime = now;
+    let dx = (pressed('arrowright') ? 1 : 0) - (pressed('arrowleft') ? 1 : 0);
+    let dy = (pressed('arrowdown') ? 1 : 0) - (pressed('arrowup') ? 1 : 0);
+    player.moving = dx !== 0 || dy !== 0;
+    if (!player.moving) return;
+
+    const length = Math.hypot(dx, dy);
+    dx /= length;
+    dy /= length;
+    player.x += dx * 150 * delta;
+    player.y += dy * 150 * delta;
+    player.x = Math.max(52, Math.min(field.width - 52, player.x));
+    player.y = Math.max(52, Math.min(field.height - 42, player.y));
+    if (dx && dy) player.direction = `${dy < 0 ? 'up' : 'down'}-${dx < 0 ? 'left' : 'right'}`;
+    else if (dx) player.direction = dx < 0 ? 'left' : 'right';
+    else player.direction = dy < 0 ? 'up' : 'down';
+  }
+
+  function drawField() {
+    const gradient = fieldContext.createLinearGradient(0, 0, 0, field.height);
+    gradient.addColorStop(0, '#416c55');
+    gradient.addColorStop(1, '#244a3e');
+    fieldContext.fillStyle = gradient;
+    fieldContext.fillRect(0, 0, field.width, field.height);
+    fieldContext.strokeStyle = '#7fa17b33';
+    fieldContext.lineWidth = 2;
+    for (let y = 60; y < field.height; y += 60) {
+      fieldContext.beginPath();
+      fieldContext.moveTo(0, y);
+      fieldContext.bezierCurveTo(190, y - 10, 570, y + 10, field.width, y);
+      fieldContext.stroke();
+    }
+    fieldContext.fillStyle = '#07110d55';
+    fieldContext.beginPath();
+    fieldContext.ellipse(player.x, player.y + 34, 25, 7, 0, 0, Math.PI * 2);
+    fieldContext.fill();
+
+    const sourceDirection = player.direction.endsWith('left') ? player.direction.replace('left', 'right') : player.direction;
+    const rowId = sourceDirection === 'left' || sourceDirection === 'right' ? 'side' : sourceDirection;
+    const stripRow = rows.find(row => row.id === rowId);
+    const directionImage = rowId === 'side' ? sideCandidate : (rowId === 'down' ? downCandidate : stripRow?.candidate);
+    const image = player.moving ? directionImage : idleSheet;
+    const sourceX = state.frame * FRAME;
+    const facingLeft = player.moving && player.direction.endsWith('left');
+    fieldContext.save();
+    fieldContext.translate(player.x, player.y);
+    if (facingLeft) fieldContext.scale(-1, 1);
+    fieldContext.drawImage(image, sourceX, 0, FRAME, FRAME, -FRAME / 2, -FRAME * 0.68, FRAME, FRAME);
+    fieldContext.restore();
+  }
 
   function paint(canvas, image, frame, scale) {
     const context = canvas.getContext('2d');
@@ -71,29 +159,34 @@
   }
 
   function draw() {
-    paint(document.getElementById('original-actual'), images.original, state.frame, 1);
-    paint(document.getElementById('original-zoom'), images.original, state.frame, 3);
-    paint(document.getElementById('candidate-actual'), images.candidate, state.frame, 1);
-    paint(document.getElementById('candidate-zoom'), images.candidate, state.frame, 3);
-    const strip = document.getElementById('strip');
-    const context = strip.getContext('2d');
-    context.clearRect(0, 0, strip.width, strip.height);
-    context.drawImage(images.candidate, 0, 0);
-    if (state.silhouette) {
-      context.globalCompositeOperation = 'source-in';
-      context.fillStyle = '#000';
-      context.fillRect(0, 0, strip.width, strip.height);
-      context.globalCompositeOperation = 'source-over';
-    }
-    context.strokeStyle = '#ffd75a';
-    context.lineWidth = 2;
-    context.strokeRect(state.frame * FRAME + 1, 1, FRAME - 2, FRAME - 2);
+    rows.forEach(row => {
+      paint(document.getElementById(`${row.id}-original-actual`), row.original, state.frame, 1);
+      paint(document.getElementById(`${row.id}-original-zoom`), row.original, state.frame, 3);
+      paint(document.getElementById(`${row.id}-candidate-actual`), row.candidate, state.frame, 1);
+      paint(document.getElementById(`${row.id}-candidate-zoom`), row.candidate, state.frame, 3);
+      const strip = document.getElementById(`${row.id}-strip`);
+      const context = strip.getContext('2d');
+      context.clearRect(0, 0, strip.width, strip.height);
+      context.drawImage(row.candidate, 0, 0);
+      if (state.silhouette) {
+        context.globalCompositeOperation = 'source-in';
+        context.fillStyle = '#000';
+        context.fillRect(0, 0, strip.width, strip.height);
+        context.globalCompositeOperation = 'source-over';
+      }
+      context.strokeStyle = '#ffd75a';
+      context.lineWidth = 2;
+      context.strokeRect(state.frame * FRAME + 1, 1, FRAME - 2, FRAME - 2);
+    });
     document.getElementById('frame-label').textContent = state.frame + 1;
+    drawField();
   }
 
   function setFrame(frame) { state.frame = (frame + 4) % 4; state.then = performance.now(); draw(); }
   function loop(now) {
+    updatePlayer(now);
     if (state.playing && now - state.then >= 1000 / state.fps) setFrame(state.frame + 1);
+    else drawField();
     requestAnimationFrame(loop);
   }
 
@@ -113,11 +206,26 @@
     draw();
   });
 
-  Promise.all(Object.entries(images).map(([name, image]) => new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = () => reject(new Error(`Could not load ${paths[name]}`));
-    image.src = `${paths[name]}?v=${Date.now()}`;
-  }))).then(() => { status.textContent = 'Ready'; draw(); requestAnimationFrame(loop); })
+  function onArrow(event, down) {
+    const key = event.key.toLowerCase();
+    if (!key.startsWith('arrow')) return;
+    event.preventDefault();
+    if (down) keys.add(key); else keys.delete(key);
+  }
+  window.addEventListener('keydown', event => onArrow(event, true));
+  window.addEventListener('keyup', event => onArrow(event, false));
+  window.addEventListener('blur', () => keys.clear());
+  field.addEventListener('pointerdown', () => field.focus());
+
+  const sideCandidate = new Image();
+  const downCandidate = new Image();
+  Promise.all(rows.flatMap(row => [['original', row.original, row.originalPath], ['candidate', row.candidate, row.candidatePath]])
+    .concat([['idle', idleSheet, '../../Assets/Project/Art/Heroes/Developer.png'], ['side', sideCandidate, 'candidates/developer-side-candidate.png'], ['down', downCandidate, 'candidates/developer-down-candidate.png']])
+    .map(([kind, image, path]) => new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error(`Could not load ${kind}: ${path}`));
+      image.src = `${path}?v=${Date.now()}`;
+    }))).then(() => { status.textContent = 'Ready'; draw(); requestAnimationFrame(loop); })
     .catch(error => { status.textContent = error.message; status.className = 'error'; });
 })();
 </script>

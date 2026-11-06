@@ -104,3 +104,159 @@ Output: exactly four evenly spaced separate full-body figures in one horizontal 
 Invariants: change only legs and free-arm counter-swing; keep front-facing identity, face, hair, glasses, expression, hoodie, duck, laptop, body scale, line weight and palette unchanged.
 Avoid: subtle foot sliding, A-B-A-B repetition, both feet planted in passing, running or jumping, deep lunge, splits, karate stance, crouching, body bounce, color drift, teal trousers, extra limbs/props, ground, shadow, grid, labels, text, watermark.
 ```
+
+### Developer up — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity back-facing/up walk row, reduced to 96 px per frame
+Input image 1: identity and rear-view reference — established Developer turnaround; replace only its up-facing walk row (second row). Input image 2: approved motion reference — Developer down row; preserve its readable moderate A-B-C-D cadence, alternating contacts, distinct passing poses, and steady body height while redrawing the motion from behind.
+Primary request: draw one exact 4x1 strip of the Developer walking away from the viewer. Frame 1 contact: screen-left leg reaches forward/away and appears slightly higher/smaller, while screen-right back leg trails toward the viewer with heel raised and toe contact; show a clear diagonal leg split. Frame 2 passing: screen-right leg swings forward under the body with knee bent and shoe clearly airborne; screen-left standing leg is straight. Frame 3 opposite contact: screen-right leg reaches forward/away, screen-left back leg trails toward the viewer on its toe; opposite diagonal and arm swing must make it clearly different from frame 1. Frame 4 opposite passing: screen-left leg is bent and clearly airborne on the other side, screen-right standing leg straight. Four silhouettes must read A-B-C-D at 96 px.
+Subject/style: exact established Developer seen from behind: messy dark hair, teal hoodie and hood, dark charcoal trousers, teal-and-white sneakers, charcoal laptop held at the same side, compact rounded proportions, strong dark ink, smooth cel shading. The duck pin and face remain hidden because this is the rear view.
+Motion constraints: moderate readable walk, no running or lunge; planted shoes share one baseline; head top, shoulders, hoodie hem and hips remain at the same height across all frames; head centered in equal cells, no sideways drift. Free arm counter-swings opposite the leading leg; laptop stays secure.
+Output: exactly four evenly spaced separate full-body figures in one horizontal row, genuinely transparent background.
+Invariants: change only legs and free-arm counter-swing; preserve rear-facing identity, hair, hoodie, laptop, compact scale, line weight and palette.
+Avoid: subtle sliding, A-B-A-B repetition, both feet planted in passing, jumping, deep lunge, splits, karate stance, crouch, body bounce, turning the face toward camera, color drift, teal trousers, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer down-right — generation attempt 1 (self-rejected: repeated the same leading leg)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity down-right/front-three-quarter walk row, reduced to 96 px per frame
+Input image 1: identity and three-quarter reference — established Developer diagonal sheet; replace only its bottom down-right row. Input images 2 and 3: approved down and side motion references; combine their readable moderate A-B-C-D cadence, clear airborne passing feet, steady height and compact stride in a front three-quarter view.
+Primary request: draw one exact 4x1 strip of the Developer walking down-right toward the viewer. Frame 1 contact: near/screen-right leg clearly forward toward down-right with heel down, far/screen-left leg behind on its toe, a readable diagonal V. Frame 2 passing: far leg swings forward with bent knee and shoe clearly airborne near the body; near standing leg straight. Frame 3 opposite contact: far/screen-left leg clearly forward, near/screen-right leg behind on its toe; make the reversed diagonal and arm swing visibly different from frame 1. Frame 4 opposite passing: near leg bent and clearly airborne on the other side, far standing leg straight. Four silhouettes must read A-B-C-D at 96 px.
+Subject/style: preserve the exact established Developer at a front three-quarter angle: messy dark hair, square glasses, teal hoodie with yellow duck pin, dark charcoal trousers, teal-and-white sneakers, charcoal laptop, compact rounded proportions, strong dark ink, smooth cel shading.
+Motion constraints: moderate step, no lunge; planted feet share one baseline; head top, shoulders, hoodie hem and hips remain at the same height; head centered in equal cells, no drift. Free fist counter-swings opposite the leading leg; laptop stays fixed at the same side.
+Output: exactly four evenly spaced separate full-body figures in one horizontal row, genuinely transparent background.
+Invariants: change only legs and free-arm counter-swing; preserve three-quarter viewing angle, identity, face, hair, glasses, hoodie, duck, laptop, scale, line weight and palette.
+Avoid: front-on or pure side view, subtle sliding, A-B-A-B repetition, both feet planted in passing, running, deep lunge, splits, karate stance, crouch, body bounce, color drift, teal trousers, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer down-right — generation attempt 2 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame down-right three-quarter walk strip
+Input image 1: edit target — generated strip. Input image 2: identity and three-quarter-angle reference.
+Primary request: keep frames 1 and 2. Correct ONLY frames 3 and 4 so the lead leg visibly swaps sides. In frame 3, put the LARGE FORWARD HEEL-DOWN SHOE on the SCREEN-LEFT side of the body; put the trailing toe and high heel on SCREEN-RIGHT. This must be the opposite diagonal from frame 1, whose large forward shoe is screen-right. In frame 4, the SCREEN-LEFT leg is bent with its shoe fully airborne and offset left of the torso, while the screen-right leg is straight and planted. The four thumbnail silhouettes must read A-B-C-D, not A-B-A-B.
+Motion constraints: moderate stride, shared baseline, identical head/shoulder/hip height, centered cells, no drift. Reverse the free-fist counter-swing in frames 3 and 4 to match the swapped leg.
+Invariants: preserve the exact Developer identity, front-three-quarter down-right angle, face, hair, glasses, teal duck hoodie, charcoal laptop, dark trousers, teal-and-white shoes, body scale, linework, shading and transparent background. Change only legs and free arm in frames 3 and 4.
+Output: exactly four separate full-body figures in one horizontal row, genuinely transparent background.
+Avoid: repeated leading foot, same large shoe on screen-right in frames 1 and 3, same lifted shoe in frames 2 and 4, front-on view, side view, lunge, splits, crouch, bounce, color changes, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer up-right — generation attempt 1 (self-rejected: contact frames repeated)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity up-right/rear-three-quarter walk row, reduced to 96 px per frame
+Input image 1: identity and three-quarter reference — established Developer diagonal sheet; replace only its top up-right row. Input images 2 and 3: approved up and side motion references; combine their readable moderate A-B-C-D cadence, clear airborne passing feet, steady height and compact stride in a rear three-quarter view.
+Primary request: draw one exact 4x1 strip of the Developer walking up-right away from the viewer. Frame 1 contact: screen-right leg reaches forward/away toward up-right and appears slightly higher/smaller; screen-left trailing leg is nearer/lower with heel high and toe contact, creating a clear diagonal split. Frame 2 passing: screen-left leg swings forward under the body with knee bent and shoe clearly airborne on screen-left; screen-right standing leg straight. Frame 3 opposite contact must reverse the visible diagonal: screen-left leg reaches forward/away and screen-right trailing leg is nearer/lower on its toe. Frame 4 opposite passing: screen-right leg bent with shoe clearly airborne on screen-right; screen-left standing leg straight. The four silhouettes must read A-B-C-D at 96 px, with opposite screen-side geometry in frames 1/3 and 2/4.
+Subject/style: preserve the exact established Developer at a rear three-quarter angle: messy dark hair, teal hoodie and hood, dark charcoal trousers, teal-and-white sneakers, charcoal laptop, compact rounded proportions, strong dark ink, smooth cel shading. Show only the appropriate small three-quarter glimpse of glasses/face; do not turn him front-on.
+Motion constraints: moderate step, no lunge; planted feet share one baseline; head top, shoulders, hoodie hem and hips remain at the same height; head centered in equal cells, no drift. Free arm counter-swings opposite the leading leg; laptop stays fixed.
+Output: exactly four evenly spaced separate full-body figures in one horizontal row, genuinely transparent background.
+Invariants: change only legs and free-arm counter-swing; preserve rear-three-quarter up-right angle, identity, hair, hoodie, laptop, scale, line weight and palette.
+Avoid: front-facing or pure side view, repeated leading foot, A-B-A-B repetition, both feet planted in passing, running, deep lunge, splits, crouch, body bounce, color drift, teal trousers, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer up-right — generation attempt 2 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame up-right rear-three-quarter walk strip
+Input image 1: edit target — generated strip. Input image 2: identity and rear-three-quarter reference.
+Primary request: preserve frames 1, 2 and 4 exactly. Correct ONLY frame 3 contact so its leg diagonal is unmistakably opposite frame 1. In frame 3, the SCREEN-RIGHT trailing leg must be nearer to the viewer with the LARGE LOWER SHOE and raised heel/toe contact; the SCREEN-LEFT leg must reach forward/away toward up-right with the SMALLER HIGHER shoe. Frame 1 has the large nearer shoe on screen-left; frame 3 must put it on screen-right. Reverse the free-arm swing in frame 3 accordingly. At thumbnail size, frames 1 and 3 must have clearly opposite diagonal silhouettes.
+Motion constraints: moderate stride, same planted-foot baseline, identical head/shoulder/hip height, centered cell, no drift.
+Invariants: preserve exact Developer identity, rear-three-quarter up-right angle, messy hair, glimpse of glasses, teal hoodie, charcoal laptop, dark trousers, teal-and-white shoes, scale, linework, shading and transparent background. Change only frame 3 legs and free arm.
+Output: exactly four separate full-body figures in one horizontal row, genuinely transparent background.
+Avoid: large shoe on screen-left in frame 3, repeating frame 1, front-facing view, side view, lunge, splits, crouch, bounce, color changes, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer diagonal correction note after review
+
+The second diagonal attempts were rejected because forcing the swapped leg onto the opposite screen
+diagonal made the apparent travel direction zigzag between frames. The following attempts keep one
+fixed world-space travel axis through the whole cycle. Leg identity changes through overlap, arm
+swing, stride length and depth — never by reversing that axis.
+
+### Developer down-right — generation attempt 3 (candidate round 2)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame down-right front-three-quarter walk strip
+Input image 1: edit target with the CORRECT fixed down-right travel axis but overly repeated poses. Input image 2: identity/angle reference. Input image 3: approved side walk showing the desired natural long-contact, forward-passing, short-contact, rear-lift cadence.
+Primary request: keep the character walking on ONE UNCHANGING down-right/up-left ground axis in every frame. Never mirror or reverse that diagonal. Redraw the four legs as a natural continuous stride: Frame 1 long contact — one heel lands forward at down-right, other toe trails at up-left. Frame 2 passing — the trailing leg lifts and swings forward along that SAME down-right axis, knee bent, shoe airborne near the center; standing leg straight. Frame 3 opposite contact — the other leg leads, but both feet still lie on the SAME down-right/up-left axis; use a moderately SHORTER stride than frame 1, opposite limb overlap and opposite arm swing so it is distinguishable without changing direction. Frame 4 opposite passing — the new trailing leg has just lifted from up-left, knee gently bent and shoe clearly airborne BEHIND/near the body while the other leg stands straight; keep it restrained, a regular stride, not a heel-kick.
+Critical continuity: each physical foot progresses from back/up-left, through an airborne center position, to front/down-right. No foot may jump to the other side of the travel axis. The torso, face and gaze stay aimed down-right in all frames.
+Motion constraints: ordinary relaxed walking, compact moderate stride, shared planted-foot baseline, identical head/shoulder/hip height, centered cells, no drift. Four readable A-B-C-D poses, with mild phase asymmetry rather than a reversed diagonal.
+Invariants: preserve exact Developer identity, front-three-quarter angle, face, hair, glasses, teal duck hoodie, charcoal laptop, dark trousers, teal-white shoes, scale, linework, shading and transparent background. Change only legs and matching free-arm swing.
+Output: exactly four separate full-body figures in one horizontal row, genuinely transparent background.
+Avoid: zigzagging direction, mirrored ground axis, feet alternating between down-right and down-left, silly march, high knees, heel kick, lunge, splits, running, crouch, bounce, color changes, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer up-right — generation attempt 3 (candidate round 2)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame up-right rear-three-quarter walk strip
+Input image 1: edit target with the CORRECT fixed up-right travel axis but overly repeated poses. Input image 2: identity/angle reference. Input image 3: approved side walk showing the desired natural long-contact, forward-passing, short-contact, rear-lift cadence.
+Primary request: keep the character walking on ONE UNCHANGING up-right/down-left ground axis in every frame. Never mirror or reverse that diagonal. Redraw the four legs as a natural continuous stride: Frame 1 long contact — one foot reaches forward/away at up-right, while the other trails nearer the viewer at down-left with heel raised and toe contact. Frame 2 passing — the trailing leg lifts and swings forward along that SAME up-right axis, knee bent, shoe airborne near the center; standing leg straight. Frame 3 opposite contact — the other leg leads, but both feet still lie on the SAME up-right/down-left axis; use a moderately SHORTER stride than frame 1, opposite limb overlap and opposite arm swing so it is distinguishable without changing direction. Frame 4 opposite passing — the new trailing leg has just lifted from down-left, knee gently bent and shoe clearly airborne BEHIND/near the body while the other leg stands straight; restrained regular stride, not a heel-kick.
+Critical continuity: each physical foot progresses from back/down-left, through an airborne center position, to front/up-right. No foot may jump to the other side of the travel axis. The torso, back, head and small glimpse of face stay aimed up-right in every frame.
+Motion constraints: ordinary relaxed walking, compact moderate stride, shared planted-foot baseline, identical head/shoulder/hip height, centered cells, no drift. Four readable A-B-C-D poses, with mild phase asymmetry rather than a reversed diagonal.
+Invariants: preserve exact Developer identity, rear-three-quarter angle, messy hair, small glasses glimpse, teal hoodie, charcoal laptop, dark trousers, teal-white shoes, scale, linework, shading and transparent background. Change only legs and matching free-arm swing.
+Output: exactly four separate full-body figures in one horizontal row, genuinely transparent background.
+Avoid: zigzagging direction, mirrored ground axis, feet alternating between up-right and up-left, silly march, high knees, heel kick, lunge, splits, running, crouch, bounce, front-facing view, color changes, extra limbs/props, ground, shadow, grid, labels, text, watermark.
+```
+
+### Developer down-right — leg-only rig after three generated attempts
+
+No further image-model prompt was used. `rig_down_right_legs.rb` keeps one consistent generated
+upper body and treats the right and left legs as persistent separate parts. The right leg completes
+the long forward/down-right contact while the left trails back/up-left; the next half-cycle swaps
+support without rotating the travel axis. Contact 3 is deliberately shorter than contact 1, and the
+two passing poses show forward swing versus rear lift rather than a side-to-side pendulum.
+
+After play-in-context review, the rig was corrected again without an image prompt: both legs now
+retain full length, the rear toe remains visibly connected to the hip, and each airborne shoe moves
+past the hips along the down-right travel vector instead of collapsing toward the body centre.
+
+### Developer down-right — generation attempt 4 (self-rejected: A-B-A-B repetition)
+
+```text
+Edit the FIRST referenced image, a 4-frame horizontal sprite strip of the Developer walking DOWN-RIGHT. Use the SECOND referenced image, the approved UP-RIGHT walk strip, strictly as the stride-geometry and cadence reference. Use the THIRD referenced image only as the Developer's identity, costume, and down-right viewing-angle reference.
+
+Create exactly one 4 columns × 1 row transparent-background sprite strip. Keep every frame 96×96 in layout and preserve the FIRST image's upper body exactly: same face, hair, glasses, teal hoodie, yellow duck emblem, laptop, torso angle, scale, anchor point, and steady head height. Do not redesign or redraw the character. Modify only the legs, shoes, and the smallest necessary free-arm swing.
+
+Mirror the approved UP-RIGHT stride geometry across the horizontal screen axis so that its NE/SW travel line becomes the correct DOWN-RIGHT SE/NW travel line. In all four frames, the legs and feet must travel along this single SE↔NW diagonal. They must never swing sideways across the body, point toward the centre, form a pendulum, or reverse to a perpendicular axis.
+
+Frame 1 — CONTACT: the character's anatomical RIGHT leg is fully connected from hip to knee to ankle and reaches clearly FORWARD toward screen DOWN-RIGHT, heel planted. The anatomical LEFT leg is equally long and reaches clearly BACK toward screen UP-LEFT, with only the toe contacting. The legs form a readable upside-down V aligned SE/NW.
+Frame 2 — PASSING: the anatomical RIGHT leg is the straight supporting leg. The anatomical LEFT leg swings FORWARD past the hips along the same SE direction, knee bent, foot clearly airborne and visibly ahead of centre—not tucked underneath the pelvis.
+Frame 3 — OPPOSITE CONTACT: anatomical LEFT leg fully connected and extended FORWARD toward screen DOWN-RIGHT, heel planted. Anatomical RIGHT leg equally long and extended BACK toward screen UP-LEFT on its toe. This must be the clear leg-swapped opposite of frame 1.
+Frame 4 — OPPOSITE PASSING: anatomical LEFT leg is straight and supporting. Anatomical RIGHT leg swings FORWARD past the hips along the same SE direction, knee bent, foot clearly airborne and visibly ahead of centre. This must be the clear leg-swapped opposite of frame 2.
+
+Both legs must remain anatomically attached and have matching full length. No short floating shin, detached foot, hidden missing thigh, high-knee march, deep lunge, karate stance, body bounce, body drift, or feet converging under the centre. Contact feet alternate forward and back; passing feet continue forward along the travel axis. Preserve the approved up-right row's natural compact regular stride, but correctly mirrored for down-right. Keep all original garment and shoe colours; palette correction will happen afterward. Crisp polished 2D game sprite art, transparent background, no labels, no guides, no extra objects.
+```
+
+### Developer down-right — generation attempt 5 (candidate round 3 after rollback)
+
+```text
+Edit the FIRST referenced image, a generated 4-frame DOWN-RIGHT walk strip. Preserve frames 1 and 2 exactly. Use the SECOND referenced image, the approved UP-RIGHT strip, as the anatomical leg-swap reference. Correct ONLY frames 3 and 4 so this becomes four distinct phases rather than an A-B-A-B repeat. Keep the same fixed screen DOWN-RIGHT / UP-LEFT travel axis in every frame.
+
+FRAME 3 — OPPOSITE CONTACT: redraw the legs with their anatomical ownership visibly swapped while retaining the same travel axis. The LEFT leg must originate at the left hip, pass visibly IN FRONT through the trouser seam, and extend fully FORWARD to the DOWN-RIGHT heel. The RIGHT leg must originate at the right hip, pass BEHIND the left thigh, and extend fully BACK toward UP-LEFT with its heel raised and toe touching. Make this contact modestly shorter than frame 1, with different knee bends and overlap, but both legs equal in anatomical length and both fully attached. It must not be a copy of frame 1.
+
+FRAME 4 — OPPOSITE PASSING: the LEFT leg is the straight planted support, visibly continuous hip-to-shoe. The RIGHT leg detaches from its rear toe and swings FORWARD along the SAME DOWN-RIGHT axis. Its knee is gently bent and its airborne shoe is clearly beyond the hip toward DOWN-RIGHT, low to the ground—not tucked under the pelvis and not lifted sideways. Make its silhouette and thigh overlap visibly different from frame 2. It must not be a copy of frame 2.
+
+Keep frame 3 and 4 head, face, hair, glasses, hoodie, duck emblem, laptop, torso angle, body position, body height, scale, colours, lighting, and linework identical to the existing strip. Change only frame 3 and 4 legs and the minimum matching free-arm counter-swing. Do not move or redraw the upper body. No pendulum, no leg moving toward centre, no perpendicular swing, no high-knee march, no short floating leg, no detached foot, no lunge, no body bounce, no body drift. Exactly one 4×1 transparent sprite strip, no labels, guides, ground, shadows, or extra objects.
+```
+
+### Developer down-right — generation attempt 6 (focused frame-3 correction)
+
+```text
+Edit the FIRST referenced 4-frame DOWN-RIGHT walk strip. Preserve frames 1, 2, and 4 pixel-for-pixel in pose and composition. Correct ONLY frame 3, because at 96-pixel game size its contact silhouette still resembles frame 1 too closely. The SECOND reference is the approved UP-RIGHT cycle; use its clearly distinct shorter opposite-contact logic, reflected to DOWN-RIGHT, without changing the fixed DOWN-RIGHT / UP-LEFT travel axis.
+
+In FRAME 3, create a compact but unmistakable OPPOSITE CONTACT. The anatomical LEFT thigh must cross visibly IN FRONT from the left hip and extend to the forward DOWN-RIGHT heel. Make this forward leg nearly straight but make the whole contact stride about 25 percent SHORTER than frame 1, so its forward shoe sits visibly closer to the body than frame 1's forward shoe. The anatomical RIGHT leg must emerge visibly BEHIND from the right hip, bend gently backward toward UP-LEFT, and contact only on its toe with the heel clearly raised. Reverse the trouser-fold direction, knee shapes, shoe sizes from depth, and thigh occlusion so the physical leg swap is readable even though both contacts share the same world-space travel axis. Both legs must remain full-length, connected, and balanced; the hips stay fixed.
+
+At 96 pixels, frame 3 must have a visibly different silhouette from frame 1: shorter V, forward shoe closer to the torso, rear heel higher, opposite front/back thigh overlap. It must still look like a normal relaxed walking contact—not a shuffle, lunge, march, kick, or side swing. Keep the feet on the DOWN-RIGHT / UP-LEFT axis; never move either foot toward screen down-left or sideways toward the body's centre.
+
+Keep frame 3's entire upper body exactly fixed: same head, face, hair, glasses, hoodie, duck, laptop, torso angle, anchor point, height, scale, lighting, linework, and colours. Change only frame 3's legs and the minimum necessary free-arm counter-swing. Transparent background. Exactly four figures in one horizontal row; no ground, shadow, text, labels, guides, or extra objects.
+```
