@@ -432,3 +432,254 @@ Developer up-right legs frame-for-frame beneath one fixed Politician rear-three-
 The script preserves the Developer's accepted rear-view knee bends, depth changes and timing, maps
 the leg colours to navy trousers and brown shoes, and the standard palette lock enforces the original
 Politician up-right palette across all four frames.
+
+## Druid static design
+
+The three calls in each concept round used the shared block followed by the corresponding concept
+block. This records the complete effective prompt without repeating the shared text three times.
+
+### Druid static concepts — round 1 (rejected: all too cute; concept C was not male)
+
+```text
+Use case: stylized-concept
+Asset type: static 2D Unity hero sprite concept, designed to remain readable when reduced to 96×96.
+Input images: Developer and Politician sprite sheets are style, proportions, rendering, and game-scale references only; Gravity Goon and Moon Mite are supporting references for the game's goofy saturated visual language.
+Subject: one full-body Druid hero, standing in a relaxed front-facing or slight three-quarter neutral pose, compact animation-friendly silhouette, oversized expressive head, short sturdy visible legs.
+Style/medium: match the supplied Space Dibeblos artwork—goofy colourful polished 2D game art, strong clean dark contour, softly rounded forms, smooth cel-like painterly shading, saturated highlights, charming personal character. Original design, not generic fantasy stock art.
+Color palette: green-dominant; the recognisable coat must be the largest colour mass. Secondary earthy browns and warm skin accents.
+Composition: exactly one complete character, centred, fully visible from hair to shoe soles, generous transparent margin, no cropping.
+Constraints: a clearly recognisable green coat ending above mid-thigh; trousers, both legs, and both shoes unobscured; compact pose suitable for animation; clean large shapes readable at 96 px; transparent background; no weapon, staff, spell effect, scenery, ground, shadow, text, frame, grid, or watermark.
+Avoid: long robes, cape, floor-length fabric, excessive foliage, antlers, elaborate fantasy armour, realistic anatomy, tiny filigree, stock MMO druid styling, obscured legs, extra limbs.
+
+Concept A — The Duffle Oak: a cheerful stout older Druid with a broad pear-shaped silhouette, big round nose, magnificent fluffy ginger-grey sideburns and moustache, and a tiny leaf tucked in the hair. He wears a bright moss-green short duffle coat with two oversized wooden toggles, large rounded patch pockets, dark cropped trousers, and chunky brown walking shoes. A few pale wiggly roots visibly poke from one coat pocket like forgotten groceries (“korzenie w kieszeni”). Hands relaxed and visible. Friendly, eccentric, cuddly; no hat and no beard hanging over the coat.
+
+Concept B — The Pocket Forager: a wiry young adult Druid with a tousled dark-brown mushroom-shaped haircut, large curious eyes, freckles, and an impish crooked smile. The silhouette is compact but narrower than the other heroes. Wear a vivid fern-green short field coat with a high folded collar, rolled cuffs, big square pockets, belt tab only at the back (no dangling belt), rust-brown trousers, and sturdy mustard-green boots. A comically tangled bunch of carrot-like roots with tiny leaves bursts from one coat pocket (“korzenie w kieszeni”). One hand tries to casually press the roots back into the pocket. No hat, no cape, no beard.
+
+Concept C — The Bog Botanist: a round-faced middle-aged woman Druid with a compact bell-shaped upper silhouette, warm brown skin, one thick silver-black braid resting over a shoulder (ending above the coat hem), and amused raised eyebrows. She wears a rich bottle-green short raincoat with a large rounded hood resting behind the head, a pale lime lining, three oversized seed-shaped buttons, fitted plum-brown trousers, and chunky dark green ankle boots. One coat pocket bulges and two silly curled roots poke out (“korzenie w kieszeni”), but the coat hem stays high and both legs remain fully readable. Practical swamp-naturalist energy, not a witch; no pointed hat, no robe, no staff.
+```
+
+### Druid static concepts — round 2 (battle-ready male alternatives)
+
+```text
+Use case: stylized-concept
+Asset type: static 2D Unity hero sprite concept, designed to remain readable when reduced to 96×96.
+Input images: Developer and Politician sprite sheets are references for Space Dibeblos rendering, proportions, contour language, and game scale only; Meteor Ram and Leakwalker are supporting references for saturated colour, battle energy, and sturdy silhouettes.
+Subject: exactly one MALE Druid hero, full body, in a grounded battle-ready neutral stance. He looks like an adult fighter about to enter a dangerous run: focused eyes, firm mouth or restrained scowl, shoulders set, fists ready. He is still an eccentric personal Dibeblos character, but NOT sweet, adorable, cuddly, childlike, or cheerfully smiling.
+Style/medium: match supplied Space Dibeblos art—colourful polished 2D game art, strong clean dark contour, softly rounded shapes, smooth cel-like painterly shading, saturated accents. Keep a slightly goofy individual character, but serious and capable rather than cute. Original design, not generic fantasy stock art.
+Color palette: green-dominant; a recognisable green coat is the largest colour mass. Secondary earthy browns and warm skin accents.
+Composition: one complete character centred, front-facing or slight three-quarter, fully visible hair to shoe soles, generous transparent margin, no cropping. Compact animation-ready silhouette with short sturdy visible legs.
+Constraints: coat hem above mid-thigh; trousers, both legs, and both shoes unobscured; large clean shapes readable at 96 px; transparent background; no weapon, staff, spell, scenery, ground, shadow, text, grid, or watermark.
+Avoid: cute mascot expression, giant sparkling puppy eyes, grin, baby face, child proportions, cuddly Santa look, soft friendly pose, long robe, cape, floor-length fabric, excessive foliage, antlers, armour, realistic anatomy, tiny filigree, generic MMO druid, obscured legs, extra limbs.
+
+Concept A — The Root Sergeant: a stocky older man with broad shoulders, a battered square face, broken-looking nose, heavy grey-orange brows, short swept-back hair, and rugged moustache with close stubble (no fluffy beard). His moss-green short duffle field coat has a high collar, two heavy wooden toggles, reinforced shoulders, large patch pockets, dark brown cropped trousers, and chunky worn leather boots. One pocket holds three pale crooked roots poking out like spare ammunition (“korzenie w kieszeni”). Low braced stance, one fist clenched, stern direct gaze. Silhouette wide and blocky.
+
+Concept B — The Briar Runner: a lean wiry young adult man with narrow focused eyes, sharp eyebrows, a scar through one eyebrow, tousled dark hair shaved slightly at the sides, and a crooked serious mouth. He wears a vivid fern-green short field coat with asymmetric storm flap, rolled sleeves, reinforced elbow patches, two square pockets, rust-brown fitted trousers, and mustard-green combat boots. A tangled bundle of thin roots visibly juts from one pocket (“korzenie w kieszeni”). He leans forward only slightly in a ready stance with fists raised low; compact narrow silhouette, no weapon, no belt tails.
+
+Concept C — The Bog Enforcer: a broad, powerful middle-aged man with warm brown skin, a strong jaw, heavy-lidded focused eyes, short black-and-silver hair tied into a tiny practical knot, and a short squared beard. He wears a deep bottle-green short hooded raincoat with lime lining, three oversized seed-shaped fasteners, thick cuffs, fitted plum-brown trousers, and dark green reinforced ankle boots. The hood rests compactly behind his neck. One pocket bulges with two thick curled roots peeking out (“korzenie w kieszeni”). Feet planted apart, hands half-clenched, calm intimidating expression; muscular compact silhouette, no smile.
+```
+
+### Druid selected concept — round 3 (cassock-coat revision)
+
+```text
+Use case: precise-object-edit
+Asset type: revised static 2D Unity Druid hero concept, readable at 96×96.
+Input image 1: edit target—the selected male Root Sergeant Druid. Input image 2: Space Dibeblos hero style/scale reference only. Input image 3: supporting reference for sturdy battle-ready energy and saturated shading.
+
+Primary request: preserve the selected man's exact identity and redesign ONLY his clothing from a military field jacket into a recognisable GREEN CASSOCK-LIKE DRUID COAT (sutanna-inspired). The coat should feel like a practical battle robe tailored into a compact animation-friendly coat: high simple standing collar, smooth shoulders with no armour or epaulettes, a clean vertical front with a row of large wooden buttons/toggles, slightly fitted waist, and two soft skirt panels with a central split. The hem may reach mid-thigh but must leave both trousered legs, knees, and boots clearly visible and separated. It should read immediately as a coat/short cassock, not a military jacket.
+
+Remove all military cues: no leather shoulder pads, brass shoulder studs, cargo pockets, tactical reinforcement, scarf, camouflage, or trouser knee patches. Use simple dark-brown trousers and retain the chunky worn brown boots. Integrate one modest side-seam coat pocket with three pale crooked roots visibly poking out (“korzenie w kieszeni”); keep the roots clear at 96 px without making the pocket tactical.
+
+Invariants: keep the exact same older male face, broken nose bandage, stern eyes, scar, orange-grey eyebrows, moustache and stubble, swept orange-grey hair, broad stocky proportions, clenched fists, grounded battle-ready stance, body scale, strong dark contour, soft polished Space Dibeblos shading, transparent background, and green-dominant palette. No weapon or spell.
+
+Avoid: military jacket, uniform, armour, cape, floor-length robe, ankle-length cassock, obscured legs, wide fabric between the legs, priest costume, cross or religious symbol, generic fantasy robes, friendly smile, cute mascot expression, extra objects, scenery, shadow, text, grid, watermark. Exactly one full-body male character, centred and uncropped.
+```
+
+### Druid selected concept — round 4 (sandals revision)
+
+```text
+Use case: precise-object-edit
+Asset type: selected static 2D Unity Druid hero concept, readable at 96×96.
+Input image 1: edit target—the approved male Druid in the green cassock-like coat. Input image 2: Space Dibeblos rendering and game-scale reference only.
+
+Primary request: change ONLY the footwear. Replace both heavy lace-up work boots with sturdy simple BROWN LEATHER DRUID SANDALS. Each sandal has a thick dark sole, one broad strap across the front of the foot, and one clear ankle strap; show a few simplified exposed toes. The sandals must look durable and battle-ready, not delicate, modern, Roman-costume elaborate, or beach flip-flops. Use large clean strap shapes that remain readable at 96×96.
+
+Invariants: preserve the exact older male face, stern expression, broken-nose bandage, scar, orange-grey hair, eyebrows, moustache and stubble, broad stocky proportions, clenched fists, grounded stance, green high-collared cassock coat, four wooden fasteners, clean split mid-thigh hem, pocket with three pale roots, simple dark-brown trousers, pose, scale, lighting, linework, colour palette, transparent background, and all pixels above the ankles in design and composition. Keep both feet planted and fully visible.
+
+Avoid: boots, shoes, laces, socks, greaves, armour, bare feet, flip-flops, thin straps that vanish at game size, cute expression, clothing redesign, extra props, scenery, ground, shadow, text, grid, watermark. Exactly one centred uncropped full-body male character.
+```
+
+## Druid animation review (2026-11-06)
+
+### Druid side — generation attempt 1 (self-rejected: repeated contact-leg ownership)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity side-view walk row, reduced to 96×96 per frame.
+Input image 1: exact approved Druid identity, palette, outfit, and rendering reference. Input image 2: approved Developer side-walk strip; use its compact readable four-pose cadence and steady body height as the motion reference only. Input image 3: supporting Space Dibeblos side-view style and scale reference.
+
+Primary request: redraw the approved male Druid in clean RIGHT-FACING PROFILE as exactly four separate full-body figures in one horizontal row. Classic four-pose regular walk:
+1. CONTACT — front/right leg reaches clearly toward screen-right, heel down and toes slightly raised; back/left leg extends toward screen-left on its toes, heel raised. Moderate readable inverted V.
+2. PASSING — the rear/left leg swings forward with a clearly bent knee and sandal fully airborne; front/right supporting leg is nearly straight and planted.
+3. OPPOSITE CONTACT — left leg now leads toward screen-right with heel down; right leg trails toward screen-left on its toes. Make the stride about 20% shorter than frame 1 and reverse thigh overlap, knee folds, fist swing, and sandal angles so it reads as a distinct opposite contact at 96 px.
+4. OPPOSITE PASSING — left leg is the straight planted support; right leg has lifted behind the hip with knee clearly bent and heel raised, sandal airborne. This rear passing silhouette must be unmistakably different from frame 2.
+
+Motion constraints: ordinary determined walk, compact moderate stride, not a run or lunge. Head top, shoulders, coat collar, coat hem, hips, and torso stay at exactly one steady height. Place the head centre on the centre line of every equal cell; no body drift. Every planted sandal shares one baseline. Free arm/fist counter-swings opposite the front leg. Both legs remain full length and attached hip-to-knee-to-ankle; sandals remain connected and show broad straps.
+
+Identity invariants: preserve the exact stern older male Druid—swept orange-and-grey hair, orange-grey brows and moustache, close stubble, square scar, bandaged broken nose, focused eyes, stocky build and clenched fists. Preserve the recognisable moss-green high-standing-collar cassock coat, four round wooden fasteners, mid-thigh split panels, simple dark-brown trousers, sturdy brown leather sandals with thick dark soles and broad straps, and pale crooked roots poking from the visible coat pocket. Maintain the same strong dark contour, soft polished cel-like shading, green-dominant palette, compact proportions, and transparent background. The coat panels may swing only slightly; they must never cover the legs.
+
+Output: exactly four evenly spaced complete figures, one 4×1 horizontal strip, genuinely transparent background, no grid, labels, ground, shadow, scenery, text, or watermark.
+
+Avoid: A-B-A-B repeated poses, nearly identical contacts, nearly identical passing poses, sliding feet, pendulum legs, both feet planted in passing, shortened or floating legs, detached sandals, deep lunge, splits, high-knee march, kick, crouch, bounce, body drift, long flowing robe, coat hiding legs, face turning toward camera, friendly smile, colour drift, missing roots, boots, shoes, extra limbs, props, or effects.
+```
+
+### Druid side — generation attempt 2 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame 2D Unity right-facing side walk strip.
+Input image 1: edit target—the generated Druid side strip. Input image 2: exact approved Developer side-cycle motion reference. Input image 3: approved Druid identity reference.
+
+Preserve frames 1, 2, and 4 exactly in character identity, body pose, composition, and walk phase. Correct ONLY frame 3 because it currently repeats frame 1's leg ownership and contact silhouette.
+
+FRAME 3 — UNMISTAKABLE OPPOSITE CONTACT: the anatomical LEFT/far leg must originate at the far hip, cross visibly IN FRONT of the other thigh, and plant its brown sandal forward toward screen-right with heel down. The anatomical RIGHT/near leg must originate at the near hip, pass visibly BEHIND, and trail toward screen-left with heel clearly raised and only the front/toes of its sandal touching. Reverse the trouser seam, thigh overlap, knee fold direction, exposed-toe angle, and broad sandal-strap orientation from frame 1. Make frame 3's total stride about 25% shorter than frame 1: forward sandal closer to the body, rear heel higher, rear knee more bent. The two legs remain full-length, connected, and equally substantial.
+
+At 96 px, frame 3 must have a different outline from frame 1: shorter inverted V, front foot closer to the torso, rear foot steeper on its toes, and visibly reversed front/back thigh occlusion. It is still a grounded contact with both feet touching, not a passing pose. Reverse the free-arm/fist counter-swing from frame 1 to support the leg swap.
+
+Invariants: keep the exact stern older male Druid, right-facing profile, orange-grey hair and moustache, scar and nose bandage, green high-collared cassock coat, four wooden fasteners, pocket roots, brown trousers, leather sandals, scale, head position, steady height, linework, lighting, colours, and transparent background. Do not redraw or move frame 3's head or torso; change only its legs and the minimum free-arm counter-swing. Keep frames 1, 2, and 4 unchanged.
+
+Avoid: A-B-A-B repetition, same leg overlap as frame 1, lifted front foot, both feet flat, passing pose, sliding, shortened leg, detached sandal, pendulum swing, lunge, kick, body bounce, body drift, coat covering legs, colour changes, boots, extra limbs, ground, shadow, text, labels, guides, grid, watermark. Output exactly four figures in one horizontal row.
+```
+
+### Druid down — generation attempt 1 (self-rejected: repeated passing leg)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity front-facing/down walk row, reduced to 96×96 per frame.
+Input image 1: exact approved Druid identity, front view, palette, outfit, proportions, and rendering reference. Input image 2: approved Druid side walk; preserve its compact A-B-C-D cadence, moderate stride, steady body height, and determined energy while redrawing from the front. Input image 3: approved Developer down row; use only its front-view leg-depth logic and readable contact/passing separation.
+
+Primary request: draw the approved male Druid walking DOWN toward the viewer as exactly four separate full-body figures in one horizontal row:
+1. CONTACT — screen-left/anatomical right leg steps toward the viewer, heel down and sandal visibly larger/lower; screen-right/anatomical left leg extends behind, slightly smaller/higher, heel raised on its toes. Clear diagonal split.
+2. PASSING — the rear screen-right leg swings forward toward the viewer with knee clearly bent and broad-strapped sandal fully airborne near but not hidden by the centre; screen-left supporting leg nearly straight and planted.
+3. OPPOSITE CONTACT — screen-right/anatomical left leg steps toward the viewer, heel down and sandal larger/lower; screen-left/anatomical right leg trails behind on its toes. Make this contact about 20% shorter than frame 1 and reverse thigh overlap, trouser folds, sandal size/depth, and fist swing so it is distinct at 96 px.
+4. OPPOSITE PASSING — screen-right leg is straight and planted; screen-left leg is bent and airborne on the other side, with its knee and sandal clearly offset and visible. Make its silhouette lower and slightly more forward-reaching than frame 2.
+
+Motion constraints: regular determined walk, compact moderate stride, no running or lunge. Head top, shoulders, standing collar, coat hem, hips, and torso remain at exactly one height; head centred in every equal cell; no side drift. Planted sandals share one baseline. Fists counter-swing opposite the leading leg. Both legs remain full-length and visibly attached. The split coat panels move only enough to reveal leg ownership and never cover the knees.
+
+Identity invariants: exact stern older male Druid from the approved static design—orange-and-grey swept hair, orange-grey brows and moustache, stubble, square cheek scar, bandaged broken nose, focused eyes, broad stocky build, clenched fists. Preserve moss-green high-standing-collar cassock coat, four round wooden fasteners, split mid-thigh hem, roots poking from the same pocket, simple dark-brown trousers, durable brown leather sandals with thick soles, broad straps and simplified toes. Strong dark contour, smooth soft Space Dibeblos shading, green-dominant approved palette, transparent background.
+
+Output: exactly four evenly spaced complete figures, one 4×1 horizontal strip, genuinely transparent background, no grid, labels, ground, shadow, scenery, text, or watermark.
+
+Avoid: A-B-A-B repetition, identical contacts, identical passing poses, sliding feet, pendulum movement, both feet planted in passing, floating/short legs, detached sandals, deep lunge, splits, high-knee march, kick, crouch, bounce, torso drift, coat hiding legs, side or three-quarter view, smile, colour drift, missing roots, boots, extra limbs, props, or effects.
+```
+
+### Druid down — generation attempt 2 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame front-facing/down 2D Unity walk strip.
+Input image 1: edit target—the generated Druid down strip. Input image 2: exact front-view leg-swap reference. Input image 3: approved Druid side cadence reference.
+
+Preserve frames 1, 2, and 3 exactly. Correct ONLY frame 4 because it currently lifts the same screen-right leg as frame 2. Frame 4 must be the opposite physical leg passing.
+
+FRAME 4 — OPPOSITE PASSING: the screen-RIGHT/anatomical left leg is the straight planted supporting leg, continuous from hip through trouser leg to the grounded sandal. The screen-LEFT/anatomical right leg swings forward toward the viewer with its knee clearly bent and shifted to screen-left; its broad-strapped sandal is fully airborne, visibly larger/lower from depth, and clearly on the LEFT side of the body centre. Reverse the thigh overlap, trouser folds, exposed-toe direction, sandal size, and fist counter-swing from frame 2. Make this airborne foot slightly lower and farther forward than frame 2's lifted foot, but keep it a normal compact passing step, not a kick.
+
+At 96 px, frames 2 and 4 must show lifted sandals on unmistakably opposite sides of the body. Both legs remain full-length and attached, the planted foot stays on the common baseline, and the coat split keeps both thighs readable.
+
+Invariants: keep frame 4's entire head, stern face, hair, moustache, scar, nose bandage, standing collar, green cassock coat, wooden fasteners, pocket roots, torso, hip position, scale, head height, approved colours, lighting, contour, and transparent background fixed. Change only frame 4's legs and minimum necessary fist counter-swing. Frames 1–3 unchanged.
+
+Avoid: same lifted leg as frame 2, foot crossing back to screen-right, central hidden foot, both feet planted, contact pose, high kick, march, shortened or floating leg, detached sandal, body bounce, drift, coat covering the knee, colour drift, extra limbs, ground, shadow, text, labels, guides, grid, watermark. Output exactly four figures in one horizontal row.
+```
+
+### Druid up — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity rear-facing/up walk row, reduced to 96×96 per frame.
+Input image 1: exact approved Druid identity, palette, outfit, proportions, and rendering reference; infer a faithful back view without redesigning him. Input image 2: approved Druid down row; preserve its compact A-B-C-D cadence, alternating legs, steady height, and determined walk energy. Input image 3: approved Developer up row; use only its rear-view depth, contact/passing readability, and leg separation.
+
+Primary request: draw the approved male Druid walking UP away from the viewer, seen directly from behind, as exactly four separate full-body figures in one horizontal row:
+1. CONTACT — screen-left/anatomical left leg reaches forward/away, slightly higher and smaller; screen-right/anatomical right leg trails toward the viewer, lower/larger, heel raised with toes touching. Clear rear-view diagonal split.
+2. PASSING — screen-right trailing leg swings forward/away with knee clearly bent; its sandal is fully airborne near screen-right of centre. Screen-left supporting leg is nearly straight and planted.
+3. OPPOSITE CONTACT — screen-right/anatomical right leg reaches forward/away, screen-left/anatomical left leg trails toward the viewer on its toes. Make this contact about 20% shorter than frame 1; reverse thigh overlap, trouser folds, sandal depth/size, and arm swing so it reads distinctly at 96 px.
+4. OPPOSITE PASSING — screen-right leg is straight and planted; screen-left leg bends and swings forward/away with its sandal airborne on the opposite side. Make its airborne sandal lower and slightly farther outward than frame 2 so the passing silhouettes differ.
+
+Motion constraints: regular determined walk, compact moderate stride, no run or lunge. Head top, shoulders, collar, coat hem, hips, and torso stay at exactly one height; head centred in every equal cell; no drift. Planted sandals share one baseline. Arms/fists counter-swing opposite the leading leg. Both legs remain full-length and attached. The coat's centre split must expose both legs and never become a long robe.
+
+Rear-view identity: preserve the Druid's distinctive swept orange-and-grey hair silhouette from behind, including the orange streaks and grey locks; broad stocky shoulders; moss-green high-standing-collar cassock coat; clean back seam and gently split mid-thigh panels; simple dark-brown trousers; sturdy brown leather sandals with thick dark soles, broad straps, and visible heel/ankle construction. Keep the root-pocket detail visible from behind as pale crooked root tips peeking from the coat's side pocket on the same character side, without rotating the torso. No face is visible from the direct rear view. Strong dark contour, soft polished Space Dibeblos shading, green-dominant approved palette, transparent background.
+
+Output: exactly four evenly spaced complete figures, one 4×1 horizontal strip, genuinely transparent background, no grid, labels, ground, shadow, scenery, text, or watermark.
+
+Avoid: A-B-A-B repetition, identical contacts, identical passing poses, sliding feet, pendulum movement, both feet planted in passing, floating/short legs, detached sandals, deep lunge, splits, high-knee march, heel kick, crouch, bounce, torso drift, coat hiding legs, face or profile visible, turning three-quarter, colour drift, missing roots, boots, extra limbs, props, or effects.
+```
+
+### Druid down-right — generation attempt 1 (self-rejected: repeated forward passing pose)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity down-right/front-three-quarter walk row, reduced to 96×96 per frame.
+Input image 1: exact approved Druid identity, palette, outfit, proportions, and rendering reference. Input image 2: approved Druid down row for front-view identity and depth. Input image 3: approved Developer down-right row; use its fixed diagonal ground axis and readable A-B-C-D leg mechanics only. Input image 4: approved Druid side row for cadence and stride length.
+
+Primary request: draw the approved male Druid walking DOWN-RIGHT toward the viewer in a consistent front-three-quarter view, as exactly four separate full-body figures in one horizontal row. The torso, face, and gaze remain aimed down-right in all frames. Every foot travels on ONE fixed screen DOWN-RIGHT ↔ UP-LEFT ground axis; never mirror or reverse that axis.
+
+1. CONTACT — near/anatomical right leg reaches clearly forward toward screen down-right with heel down and broad sandal larger/lower; far/anatomical left leg extends back toward screen up-left on its toes, heel raised. Clear moderate diagonal V.
+2. PASSING — far/left trailing leg swings forward along the SAME down-right axis with knee clearly bent and sandal airborne ahead of the hips; near/right supporting leg is nearly straight and planted.
+3. OPPOSITE CONTACT — far/anatomical left leg crosses visibly in front and plants forward toward screen down-right; near/right leg trails toward screen up-left on its toes. Make this contact about 20% shorter than frame 1 and reverse thigh overlap, trouser folds, sandal depth, and fist swing so it is distinct at 96 px without changing travel direction.
+4. OPPOSITE PASSING — far/left leg is the straight planted support; near/right leg lifts from the up-left rear and swings forward along the SAME down-right axis, knee bent, sandal clearly airborne and slightly lower/farther forward than frame 2. It must be distinct from frame 2, not a mirrored world direction.
+
+Motion constraints: regular determined walk, compact moderate stride. Head top, shoulders, collar, coat hem, hips, and torso remain at exactly one height; head centred in equal cells; no drift. Planted sandals share a common baseline appropriate to the diagonal. Fists counter-swing opposite the leading leg. Both legs remain full-length and connected. Split coat panels move only enough to reveal leg ownership and never obscure knees.
+
+Identity/view invariants: exact stern older male Druid—swept orange-grey hair, brows and moustache, stubble, cheek scar, bandaged nose, focused eyes, stocky build and clenched fists. Preserve moss-green high-collared cassock coat, four wooden fasteners, split mid-thigh hem, pale roots in the visible side pocket, dark-brown trousers, sturdy brown leather sandals with thick soles, broad straps and toes. Maintain the same front-three-quarter angle, strong dark contour, soft polished Space Dibeblos shading, green-dominant approved palette, and transparent background.
+
+Output: exactly four evenly spaced complete figures, one 4×1 horizontal strip, genuinely transparent background, no grid, labels, ground, shadow, scenery, text, or watermark.
+
+Avoid: zigzag direction, feet alternating between down-right and down-left, reversed diagonal axis, A-B-A-B repetition, identical contacts or passing poses, sliding, pendulum legs, feet collapsing toward body centre, both feet planted in passing, shortened/floating legs, detached sandals, deep lunge, splits, march, kick, crouch, bounce, torso drift, coat hiding legs, front-facing or side-facing drift, smile, colour changes, missing roots, boots, extra limbs, props, or effects.
+```
+
+### Druid down-right — generation attempt 2 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: corrected four-frame down-right/front-three-quarter 2D Unity walk strip.
+Input image 1: edit target—the generated Druid down-right strip. Input image 2: approved Developer diagonal cadence reference. Input image 3: approved Druid side cadence reference.
+
+Preserve frames 1, 2, and 3 exactly. Correct ONLY frame 4 because its forward airborne sandal currently repeats frame 2 and makes the cycle read A-B-C-B.
+
+FRAME 4 — OPPOSITE REAR-LIFT PASSING: keep the far/anatomical LEFT leg straight and planted toward screen down-right, fully connected from hip to grounded sandal. The near/anatomical RIGHT leg has just pushed off from the screen up-left rear: its thigh trails slightly behind the hip toward up-left, knee bends clearly, and its broad-strapped sandal is fully airborne BEHIND/UP-LEFT of the body centre with heel raised. Keep this airborne foot low and compact, not a high heel-kick. This is the opposite passing phase: visibly different from frame 2's forward-reaching airborne sandal while still following the same unchanging DOWN-RIGHT ↔ UP-LEFT travel axis.
+
+Reverse thigh overlap, trouser folds, visible sole/strap angle, and fist counter-swing from frame 2. Both legs remain full-length and attached. At 96 px frame 2 must read as forward swing and frame 4 as rear lift; neither foot may jump to down-left or onto a perpendicular axis.
+
+Invariants: keep frame 4's head, stern face, hair, moustache, scar, nose bandage, front-three-quarter torso angle, green cassock coat, fasteners, roots, coat split, hip position, scale, steady height, approved palette, lighting, contour, and transparent background fixed. Change only frame 4's legs and minimum fist counter-swing. Frames 1–3 unchanged.
+
+Avoid: forward shoe position copied from frame 2, lifted foot down-right of centre, mirrored diagonal, zigzag, high heel kick, running, lunge, march, pendulum, short/floating leg, detached sandal, body bounce, drift, coat covering knees, colour changes, extra limbs, ground, shadow, labels, guides, grid, text, watermark. Output exactly four figures in one horizontal row.
+```
+
+### Druid up-right — generation attempt 1 (candidate round 1)
+
+```text
+Use case: precise-object-edit
+Asset type: four-frame 2D Unity up-right/rear-three-quarter walk row, reduced to 96×96 per frame.
+Input image 1: exact approved Druid identity, palette, outfit, proportions, and rendering reference. Input image 2: approved Druid up row for faithful rear identity and back-of-coat details. Input image 3: approved Developer up-right row; use its fixed diagonal ground axis and readable A-B-C-D leg mechanics only. Input image 4: approved Druid side row for cadence and stride length.
+
+Primary request: draw the approved male Druid walking UP-RIGHT away from the viewer in a consistent rear-three-quarter view, as exactly four separate full-body figures in one horizontal row. The back, head, and small profile glimpse remain aimed up-right in all frames. Every foot travels on ONE fixed screen UP-RIGHT ↔ DOWN-LEFT ground axis; never mirror or reverse that axis.
+
+1. CONTACT — far/anatomical left leg reaches forward/away toward screen up-right, slightly smaller/higher with heel down; near/anatomical right leg trails toward screen down-left, larger/lower, heel raised on its toes. Clear moderate diagonal V.
+2. PASSING — near/right trailing leg swings forward/away along the SAME up-right axis with knee clearly bent and sandal airborne near the centre; far/left supporting leg nearly straight and planted.
+3. OPPOSITE CONTACT — near/anatomical right leg crosses into the forward/away up-right position; far/left leg trails toward down-left on its toes. Make this contact about 20% shorter than frame 1 and reverse thigh overlap, trouser folds, sandal depth, and arm swing so it reads distinctly at 96 px without changing direction.
+4. OPPOSITE PASSING — near/right leg is the straight planted support; far/left leg has just pushed off from the down-left rear, thigh trailing slightly behind, knee clearly bent, and sandal fully airborne BEHIND/DOWN-LEFT of the body centre with heel raised. This rear-lift pose must differ clearly from frame 2's forward swing while staying on the same up-right/down-left axis.
+
+Motion constraints: regular determined walk, compact moderate stride. Head top, shoulders, collar, coat hem, hips, and torso remain at exactly one height; head centred in equal cells; no drift. Planted sandals share the diagonal baseline. Arms/fists counter-swing opposite the leading leg. Both legs remain full-length and connected. Split coat panels expose both legs and never become a robe curtain.
+
+Rear-three-quarter identity/view: preserve the Druid's orange-and-grey swept hair from behind with a small consistent profile glimpse, broad stocky shoulders, moss-green high-standing-collar cassock coat, clean back seam, four fasteners only where naturally visible from the angle, split mid-thigh panels, dark-brown trousers, and durable brown leather sandals with thick soles and broad straps. Keep pale crooked root tips visible from the side pocket on the same character side. The stern face must not turn toward camera. Strong dark contour, soft polished Space Dibeblos shading, green-dominant approved palette, transparent background.
+
+Output: exactly four evenly spaced complete figures, one 4×1 horizontal strip, genuinely transparent background, no grid, labels, ground, shadow, scenery, text, or watermark.
+
+Avoid: zigzag direction, feet alternating between up-right and up-left, reversed diagonal axis, A-B-A-B repetition, identical contacts or passing poses, sliding, pendulum legs, feet collapsing toward centre, both feet planted in passing, shortened/floating legs, detached sandals, deep lunge, splits, march, high heel kick, crouch, bounce, torso drift, coat hiding legs, front-facing drift, face turning toward camera, smile, colour changes, missing roots, boots, extra limbs, props, or effects.
+```
+
+### Druid up and diagonal size correction
+
+No image-model prompt was used. `normalize_druid_row.sh` measures each frame's connected opaque
+figure, scales the up, down-right and up-right figures to the approved 85-pixel character height,
+centres them horizontally and puts their feet on one baseline. `lock_druid_palette.rb` runs again
+after Lanczos scaling. The simulator's artificial ellipse shadow was removed from
+`walk-review.html`; no generated candidate contained a ground shadow.

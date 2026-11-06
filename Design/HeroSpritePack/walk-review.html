@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Space Dibeblos — walk row review</title>
+<title>Space Dibeblos — Druid up-right walk review</title>
 <style>
   :root { color-scheme: dark; font-family: Inter, ui-rounded, system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -16,30 +16,36 @@
   label { display: inline-flex; align-items: center; gap: 8px; }
   input[type="range"] { width: 180px; }
   .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .card { overflow: hidden; border: 2px solid #455d6e; border-radius: 14px; background: #182534; }
-  .card h2 { margin: 0; padding: 11px 14px; border-bottom: 1px solid #455d6e; font-size: 18px; }
+  .card, .strip-card, .identity-card { overflow: hidden; border: 2px solid #455d6e; border-radius: 14px; background: #182534; }
+  .card h2, .strip-card h2, .identity-card h2 { margin: 0; padding: 11px 14px; border-bottom: 1px solid #455d6e; font-size: 18px; }
   .views { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 22px; padding: 22px; background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
   figure { margin: 0; text-align: center; }
   figcaption { margin-top: 7px; color: #d5e0e7; font-size: 13px; }
   canvas { display: block; image-rendering: auto; }
-  .strip-card { margin-top: 16px; padding: 14px; border: 2px solid #455d6e; border-radius: 14px; background: #182534; }
-  .strip-card h2 { margin: 0 0 11px; font-size: 18px; }
-  .strip-wrap { overflow-x: auto; }
-  .strip { border-radius: 9px; background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
-  .row-review { margin-top: 28px; padding-top: 20px; border-top: 1px solid #455d6e; }
-  .row-review:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-  .row-title { margin: 0 0 12px; color: #ffd75a; font-size: 23px; }
-  .walk-card { margin: 18px 0 28px; padding: 14px; border: 2px solid #607a8c; border-radius: 14px; background: #182534; }
+  .identity-card { margin-bottom: 16px; }
+  .identity-card .views { padding: 12px; }
+  .walk-card { margin: 0 0 18px; padding: 14px; border: 2px solid #607a8c; border-radius: 14px; background: #182534; }
   .walk-card h2 { margin: 0 0 4px; font-size: 20px; }
   .walk-card p { margin: 0 0 12px; color: #b8cad9; }
   #walk-field { width: 100%; height: auto; border: 2px solid #78906f; border-radius: 10px; background: #315b4b; outline: none; }
   #walk-field:focus { border-color: #ffd75a; box-shadow: 0 0 0 2px #ffd75a55; }
+  .walk-controls { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 42px); gap: 5px; justify-content: center; margin: 12px auto 2px; touch-action: none; user-select: none; }
+  .walk-controls button { padding: 0; font-size: 21px; font-weight: 700; }
+  .walk-controls .up { grid-column: 2; grid-row: 1; }
+  .walk-controls .left { grid-column: 1; grid-row: 2; }
+  .walk-controls .stop { grid-column: 2; grid-row: 2; font-size: 13px; }
+  .walk-controls .right { grid-column: 3; grid-row: 2; }
+  .walk-controls .down { grid-column: 2; grid-row: 3; }
+  .walk-status { min-height: 1.4em; margin-top: 8px; text-align: center; color: #d5e0e7; font-size: 14px; }
+  .strip-card { margin-top: 16px; padding-bottom: 14px; }
+  .strip-wrap { overflow-x: auto; padding: 14px; }
+  .strip { background: repeating-conic-gradient(#385f4e 0 25%, #315746 0 50%) 50% / 24px 24px; }
   .error { color: #ff9b9b; }
   @media (max-width: 720px) { .comparison { grid-template-columns: 1fr; } }
 </style>
 <main>
-  <h1>Politician — up-right walk</h1>
-  <div class="subtitle">Original and current candidate · frame <span id="frame-label">1</span> of 4</div>
+  <h1>Druid — up-right walk · round 1</h1>
+  <div class="subtitle">Approved identity, motion reference, and current candidate · frame <span id="frame-label">1</span> of 4</div>
   <div class="toolbar">
     <button id="play" type="button" aria-pressed="false">Pause</button>
     <button id="previous" type="button">← Previous frame</button>
@@ -49,53 +55,93 @@
     <span id="status" role="status">Loading…</span>
   </div>
   <section class="walk-card">
-    <h2>Complete Politician candidate walk</h2>
-    <p>Click the field, then walk in all eight directions with the arrow keys. Every moving direction uses the new candidate rows.</p>
-    <canvas id="walk-field" width="768" height="360" tabindex="0" aria-label="Walk the Politician with the arrow keys"></canvas>
+    <h2>Walking simulator</h2>
+    <p>Click the field and use the arrow keys, or hold the on-screen arrows. The character moves through world space, making foot sliding and moonwalking visible. Approved rows and the current review row are loaded automatically.</p>
+    <canvas id="walk-field" width="768" height="360" tabindex="0" aria-label="Walk the Druid with the arrow keys"></canvas>
+    <div class="walk-controls" aria-label="On-screen walking controls">
+      <button class="up" type="button" data-key="arrowup" aria-label="Walk up">↑</button>
+      <button class="left" type="button" data-key="arrowleft" aria-label="Walk left">←</button>
+      <button class="stop" type="button" id="walk-stop">Stop</button>
+      <button class="right" type="button" data-key="arrowright" aria-label="Walk right">→</button>
+      <button class="down" type="button" data-key="arrowdown" aria-label="Walk down">↓</button>
+    </div>
+    <div class="walk-status" id="walk-status">Up-right row in review · all eight movement directions now loaded</div>
   </section>
-  <div id="reviews"></div>
+  <section class="identity-card">
+    <h2>Approved Druid identity</h2>
+    <div class="views"><figure><canvas id="identity" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure></div>
+  </section>
+  <section class="comparison">
+    <article class="card"><h2>Up-right motion reference · Developer</h2><div class="views"><figure><canvas id="reference-actual" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure><figure><canvas id="reference-zoom" width="288" height="288"></canvas><figcaption>3× zoom</figcaption></figure></div></article>
+    <article class="card"><h2>Druid candidate</h2><div class="views"><figure><canvas id="candidate-actual" width="96" height="96"></canvas><figcaption>Actual game size · 96 px</figcaption></figure><figure><canvas id="candidate-zoom" width="288" height="288"></canvas><figcaption>3× zoom</figcaption></figure></div></article>
+  </section>
+  <section class="strip-card"><h2>Candidate’s four frames</h2><div class="strip-wrap"><canvas id="strip" class="strip" width="384" height="96"></canvas></div></section>
 </main>
 <script>
 (() => {
   'use strict';
   const FRAME = 96;
-  const rows = [
-    { id: 'up-right', label: 'Up-right', originalPath: 'candidates/politician-up-right-original.png', candidatePath: 'candidates/politician-up-right-candidate.png' }
-  ];
-  const walkPaths = {
-    up: 'candidates/politician-up-candidate.png',
-    'up-right': 'candidates/politician-up-right-candidate.png',
-    down: 'candidates/politician-down-candidate.png',
-    'down-right': 'candidates/politician-down-right-candidate.png',
-    side: 'candidates/politician-side-candidate.png'
+  const paths = {
+    identity: 'candidates/druid-concept-a-cassock-sandals-round4-96.png',
+    reference: 'candidates/druid-up-right-motion-reference.png',
+    candidate: 'candidates/druid-up-right-candidate.png',
+    approvedSide: 'candidates/druid-side-candidate.png',
+    approvedDown: 'candidates/druid-down-candidate.png',
+    approvedUp: 'candidates/druid-up-candidate.png',
+    approvedDownRight: 'candidates/druid-down-right-candidate.png'
   };
-  const walkImages = Object.fromEntries(Object.keys(walkPaths).map(direction => [direction, new Image()]));
+  const images = Object.fromEntries(Object.keys(paths).map(key => [key, new Image()]));
   const state = { frame: 0, fps: 8, playing: true, silhouette: false, then: performance.now() };
   const status = document.getElementById('status');
   const field = document.getElementById('walk-field');
   const fieldContext = field.getContext('2d');
-  const idleSheet = new Image();
+  const walkStatus = document.getElementById('walk-status');
   const keys = new Set();
-  const player = { x: field.width / 2, y: field.height * 0.58, direction: 'down', moving: false, lastTime: performance.now() };
+  const player = { x: field.width / 2, y: field.height * 0.58, direction: 'right', moving: false, lastTime: performance.now() };
+  // Keep this map in every later review: approved rows remain here and the current row points at
+  // its candidate. Directions not present yet move with the approved static identity.
+  const walkRows = {
+    side: { image: images.approvedSide, label: 'Approved side row' },
+    down: { image: images.approvedDown, label: 'Approved down row' },
+    up: { image: images.approvedUp, label: 'Approved up row' },
+    'down-right': { image: images.approvedDownRight, label: 'Approved down-right row' },
+    'up-right': { image: images.candidate, label: 'Up-right row in review' }
+  };
 
-  function canvas(id, width, height, className = '') {
-    return `<canvas id="${id}" class="${className}" width="${width}" height="${height}"></canvas>`;
+  function paint(id, image, frame, scale) {
+    const canvas = document.getElementById(id);
+    const context = canvas.getContext('2d');
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, frame * FRAME, 0, FRAME, FRAME, 0, 0, FRAME * scale, FRAME * scale);
+    if (state.silhouette) {
+      context.globalCompositeOperation = 'source-in';
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.globalCompositeOperation = 'source-over';
+    }
   }
 
-  document.getElementById('reviews').innerHTML = rows.map(row => `
-    <section class="row-review">
-      <h2 class="row-title">Politician — ${row.label}</h2>
-      <div class="comparison">
-        <article class="card"><h2>Original</h2><div class="views"><figure>${canvas(`${row.id}-original-actual`, 96, 96)}<figcaption>Actual game size · 96 px</figcaption></figure><figure>${canvas(`${row.id}-original-zoom`, 288, 288)}<figcaption>3× zoom</figcaption></figure></div></article>
-        <article class="card"><h2>Candidate</h2><div class="views"><figure>${canvas(`${row.id}-candidate-actual`, 96, 96)}<figcaption>Actual game size · 96 px</figcaption></figure><figure>${canvas(`${row.id}-candidate-zoom`, 288, 288)}<figcaption>3× zoom</figcaption></figure></div></article>
-      </div>
-      <section class="strip-card"><h2>Candidate’s four frames</h2><div class="strip-wrap">${canvas(`${row.id}-strip`, 384, 96, 'strip')}</div></section>
-    </section>`).join('');
-
-  rows.forEach(row => {
-    row.original = new Image();
-    row.candidate = new Image();
-  });
+  function draw() {
+    paint('identity', images.identity, 0, 1);
+    paint('reference-actual', images.reference, state.frame, 1);
+    paint('reference-zoom', images.reference, state.frame, 3);
+    paint('candidate-actual', images.candidate, state.frame, 1);
+    paint('candidate-zoom', images.candidate, state.frame, 3);
+    const strip = document.getElementById('strip');
+    const context = strip.getContext('2d');
+    context.clearRect(0, 0, strip.width, strip.height);
+    context.drawImage(images.candidate, 0, 0);
+    if (state.silhouette) {
+      context.globalCompositeOperation = 'source-in';
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, strip.width, strip.height);
+      context.globalCompositeOperation = 'source-over';
+    }
+    context.strokeStyle = '#ffd75a';
+    context.lineWidth = 2;
+    context.strokeRect(state.frame * FRAME + 1, 1, FRAME - 2, FRAME - 2);
+    document.getElementById('frame-label').textContent = state.frame + 1;
+  }
 
   function pressed(...names) { return names.some(name => keys.has(name)); }
 
@@ -110,13 +156,22 @@
     const length = Math.hypot(dx, dy);
     dx /= length;
     dy /= length;
-    player.x += dx * 150 * delta;
-    player.y += dy * 150 * delta;
-    player.x = Math.max(52, Math.min(field.width - 52, player.x));
-    player.y = Math.max(52, Math.min(field.height - 42, player.y));
+    player.x += dx * 110 * delta;
+    player.y += dy * 110 * delta;
+    if (player.x < -52) player.x = field.width + 52;
+    if (player.x > field.width + 52) player.x = -52;
+    player.y = Math.max(66, Math.min(field.height - 44, player.y));
     if (dx && dy) player.direction = `${dy < 0 ? 'up' : 'down'}-${dx < 0 ? 'left' : 'right'}`;
     else if (dx) player.direction = dx < 0 ? 'left' : 'right';
     else player.direction = dy < 0 ? 'up' : 'down';
+  }
+
+  function rowForDirection(direction) {
+    if (direction === 'left' || direction === 'right') return walkRows.side;
+    if (direction === 'down') return walkRows.down;
+    if (direction === 'up') return walkRows.up || null;
+    if (direction.includes('-') && walkRows[direction.replace('left', 'right')]) return walkRows[direction.replace('left', 'right')];
+    return null;
   }
 
   function drawField() {
@@ -125,73 +180,34 @@
     gradient.addColorStop(1, '#244a3e');
     fieldContext.fillStyle = gradient;
     fieldContext.fillRect(0, 0, field.width, field.height);
-    fieldContext.strokeStyle = '#7fa17b33';
-    fieldContext.lineWidth = 2;
-    for (let y = 60; y < field.height; y += 60) {
-      fieldContext.beginPath();
-      fieldContext.moveTo(0, y);
-      fieldContext.bezierCurveTo(190, y - 10, 570, y + 10, field.width, y);
-      fieldContext.stroke();
+    fieldContext.strokeStyle = '#a7c69a33';
+    fieldContext.lineWidth = 1;
+    for (let x = 0; x <= field.width; x += 48) {
+      fieldContext.beginPath(); fieldContext.moveTo(x, 0); fieldContext.lineTo(x, field.height); fieldContext.stroke();
     }
-    fieldContext.fillStyle = '#07110d55';
-    fieldContext.beginPath();
-    fieldContext.ellipse(player.x, player.y + 34, 25, 7, 0, 0, Math.PI * 2);
-    fieldContext.fill();
-
-    const sourceDirection = player.direction.endsWith('left') ? player.direction.replace('left', 'right') : player.direction;
-    const rowId = sourceDirection === 'left' || sourceDirection === 'right' ? 'side' : sourceDirection;
-    const image = player.moving ? walkImages[rowId] : idleSheet;
-    const sourceX = state.frame * FRAME;
-    const sourceY = 0;
-    const facingLeft = player.moving && player.direction.endsWith('left');
+    for (let y = 0; y <= field.height; y += 48) {
+      fieldContext.beginPath(); fieldContext.moveTo(0, y); fieldContext.lineTo(field.width, y); fieldContext.stroke();
+    }
+    const row = player.moving ? rowForDirection(player.direction) : null;
+    const image = row ? row.image : images.identity;
+    const frame = row ? state.frame : 0;
+    const facingLeft = row && player.direction.endsWith('left');
     fieldContext.save();
     fieldContext.translate(player.x, player.y);
     if (facingLeft) fieldContext.scale(-1, 1);
-    fieldContext.drawImage(image, sourceX, sourceY, FRAME, FRAME, -FRAME / 2, -FRAME * 0.68, FRAME, FRAME);
+    fieldContext.drawImage(image, frame * FRAME, 0, FRAME, FRAME, -FRAME / 2, -FRAME * 0.68, FRAME, FRAME);
     fieldContext.restore();
-  }
 
-  function paint(canvas, image, frame, scale) {
-    const context = canvas.getContext('2d');
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, frame * FRAME, 0, FRAME, FRAME, 0, 0, FRAME * scale, FRAME * scale);
-    if (state.silhouette) {
-      context.globalCompositeOperation = 'source-in';
-      context.fillStyle = '#000';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.globalCompositeOperation = 'source-over';
-    }
-  }
-
-  function draw() {
-    rows.forEach(row => {
-      paint(document.getElementById(`${row.id}-original-actual`), row.original, state.frame, 1);
-      paint(document.getElementById(`${row.id}-original-zoom`), row.original, state.frame, 3);
-      paint(document.getElementById(`${row.id}-candidate-actual`), row.candidate, state.frame, 1);
-      paint(document.getElementById(`${row.id}-candidate-zoom`), row.candidate, state.frame, 3);
-      const strip = document.getElementById(`${row.id}-strip`);
-      const context = strip.getContext('2d');
-      context.clearRect(0, 0, strip.width, strip.height);
-      context.drawImage(row.candidate, 0, 0);
-      if (state.silhouette) {
-        context.globalCompositeOperation = 'source-in';
-        context.fillStyle = '#000';
-        context.fillRect(0, 0, strip.width, strip.height);
-        context.globalCompositeOperation = 'source-over';
-      }
-      context.strokeStyle = '#ffd75a';
-      context.lineWidth = 2;
-      context.strokeRect(state.frame * FRAME + 1, 1, FRAME - 2, FRAME - 2);
-    });
-    document.getElementById('frame-label').textContent = state.frame + 1;
-    drawField();
+    if (!player.moving) walkStatus.textContent = 'Stopped · approved static identity';
+    else if (row) walkStatus.textContent = `${row.label} · moving ${player.direction}`;
+    else walkStatus.textContent = `No ${player.direction} walk row yet · moving with approved static identity`;
   }
 
   function setFrame(frame) { state.frame = (frame + 4) % 4; state.then = performance.now(); draw(); }
   function loop(now) {
     updatePlayer(now);
     if (state.playing && now - state.then >= 1000 / state.fps) setFrame(state.frame + 1);
-    else drawField();
+    drawField();
     requestAnimationFrame(loop);
   }
 
@@ -221,15 +237,22 @@
   window.addEventListener('keyup', event => onArrow(event, false));
   window.addEventListener('blur', () => keys.clear());
   field.addEventListener('pointerdown', () => field.focus());
+  document.querySelectorAll('.walk-controls [data-key]').forEach(button => {
+    const key = button.dataset.key;
+    const press = event => { event.preventDefault(); keys.add(key); button.setPointerCapture?.(event.pointerId); };
+    const release = event => { event.preventDefault(); keys.delete(key); };
+    button.addEventListener('pointerdown', press);
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+  });
+  document.getElementById('walk-stop').addEventListener('click', () => keys.clear());
 
-  Promise.all(rows.flatMap(row => [['original', row.original, row.originalPath], ['candidate', row.candidate, row.candidatePath]])
-    .concat([['base sheet', idleSheet, '../../Assets/Project/Art/Heroes/Politician.png']])
-    .concat(Object.entries(walkImages).map(([direction, image]) => [direction, image, walkPaths[direction]]))
-    .map(([kind, image, path]) => new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = () => reject(new Error(`Could not load ${kind}: ${path}`));
-      image.src = `${path}?v=${Date.now()}`;
-    }))).then(() => { status.textContent = 'Ready'; draw(); requestAnimationFrame(loop); })
+  Promise.all(Object.entries(images).map(([key, image]) => new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new Error(`Could not load ${key}: ${paths[key]}`));
+    image.src = `${paths[key]}?v=${Date.now()}`;
+  }))).then(() => { status.textContent = 'Ready'; draw(); drawField(); requestAnimationFrame(loop); })
     .catch(error => { status.textContent = error.message; status.className = 'error'; });
 })();
 </script>

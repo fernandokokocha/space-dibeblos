@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Writes the deterministic Unity import metadata, clips, controllers and prefabs for the two
+# Writes the deterministic Unity import metadata, clips, controllers and prefabs for the three
 # generated sheets. GUIDs are constants: regenerating the pack never breaks serialized refs.
 
 ROOT = File.expand_path('../..', __dir__)
@@ -15,13 +15,27 @@ HEROES = {
     texture: 'd37e1000000000000000000000000001',
     script: 'd37e2000000000000000000000000001',
     clip_base: 0,
-    prefab: 'd37e5000000000000000000000000001'
+    prefab: 'd37e5000000000000000000000000001',
+    sprite_prefix: 'a',
+    root_sprite: 'c0000000000000000000000000000000'
   },
   'Politician' => {
     texture: 'd37e1000000000000000000000000002',
     script: 'd37e2000000000000000000000000002',
     clip_base: 10,
-    prefab: 'd37e5000000000000000000000000002'
+    prefab: 'd37e5000000000000000000000000002',
+    sprite_prefix: 'b',
+    root_sprite: 'd0000000000000000000000000000000'
+  },
+  'Druid' => {
+    texture: 'd37e1000000000000000000000000003',
+    # The existing eight-direction component is character-agnostic; reusing it avoids game-code edits.
+    script: 'd37e2000000000000000000000000001',
+    clip_base: 20,
+    # Preserve the original Druid prefab GUID referenced by Game.unity.
+    prefab: 'dde182f8acf93ec4fb17cd1848ec712e',
+    sprite_prefix: 'c',
+    root_sprite: 'e0000000000000000000000000000000'
   }
 }.freeze
 DIRECTIONS = %w[Idle Up UpRight Down DownRight Side].freeze
@@ -63,7 +77,7 @@ def texture_meta(hero, guid)
       id = 100_000_001 + row * 4 + frame
       name = "#{hero}_#{direction}_#{frame}"
       y = (DIRECTIONS.length - 1 - row) * 96
-      sprite_id = (hero == 'Developer' ? 'a' : 'b') + format('%031x', row * 4 + frame + 1)
+      sprite_id = HEROES.fetch(hero)[:sprite_prefix] + format('%031x', row * 4 + frame + 1)
       <<~SPRITE.chomp
         - serializedVersion: 2
           name: #{name}
@@ -168,7 +182,7 @@ def texture_meta(hero, guid)
     #{sprites.lines.map { |line| "    #{line}" }.join}    outline: []
         physicsShape: []
         bones: []
-        spriteID: #{hero == 'Developer' ? 'c' : 'd'}0000000000000000000000000000000
+        spriteID: #{HEROES.fetch(hero)[:root_sprite]}
         internalID: 0
         vertices: []
         indices:

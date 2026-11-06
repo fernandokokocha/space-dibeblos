@@ -1,12 +1,13 @@
-# Developer and Politician sprite pack
+# Developer, Politician and Druid sprite pack
 
-The PNGs in `sources/` are the original generated 4x4 animation sheets and perk markers. Run:
+The PNGs in `sources/` are the original Developer and Politician sheets and perk markers. The
+approved Druid identity and five walk rows live in `candidates/`. Run:
 
 ```sh
 ./Design/HeroSpritePack/generate_sprite_pack.sh
 ```
 
-The script requires `ffmpeg` and Ruby. It produces the two 4x6 smooth-cartoon
+The script requires `ffmpeg` and Ruby. It produces the three 4x6 smooth-cartoon
 96-pixel animation sheets in `Assets/Project/Art/Heroes/`, the two 96-pixel perk markers in
 `Assets/Project/Resources/HeroPerks/`, their deterministic Unity metadata, clips, controllers and
 prefabs, and `preview.html` plus its animated PNG previews here.
@@ -28,4 +29,3 @@ The original `*-turnaround.png` sources provide the cardinal rows. The `*-diagon
 sources provide newly drawn rear and front three-quarter walks. The companion sheets have a different grid
 and draw the figures at a different size, so `align_frames.rb --size-of` scales them until their
 figures stand as tall as the turnaround's up and down walks.
-
