@@ -38,7 +38,7 @@
   @media (max-width: 720px) { .comparison { grid-template-columns: 1fr; } }
 </style>
 <main>
-  <h1>Politician — down-right walk</h1>
+  <h1>Politician — up-right walk</h1>
   <div class="subtitle">Original and current candidate · frame <span id="frame-label">1</span> of 4</div>
   <div class="toolbar">
     <button id="play" type="button" aria-pressed="false">Pause</button>
@@ -49,8 +49,8 @@
     <span id="status" role="status">Loading…</span>
   </div>
   <section class="walk-card">
-    <h2>Full candidate animation</h2>
-    <p>Click the field, then walk with the arrow keys. Diagonals use two keys together.</p>
+    <h2>Complete Politician candidate walk</h2>
+    <p>Click the field, then walk in all eight directions with the arrow keys. Every moving direction uses the new candidate rows.</p>
     <canvas id="walk-field" width="768" height="360" tabindex="0" aria-label="Walk the Politician with the arrow keys"></canvas>
   </section>
   <div id="reviews"></div>
@@ -60,9 +60,16 @@
   'use strict';
   const FRAME = 96;
   const rows = [
-    { id: 'down-right', label: 'Down-right', originalPath: 'candidates/politician-down-right-original.png', candidatePath: 'candidates/politician-down-right-candidate.png' }
+    { id: 'up-right', label: 'Up-right', originalPath: 'candidates/politician-up-right-original.png', candidatePath: 'candidates/politician-up-right-candidate.png' }
   ];
-  const sheetRows = { up: 1, 'up-right': 2, down: 3, 'down-right': 4, side: 5 };
+  const walkPaths = {
+    up: 'candidates/politician-up-candidate.png',
+    'up-right': 'candidates/politician-up-right-candidate.png',
+    down: 'candidates/politician-down-candidate.png',
+    'down-right': 'candidates/politician-down-right-candidate.png',
+    side: 'candidates/politician-side-candidate.png'
+  };
+  const walkImages = Object.fromEntries(Object.keys(walkPaths).map(direction => [direction, new Image()]));
   const state = { frame: 0, fps: 8, playing: true, silhouette: false, then: performance.now() };
   const status = document.getElementById('status');
   const field = document.getElementById('walk-field');
@@ -133,10 +140,9 @@
 
     const sourceDirection = player.direction.endsWith('left') ? player.direction.replace('left', 'right') : player.direction;
     const rowId = sourceDirection === 'left' || sourceDirection === 'right' ? 'side' : sourceDirection;
-    const candidateRow = rows.find(row => row.id === rowId);
-    const image = player.moving && candidateRow ? candidateRow.candidate : idleSheet;
+    const image = player.moving ? walkImages[rowId] : idleSheet;
     const sourceX = state.frame * FRAME;
-    const sourceY = player.moving && !candidateRow ? sheetRows[rowId] * FRAME : 0;
+    const sourceY = 0;
     const facingLeft = player.moving && player.direction.endsWith('left');
     fieldContext.save();
     fieldContext.translate(player.x, player.y);
@@ -218,6 +224,7 @@
 
   Promise.all(rows.flatMap(row => [['original', row.original, row.originalPath], ['candidate', row.candidate, row.candidatePath]])
     .concat([['base sheet', idleSheet, '../../Assets/Project/Art/Heroes/Politician.png']])
+    .concat(Object.entries(walkImages).map(([direction, image]) => [direction, image, walkPaths[direction]]))
     .map(([kind, image, path]) => new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = () => reject(new Error(`Could not load ${kind}: ${path}`));

@@ -131,13 +131,109 @@ output = Image.new(384, 96, "\0".b * (384 * 96 * 4))
   end
 end
 
-# Freeze the first Politician upper body in all four cells. Preserve the red tie below the hip crop,
-# including a two-pixel halo for its inked edge.
+# Remove tiny disconnected fragments from the Developer crop (for example a laptop corner beside an
+# airborne shoe). Genuine legs and shoes form much larger connected components.
+4.times do |frame|
+  visited = Array.new(96 * 96, false)
+  (57...96).each do |start_y|
+    96.times do |start_x|
+      index = start_y * 96 + start_x
+      next if visited[index] || pixel(output, frame * 96 + start_x, start_y)[3].zero?
+
+      component = []
+      queue = [[start_x, start_y]]
+      visited[index] = true
+      until queue.empty?
+        x, y = queue.shift
+        component << [x, y]
+        (-1..1).each do |dy|
+          (-1..1).each do |dx|
+            next if dx.zero? && dy.zero?
+
+            nx = x + dx
+            ny = y + dy
+            next unless nx.between?(0, 95) && ny.between?(57, 95)
+
+            neighbor = ny * 96 + nx
+            next if visited[neighbor] || pixel(output, frame * 96 + nx, ny)[3].zero?
+
+            visited[neighbor] = true
+            queue << [nx, ny]
+          end
+        end
+      end
+      reaches_hip = component.any? { |_, y| y <= 66 }
+      reaches_baseline = component.any? { |_, y| y >= 82 }
+      discard = component.size < 18 || (!reaches_hip && !reaches_baseline)
+      component.each { |x, y| put(output, frame * 96 + x, y, [0, 0, 0, 0]) } if discard
+    end
+  end
+end
+
+# The Developer has narrower hips than the Politician. Expand only the upper few pixels of the
+# transferred trousers so they meet the fixed jacket cleanly; shoes and lower-leg silhouettes stay
+# pixel-identical to the approved Developer animation.
+leg_snapshot = Image.new(output.width, output.height, output.rgba.dup)
+4.times do |frame|
+  (57..73).each do |y|
+    radius = y <= 66 ? 3 : (y <= 70 ? 2 : 1)
+    96.times do |x|
+      next unless pixel(leg_snapshot, frame * 96 + x, y)[3].zero?
+
+      nearest = nil
+      (-radius..radius).each do |dy|
+        (-radius..radius).each do |dx|
+          next if dx.zero? && dy.zero?
+
+          nx = x + dx
+          ny = y + dy
+          next unless nx.between?(0, 95) && ny.between?(57, 95)
+
+          rgba = pixel(leg_snapshot, frame * 96 + nx, ny)
+          next if rgba[3].zero?
+
+          distance = dx * dx + dy * dy
+          nearest = [distance, rgba] if nearest.nil? || distance < nearest[0]
+        end
+      end
+      put(output, frame * 96 + x, y, nearest[1]) if nearest
+    end
+  end
+end
+
+# Freeze the first Politician upper body in all four cells. Below the safe upper-body crop, preserve
+# the connected navy jacket component and its inked edge—not a rectangular band—so the tailored hem
+# remains intact while the original legs are excluded. Preserve the red tie in the same way.
+upper_body_bottom = 66
 tie = Array.new(96 * 96, false)
 96.times do |y|
   96.times do |x|
     red, green, blue, alpha = pixel(politician, x, y)
     tie[y * 96 + x] = alpha.positive? && red > 105 && red > green * 1.45 && red > blue * 1.25
+  end
+end
+
+navy = lambda do |x, y|
+  red, green, blue, alpha = pixel(politician, x, y)
+  y <= 72 && alpha.positive? && blue > 45 && blue > red * 1.25 && blue > green * 1.08
+end
+
+seed = (30..58).flat_map { |y| (20..70).map { |x| [x, y] } }
+                     .select { |x, y| navy.call(x, y) }
+                     .min_by { |x, y| (x - 43)**2 + (y - 50)**2 }
+raise 'could not locate Politician jacket' unless seed
+
+jacket = Array.new(96 * 96, false)
+queue = [seed]
+jacket[seed[1] * 96 + seed[0]] = true
+until queue.empty?
+  x, y = queue.shift
+  [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].each do |nx, ny|
+    next unless nx.between?(0, 95) && ny.between?(0, 95)
+    next if jacket[ny * 96 + nx] || !navy.call(nx, ny)
+
+    jacket[ny * 96 + nx] = true
+    queue << [nx, ny]
   end
 end
 
@@ -151,13 +247,62 @@ end
           nx.between?(0, 95) && ny.between?(0, 95) && tie[ny * 96 + nx]
         end
       end
-      next unless y <= 66 || preserve_tie
+      preserve_jacket = (-2..2).any? do |dy|
+        (-2..2).any? do |dx|
+          nx = x + dx
+          ny = y + dy
+          nx.between?(0, 95) && ny.between?(0, 95) && jacket[ny * 96 + nx]
+        end
+      end
+      next unless y <= upper_body_bottom || preserve_tie || preserve_jacket
 
       rgba = pixel(politician, x, y)
       next if rgba[3].zero?
 
       put(output, frame * 96 + x, y, rgba)
     end
+  end
+end
+
+# A finished sprite must be one connected silhouette. Remove any residual detached pixels left by
+# antialiasing or by the source tie/leg overlap after compositing.
+4.times do |frame|
+  visited = Array.new(96 * 96, false)
+  components = []
+  96.times do |start_y|
+    96.times do |start_x|
+      index = start_y * 96 + start_x
+      next if visited[index] || pixel(output, frame * 96 + start_x, start_y)[3].zero?
+
+      component = []
+      queue = [[start_x, start_y]]
+      visited[index] = true
+      until queue.empty?
+        x, y = queue.shift
+        component << [x, y]
+        (-1..1).each do |dy|
+          (-1..1).each do |dx|
+            next if dx.zero? && dy.zero?
+
+            nx = x + dx
+            ny = y + dy
+            next unless nx.between?(0, 95) && ny.between?(0, 95)
+
+            neighbor = ny * 96 + nx
+            next if visited[neighbor] || pixel(output, frame * 96 + nx, ny)[3].zero?
+
+            visited[neighbor] = true
+            queue << [nx, ny]
+          end
+        end
+      end
+      components << component
+    end
+  end
+  largest = components.max_by(&:size) || []
+  keep = largest.to_h { |x, y| [[x, y], true] }
+  components.flatten(1).each do |x, y|
+    put(output, frame * 96 + x, y, [0, 0, 0, 0]) unless keep[[x, y]]
   end
 end
 

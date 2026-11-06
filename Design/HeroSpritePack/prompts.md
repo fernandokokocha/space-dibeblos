@@ -424,3 +424,11 @@ Politician upper body. It deterministically recolours charcoal trousers and teal
 the Politician's navy trouser and brown-shoe palette, then the standard palette lock runs afterward.
 This makes the Politician use the Developer's exact accepted knee shapes, foot trajectory and timing
 rather than approximating them with newly drawn geometry.
+
+### Politician up-right — literal Developer-leg transfer
+
+No image-model prompt was used. The same `copy_developer_walk_legs.rb` workflow copies the approved
+Developer up-right legs frame-for-frame beneath one fixed Politician rear-three-quarter upper body.
+The script preserves the Developer's accepted rear-view knee bends, depth changes and timing, maps
+the leg colours to navy trousers and brown shoes, and the standard palette lock enforces the original
+Politician up-right palette across all four frames.
