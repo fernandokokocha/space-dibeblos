@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Run HUD</title><link rel="stylesheet" href="style.css"></head><body>
 <main class="screen game-bg">
-  <section style="position:absolute;left:30px;top:28px;width:410px;display:grid;gap:7px">
-    <div class="bar compact" style="--fill:72%;--bar:#ff0000"><span class="bar-label">Health</span><span class="bar-track"><i class="bar-fill"></i></span><span class="bar-value"><span class="value-text">72/100</span></span></div>
-    <div class="bar compact ready" style="--fill:100%;--bar:#5ae1ff;--ready:#5ae1ff"><span class="bar-label">Shield</span><span class="bar-track"><i class="bar-fill"></i></span><span class="bar-value"><span class="value-text">Ready</span></span></div>
-    <div class="bar compact" style="--fill:63%;--bar:#4bff87"><span class="bar-label">Dash</span><span class="bar-track"><i class="bar-fill"></i></span><span class="bar-value"><span class="value-text">1.2 s</span></span></div>
+  <section style="position:absolute;left:30px;top:28px;width:470px;display:grid;gap:10px">
+    <div class="hud-meter" style="--fill:72%;--bar:#ff0000"><b>Health</b><span class="hud-track"><i></i></span><strong>72 / 100</strong></div>
+    <div class="hud-meter" style="--fill:100%;--bar:#5ae1ff"><b>Shield</b><span class="hud-track"><i></i></span><span class="ready-dot" title="Ready"></span></div>
+    <div class="hud-meter" style="--fill:100%;--bar:#4bff87"><b>Dash</b><span class="hud-track"><i></i></span><span class="ready-dot" title="Ready"></span></div>
   </section>
   <section class="panel dark" style="position:absolute;top:32px;left:50%;transform:translateX(-50%);width:240px;padding:12px 18px;text-align:center"><div style="font-size:46px;font-weight:900">09:42</div></section>
   <div style="position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:88px;height:88px;border:6px solid var(--ink);background:var(--green);display:grid;place-items:center;font-size:52px;font-weight:900">D</div>
