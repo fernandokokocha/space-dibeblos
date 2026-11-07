@@ -9,7 +9,7 @@ cards, not one. Every card in `cards/` starts by reading this file.
 |---|---|---|
 | fixes and small things | Fresh save · One draw order · Bug pass · Readable projectiles · Sounds | now, in parallel; Readable projectiles after One draw order |
 | art | Developer and Politician legs · Clean item icons · Druid redesign · Boss redesign · Pretty pickups | now, in parallel |
-| UI | UI style and mockups, then One bar style · One stats view · One run summary, then Hero wizard · Menu reshuffle · Catalog | the mockups first; nothing else in this track starts before the user approves them |
+| UI | One bar style · One stats view · One run summary, then Level-up panel · Hero wizard · Menu reshuffle · Catalog | now: the mockups are approved |
 | last | Logo and version bump | after everything else is merged |
 
 In the UI track, the shared pieces (bars, stats view, run summary) come before the screens that use
@@ -33,9 +33,9 @@ personal (see `AGENTS.md`): the redesign makes it clearer, not more serious.
 
 ## Mockups
 
-Static HTML mockups on fake data live in `mockups/`, with their index at `mockups/index.html`. Once
-the user approves them, every UI change builds what the mockup shows, not something new. A mockup
-that turns out wrong while building gets fixed first, then built.
+Static HTML mockups on fake data live in `mockups/`, with their index at `mockups/index.html`. The
+user approved them on 2026-11-07. Every UI change builds what the mockup shows, not something new.
+A mockup that turns out wrong while building gets fixed first, then built.
 
 ## Draw order
 

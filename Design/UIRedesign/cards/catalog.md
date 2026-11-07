@@ -1,6 +1,7 @@
 # Catalog: schools, perks and mobs
 
-Context: `Design/UIRedesign/README.md`, "Mockups"; the catalog page in `Design/UIRedesign/mockups/`;
+Context: `Design/UIRedesign/README.md`, "Mockups"; the two catalog pages in
+`Design/UIRedesign/mockups/` (schools and perks, mobs);
 `Design/Rebalance/README.md`, "Schools", for what each school is about.
 
 ## Why
@@ -16,8 +17,7 @@ should reward discovery rather than spoil it.
   a mob when it first spawns near the hero. Locked entries show as unknown, with no hint of what they
   are.
 - Discoveries are saved with the progress.
-- Each school gets a short line in the game's own voice. Mob entries get a short goofy description
-  and, where it helps, what to watch for.
+- Each school gets a short line in the game's own voice. Mob entries show what the mobs page shows.
 
 ## Tests
 
