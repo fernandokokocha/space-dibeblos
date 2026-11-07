@@ -89,8 +89,8 @@ make_marker() {
 
 make_sheet Developer "$PACK/sources/developer-turnaround.png" "$PACK/sources/developer-diagonals.png"
 make_sheet Politician "$PACK/sources/politician-turnaround.png" "$PACK/sources/politician-diagonals.png"
-make_candidate_sheet Druid "$PACK/candidates/druid-concept-a-cassock-sandals-round4-96.png"
-cp "$PACK/candidates/druid-concept-a-cassock-sandals-round4-96.png" "$PRESENTATION"
+make_candidate_sheet Druid "$PACK/candidates/druid-idle-candidate.png"
+cp "$PACK/candidates/druid-idle-candidate.png" "$PRESENTATION"
 
 make_marker "$PACK/sources/developer-duck.png" "$MARKERS/DeveloperDuck.png"
 make_marker "$PACK/sources/politician-rosette.png" "$MARKERS/PoliticianRosette.png"

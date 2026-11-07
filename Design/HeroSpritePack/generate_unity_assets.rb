@@ -34,6 +34,8 @@ HEROES = {
     clip_base: 20,
     # Preserve the original Druid prefab GUID referenced by Game.unity.
     prefab: 'dde182f8acf93ec4fb17cd1848ec712e',
+    # Game.unity also serializes the prefab root's local file ID, not only its GUID.
+    prefab_root: 3_096_277_343_389_369_540,
     sprite_prefix: 'c',
     root_sprite: 'e0000000000000000000000000000000'
   }
@@ -356,10 +358,11 @@ def controller_yaml(hero, direction, clip_guid)
 end
 
 def prefab_yaml(hero, data, controllers)
+  root_id = data.fetch(:prefab_root, 100_000)
   <<~YAML
     %YAML 1.1
     %TAG !u! tag:unity3d.com,2011:
-    --- !u!1 &100000
+    --- !u!1 &#{root_id}
     GameObject:
       m_ObjectHideFlags: 0
       m_CorrespondingSourceObject: {fileID: 0}
@@ -384,7 +387,7 @@ def prefab_yaml(hero, data, controllers)
       m_CorrespondingSourceObject: {fileID: 0}
       m_PrefabInstance: {fileID: 0}
       m_PrefabAsset: {fileID: 0}
-      m_GameObject: {fileID: 100000}
+      m_GameObject: {fileID: #{root_id}}
       serializedVersion: 2
       m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
       m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -399,7 +402,7 @@ def prefab_yaml(hero, data, controllers)
       m_CorrespondingSourceObject: {fileID: 0}
       m_PrefabInstance: {fileID: 0}
       m_PrefabAsset: {fileID: 0}
-      m_GameObject: {fileID: 100000}
+      m_GameObject: {fileID: #{root_id}}
       m_Enabled: 1
       m_CastShadows: 0
       m_ReceiveShadows: 0
@@ -435,7 +438,7 @@ def prefab_yaml(hero, data, controllers)
       m_CorrespondingSourceObject: {fileID: 0}
       m_PrefabInstance: {fileID: 0}
       m_PrefabAsset: {fileID: 0}
-      m_GameObject: {fileID: 100000}
+      m_GameObject: {fileID: #{root_id}}
       m_Enabled: 1
       m_Avatar: {fileID: 0}
       m_Controller: {fileID: 9100000, guid: #{controllers['Idle']}, type: 2}
@@ -455,7 +458,7 @@ def prefab_yaml(hero, data, controllers)
       m_CorrespondingSourceObject: {fileID: 0}
       m_PrefabInstance: {fileID: 0}
       m_PrefabAsset: {fileID: 0}
-      m_GameObject: {fileID: 100000}
+      m_GameObject: {fileID: #{root_id}}
       m_Enabled: 1
       m_EditorHideFlags: 0
       m_Script: {fileID: 11500000, guid: #{data[:script]}, type: 3}

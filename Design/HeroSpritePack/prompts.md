@@ -1,5 +1,12 @@
 # Hero source prompts
 
+## Druid deterministic size correction — 2026-11-07
+
+No image-generation prompt. The approved artwork was preserved and deterministically rescaled in
+post-processing: idle from 88 px to 82 px opaque height, and the side-walk frames from 85 px to
+82 px. Forward and diagonal rows were left unchanged. The picker uses the same untinted idle at
+the standard portrait scale.
+
 The final source sheets and marker images were generated with the built-in OpenAI image generator
 on 2026-10-29. The first turnarounds established the characters; the final prompts below used
 those as identity references and used Dibeblos plus the smooth cartoon mobs as style references.

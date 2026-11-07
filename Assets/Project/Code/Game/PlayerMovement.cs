@@ -88,6 +88,9 @@ public class PlayerMovement : MonoBehaviour
         stats.Setup(gameSetup);
 
         health = transform.GetChild(0).GetComponent<Health>();
+        Vector3 healthPosition = health.transform.localPosition;
+        healthPosition.y = HealthBarOffset(gameSetup.klass, healthPosition.y);
+        health.transform.localPosition = healthPosition;
         health.playerInvulnerabilityDuration = Calibration.Current.player.invulnerability;
         health.SetMaxHP(stats.baseHP);
 
@@ -162,6 +165,9 @@ public class PlayerMovement : MonoBehaviour
                 HeroLevels.PerkValue("Welder", gameSetup.LevelOf(HeroLevels.Kind, "Welder")));
         }
     }
+
+    public static float HealthBarOffset(string hero, float defaultOffset) =>
+        hero == "Druid" ? 1.55f : defaultOffset;
 
     void Update()
     {

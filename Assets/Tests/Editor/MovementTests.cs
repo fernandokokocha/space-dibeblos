@@ -108,7 +108,6 @@ public class MovementTests
     }
 
     [TestCase("Dibeblos")]
-    [TestCase("Druid")]
     [TestCase("Virus")]
     [TestCase("Welder")]
     public void ExistingHeroes_RemainFourDirectionAppearances(string hero)
@@ -117,6 +116,25 @@ public class MovementTests
             $"Assets/Project/Prefabs/Appearance {hero}.prefab");
 
         Assert.That(prefab.GetComponent<EightDirectionAppearance>(), Is.Null);
+    }
+
+    [Test]
+    public void Druid_UsesApprovedEightDirectionWalks()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/Appearance Druid.prefab");
+        AppearanceDeveloper druid = prefab.GetComponent<AppearanceDeveloper>();
+
+        Assert.That(druid, Is.Not.Null);
+        Assert.That(druid.upRightController, Is.Not.Null);
+        Assert.That(druid.downRightController, Is.Not.Null);
+    }
+
+    [Test]
+    public void DruidHealthBar_ClearsTheTallerCoatAndHead()
+    {
+        Assert.That(PlayerMovement.HealthBarOffset("Druid", 1.23f), Is.EqualTo(1.55f));
+        Assert.That(PlayerMovement.HealthBarOffset("Dibeblos", 1.23f), Is.EqualTo(1.23f));
     }
 
     [Test]
