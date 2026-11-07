@@ -416,12 +416,10 @@ Keep frame 4's entire upper body, face, hair, navy suit, white shirt, red tie, r
 
 ### Politician down-right — first leg-only alternative (rejected: vector legs lost the art style)
 
-No further image-model prompt was used. `rig_politician_down_right_legs.rb` freezes one generated
-front-three-quarter upper body and draws four separate leg pairs: long contact, compact high passing,
-short opposite contact and lower forward passing. Every shoe stays on the down-right/up-left axis,
-the planted shoes share one baseline, and the fixed body removes the alternating vertical rise that
-made the generated cycle look like a horse trot. The resulting legs are palette-locked against the
-original Politician down-right row.
+No further image-model prompt was used. A one-off deterministic experiment froze one generated
+front-three-quarter upper body and drew four separate vector leg pairs. It fixed the travel axis and
+vertical rise, but the vector legs did not match the rendered art style, so the experiment and its
+script were discarded. The reviewed candidate remains in `candidates/` as part of the review record.
 
 ### Politician down-right — literal Developer-leg transfer
 
