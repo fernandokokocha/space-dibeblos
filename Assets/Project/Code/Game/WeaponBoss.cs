@@ -12,6 +12,7 @@ public class WeaponBoss : MonoBehaviour
     private AudioSource shootAudio;
     private AudioSource damageAudio;
     private Transform player;
+    private BossVisualAnimator visualAnimator;
 
     private float currentCooldown = 0;
     private float eventCooldown = -1f;
@@ -29,6 +30,7 @@ public class WeaponBoss : MonoBehaviour
         shootAudio = transform.GetChild(0).GetComponent<AudioSource>();
         damageAudio = transform.GetChild(1).GetComponent<AudioSource>();
         player = GameObject.FindWithTag("Player").transform;
+        visualAnimator = GetComponentInParent<BossVisualAnimator>();
     }
     public void Update()
     {
@@ -51,6 +53,7 @@ public class WeaponBoss : MonoBehaviour
     }
     private void SpawnBullets(Vector3 targetPosition)
     {
+        visualAnimator?.PlayShot();
         SoundEffectPlayer.PlayOneShot(shootAudio, SoundEffect.BossAttack);
 
         Vector3 baseVelocity = (targetPosition - transform.position).normalized;

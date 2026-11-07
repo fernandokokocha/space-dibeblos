@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 public class BossFightTests
@@ -97,6 +98,42 @@ public class BossFightTests
         Assert.That(afterFirstFrame.x, Is.EqualTo(1.8f).Within(.001f));
         Assert.That(afterSecondFrame.x, Is.EqualTo(3.6f).Within(.001f));
         Assert.That(afterSecondFrame, Is.Not.EqualTo(captured));
+    }
+
+    [TestCase(BossEventType.BigOne, false, BossVisualClip.SlamWindup)]
+    [TestCase(BossEventType.BigOne, true, BossVisualClip.SlamImpact)]
+    [TestCase(BossEventType.Tantrum, false, BossVisualClip.Tantrum)]
+    [TestCase(BossEventType.Tantrum, true, BossVisualClip.Tantrum)]
+    [TestCase(BossEventType.Rush, false, BossVisualClip.Rush)]
+    [TestCase(BossEventType.Rush, true, BossVisualClip.Rush)]
+    [TestCase(BossEventType.Hiccups, false, BossVisualClip.Hiccups)]
+    [TestCase(BossEventType.Hiccups, true, BossVisualClip.Hiccups)]
+    public void EveryBossEventMapsToAReadablePose(BossEventType type, bool action, BossVisualClip expected)
+    {
+        Assert.That(BossVisualAnimator.EventClip(type, action), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void BossPrefabUsesApprovedAnimationPackAndTorsoCollider()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/MobBoss.prefab");
+
+        Assert.That(prefab, Is.Not.Null);
+        BossVisualAnimator animation = prefab.GetComponent<BossVisualAnimator>();
+        Assert.That(animation, Is.Not.Null);
+        Assert.That(animation.moveFrames, Has.Length.EqualTo(4));
+        Assert.That(animation.shotFrames, Has.Length.EqualTo(4));
+        Assert.That(animation.deathFrames, Has.Length.EqualTo(2));
+        Assert.That(animation.moveFrames.Concat(animation.shotFrames)
+            .Concat(animation.deathFrames), Has.None.Null);
+
+        SpriteRenderer renderer = prefab.GetComponent<SpriteRenderer>();
+        CapsuleCollider2D contact = prefab.GetComponentInChildren<CapsuleCollider2D>();
+        Assert.That(renderer.sprite.name, Is.EqualTo("NegativeDibeblos-move-left-contact"));
+        Assert.That(contact.size.x, Is.GreaterThan(renderer.sprite.bounds.size.x * .7f));
+        Assert.That(contact.size.x, Is.LessThan(renderer.sprite.bounds.size.x * .9f));
+        Assert.That(contact.offset.y, Is.LessThan(-.6f));
     }
 
     private static BossEventSchedule Schedule() => new BossEventSchedule(

@@ -57,6 +57,8 @@ public sealed class BossFightController : MonoBehaviour
     private PlayerMovement playerMovement;
     private Health playerHealth;
     private WeaponBoss weapon;
+    private BossVisualAnimator visualAnimator;
+    private MobVisualFeedback visualFeedback;
     private BossCalibration values;
     private BossEventSchedule schedule;
     private BossEventType current;
@@ -80,6 +82,8 @@ public sealed class BossFightController : MonoBehaviour
         playerMovement = player ? player.GetComponent<PlayerMovement>() : null;
         playerHealth = player ? player.GetComponentInChildren<Health>() : null;
         weapon = mob.GetComponentInChildren<WeaponBoss>();
+        visualAnimator = mob.GetComponent<BossVisualAnimator>();
+        visualFeedback = mob.GetComponent<MobVisualFeedback>();
         values = Calibration.Current.boss;
         schedule = new BossEventSchedule(values.eventHpThresholds, ShuffledEvents());
         sprite = mob.GetComponent<SpriteRenderer>();
@@ -121,6 +125,7 @@ public sealed class BossFightController : MonoBehaviour
         if (type != BossEventType.Hiccups)
             PlayEventSound(EventSound(type));
         Tint(EventColor(type));
+        visualAnimator?.StartEvent(type);
         switch (type)
         {
             case BossEventType.BigOne:
@@ -162,6 +167,7 @@ public sealed class BossFightController : MonoBehaviour
     {
         beat = Beat.Action;
         beatStartedAt = Time.time;
+        visualAnimator?.BeginEvent(current);
         if (announcement) announcement.text = ResultShout(current);
         switch (current)
         {
@@ -196,6 +202,8 @@ public sealed class BossFightController : MonoBehaviour
         beat = Beat.Result;
         beatStartedAt = Time.time;
         beatEndsAt = Time.time + values.eventResultDuration;
+        if (current != BossEventType.BigOne)
+            visualAnimator?.BeginRecovery();
         if (announcement) announcement.text = RecoveryShout(current);
         if (current == BossEventType.Tantrum)
         {
@@ -223,6 +231,8 @@ public sealed class BossFightController : MonoBehaviour
         warning = null;
         announcement = null;
         Tint(normalColor);
+        if (boss.bossLastGasp) visualAnimator?.BeginLastGasp();
+        else visualAnimator?.FinishEvent();
         schedule.CompleteCurrent();
         beat = Beat.None;
     }
@@ -237,12 +247,14 @@ public sealed class BossFightController : MonoBehaviour
         ShowAnnouncement("LAST GASP!", LastGaspColor);
         PlayEventSound(SoundEffect.BossLastGasp);
         Tint(LastGaspColor);
+        visualAnimator?.StartLastGaspWarning();
     }
 
     private void BeginLastGaspChase()
     {
         boss.bossMovementPaused = false;
         boss.bossLastGasp = true;
+        visualAnimator?.BeginLastGasp();
         if (announcement) announcement.text = "oh no.";
         beat = Beat.Result;
         beatStartedAt = Time.time;
@@ -340,7 +352,11 @@ public sealed class BossFightController : MonoBehaviour
         eventAudio.clip = null;
     }
 
-    private void Tint(Color color) { if (sprite) sprite.color = color; }
+    private void Tint(Color color)
+    {
+        if (visualFeedback) visualFeedback.SetTint(color);
+        else if (sprite) sprite.color = color;
+    }
     private void ShakeCamera(float strength) => gameCamera?.Shake(values.cameraShakeDuration, values.cameraShakeMagnitude * strength);
 
     private LineRenderer CreateCircle(float radius, Color color)

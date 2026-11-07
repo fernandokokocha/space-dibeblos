@@ -58,8 +58,51 @@ public class MobVisualFeedback : MonoBehaviour
     private Sprite normalSprite;
     private Material normalMaterial;
     private float polymorphScale = 1f;
+    private Sprite[] overrideFrames;
+    private Sprite[] deathFrames;
+    private float overrideStartedAt;
+    private float overrideFramesPerSecond = 8f;
+    private float overrideEndsAt;
+    private float deathFramesPerSecond = 4f;
+    private bool overrideLoops;
 
     public void SetControlFrozen(bool frozen) => controlFrozen = frozen;
+
+    public void SetTint(Color color)
+    {
+        baseColor = color;
+        if (sourceRenderer) sourceRenderer.color = color;
+        if (visualRenderer && !dying) visualRenderer.color = color;
+    }
+
+    public void PlayFrames(Sprite[] frames, float framesPerSecond, bool loop)
+    {
+        if (frames == null || frames.Length == 0)
+            return;
+
+        overrideFrames = frames;
+        overrideFramesPerSecond = Mathf.Max(.1f, framesPerSecond);
+        overrideStartedAt = Time.time;
+        overrideLoops = loop;
+        overrideEndsAt = loop
+            ? float.PositiveInfinity
+            : Time.time + frames.Length / overrideFramesPerSecond;
+    }
+
+    public void ClearFrames()
+    {
+        if (dying)
+            return;
+        overrideFrames = null;
+        overrideLoops = false;
+        overrideEndsAt = 0f;
+    }
+
+    public void SetDeathAnimation(Sprite[] frames, float framesPerSecond)
+    {
+        deathFrames = frames;
+        deathFramesPerSecond = Mathf.Max(.1f, framesPerSecond);
+    }
 
     public void SetSwitched(bool value)
     {
@@ -259,6 +302,7 @@ public class MobVisualFeedback : MonoBehaviour
         if (dying)
         {
             deathElapsed += Time.deltaTime;
+            UpdateDeathFrame();
             ApplyPose(EvaluateDeath(deathElapsed / deathDuration, deathDirection));
             return;
         }
@@ -276,7 +320,7 @@ public class MobVisualFeedback : MonoBehaviour
         }
 
         ApplyPose(EvaluateMovement(Time.time * movementFrequency + phaseOffset, bobAmount, squashAmount));
-        UpdateWalkFrame();
+        UpdateVisualFrame();
         UpdateHitFlash();
         ApplyChargerState();
         if (controlFrozen)
@@ -321,15 +365,46 @@ public class MobVisualFeedback : MonoBehaviour
         }
     }
 
-    private void UpdateWalkFrame()
+    private void UpdateVisualFrame()
     {
+        if (overrideFrames != null && overrideFrames.Length > 0)
+        {
+            if (!overrideLoops && Time.time >= overrideEndsAt)
+                ClearFrames();
+            else
+            {
+                float elapsed = Mathf.Max(0f, Time.time - overrideStartedAt);
+                int index = overrideLoops
+                    ? CalculateWalkFrameIndex(elapsed, overrideFrames.Length, overrideFramesPerSecond)
+                    : Mathf.Min(overrideFrames.Length - 1,
+                        Mathf.FloorToInt(elapsed * overrideFramesPerSecond));
+                SetFrame(overrideFrames[index]);
+                return;
+            }
+        }
+
         if (walkFrames == null || walkFrames.Length == 0)
             return;
 
         Sprite frame = walkFrames[CalculateWalkFrameIndex(Time.time + phaseOffset, walkFrames.Length, walkFramesPerSecond)];
+        SetFrame(frame);
+    }
+
+    private void UpdateDeathFrame()
+    {
+        if (deathFrames == null || deathFrames.Length == 0)
+            return;
+        int index = Mathf.Min(deathFrames.Length - 1,
+            Mathf.FloorToInt(deathElapsed * deathFramesPerSecond));
+        SetFrame(deathFrames[index]);
+    }
+
+    private void SetFrame(Sprite frame)
+    {
+        if (!frame)
+            return;
         visualRenderer.sprite = frame;
-        if (eliteHalo)
-            eliteHalo.sprite = frame;
+        if (eliteHalo) eliteHalo.sprite = frame;
     }
 
     private void ApplyPose(VisualPose pose)

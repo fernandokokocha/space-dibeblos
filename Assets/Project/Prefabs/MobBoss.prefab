@@ -191,6 +191,7 @@ GameObject:
   - component: {fileID: 7568433169472566180}
   - component: {fileID: 8149151919670704540}
   - component: {fileID: 7000000000000000001}
+  - component: {fileID: 7770000000000000001}
   - component: {fileID: -6930534746922978046}
   - component: {fileID: 8379454997971508183}
   - component: {fileID: -7341104653485814857}
@@ -261,12 +262,12 @@ SpriteRenderer:
   m_SortingLayerID: 2053310103
   m_SortingLayer: -4
   m_SortingOrder: 2
-  m_Sprite: {fileID: 21300000, guid: 7147553b1e72eec449c5ace4f9f4d13a, type: 3}
+  m_Sprite: {fileID: 100000001, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 5.12, y: 5.12}
+  m_Size: {x: 5.3333335, y: 5.3333335}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -290,6 +291,48 @@ MonoBehaviour:
   hitFlashDuration: 0.12
   deathDuration: 0.55
   elite: 0
+--- !u!114 &7770000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5034770347957700993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97a23f8f9dd5479d9e680b6eaa64d5ef, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  moveFrames:
+  - {fileID: 100000001, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000002, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000003, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000004, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  shotFrames:
+  - {fileID: 100000005, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000006, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000007, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000008, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  slamWindupFrames:
+  - {fileID: 100000009, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  slamImpactFrames:
+  - {fileID: 100000010, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  tantrumFrames:
+  - {fileID: 100000011, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000009, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  rushFrames:
+  - {fileID: 100000012, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  hiccupFrames:
+  - {fileID: 100000013, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000014, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  recoveryFrames:
+  - {fileID: 100000008, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  deathFrames:
+  - {fileID: 100000015, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  - {fileID: 100000016, guid: 4b9f21775d9d48f6a7ed3d590bf078a2, type: 3}
+  moveFramesPerSecond: 5
+  actionFramesPerSecond: 8
+  deathFramesPerSecond: 4
 --- !u!114 &-6930534746922978046
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -628,8 +671,8 @@ CapsuleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -0.06407595, y: -0.5197773}
-  m_Size: {x: 2.2352667, y: 4.7495546}
+  m_Offset: {x: -0.06407595, y: -0.7}
+  m_Size: {x: 4.2, y: 4.7495546}
   m_Direction: 0
 --- !u!114 &6698382802546870476
 MonoBehaviour:

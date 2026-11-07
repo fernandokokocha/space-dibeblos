@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Negative Dibeblos — animation review</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10111b;--panel:#1e2035;--game:#18183c;--line:#3e4168;--ink:#faf8ff;--muted:#b6b4ca;--cyan:#55e7ef;--red:#ff405c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 ui-rounded,system-ui,sans-serif}header{padding:42px clamp(20px,5vw,72px) 30px;background:radial-gradient(circle at 80% -20%,#313181,transparent 38%),#161729;border-bottom:1px solid var(--line)}
+    h1{margin:0 0 9px;font-size:clamp(38px,6vw,68px);line-height:.95;letter-spacing:-.04em}h2{margin:0 0 14px}.kicker{display:block;margin-bottom:9px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}p{max-width:82ch;color:var(--muted)}main{padding:30px clamp(20px,5vw,72px) 70px}.toolbar{position:sticky;top:0;z-index:5;display:flex;gap:20px;align-items:center;padding:13px clamp(20px,5vw,72px);background:#151625ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}label{font-size:12px;font-weight:800;color:var(--muted)}input{margin-left:8px;accent-color:var(--cyan)}
+    .scale{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:center;margin:38px 0}.stage,.clip-stage{display:grid;place-items:center;background:var(--game);background-image:radial-gradient(circle at 30% 20%,#17596755,transparent 40%),radial-gradient(circle at 80% 80%,#58356d55,transparent 42%);border:1px solid var(--line);border-radius:16px;overflow:hidden}.stage{width:249px;height:249px;position:relative}.stage canvas{width:249px;height:249px}.hitbox{position:absolute;left:26px;top:35px;width:196px;height:222px;border:2px solid var(--red);border-radius:98px;box-shadow:0 0 0 1px #0008 inset;pointer-events:none}.scale-copy strong{color:var(--cyan)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}.clip-stage{height:270px}.clip-stage canvas{width:249px;height:249px}.copy{padding:13px 15px}.copy strong{display:block;font-size:18px}.copy span{color:var(--muted);font-size:12px}.atlas{display:block;width:min(900px,100%);margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--game)}footer{padding:24px clamp(20px,5vw,72px);border-top:1px solid var(--line);color:var(--muted)}
+    @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.scale{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header><span class="kicker">Approved Candidate A · Phase 2</span><h1>Negative Dibeblos moves.</h1><p>The visual states are driven by the boss’s existing attacks. No timing, damage, movement speed, projectile count, or event geometry changed.</p></header>
+  <div class="toolbar"><label>Playback <input id="speed" type="range" min="2" max="12" value="6"> <span id="fps">6 fps</span></label><label><input id="pause" type="checkbox"> Pause</label></div>
+  <main>
+    <section class="scale"><div class="stage"><canvas width="320" height="320" data-frames="0" data-fps="1"></canvas><i class="hitbox"></i></div><div class="scale-copy"><span class="kicker">Scale and collision</span><h2>Current boss height, lowered contact</h2><p>The full imported cell is 5.33 world units at 60 PPU; the visible body lands near the old boss’s real camera height. The red overlay remains <strong>4.20 × 4.75 units</strong> and is shifted slightly downward, preserving the approved size while better matching the lower body.</p></div></section>
+    <section><span class="kicker">Gameplay states</span><h2>Every pose at the real camera scale</h2><div class="grid">
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="0,1,2,3" data-fps="5"></canvas></div><div class="copy"><strong>Move</strong><span>The four supplied one-side walk frames, unchanged</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="4,5,6,7" data-fps="8"></canvas></div><div class="copy"><strong>Radial shot</strong><span>Anticipate → release → recoil → recover</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="8,9" data-fps="3"></canvas></div><div class="copy"><strong>The Big One</strong><span>Two-fist wind-up → impact crouch</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="10,8" data-fps="8"></canvas></div><div class="copy"><strong>Tantrum</strong><span>Shoulder shake layered with existing tint</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="11" data-fps="1"></canvas></div><div class="copy"><strong>Rush / last gasp</strong><span>Forward lean; world movement supplies speed</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="12,13" data-fps="8"></canvas></div><div class="copy"><strong>Hiccups</strong><span>Squash ↔ stretch under the existing whole-body tilt</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="7" data-fps="1"></canvas></div><div class="copy"><strong>Recovery</strong><span>Compact return pose during the result beat</span></div></article>
+      <article class="card"><div class="clip-stage"><canvas width="320" height="320" data-frames="14,15" data-fps="4"></canvas></div><div class="copy"><strong>Death</strong><span>Reel → collapsed, then existing fade</span></div></article>
+    </div></section>
+    <section style="margin-top:46px"><span class="kicker">Source atlas</span><h2>Sixteen registered key poses</h2><img class="atlas" src="../../Assets/Project/Art/Boss/NegativeDibeblos-Atlas.png" alt="Negative Dibeblos 4 by 4 animation atlas"></section>
+  </main>
+  <footer>Review-only page. Runtime integration is in MobBoss, BossVisualAnimator, BossFightController, WeaponBoss, and MobVisualFeedback.</footer>
+  <script>
+    const image=new Image();image.src='../../Assets/Project/Art/Boss/NegativeDibeblos-Atlas.png';const canvases=[...document.querySelectorAll('canvas')].map(canvas=>({canvas,ctx:canvas.getContext('2d'),frames:canvas.dataset.frames.split(',').map(Number),base:+canvas.dataset.fps}));let started=performance.now();
+    function draw(now){const speed=+document.querySelector('#speed').value/6,paused=document.querySelector('#pause').checked;canvases.forEach(p=>{const elapsed=paused?0:(now-started)/1000;const frame=p.frames[Math.floor(elapsed*p.base*speed)%p.frames.length],col=frame%4,row=Math.floor(frame/4);p.ctx.clearRect(0,0,320,320);if(image.complete)p.ctx.drawImage(image,col*320,row*320,320,320,0,0,320,320)});requestAnimationFrame(draw)}requestAnimationFrame(draw);document.querySelector('#speed').addEventListener('input',e=>document.querySelector('#fps').textContent=e.target.value+' fps');
+  </script>
+</body>
+</html>

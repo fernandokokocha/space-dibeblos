@@ -1,0 +1,400 @@
+fileFormatVersion: 2
+guid: 4b9f21775d9d48f6a7ed3d590bf078a2
+TextureImporter:
+  internalIDToNameTable:
+  - first: {213: 100000001}
+    second: NegativeDibeblos-move-left-contact
+  - first: {213: 100000002}
+    second: NegativeDibeblos-move-left-pass
+  - first: {213: 100000003}
+    second: NegativeDibeblos-move-right-contact
+  - first: {213: 100000004}
+    second: NegativeDibeblos-move-right-pass
+  - first: {213: 100000005}
+    second: NegativeDibeblos-shot-windup
+  - first: {213: 100000006}
+    second: NegativeDibeblos-shot-release
+  - first: {213: 100000007}
+    second: NegativeDibeblos-shot-recoil
+  - first: {213: 100000008}
+    second: NegativeDibeblos-recovery
+  - first: {213: 100000009}
+    second: NegativeDibeblos-slam-windup
+  - first: {213: 100000010}
+    second: NegativeDibeblos-slam-impact
+  - first: {213: 100000011}
+    second: NegativeDibeblos-tantrum
+  - first: {213: 100000012}
+    second: NegativeDibeblos-rush
+  - first: {213: 100000013}
+    second: NegativeDibeblos-hiccup-squash
+  - first: {213: 100000014}
+    second: NegativeDibeblos-hiccup-stretch
+  - first: {213: 100000015}
+    second: NegativeDibeblos-death-hit
+  - first: {213: 100000016}
+    second: NegativeDibeblos-death-collapsed
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMasterTextureLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 7
+  spritePivot: {x: 0.5, y: 0}
+  spritePixelsToUnits: 60
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 4
+  flipbookColumns: 4
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: NegativeDibeblos-move-left-contact
+      rect: {serializedVersion: 2, x: 0, y: 960, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000001
+      internalID: 100000001
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-move-left-pass
+      rect: {serializedVersion: 2, x: 320, y: 960, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000002
+      internalID: 100000002
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-move-right-contact
+      rect: {serializedVersion: 2, x: 640, y: 960, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000003
+      internalID: 100000003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-move-right-pass
+      rect: {serializedVersion: 2, x: 960, y: 960, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000004
+      internalID: 100000004
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-shot-windup
+      rect: {serializedVersion: 2, x: 0, y: 640, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000005
+      internalID: 100000005
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-shot-release
+      rect: {serializedVersion: 2, x: 320, y: 640, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000006
+      internalID: 100000006
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-shot-recoil
+      rect: {serializedVersion: 2, x: 640, y: 640, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000007
+      internalID: 100000007
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-recovery
+      rect: {serializedVersion: 2, x: 960, y: 640, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000008
+      internalID: 100000008
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-slam-windup
+      rect: {serializedVersion: 2, x: 0, y: 320, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000009
+      internalID: 100000009
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-slam-impact
+      rect: {serializedVersion: 2, x: 320, y: 320, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0000000000000000000000000000000a
+      internalID: 100000010
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-tantrum
+      rect: {serializedVersion: 2, x: 640, y: 320, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0000000000000000000000000000000b
+      internalID: 100000011
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-rush
+      rect: {serializedVersion: 2, x: 960, y: 320, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0000000000000000000000000000000c
+      internalID: 100000012
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-hiccup-squash
+      rect: {serializedVersion: 2, x: 0, y: 0, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0000000000000000000000000000000d
+      internalID: 100000013
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-hiccup-stretch
+      rect: {serializedVersion: 2, x: 320, y: 0, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0000000000000000000000000000000e
+      internalID: 100000014
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-death-hit
+      rect: {serializedVersion: 2, x: 640, y: 0, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0000000000000000000000000000000f
+      internalID: 100000015
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NegativeDibeblos-death-collapsed
+      rect: {serializedVersion: 2, x: 960, y: 0, width: 320, height: 320}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00000000000000000000000000000010
+      internalID: 100000016
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: ffffffffffffffffffffffffffffffff
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      NegativeDibeblos-move-left-contact: 100000001
+      NegativeDibeblos-move-left-pass: 100000002
+      NegativeDibeblos-move-right-contact: 100000003
+      NegativeDibeblos-move-right-pass: 100000004
+      NegativeDibeblos-shot-windup: 100000005
+      NegativeDibeblos-shot-release: 100000006
+      NegativeDibeblos-shot-recoil: 100000007
+      NegativeDibeblos-recovery: 100000008
+      NegativeDibeblos-slam-windup: 100000009
+      NegativeDibeblos-slam-impact: 100000010
+      NegativeDibeblos-tantrum: 100000011
+      NegativeDibeblos-rush: 100000012
+      NegativeDibeblos-hiccup-squash: 100000013
+      NegativeDibeblos-hiccup-stretch: 100000014
+      NegativeDibeblos-death-hit: 100000015
+      NegativeDibeblos-death-collapsed: 100000016
+  userData:
+  assetBundleName:
+  assetBundleVariant:
