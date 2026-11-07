@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space Dibeblos — item icon cleanup</title>
+  <style>
+    :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #17152b; color: #fff9dc; }
+    main { width: min(900px, calc(100% - 32px)); margin: 32px auto 56px; }
+    h1 { margin: 0 0 8px; color: #ff9bc9; font-size: 28px; }
+    p { margin: 0 0 24px; color: #dcd5ff; line-height: 1.45; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #fff9dc; border: 2px solid #fff9dc; }
+    .heading { padding: 10px 14px; background: #332d59; color: #7ef2e2; font-weight: 800; text-align: center; }
+    figure { margin: 0; min-height: 128px; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 16px; background: #211d3d; }
+    figure:nth-of-type(4n + 3), figure:nth-of-type(4n + 4) { background: #292449; }
+    .checker { width: 76px; height: 76px; flex: 0 0 76px; display: grid; place-items: center; background-color: #70698c; background-image: linear-gradient(45deg, #aaa4c0 25%, transparent 25%), linear-gradient(-45deg, #aaa4c0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #aaa4c0 75%), linear-gradient(-45deg, transparent 75%, #aaa4c0 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+    img { display: block; width: 76px; height: 76px; object-fit: contain; image-rendering: auto; }
+    figcaption { width: 130px; color: #fff9dc; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+    @media (max-width: 600px) { main { width: min(430px, calc(100% - 20px)); margin-top: 20px; } figure { flex-direction: column; } figcaption { width: auto; text-align: center; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clean item icons</h1>
+    <p>Before and after at the game’s 76 × 76 px item-slot size. The checkerboard makes transparency and stray pixels visible.</p>
+    <div class="grid" id="icons">
+      <div class="heading">Before</div><div class="heading">After</div>
+    </div>
+  </main>
+  <script>
+    const names = ["feather", "greedy-wig", "magic-mirror", "pet-rock", "plot-armor", "vampire-fangs"];
+    const grid = document.querySelector("#icons");
+    for (const name of names) {
+      for (const side of ["before", "after"]) {
+        const path = side === "before" ? `originals/${name}.png` : `../../../Assets/Project/Resources/PassiveItems/${name}.png`;
+        grid.insertAdjacentHTML("beforeend", `<figure><span class="checker"><img src="${path}" alt="${name}, ${side}"></span><figcaption>${name}</figcaption></figure>`);
+      }
+    }
+  </script>
+</body>
+</html>
