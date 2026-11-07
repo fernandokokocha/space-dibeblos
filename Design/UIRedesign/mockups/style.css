@@ -125,12 +125,12 @@ h3 { font-size: 23px; line-height: 1.1; text-transform: uppercase; }
   letter-spacing: .5px;
   text-transform: uppercase;
 }
-.firepower { background: var(--peach); }
-.precision { background: var(--lilac); }
-.bulk { background: var(--pink); }
-.swift { background: var(--blue); }
-.greed { background: var(--yellow); }
-.control { background: var(--green); }
+.firepower { background: #d2453a; color:#fff; }
+.precision { background: #22a7b5; }
+.bulk { background: #9a7853; color:#fff; }
+.swift { background: #4fa84a; color:#fff; }
+.greed { background: #d9ae2e; }
+.control { background: #6e7f8c; color:#fff; }
 
 .bar {
   display: grid;
@@ -162,6 +162,14 @@ h3 { font-size: 23px; line-height: 1.1; text-transform: uppercase; }
 .rarity-epic { background:var(--lilac); }
 .rarity-special { background:var(--yellow); }
 .perk-choice { cursor:pointer; height:560px !important; }
+.perk-choice.rare-border { border:8px solid #2340c8; }
+.perk-choice.epic-border { border:8px solid #8a2be2; }
+.screen .card.perk-firepower { background:#e17870 !important; }
+.screen .card.perk-precision { background:#74c8d1 !important; }
+.screen .card.perk-bulk { background:#bea88f !important; }
+.screen .card.perk-swift { background:#91c98e !important; }
+.screen .card.perk-greed { background:#e7c966 !important; }
+.screen .card.perk-control { background:#a5afb6 !important; }
 
 .hero-card.firepower-card { background:var(--peach) !important; }
 .hero-card.control-card { background:var(--green) !important; }
@@ -179,7 +187,9 @@ h3 { font-size: 23px; line-height: 1.1; text-transform: uppercase; }
 .sprite-frame { width:150px; height:150px; margin:auto; background-repeat:no-repeat; background-size:400% 600%; background-position:0 0; }
 .sprite-druid { background-image:url('../../../Assets/Project/Art/Heroes/Druid.png'); }
 .sprite-developer { background-image:url('../../../Assets/Project/Art/Heroes/Developer.png'); }
-.sprite-politician { background-image:url('../../../Assets/Project/Art/Heroes/Politician.png'); }
+.picker-column { min-height:0; overflow-y:auto; background:var(--white); border:4px solid var(--line); padding:14px; }
+.picker-column > h2 { position:sticky; top:0; z-index:2; margin:-14px -14px 12px; padding:13px 16px; border-bottom:4px solid var(--line); color:var(--ink); }
+.picker-option { display:grid; grid-template-columns:112px 1fr; gap:12px; align-items:center; margin-bottom:10px; min-height:128px; }
 
 .tooltip {
   background: var(--night);

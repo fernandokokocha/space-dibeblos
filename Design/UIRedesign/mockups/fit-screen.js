@@ -2,14 +2,15 @@
   const canvasWidth = 1920;
   const canvasHeight = 1080;
   const screens = [
-    ['hud.html', 'Run HUD'],
-    ['level-up.html', 'Level up'],
-    ['stats.html', 'Stats'],
-    ['run-summary.html', 'Run summary'],
-    ['hero-wizard.html', 'One-window loadout'],
-    ['main-menu.html', 'Main menu and connections'],
-    ['catalog.html', 'Catalog · Schools and perks'],
-    ['mobs-catalog.html', 'Catalog · Mobs']
+    ['hud.html', 'Run HUD', '01'],
+    ['level-up.html', 'Level up', '02'],
+    ['level-up-special.html', 'Special level-up', '02B'],
+    ['stats.html', 'TAB stats', '03'],
+    ['run-summary.html', 'Run summary', '04'],
+    ['hero-wizard.html', 'One-window loadout', '05'],
+    ['main-menu.html', 'Main menu', '06'],
+    ['catalog.html', 'Catalog · Schools and perks', '07'],
+    ['mobs-catalog.html', 'Catalog · Mobs', '08']
   ];
   const embedded = window.self !== window.top;
   const fileName = decodeURIComponent(window.location.pathname.split('/').pop());
@@ -17,7 +18,7 @@
   const navHeight = embedded ? 0 : 58;
 
   function numbered(index) {
-    return String(index + 1).padStart(2, '0');
+    return screens[index][2];
   }
 
   function addReviewNavigation() {
