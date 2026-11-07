@@ -6,10 +6,7 @@
     ['level-up.html', 'Level up'],
     ['stats.html', 'Stats'],
     ['run-summary.html', 'Run summary'],
-    ['hero-wizard.html', 'Hero picker'],
-    ['wizard-weapon.html', 'Weapon picker'],
-    ['wizard-items.html', 'Item picker'],
-    ['wizard-ready.html', 'One-window loadout'],
+    ['hero-wizard.html', 'One-window loadout'],
     ['main-menu.html', 'Main menu and connections'],
     ['catalog.html', 'Catalog · Schools and perks'],
     ['mobs-catalog.html', 'Catalog · Mobs']
