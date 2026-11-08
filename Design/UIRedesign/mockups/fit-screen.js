@@ -7,7 +7,7 @@
     ['level-up-special.html', 'Special level-up', '02B'],
     ['stats.html', 'TAB stats', '03'],
     ['run-summary.html', 'Run summary', '04'],
-    ['hero-wizard.html', 'One-window loadout', '05'],
+    ['hero-wizard.html', 'Loadout', '05'],
     ['main-menu.html', 'Main menu', '06'],
     ['catalog.html', 'Catalog · Schools and perks', '07'],
     ['mobs-catalog.html', 'Catalog · Mobs', '08']
