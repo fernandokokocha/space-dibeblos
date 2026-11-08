@@ -51,8 +51,7 @@ public class PlayerMovement : MonoBehaviour
     private Color transparent = new Color(0, 0, 0, 0);
     private DashAbility dash;
     private GameObject dashIndicator;
-    private Transform dashIndicatorFill;
-    private SpriteRenderer dashReadyDot;
+    private WorldBar dashBar;
     private AudioSource dashAudio;
     private Vector2 lastMovementDirection;
     private StandingStillAttackSpeed standingStillAttackSpeed;
@@ -365,16 +364,9 @@ public class PlayerMovement : MonoBehaviour
         dashIndicator.transform.SetParent(transform, false);
         dashIndicator.transform.localPosition = new Vector3(values.indicatorOffsetX, values.indicatorOffsetY, 0f);
 
-        CreateDashBarPart("Background", dashIndicator.transform, barSprite,
-            new Color32(14, 25, 28, 220), Vector3.zero,
-            new Vector3(values.indicatorWidth, values.indicatorHeight, 1f), 20);
-        dashIndicatorFill = CreateDashBarPart("Fill", dashIndicator.transform, barSprite,
-            new Color32(75, 255, 135, 255), Vector3.zero,
-            new Vector3(values.indicatorWidth, values.indicatorHeight, 1f), 21).transform;
-        dashReadyDot = CreateDashBarPart("Ready dot", dashIndicator.transform, barSprite,
-            new Color32(75, 255, 135, 255),
-            new Vector3(values.indicatorWidth * .5f + values.indicatorDotGap, 0f, 0f),
-            new Vector3(values.indicatorDotSize, values.indicatorDotSize, 1f), 21);
+        dashBar = dashIndicator.AddComponent<WorldBar>();
+        dashBar.Initialize(barSprite, new Vector2(values.indicatorWidth, values.indicatorHeight),
+            new Color32(75, 255, 135, 255), true, 20);
         dashIndicator.SetActive(false);
     }
 
@@ -389,27 +381,8 @@ public class PlayerMovement : MonoBehaviour
         dashIndicator.SetActive(dash.IsAvailable);
         if (!dash.IsAvailable) return;
 
-        DashCalibration values = Calibration.Current.dash;
         float progress = dash.ShrineCharges > 0 ? 1f : dash.RechargeProgress(now);
-        dashIndicatorFill.localScale = new Vector3(values.indicatorWidth * progress,
-            values.indicatorHeight, 1f);
-        dashIndicatorFill.localPosition = new Vector3(-values.indicatorWidth * (1f - progress) * .5f,
-            0f, 0f);
-        dashReadyDot.enabled = progress >= 1f;
-    }
-
-    private static SpriteRenderer CreateDashBarPart(string name, Transform parent, Sprite sprite,
-        Color color, Vector3 localPosition, Vector3 localScale, int sortingOrder)
-    {
-        GameObject part = new GameObject(name);
-        part.transform.SetParent(parent, false);
-        part.transform.localPosition = localPosition;
-        part.transform.localScale = localScale;
-        SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.color = color;
-        DrawOrder.Put(renderer, DrawOrder.WorldBars, sortingOrder);
-        return renderer;
+        dashBar.SetValue(progress, progress >= 1f);
     }
 }
 

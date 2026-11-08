@@ -5,10 +5,14 @@ public class HealthBar : MonoBehaviour
     [SerializeField] Transform maxHPtransform;
     [SerializeField] Transform currentHPtransform;
     Health health;
+    WorldBar bar;
 
     void Start()
     {
         health = GetComponent<Health>();
+        bar = gameObject.AddComponent<WorldBar>();
+        bar.InitializeExisting(maxHPtransform.GetComponent<SpriteRenderer>(),
+            currentHPtransform.GetComponent<SpriteRenderer>(), false);
         health.OnHPChanged += ResizeCurrent;
         ResizeCurrent(health.currentHP);
     }
@@ -21,25 +25,10 @@ public class HealthBar : MonoBehaviour
     void ResizeCurrent(float currentHP)
     {
         float percentage = Mathf.Clamp01(currentHP / health.maxHP);
-        float missingPercentage = 1.0f - percentage;
-
-        currentHPtransform.localPosition = new Vector3(
-            (
-                maxHPtransform.localPosition.x
-                - (missingPercentage / 2.0f * maxHPtransform.localScale.x)
-            ),
-            maxHPtransform.localPosition.y,
-            0.0f
-        );
-        currentHPtransform.localScale = new Vector3(
-            maxHPtransform.localScale.x * percentage,
-            maxHPtransform.localScale.y,
-            maxHPtransform.localScale.z
-        );
+        bar.SetValue(percentage, false);
 
         bool visible = ShouldShow(currentHP, health.maxHP);
-        foreach (SpriteRenderer renderer in GetComponentsInChildren<SpriteRenderer>(true))
-            renderer.enabled = visible;
+        bar.SetVisible(visible);
     }
 
     void OnDestroy()

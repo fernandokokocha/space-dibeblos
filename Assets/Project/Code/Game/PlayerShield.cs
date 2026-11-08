@@ -7,8 +7,7 @@ public sealed class PlayerShield : MonoBehaviour
     private float rechargeSeconds;
     private float timeSinceHit;
     private LineRenderer bubble;
-    private Transform indicatorFill;
-    private SpriteRenderer readyDot;
+    private WorldBar indicator;
     private AudioSource breakAudio;
     private int oneShotBlocks;
 
@@ -122,43 +121,17 @@ public sealed class PlayerShield : MonoBehaviour
         indicator.transform.localPosition = new Vector3(values.indicatorOffsetX,
             values.indicatorOffsetY, 0f);
 
-        CreateBarPart("Background", indicator.transform, healthBar.sprite,
-            new Color32(14, 25, 28, 220), Vector3.zero,
-            new Vector3(values.indicatorWidth, values.indicatorHeight, 1f), 20);
-        indicatorFill = CreateBarPart("Fill", indicator.transform, healthBar.sprite,
-            new Color32(90, 225, 255, 255), Vector3.zero,
-            new Vector3(values.indicatorWidth, values.indicatorHeight, 1f), 21).transform;
-        readyDot = CreateBarPart("Ready dot", indicator.transform, healthBar.sprite,
-            new Color32(90, 225, 255, 255),
-            new Vector3(values.indicatorWidth * .5f + values.indicatorDotGap, 0f, 0f),
-            new Vector3(values.indicatorDotSize, values.indicatorDotSize, 1f), 21);
+        this.indicator = indicator.AddComponent<WorldBar>();
+        this.indicator.Initialize(healthBar.sprite,
+            new Vector2(values.indicatorWidth, values.indicatorHeight),
+            new Color32(90, 225, 255, 255), true, 20);
     }
 
     private void RefreshVisual()
     {
         if (bubble) bubble.enabled = IsCharged || oneShotBlocks > 0;
-        if (!indicatorFill) return;
-        DashCalibration values = Calibration.Current.dash;
-        float progress = RechargeProgress;
-        indicatorFill.localScale = new Vector3(values.indicatorWidth * progress,
-            values.indicatorHeight, 1f);
-        indicatorFill.localPosition = new Vector3(
-            -values.indicatorWidth * (1f - progress) * .5f, 0f, 0f);
-        readyDot.enabled = IsCharged;
-    }
-
-    private static SpriteRenderer CreateBarPart(string name, Transform parent, Sprite sprite,
-        Color color, Vector3 localPosition, Vector3 localScale, int sortingOrder)
-    {
-        GameObject part = new GameObject(name);
-        part.transform.SetParent(parent, false);
-        part.transform.localPosition = localPosition;
-        part.transform.localScale = localScale;
-        SpriteRenderer renderer = part.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.color = color;
-        DrawOrder.Put(renderer, DrawOrder.WorldBars, sortingOrder);
-        return renderer;
+        if (indicator)
+            indicator.SetValue(RechargeProgress, IsCharged);
     }
 
     private void OnDestroy()
