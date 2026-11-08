@@ -71,6 +71,7 @@ public sealed class SchoolCommitments
     private readonly List<PerkSchool> schools = new List<PerkSchool>();
 
     public IReadOnlyList<PerkSchool> Schools => schools;
+    public event Action Changed;
     public bool Contains(PerkSchool school) => schools.Contains(school);
 
     public SchoolCommitments(PerkSchool homeSchool)
@@ -83,6 +84,7 @@ public sealed class SchoolCommitments
         if (isShrine || schools.Contains(school) || schools.Count >= 3)
             return false;
         schools.Add(school);
+        Changed?.Invoke();
         return true;
     }
 }

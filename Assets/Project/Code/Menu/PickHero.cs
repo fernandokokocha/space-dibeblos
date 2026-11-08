@@ -12,6 +12,7 @@ public class PickHero : MonoBehaviour
     private const float HeroModelScale = 1.45f;
 
     public event Action<string, string, string, string> OnLoadoutConfirmed;
+    public event Action OnBackRequested;
 
     public GameObject beamProjectilePrefab;
     public GameObject dogProjectilePrefab;
@@ -470,6 +471,14 @@ public class PickHero : MonoBehaviour
         startText.fontSize = 30f;
         startText.enableAutoSizing = false;
         rightButton.onClick.AddListener(NextStep);
+
+        Button close = CreateButton("×", transform, new Vector2(899, 505), new Vector2(58, 58),
+            new Color32(240, 166, 195, 255), new Color32(28, 28, 36, 255));
+        StylePanel(close.gameObject, new Color32(240, 166, 195, 255), ThinBorder);
+        TMP_Text closeText = close.GetComponentInChildren<TMP_Text>();
+        closeText.fontSize = 34f;
+        closeText.fontStyle = FontStyles.Bold;
+        close.onClick.AddListener(() => OnBackRequested?.Invoke());
     }
 
     private void RefreshUi()

@@ -12,6 +12,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameHistory gameHistory;
     private PickHero pickHero;
     private History history;
+    private MainMenuView menuView;
     private bool gameSetupOpen = false;
     private bool historyOpen = false;
     public void Start()
@@ -20,6 +21,10 @@ public class MenuManager : MonoBehaviour
         historyOpen = false;
         ProgressPersistence.Load(gameSetup, gameHistory);
         gameSetup.Clear();
+        Canvas canvas = FindObjectOfType<Canvas>();
+        foreach (Transform child in canvas.transform)
+            child.gameObject.SetActive(false);
+        menuView = MainMenuView.Create(canvas.transform, OnPlayClick, OnHistoryClick);
     }
 
     public void OnPlayClick()
@@ -44,6 +49,7 @@ public class MenuManager : MonoBehaviour
             pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
             pickHero.Setup(audio);
             pickHero.OnLoadoutConfirmed += StartGame;
+            pickHero.OnBackRequested += OnPlayClick;
         }
         else
         {
@@ -53,12 +59,13 @@ public class MenuManager : MonoBehaviour
         if (historyOpen)
         {
             history = Instantiate(historyPrefab, transform.position, Quaternion.identity).GetComponent<History>();
-            history.Show();
+            history.Show(OnHistoryClick);
         }
         else
         {
             if (history) Destroy(history.gameObject);
         }
+        menuView.SetVisible(!gameSetupOpen && !historyOpen);
     }
 
     public void OnQuitClick()
