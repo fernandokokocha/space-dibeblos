@@ -29,7 +29,8 @@ public class MenuManager : MonoBehaviour
         Canvas canvas = FindObjectOfType<Canvas>();
         settingsView = MainMenuView.CreateSettingsOverlay(canvas.transform);
         MenuLayout.Apply(canvas.transform, settingsView.ToggleSettings);
-        MenuEyes.Create(canvas.transform);
+        MenuBackgroundCover.Attach(GameObject.Find("Background")?.GetComponent<SpriteRenderer>(),
+            Camera.main);
     }
 
     public void OnPlayClick()
@@ -112,7 +113,11 @@ public class MenuManager : MonoBehaviour
 public static class MenuLayout
 {
     public static readonly string[] Entries = { "Play", "Catalog", "History", "Settings", "Quit" };
-    private static readonly float[] ButtonY = { 30f, -30f, -90f, -150f, -210f };
+    public const float ColumnWidth = 300f;
+    public static readonly Vector2 ButtonSize = new Vector2(226f, 42f);
+    public static readonly Vector2 GameLogoSize = new Vector2(140f, 140f);
+    public static readonly Vector2 SoftwareLogoSize = new Vector2(140f, 140f);
+    public static readonly Vector2 VersionSize = new Vector2(260f, 28f);
 
     public static void Apply(Transform canvas, UnityAction openSettings)
     {
@@ -127,42 +132,49 @@ public static class MenuLayout
         Button settings = CloneButton(history, "Button Settings", "Settings");
         settings.onClick.AddListener(openSettings);
 
+        RectTransform panel = (RectTransform)backdrop;
+        panel.anchorMin = new Vector2(0f, 0f);
+        panel.anchorMax = new Vector2(0f, 1f);
+        panel.pivot = new Vector2(0f, .5f);
+        panel.anchoredPosition = Vector2.zero;
+        panel.sizeDelta = new Vector2(ColumnWidth, 0f);
+
+        VerticalLayoutGroup layout = backdrop.GetComponent<VerticalLayoutGroup>() ??
+            backdrop.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(8, 8, 8, 8);
+        layout.spacing = 8f;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = false;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+
+        RectTransform logo = RequiredRect(backdrop, "SD logo");
+        ConfigureItem(logo, GameLogoSize, 0);
+
         Button[] buttons = { play, catalog, history, settings, quit };
         for (int i = 0; i < buttons.Length; i++)
         {
             RectTransform rect = buttons[i].GetComponent<RectTransform>();
-            rect.anchoredPosition = new Vector2(170f, ButtonY[i]);
-            buttons[i].transform.SetSiblingIndex(i + 1);
+            ConfigureItem(rect, ButtonSize, i + 1);
         }
 
-        RectTransform panel = (RectTransform)backdrop;
-        panel.anchorMin = panel.anchorMax = new Vector2(0f, .5f);
-        panel.pivot = new Vector2(.5f, .5f);
-        panel.anchoredPosition = new Vector2(170f, 0f);
-        panel.sizeDelta = new Vector2(340f, 600f);
-
-        RectTransform logo = RequiredRect(backdrop, "SD logo");
-        logo.anchorMin = logo.anchorMax = new Vector2(.5f, 1f);
-        logo.pivot = new Vector2(.5f, .5f);
-        logo.anchoredPosition = new Vector2(0f, -120f);
-        logo.sizeDelta = new Vector2(100f, 100f);
-        logo.localScale = Vector3.one * 2.26f;
-
-        RectTransform version = RequiredRect(backdrop, "Version");
-        version.anchorMin = version.anchorMax = Vector2.zero;
-        version.pivot = Vector2.zero;
-        version.anchoredPosition = new Vector2(20f, 18f);
-        version.sizeDelta = new Vector2(210f, 36f);
-        TMP_Text versionText = version.GetComponent<TMP_Text>();
-        versionText.alignment = TextAlignmentOptions.MidlineLeft;
-        versionText.enableWordWrapping = false;
+        RectTransform spacer = new GameObject("Flexible space", typeof(RectTransform),
+            typeof(LayoutElement)).GetComponent<RectTransform>();
+        spacer.SetParent(backdrop, false);
+        spacer.SetSiblingIndex(6);
+        spacer.GetComponent<LayoutElement>().flexibleHeight = 1f;
 
         RectTransform badge = RequiredRect(backdrop, "DS image");
-        badge.anchorMin = badge.anchorMax = Vector2.zero;
-        badge.pivot = Vector2.zero;
-        badge.anchoredPosition = new Vector2(260f, 16f);
-        badge.sizeDelta = new Vector2(100f, 100f);
-        badge.localScale = Vector3.one * .6f;
+        ConfigureItem(badge, SoftwareLogoSize, 7);
+
+        RectTransform version = RequiredRect(backdrop, "Version");
+        ConfigureItem(version, VersionSize, 8);
+        TMP_Text versionText = version.GetComponent<TMP_Text>();
+        versionText.alignment = TextAlignmentOptions.Center;
+        versionText.enableWordWrapping = false;
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
     }
 
     public static string[] VisibleEntries(Transform canvas) => canvas.Find("Backdrop")
@@ -195,5 +207,63 @@ public static class MenuLayout
         if (!(child is RectTransform rect))
             throw new MissingReferenceException($"Menu Backdrop must contain {name}.");
         return rect;
+    }
+
+    private static void ConfigureItem(RectTransform rect, Vector2 size, int sibling)
+    {
+        rect.localScale = Vector3.one;
+        rect.sizeDelta = size;
+        rect.SetSiblingIndex(sibling);
+        LayoutElement element = rect.GetComponent<LayoutElement>() ??
+            rect.gameObject.AddComponent<LayoutElement>();
+        element.minWidth = element.preferredWidth = size.x;
+        element.minHeight = element.preferredHeight = size.y;
+        element.flexibleWidth = element.flexibleHeight = 0f;
+    }
+}
+
+public sealed class MenuBackgroundCover : MonoBehaviour
+{
+    private SpriteRenderer background;
+    private Camera targetCamera;
+    private float lastAspect = -1f;
+    private float lastOrthographicSize = -1f;
+
+    public static float ScaleFor(Vector2 artworkSize, Vector2 viewportSize)
+    {
+        if (artworkSize.x <= 0f || artworkSize.y <= 0f ||
+            viewportSize.x <= 0f || viewportSize.y <= 0f) return 1f;
+        return Mathf.Max(viewportSize.x / artworkSize.x, viewportSize.y / artworkSize.y);
+    }
+
+    public static void Attach(SpriteRenderer background, Camera camera)
+    {
+        if (!background || !background.sprite || !camera) return;
+        MenuBackgroundCover cover = background.GetComponent<MenuBackgroundCover>() ??
+            background.gameObject.AddComponent<MenuBackgroundCover>();
+        cover.background = background;
+        cover.targetCamera = camera;
+        cover.Fit();
+    }
+
+    private void LateUpdate()
+    {
+        if (!targetCamera || (Mathf.Approximately(lastAspect, targetCamera.aspect) &&
+            Mathf.Approximately(lastOrthographicSize, targetCamera.orthographicSize))) return;
+        Fit();
+    }
+
+    private void Fit()
+    {
+        if (!background || !background.sprite || !targetCamera) return;
+        float viewHeight = targetCamera.orthographicSize * 2f;
+        Vector2 viewport = new Vector2(viewHeight * targetCamera.aspect, viewHeight);
+        Vector2 artwork = background.sprite.bounds.size;
+        float scale = ScaleFor(artwork, viewport);
+        background.transform.localScale = new Vector3(scale, scale, 1f);
+        Vector3 position = background.transform.position;
+        background.transform.position = new Vector3(0f, 0f, position.z);
+        lastAspect = targetCamera.aspect;
+        lastOrthographicSize = targetCamera.orthographicSize;
     }
 }

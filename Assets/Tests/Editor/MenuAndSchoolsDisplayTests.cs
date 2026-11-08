@@ -58,50 +58,67 @@ public class MenuAndSchoolsDisplayTests
     }
 
     [Test]
-    public void MainMenuBuildsAllFiveEntriesInMockupOrderWithOriginalButtonStyle()
+    public void MainMenuColumnContainsNonOverlappingContentAtEverySupportedAspectRatio()
     {
-        Canvas canvas = CreateCanvas();
-        Transform backdrop = Rect("Backdrop", canvas.transform);
-        Button play = OriginalButton("Button Play", "Play", backdrop);
-        Button history = OriginalButton("Button History", "History", backdrop);
-        Button quit = OriginalButton("Button Quit", "Quit", backdrop);
-        Color originalColor = history.GetComponent<Image>().color;
-        Vector3 originalScale = history.transform.localScale;
-        Rect("SD logo", backdrop).gameObject.AddComponent<RawImage>();
-        Rect("DS image", backdrop).gameObject.AddComponent<RawImage>();
-        Rect("Version", backdrop).gameObject.AddComponent<TextMeshProUGUI>().text =
-            "v 0.8 (2026-10-23)";
-
-        Assert.DoesNotThrow(() => MenuLayout.Apply(canvas.transform, () => { }));
-
-        CollectionAssert.AreEqual(MenuLayout.Entries, MenuLayout.VisibleEntries(canvas.transform));
-        foreach (Button button in backdrop.GetComponentsInChildren<Button>())
+        Vector2[] viewports =
         {
-            Assert.That(button.GetComponent<Image>().color, Is.EqualTo(originalColor));
-            Assert.That(button.transform.localScale, Is.EqualTo(originalScale));
-            Assert.That(button.interactable, Is.True, button.name);
+            new Vector2(800f, 600f),
+            new Vector2(1066.666f, 600f),
+            new Vector2(1600f, 600f)
+        };
+        foreach (Vector2 viewport in viewports)
+        {
+            Canvas canvas = CreateCanvas(viewport);
+            Transform column = BuildMenuFixture(canvas);
+            Color originalColor = column.Find("Button History").GetComponent<Image>().color;
+
+            Assert.DoesNotThrow(() => MenuLayout.Apply(canvas.transform, () => { }));
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
+            Canvas.ForceUpdateCanvases();
+
+            RectTransform columnRect = (RectTransform)column;
+            Assert.That(columnRect.anchorMin, Is.EqualTo(new Vector2(0f, 0f)));
+            Assert.That(columnRect.anchorMax, Is.EqualTo(new Vector2(0f, 1f)));
+            Assert.That(columnRect.rect.width, Is.EqualTo(MenuLayout.ColumnWidth).Within(.01f));
+            Assert.That(columnRect.rect.height, Is.EqualTo(viewport.y).Within(.01f));
+            CollectionAssert.AreEqual(MenuLayout.Entries,
+                MenuLayout.VisibleEntries(canvas.transform));
+            AssertColumnContentsFitWithoutOverlap(columnRect);
+            AssertTextFits(column, $"main menu {viewport.x}:{viewport.y}");
+
+            foreach (Button button in column.GetComponentsInChildren<Button>())
+            {
+                Assert.That(button.GetComponent<Image>().color, Is.EqualTo(originalColor));
+                Assert.That(button.transform.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(button.GetComponent<RectTransform>().sizeDelta,
+                    Is.EqualTo(MenuLayout.ButtonSize));
+                Assert.That(button.interactable, Is.True, button.name);
+            }
+            RectTransform softwareLogo = (RectTransform)column.Find("DS image");
+            Assert.That(softwareLogo.sizeDelta, Is.EqualTo(MenuLayout.SoftwareLogoSize));
+            Assert.That(softwareLogo.sizeDelta.x,
+                Is.LessThanOrEqualTo(MenuLayout.ButtonSize.x));
         }
-        Assert.That(play.GetComponent<RectTransform>().anchoredPosition.x,
-            Is.EqualTo(history.GetComponent<RectTransform>().anchoredPosition.x));
-        Assert.That(quit.GetComponent<RectTransform>().anchoredPosition.x,
-            Is.EqualTo(history.GetComponent<RectTransform>().anchoredPosition.x));
     }
 
     [Test]
-    public void MenuEyesUseApprovedArtAndSitBehindTheMenuPanel()
+    public void MenuBackgroundCoversEveryAspectRatioWithoutStretching()
     {
-        Canvas canvas = CreateCanvas();
-        MenuEyes eyes = MenuEyes.Create(canvas.transform);
-
-        Image image = eyes.GetComponent<Image>();
-        Assert.That(image.sprite, Is.Not.Null);
-        Assert.That(image.raycastTarget, Is.False);
-        Assert.That(eyes.transform.GetSiblingIndex(), Is.Zero);
-        RectTransform rect = (RectTransform)eyes.transform;
-        Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(.43f, .12f)));
-        Assert.That(typeof(MenuEyes).GetMethod("Update",
-            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic),
-            Is.Null, "The lurking eyes must remain still.");
+        Vector2 artwork = new Vector2(19.2f, 10.8f);
+        foreach (Vector2 viewport in new[]
+        {
+            new Vector2(13.333f, 10f),
+            new Vector2(17.778f, 10f),
+            new Vector2(23.333f, 10f)
+        })
+        {
+            float scale = MenuBackgroundCover.ScaleFor(artwork, viewport);
+            Vector2 rendered = artwork * scale;
+            Assert.That(rendered.x, Is.GreaterThanOrEqualTo(viewport.x - .001f));
+            Assert.That(rendered.y, Is.GreaterThanOrEqualTo(viewport.y - .001f));
+            Assert.That(Mathf.Min(rendered.x - viewport.x, rendered.y - viewport.y),
+                Is.EqualTo(0f).Within(.001f));
+        }
     }
 
     [Test]
@@ -209,13 +226,56 @@ public class MenuAndSchoolsDisplayTests
         AssertTextFits(history.transform.Find("Run history screen"), "run history");
     }
 
-    private Canvas CreateCanvas()
+    private Canvas CreateCanvas() => CreateCanvas(new Vector2(800f, 600f));
+
+    private Canvas CreateCanvas(Vector2 size)
     {
         GameObject root = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
         objects.Add(root);
         RectTransform rect = root.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(800f, 600f);
+        rect.sizeDelta = size;
         return root.GetComponent<Canvas>();
+    }
+
+    private static Transform BuildMenuFixture(Canvas canvas)
+    {
+        Transform column = Rect("Backdrop", canvas.transform);
+        column.gameObject.AddComponent<RawImage>().color = new Color(0f, 0f, 0f, .78f);
+        OriginalButton("Button Play", "Play", column);
+        OriginalButton("Button History", "History", column);
+        OriginalButton("Button Quit", "Quit", column);
+        Rect("SD logo", column).gameObject.AddComponent<RawImage>();
+        Rect("DS image", column).gameObject.AddComponent<RawImage>();
+        TextMeshProUGUI version = Rect("Version", column).gameObject.AddComponent<TextMeshProUGUI>();
+        version.text = "v 0.8 (2026-10-23)";
+        version.fontSize = 16f;
+        version.fontStyle = FontStyles.Bold;
+        version.enableAutoSizing = false;
+        version.enableWordWrapping = false;
+        version.overflowMode = TextOverflowModes.Overflow;
+        return column;
+    }
+
+    private static void AssertColumnContentsFitWithoutOverlap(RectTransform column)
+    {
+        var bounds = new List<Bounds>();
+        foreach (RectTransform child in column)
+        {
+            Bounds childBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(
+                column, child);
+            Assert.That(childBounds.min.x, Is.GreaterThanOrEqualTo(column.rect.xMin - .01f),
+                child.name);
+            Assert.That(childBounds.max.x, Is.LessThanOrEqualTo(column.rect.xMax + .01f),
+                child.name);
+            Assert.That(childBounds.min.y, Is.GreaterThanOrEqualTo(column.rect.yMin - .01f),
+                child.name);
+            Assert.That(childBounds.max.y, Is.LessThanOrEqualTo(column.rect.yMax + .01f),
+                child.name);
+            if (child.name != "Flexible space") bounds.Add(childBounds);
+        }
+        bounds.Sort((left, right) => right.max.y.CompareTo(left.max.y));
+        for (int i = 1; i < bounds.Count; i++)
+            Assert.That(bounds[i].max.y, Is.LessThanOrEqualTo(bounds[i - 1].min.y + .01f));
     }
 
     private static RectTransform Rect(string name, Transform parent)
