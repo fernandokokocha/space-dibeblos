@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class PerkButton : MonoBehaviour
 {
     private const float TabHeight = 30f;
-    private const float TabGap = 10f;
+    private const float TabGap = 0f;
     private const float PadlockSize = 16f;
     private const float HomeSize = 17f;
     private const float RarityCellHeight = 26f;
@@ -68,26 +68,27 @@ public class PerkButton : MonoBehaviour
 
     private void DecorateSchoolTab(bool schoolLocked)
     {
+        PerkCardPresentation presentation = PerkCardPresentation.For(perk, schoolLocked);
         RectTransform tab = Part(transform, "School tab", typeof(Image));
         tab.GetComponent<Image>().color = PerkSchoolVisuals.SchoolColor(perk.school);
         Place(tab, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, TabGap), new Vector2(0f, TabGap + TabHeight));
 
         TMP_Text schoolName = Text(tab, "Name");
-        bool isHome = perk.strengthMultiplier > 1f;
-        schoolName.text = perk.school.ToString();
+        bool isHome = presentation.ShowHomeMark;
+        schoolName.text = presentation.School;
         schoolName.fontSize = 15;
         schoolName.fontStyle = FontStyles.Bold;
         schoolName.color = PerkSchoolVisuals.Ink;
         schoolName.alignment = TextAlignmentOptions.MidlineLeft;
         schoolName.margin = Vector4.zero;
-        int badgeCount = (isHome ? 1 : 0) + (schoolLocked ? 1 : 0);
+        int badgeCount = (isHome ? 1 : 0) + (presentation.ShowLockMark ? 1 : 0);
         Place(schoolName.rectTransform, Vector2.zero, Vector2.one,
             new Vector2(8f, 0f), new Vector2(-badgeCount * TabHeight, 0f));
 
         RectTransform homeCell = Part(tab, "Home", typeof(Image));
         homeCell.gameObject.SetActive(isHome);
         homeCell.GetComponent<Image>().color = PerkSchoolVisuals.Ink;
-        float homeRight = schoolLocked ? -TabHeight : 0f;
+        float homeRight = presentation.ShowLockMark ? -TabHeight : 0f;
         Place(homeCell, new Vector2(1f, 0f), Vector2.one,
             new Vector2(homeRight - TabHeight, 0f), new Vector2(homeRight, 0f));
 
@@ -96,7 +97,7 @@ public class PerkButton : MonoBehaviour
         Place(home.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, -halfHome, halfHome);
 
         RectTransform lockCell = Part(tab, "Lock", typeof(Image));
-        lockCell.gameObject.SetActive(schoolLocked);
+        lockCell.gameObject.SetActive(presentation.ShowLockMark);
         lockCell.GetComponent<Image>().color = PerkSchoolVisuals.Ink;
         Place(lockCell, new Vector2(1f, 0f), Vector2.one, new Vector2(-TabHeight, 0f), Vector2.zero);
 
@@ -107,6 +108,7 @@ public class PerkButton : MonoBehaviour
 
     private void DecorateRarityCell()
     {
+        PerkCardPresentation presentation = PerkCardPresentation.For(perk, false);
         (Color cellColor, Color textColor, string label) = RarityCellStyle();
 
         RectTransform cell = (RectTransform)transform.Find("Backdrop");
@@ -116,7 +118,7 @@ public class PerkButton : MonoBehaviour
         Place(cell, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, RarityCellHeight));
 
         TMP_Text rarity = transform.Find("Rarity").GetComponent<TMP_Text>();
-        rarity.text = label;
+        rarity.text = presentation.Rarity;
         rarity.color = textColor;
         rarity.fontSize = 12;
         rarity.fontStyle = FontStyles.Bold;
@@ -148,13 +150,15 @@ public class PerkButton : MonoBehaviour
 
     private void DecorateRarityOutline()
     {
-        bool outlined = !perk.isSpecial && perk.rarity != Rarity.Common;
-        Color color = perk.rarity == Rarity.Epic ? PerkSchoolVisuals.EpicColor : PerkSchoolVisuals.RareColor;
-        float t = OutlineThickness;
-        SetOutlinePart("Rarity outline top", outlined, color, new Vector2(0f, 1f), Vector2.one, new Vector2(-t, 0f), new Vector2(t, t));
-        SetOutlinePart("Rarity outline bottom", outlined, color, Vector2.zero, new Vector2(1f, 0f), new Vector2(-t, -t), new Vector2(t, 0f));
-        SetOutlinePart("Rarity outline left", outlined, color, Vector2.zero, new Vector2(0f, 1f), new Vector2(-t, 0f), Vector2.zero);
-        SetOutlinePart("Rarity outline right", outlined, color, new Vector2(1f, 0f), Vector2.one, Vector2.zero, new Vector2(t, 0f));
+        Color color = perk.isSpecial ? PerkSchoolVisuals.SpecialColor
+            : perk.rarity == Rarity.Epic ? PerkSchoolVisuals.EpicColor
+            : perk.rarity == Rarity.Rare ? PerkSchoolVisuals.RareColor
+            : PerkSchoolVisuals.Ink;
+        float t = perk.isSpecial || perk.rarity != Rarity.Common ? OutlineThickness : 3f;
+        SetOutlinePart("Rarity outline top", true, color, new Vector2(0f, 1f), Vector2.one, new Vector2(-t, -t), new Vector2(t, 0f));
+        SetOutlinePart("Rarity outline bottom", true, color, Vector2.zero, new Vector2(1f, 0f), new Vector2(-t, 0f), new Vector2(t, t));
+        SetOutlinePart("Rarity outline left", true, color, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(t, 0f));
+        SetOutlinePart("Rarity outline right", true, color, new Vector2(1f, 0f), Vector2.one, new Vector2(-t, 0f), Vector2.zero);
     }
 
     private void SetOutlinePart(string name, bool visible, Color color, Vector2 anchorMin, Vector2 anchorMax,
@@ -208,5 +212,32 @@ public class PerkButton : MonoBehaviour
         rect.anchorMax = anchorMax;
         rect.offsetMin = offsetMin;
         rect.offsetMax = offsetMax;
+    }
+}
+
+public readonly struct PerkCardPresentation
+{
+    public string School { get; }
+    public string Rarity { get; }
+    public bool ShowHomeMark { get; }
+    public bool ShowLockMark { get; }
+
+    private PerkCardPresentation(string school, string rarity, bool showHomeMark, bool showLockMark)
+    {
+        School = school;
+        Rarity = rarity;
+        ShowHomeMark = showHomeMark;
+        ShowLockMark = showLockMark;
+    }
+
+    public static PerkCardPresentation For(IPerk perk, bool schoolLocked)
+    {
+        int multiplier = perk.GetRarityMultiplier();
+        string rarity = perk.isSpecial ? "SPECIAL"
+            : perk.rarity == global::Rarity.Epic ? $"EPIC · ×{multiplier}"
+            : perk.rarity == global::Rarity.Rare ? $"RARE · ×{multiplier}"
+            : $"COMMON · ×{multiplier}";
+        return new PerkCardPresentation(perk.school.ToString(), rarity,
+            perk.strengthMultiplier > 1f, schoolLocked);
     }
 }

@@ -2,6 +2,16 @@ using NUnit.Framework;
 
 public class LevelUpFlowTests
 {
+    [TestCase(40, false, ExpectedResult = LevelUpScreen.Special)]
+    [TestCase(39, false, ExpectedResult = LevelUpScreen.Normal)]
+    [TestCase(41, false, ExpectedResult = LevelUpScreen.Normal)]
+    [TestCase(LevelUpChoiceQueue.ExtraChoiceLevel, true, ExpectedResult = LevelUpScreen.Normal)]
+    public LevelUpScreen SpecialLevel_UsesItsOwnScreen_AndEveryOtherChoiceUsesNormal(
+        int level, bool isShrine)
+    {
+        return LevelUpPresentation.ScreenFor(level, 10, isShrine);
+    }
+
     [Test]
     public void ExtraChoice_DoesNotAdvanceTheRealLevelSequence()
     {
