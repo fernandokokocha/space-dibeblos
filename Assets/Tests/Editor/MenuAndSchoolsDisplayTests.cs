@@ -47,13 +47,38 @@ public class MenuAndSchoolsDisplayTests
     }
 
     [Test]
-    public void MainMenuAndSettingsLongestTextDoesNotOverflowOrTruncate()
+    public void SettingsLongestTextDoesNotOverflowOrTruncate()
     {
         Canvas canvas = CreateCanvas();
-        MainMenuView view = MainMenuView.Create(canvas.transform, () => { }, () => { });
+        MainMenuView view = MainMenuView.CreateSettingsOverlay(canvas.transform);
         view.transform.Find("Settings").gameObject.SetActive(true);
 
-        AssertTextFits(view.transform, "main menu");
+        AssertTextFits(view.transform, "settings");
+    }
+
+    [Test]
+    public void HistoryRowClickOpensItsRunSummaryAboveTheList()
+    {
+        GameObject root = new GameObject("History", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        objects.Add(root);
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 600f);
+        GameHistory games = ScriptableObject.CreateInstance<GameHistory>();
+        objects.Add(games);
+        games.runs.Add(new Run(new System.DateTime(2026, 11, 8, 12, 30, 0), "Dibeblos",
+            5, 120, 2, false));
+        History history = root.AddComponent<History>();
+        history.games = games;
+        history.Show();
+
+        Button row = history.transform.Find("Run history screen/History window/Viewport/Runs")
+            .GetComponentInChildren<Button>();
+        row.onClick.Invoke();
+
+        Transform summary = history.transform.Find("Canvas Run Summary");
+        Assert.That(summary, Is.Not.Null);
+        Assert.That(summary.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(
+            history.GetComponent<Canvas>().sortingOrder));
     }
 
     [Test]

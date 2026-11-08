@@ -59,7 +59,7 @@ public class History : MonoBehaviour
         headerRect.anchoredPosition = Vector2.zero;
         header.AddComponent<Image>().color = Yellow;
 
-        TMP_Text eyebrow = Text("SPACE QUADBEBLOS", header.transform, 12f, Ink,
+        TMP_Text eyebrow = Text("SPACE DIBEBLOS", header.transform, 12f, Ink,
             TextAlignmentOptions.TopLeft);
         eyebrow.fontStyle = FontStyles.Bold;
         SetOffsets(eyebrow.rectTransform, 20f, 85f, 43f, 8f);
@@ -140,6 +140,9 @@ public class History : MonoBehaviour
     {
         listPanel.SetActive(false);
         summary = RunSummaryView.Show(run, BackToList, "< HISTORY", transform, runNumber);
+        Canvas summaryCanvas = summary.GetComponent<Canvas>();
+        DrawOrder.Put(summaryCanvas, DrawOrder.Panels, 10);
+        summary.transform.SetAsLastSibling();
     }
 
     private void BackToList()

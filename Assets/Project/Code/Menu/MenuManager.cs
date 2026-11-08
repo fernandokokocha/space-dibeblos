@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using System.Collections;
 
 public class MenuManager : MonoBehaviour
@@ -12,7 +13,7 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameHistory gameHistory;
     private PickHero pickHero;
     private History history;
-    private MainMenuView menuView;
+    private MainMenuView settingsView;
     private bool gameSetupOpen = false;
     private bool historyOpen = false;
     public void Start()
@@ -22,9 +23,8 @@ public class MenuManager : MonoBehaviour
         ProgressPersistence.Load(gameSetup, gameHistory);
         gameSetup.Clear();
         Canvas canvas = FindObjectOfType<Canvas>();
-        foreach (Transform child in canvas.transform)
-            child.gameObject.SetActive(false);
-        menuView = MainMenuView.Create(canvas.transform, OnPlayClick, OnHistoryClick);
+        settingsView = MainMenuView.CreateSettingsOverlay(canvas.transform);
+        ArrangeOriginalMenu(canvas.transform);
     }
 
     public void OnPlayClick()
@@ -65,7 +65,44 @@ public class MenuManager : MonoBehaviour
         {
             if (history) Destroy(history.gameObject);
         }
-        menuView.SetVisible(!gameSetupOpen && !historyOpen);
+    }
+
+    private void ArrangeOriginalMenu(Transform canvas)
+    {
+        Button play = canvas.Find("Button Play").GetComponent<Button>();
+        Button historyButton = canvas.Find("Button History").GetComponent<Button>();
+        Button quit = canvas.Find("Button Quit").GetComponent<Button>();
+
+        Button catalog = CloneButton(historyButton, "Button Catalog", "Catalog");
+        catalog.interactable = false;
+        ColorBlock catalogColors = catalog.colors;
+        catalogColors.disabledColor = catalogColors.normalColor;
+        catalog.colors = catalogColors;
+
+        Button settings = CloneButton(historyButton, "Button Settings", "Settings");
+        settings.onClick.AddListener(settingsView.OpenSettings);
+
+        Position(play, 95f);
+        Position(catalog, 25f);
+        Position(historyButton, -45f);
+        Position(settings, -115f);
+        Position(quit, -185f);
+    }
+
+    private Button CloneButton(Button source, string objectName, string label)
+    {
+        GameObject clone = Instantiate(source.gameObject, source.transform.parent);
+        clone.name = objectName;
+        Button button = clone.GetComponent<Button>();
+        button.onClick = new Button.ButtonClickedEvent();
+        clone.GetComponentInChildren<TMPro.TMP_Text>().text = label;
+        return button;
+    }
+
+    private static void Position(Button button, float y)
+    {
+        RectTransform rect = button.GetComponent<RectTransform>();
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
     }
 
     public void OnQuitClick()

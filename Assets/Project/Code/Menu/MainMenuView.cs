@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,88 +8,11 @@ public sealed class MainMenuView : MonoBehaviour
     private static readonly Color Ink = new Color32(32, 25, 54, 255);
     private static readonly Color Line = new Color32(23, 17, 38, 255);
     private static readonly Color Paper = Color.white;
-    private static readonly Color Blue = new Color32(92, 218, 255, 255);
     private static readonly Color Yellow = new Color32(255, 232, 135, 255);
     private static readonly Color Pink = new Color32(240, 166, 195, 255);
 
-    private Action play;
-    private Action history;
-    private GameObject hub;
     private GameObject settings;
     private TMP_Text soundStatus;
-    private TMP_Text footer;
-
-    public static MainMenuView Create(Transform parent, Action onPlay, Action onHistory)
-    {
-        GameObject root = Rect("Quad main menu", parent);
-        RectTransform rect = root.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        MainMenuView view = root.AddComponent<MainMenuView>();
-        view.play = onPlay;
-        view.history = onHistory;
-        view.Build();
-        return view;
-    }
-
-    public void SetVisible(bool value) => gameObject.SetActive(value);
-
-    private void Build()
-    {
-        gameObject.AddComponent<Image>().color = Night;
-        hub = Rect("Hub", transform);
-        Stretch(hub.GetComponent<RectTransform>());
-
-        TMP_Text space = Text("SPACE", hub.transform, 18f, Color.white,
-            TextAlignmentOptions.BottomLeft);
-        Place(space.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(42f, -80f), new Vector2(235f, 26f), new Vector2(0f, 1f));
-        space.fontStyle = FontStyles.Bold;
-        space.characterSpacing = 12f;
-
-        TMP_Text title = Text("QUAD\nBEBLOS", hub.transform, 58f, Color.white,
-            TextAlignmentOptions.TopLeft);
-        Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(42f, -82f), new Vector2(270f, 128f), new Vector2(0f, 1f));
-        title.fontStyle = FontStyles.Bold;
-        title.lineSpacing = -18f;
-
-        Transform buttons = Rect("Destinations", hub.transform).transform;
-        Place((RectTransform)buttons, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(42f, -222f), new Vector2(235f, 270f), new Vector2(0f, 1f));
-        VerticalLayoutGroup layout = buttons.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = 8f;
-        layout.childControlHeight = true;
-        layout.childControlWidth = true;
-        layout.childForceExpandHeight = false;
-        layout.childForceExpandWidth = true;
-
-        Button playButton = Button("PLAY", buttons, Blue, 54f);
-        playButton.GetComponent<LayoutElement>().preferredHeight = 54f;
-        playButton.GetComponentInChildren<TMP_Text>().fontSize = 27f;
-        playButton.onClick.AddListener(() => play());
-
-        Button catalog = Button("CATALOG", buttons, Paper, 38f);
-        ColorBlock catalogColors = catalog.colors;
-        catalogColors.disabledColor = Paper;
-        catalog.colors = catalogColors;
-        catalog.interactable = false;
-        Button historyButton = Button("RUN HISTORY", buttons, Paper, 38f);
-        historyButton.onClick.AddListener(() => history());
-        Button settingsButton = Button("SETTINGS", buttons, Paper, 38f);
-        settingsButton.onClick.AddListener(OpenSettings);
-        Button quitButton = Button("QUIT", buttons, Paper, 38f);
-        quitButton.onClick.AddListener(() => StartCoroutine(QuitAfterClick()));
-
-        footer = Text(string.Empty, hub.transform, 12f, Color.white,
-            TextAlignmentOptions.BottomLeft);
-        footer.fontStyle = FontStyles.Bold;
-        Place(footer.rectTransform, Vector2.zero, Vector2.zero, new Vector2(12f, 10f),
-            new Vector2(360f, 28f), Vector2.zero);
-        UpdateFooter();
-        BuildSettings();
-    }
 
     private void BuildSettings()
     {
@@ -104,7 +26,7 @@ public sealed class MainMenuView : MonoBehaviour
         window.AddComponent<Image>().color = Paper;
         AddOutline(window, 4f);
 
-        TMP_Text eyebrow = Text("SPACE QUADBEBLOS", window.transform, 13f, Ink,
+        TMP_Text eyebrow = Text("SPACE DIBEBLOS", window.transform, 13f, Ink,
             TextAlignmentOptions.TopLeft);
         eyebrow.fontStyle = FontStyles.Bold;
         Place(eyebrow.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
@@ -129,9 +51,21 @@ public sealed class MainMenuView : MonoBehaviour
         settings.SetActive(false);
     }
 
-    private void OpenSettings()
+    public static MainMenuView CreateSettingsOverlay(Transform parent)
     {
-        hub.SetActive(false);
+        GameObject root = Rect("Menu settings overlay", parent);
+        RectTransform rect = root.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        MainMenuView view = root.AddComponent<MainMenuView>();
+        view.BuildSettings();
+        return view;
+    }
+
+    public void OpenSettings()
+    {
+        transform.SetAsLastSibling();
         settings.SetActive(true);
         UpdateSoundStatus();
     }
@@ -139,8 +73,6 @@ public sealed class MainMenuView : MonoBehaviour
     private void CloseSettings()
     {
         settings.SetActive(false);
-        hub.SetActive(true);
-        UpdateFooter();
     }
 
     private void ToggleSound()
@@ -152,21 +84,6 @@ public sealed class MainMenuView : MonoBehaviour
     private void UpdateSoundStatus()
     {
         soundStatus.text = AudioListener.volume > 0f ? "SOUND  ON" : "SOUND  OFF";
-    }
-
-    private void UpdateFooter()
-    {
-        footer.text = $"v {Application.version}  ·  SOUND {(AudioListener.volume > 0f ? "ON" : "OFF")}";
-    }
-
-    private System.Collections.IEnumerator QuitAfterClick()
-    {
-        yield return null;
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
     }
 
     private static Button Button(string label, Transform parent, Color color, float height)
