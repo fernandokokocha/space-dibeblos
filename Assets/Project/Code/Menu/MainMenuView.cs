@@ -20,7 +20,7 @@ public sealed class MainMenuView : MonoBehaviour
         settings.AddComponent<Image>().color = Color.clear;
 
         GameObject window = Rect("Settings window", settings.transform);
-        MenuWindowFrame.Apply(window.GetComponent<RectTransform>());
+        MenuWindowFrame.Apply(window.GetComponent<RectTransform>(), MenuWindowFrame.SettingsSize);
         window.AddComponent<Image>().color = Paper;
         AddOutline(window, 4f);
 
@@ -40,17 +40,20 @@ public sealed class MainMenuView : MonoBehaviour
         Place(heading.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
             new Vector2(20f, -28f), new Vector2(300f, 42f), new Vector2(0f, 1f));
 
+        Button close = Button("×", header.transform, Pink, 50f);
+        Place(close.GetComponent<RectTransform>(), new Vector2(1f, .5f),
+            new Vector2(1f, .5f), new Vector2(-12f, 0f), new Vector2(54f, 50f),
+            new Vector2(1f, .5f));
+        close.GetComponentInChildren<TMP_Text>().fontSize = 28f;
+        close.onClick.AddListener(CloseSettings);
+
         Button sound = Button("", window.transform, Yellow, 62f);
         Place(sound.GetComponent<RectTransform>(), new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-            Vector2.zero, new Vector2(320f, 62f), Vector2.one * .5f);
+            new Vector2(0f, -18f), new Vector2(320f, 62f), Vector2.one * .5f);
         soundStatus = sound.GetComponentInChildren<TMP_Text>();
         soundStatus.fontSize = 22f;
         sound.onClick.AddListener(ToggleSound);
 
-        Button back = Button("< BACK", window.transform, Pink, 48f);
-        Place(back.GetComponent<RectTransform>(), new Vector2(.5f, 0f), new Vector2(.5f, 0f),
-            new Vector2(0f, 22f), new Vector2(320f, 48f), new Vector2(.5f, 0f));
-        back.onClick.AddListener(CloseSettings);
         settings.SetActive(false);
     }
 
@@ -157,14 +160,14 @@ public sealed class MainMenuView : MonoBehaviour
 
 public static class MenuWindowFrame
 {
-    // PickHero's 1828 x 1032 chrome inside its 1920 x 1080 reference canvas.
-    public static readonly Vector2 AnchorMin = new Vector2(.024f, .024f);
-    public static readonly Vector2 AnchorMax = new Vector2(.976f, .976f);
+    public static readonly Vector2 SettingsSize = new Vector2(460f, 280f);
+    public static readonly Vector2 HistorySize = new Vector2(560f, 420f);
+    public static readonly Vector2 SummarySize = new Vector2(620f, 470f);
 
-    public static void Apply(RectTransform rect)
+    public static void Apply(RectTransform rect, Vector2 size)
     {
-        rect.anchorMin = AnchorMin;
-        rect.anchorMax = AnchorMax;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = size;
     }
 }

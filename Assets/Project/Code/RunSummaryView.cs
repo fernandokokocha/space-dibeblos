@@ -16,6 +16,7 @@ public class RunSummaryView : MonoBehaviour
     private static readonly Color Night = new Color32(18, 22, 40, 255);
     private static readonly Color Line = new Color32(23, 17, 38, 255);
     private static readonly Color Yellow = new Color32(255, 232, 135, 255);
+    private static readonly Color Pink = new Color32(240, 166, 195, 255);
     private TMP_Text submissionStatus;
 
     public static string HistoryLabel(int number, Run run)
@@ -124,13 +125,20 @@ public class RunSummaryView : MonoBehaviour
         Stretch(backdrop);
 
         RectTransform card = CreatePanel("Summary card", backdrop, Paper, true);
-        MenuWindowFrame.Apply(card);
+        if (windowed)
+            MenuWindowFrame.Apply(card, MenuWindowFrame.SummarySize);
+        else
+        {
+            card.anchorMin = new Vector2(.04f, .04f);
+            card.anchorMax = new Vector2(.96f, .96f);
+            card.offsetMin = card.offsetMax = Vector2.zero;
+        }
 
         RectTransform footer = CreatePanel("Footer", card, Paper);
         footer.anchorMin = new Vector2(0f, 0f);
         footer.anchorMax = new Vector2(1f, 0f);
         footer.pivot = new Vector2(.5f, 0f);
-        footer.sizeDelta = new Vector2(0f, 74f);
+        footer.sizeDelta = new Vector2(0f, windowed ? 54f : 74f);
         footer.anchoredPosition = Vector2.zero;
         AddBorder(footer.gameObject);
 
@@ -140,8 +148,8 @@ public class RunSummaryView : MonoBehaviour
         RectTransform viewport = scrollObject.GetComponent<RectTransform>();
         viewport.anchorMin = new Vector2(0f, 0f);
         viewport.anchorMax = Vector2.one;
-        viewport.offsetMin = new Vector2(22f, 84f);
-        viewport.offsetMax = new Vector2(-22f, -18f);
+        viewport.offsetMin = new Vector2(22f, windowed ? 64f : 84f);
+        viewport.offsetMax = new Vector2(-22f, windowed ? -68f : -18f);
         scrollObject.GetComponent<Image>().color = Paper;
         scrollObject.GetComponent<Mask>().showMaskGraphic = true;
 
@@ -184,16 +192,57 @@ public class RunSummaryView : MonoBehaviour
             new Color32(50, 121, 76, 255), FontStyles.Bold);
         submissionStatus.alignment = TextAlignmentOptions.Left;
         submissionStatus.rectTransform.anchorMin = new Vector2(0f, 0f);
-        submissionStatus.rectTransform.anchorMax = new Vector2(.55f, 1f);
+        submissionStatus.rectTransform.anchorMax = new Vector2(windowed ? 1f : .55f, 1f);
         submissionStatus.rectTransform.offsetMin = new Vector2(20f, 0f);
-        submissionStatus.rectTransform.offsetMax = Vector2.zero;
+        submissionStatus.rectTransform.offsetMax = new Vector2(windowed ? -20f : 0f, 0f);
 
+        if (windowed)
+            BuildDialogHeader(card, onClose);
+        else
+            BuildFooterButton(footer, onClose, buttonLabel);
+    }
+
+    private static void BuildDialogHeader(RectTransform card, UnityAction onClose)
+    {
+        RectTransform header = CreatePanel("Dialog header", card, Yellow);
+        header.anchorMin = new Vector2(0f, 1f);
+        header.anchorMax = Vector2.one;
+        header.pivot = new Vector2(.5f, 1f);
+        header.sizeDelta = new Vector2(0f, 58f);
+        header.anchoredPosition = Vector2.zero;
+
+        TMP_Text title = CreateText("Title", header, "RUN SUMMARY", 26f, Ink, FontStyles.Bold);
+        title.alignment = TextAlignmentOptions.Left;
+        Stretch(title.rectTransform);
+        title.rectTransform.offsetMin = new Vector2(18f, 0f);
+        title.rectTransform.offsetMax = new Vector2(-82f, 0f);
+
+        GameObject closeObject = new GameObject("Button ×", typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        closeObject.transform.SetParent(header, false);
+        RectTransform closeRect = closeObject.GetComponent<RectTransform>();
+        closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, .5f);
+        closeRect.pivot = new Vector2(1f, .5f);
+        closeRect.anchoredPosition = new Vector2(-8f, 0f);
+        closeRect.sizeDelta = new Vector2(50f, 46f);
+        Image image = closeObject.GetComponent<Image>();
+        image.color = Pink;
+        AddBorder(closeObject);
+        Button close = closeObject.GetComponent<Button>();
+        close.targetGraphic = image;
+        close.onClick.AddListener(onClose);
+        TMP_Text label = CreateText("Label", closeRect, "×", 28f, Ink, FontStyles.Bold);
+        Stretch(label.rectTransform);
+    }
+
+    private static void BuildFooterButton(RectTransform footer, UnityAction onClose,
+        string buttonLabel)
+    {
         GameObject buttonObject = new GameObject("Button " + buttonLabel, typeof(RectTransform),
             typeof(CanvasRenderer), typeof(Image), typeof(Button));
         buttonObject.transform.SetParent(footer, false);
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        buttonRect.anchorMin = new Vector2(1f, .5f);
-        buttonRect.anchorMax = new Vector2(1f, .5f);
+        buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(1f, .5f);
         buttonRect.pivot = new Vector2(1f, .5f);
         buttonRect.anchoredPosition = new Vector2(-18f, 0f);
         buttonRect.sizeDelta = new Vector2(290f, 50f);
@@ -203,8 +252,8 @@ public class RunSummaryView : MonoBehaviour
         Button button = buttonObject.GetComponent<Button>();
         button.targetGraphic = image;
         button.onClick.AddListener(onClose);
-
-        TMP_Text label = CreateText("Label", buttonRect, buttonLabel, 22, Color.black, FontStyles.Bold);
+        TMP_Text label = CreateText("Label", buttonRect, buttonLabel, 22, Color.black,
+            FontStyles.Bold);
         Stretch(label.rectTransform);
     }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -104,7 +105,7 @@ public class MenuAndSchoolsDisplayTests
     }
 
     [Test]
-    public void SettingsAndHistoryUseTheSameInsetWindowWithTransparentSurroundings()
+    public void SettingsAndHistoryUseModestCenteredWindowsWithTopRightCloseButtons()
     {
         Canvas canvas = CreateCanvas();
         MainMenuView settings = MainMenuView.CreateSettingsOverlay(canvas.transform);
@@ -125,8 +126,12 @@ public class MenuAndSchoolsDisplayTests
 
         Assert.That(settingsScreen.GetComponent<Image>().color.a, Is.Zero);
         Assert.That(historyScreen.GetComponent<Image>().color.a, Is.Zero);
-        AssertWindowFrame((RectTransform)settingsWindow);
-        AssertWindowFrame((RectTransform)historyWindow);
+        AssertWindowFrame((RectTransform)settingsWindow, MenuWindowFrame.SettingsSize);
+        AssertWindowFrame((RectTransform)historyWindow, MenuWindowFrame.HistorySize);
+        AssertTopRightClose(settingsWindow);
+        AssertTopRightClose(historyWindow);
+        Assert.That(settingsWindow.GetComponentsInChildren<TMP_Text>(true)
+            .Any(text => text.text.Contains("BACK")), Is.False);
     }
 
     [Test]
@@ -161,7 +166,12 @@ public class MenuAndSchoolsDisplayTests
         Assert.That(summaryRect.anchorMax, Is.EqualTo(Vector2.one));
         Assert.That(summary.Find("Backdrop/Summary card"), Is.Not.Null);
         Assert.That(summary.Find("Backdrop").GetComponent<Image>().color.a, Is.Zero);
-        AssertWindowFrame((RectTransform)summary.Find("Backdrop/Summary card"));
+        Transform summaryCard = summary.Find("Backdrop/Summary card");
+        AssertWindowFrame((RectTransform)summaryCard, MenuWindowFrame.SummarySize);
+        AssertTopRightClose(summaryCard);
+        Assert.That(summaryCard.GetComponentsInChildren<TMP_Text>(true)
+            .Any(text => text.text.Contains("HISTORY")), Is.False);
+        AssertTextFits(summaryCard, "history run summary");
 
         Button back = summary.GetComponentInChildren<Button>();
         back.onClick.Invoke();
@@ -225,13 +235,22 @@ public class MenuAndSchoolsDisplayTests
         return result;
     }
 
-    private static void AssertWindowFrame(RectTransform rect)
+    private static void AssertWindowFrame(RectTransform rect, Vector2 size)
     {
-        Assert.That(rect.anchorMin, Is.EqualTo(MenuWindowFrame.AnchorMin));
-        Assert.That(rect.anchorMax, Is.EqualTo(MenuWindowFrame.AnchorMax));
-        Assert.That(rect.offsetMin, Is.EqualTo(Vector2.zero));
-        Assert.That(rect.offsetMax, Is.EqualTo(Vector2.zero));
+        Assert.That(rect.anchorMin, Is.EqualTo(Vector2.one * .5f));
+        Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one * .5f));
+        Assert.That(rect.anchoredPosition, Is.EqualTo(Vector2.zero));
+        Assert.That(rect.sizeDelta, Is.EqualTo(size));
         Assert.That(rect.GetComponent<Outline>(), Is.Not.Null);
+    }
+
+    private static void AssertTopRightClose(Transform window)
+    {
+        Button close = window.GetComponentsInChildren<Button>(true)
+            .Single(button => button.GetComponentInChildren<TMP_Text>(true).text == "×");
+        RectTransform rect = close.GetComponent<RectTransform>();
+        Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(1f, .5f))
+            .Or.EqualTo(new Vector2(1f, 1f)));
     }
 
     private static void AssertTextFits(Transform root, string screen)

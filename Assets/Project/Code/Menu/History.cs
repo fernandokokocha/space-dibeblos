@@ -43,7 +43,7 @@ public class History : MonoBehaviour
 
         GameObject window = Rect("History window", listPanel.transform);
         RectTransform windowRect = window.GetComponent<RectTransform>();
-        MenuWindowFrame.Apply(windowRect);
+        MenuWindowFrame.Apply(windowRect, MenuWindowFrame.HistorySize);
         window.AddComponent<Image>().color = Paper;
         AddOutline(window, 4f);
 
