@@ -22,8 +22,9 @@ public class LoadoutTests
 
             Transform itemsStep = instance.transform.Find("Items step");
             Assert.That(itemsStep.gameObject.activeSelf, Is.False);
-            Assert.That(instance.transform.Find("Weapon step/Viewport/Cards/Button Laser").gameObject.activeSelf,
-                Is.False, "locked weapons should not be advertised");
+            Transform lockedWeapon = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
+            Assert.That(lockedWeapon.gameObject.activeSelf, Is.True);
+            Assert.That(lockedWeapon.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
 
             Assert.That(setup.UnlockItem(Loadout.Feather), Is.True);
             picker.Pick("Dibeblos");
@@ -267,7 +268,7 @@ public class LoadoutTests
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text.Contains("LEVEL 1")), Is.True);
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "LEVEL 1/5 · 1"), Is.True);
+                text => text.text == "LEVEL 1/5"), Is.True);
         }
         finally
         {
@@ -290,6 +291,12 @@ public class LoadoutTests
     public void LoadoutPicker_PreviewsSelectedWeaponSound(string weapon, SoundEffect expected)
     {
         Assert.That(PickHero.SoundForWeapon(weapon), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void LoadoutPicker_UsesMenuClickWhenHeroIsPicked()
+    {
+        Assert.That(PickHero.SoundForHeroPick(), Is.EqualTo(SoundEffect.MenuClick));
     }
 
     [Test]
@@ -318,9 +325,11 @@ public class LoadoutTests
             Assert.That(laser.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
             Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("damage"));
             Assert.That(laser.Find("Level").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("LEVEL 1/5 · 1"));
+                Is.EqualTo("LEVEL 1/5"));
             Assert.That(laser.Find("Level up Laser").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("+"));
+            Assert.That(laser.Find("Upgrade effect").GetComponent<TMP_Text>().text,
+                Does.Contain("damage"));
         }
         finally
         {
@@ -330,7 +339,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_HidesWhatALockedWeaponIs()
+    public void LoadoutPicker_ShowsLockedWeaponCardWithoutRevealingWhatItIs()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -342,10 +351,15 @@ public class LoadoutTests
             setup.SetUnlockedItems(Loadout.StartingItems);
             instance.GetComponent<PickHero>().Pick("Dibeblos");
             TMP_Text[] labels = instance.GetComponentsInChildren<TMP_Text>(true);
+            Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
 
             Assert.That(System.Array.Exists(labels, label => label.text.StartsWith(Loadout.Laser.ToUpperInvariant())),
                 Is.False);
             Assert.That(System.Array.Exists(labels, label => label.text == "???"), Is.True);
+            Assert.That(laser.gameObject.activeSelf, Is.True);
+            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text,
+                Is.EqualTo("Still hiding in a chest."));
+            Assert.That(laser.Find("Projectile").gameObject.activeSelf, Is.False);
         }
         finally
         {
@@ -385,7 +399,19 @@ public class LoadoutTests
             RectTransform second = cards.Find("Button Druid").GetComponent<RectTransform>();
             Assert.That(first.anchoredPosition.y, Is.GreaterThan(second.anchoredPosition.y));
             Assert.That(first.rect.width, Is.GreaterThan(300f));
-            Assert.That(panel.GetComponent<ScrollRect>(), Is.Not.Null);
+            ScrollRect scroll = panel.GetComponent<ScrollRect>();
+            Assert.That(scroll.verticalScrollbar, Is.Not.Null);
+            Assert.That(scroll.verticalScrollbarVisibility,
+                Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent));
+
+            Transform druid = cards.Find("Button Druid");
+            string description = druid.Find("Effect").GetComponent<TMP_Text>().text;
+            Assert.That(description.IndexOf("HERO PERK", System.StringComparison.Ordinal),
+                Is.LessThan(description.IndexOf("HOME", System.StringComparison.Ordinal)));
+            Assert.That(description.IndexOf("HOME", System.StringComparison.Ordinal),
+                Is.LessThan(description.IndexOf("BANNED", System.StringComparison.Ordinal)));
+            Assert.That(druid.Find("Upgrade effect").GetComponent<TMP_Text>().text,
+                Does.Contain("sheep"));
         }
         finally
         {
@@ -416,9 +442,17 @@ public class LoadoutTests
                 ScrollRect scroll = column.GetComponent<ScrollRect>();
                 Assert.That(scroll.vertical, Is.True);
                 Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                Assert.That(scroll.verticalScrollbar, Is.Not.Null);
+                Assert.That(scroll.verticalScrollbar.gameObject.activeSelf, Is.True);
                 Assert.That(scroll.content.GetComponentInChildren<UnityEngine.EventSystems.EventTrigger>(),
                     Is.Null, "card event triggers must not swallow drag gestures");
             }
+
+            RectTransform heroPreview = heroes.Find("Viewport/Cards/Button Dibeblos/Pic")
+                .GetComponent<RectTransform>();
+            RectTransform weaponPreview = weapons.Find("Viewport/Cards/Button Beam/Projectile")
+                .GetComponent<RectTransform>();
+            Assert.That(heroPreview.anchoredPosition.x, Is.EqualTo(weaponPreview.anchoredPosition.x));
 
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text == "PICK YOUR LOADOUT" || text.text == "SELECTED"), Is.False);
