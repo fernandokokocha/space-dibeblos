@@ -82,6 +82,80 @@ public class StatsViewDataTests
         }
     }
 
+    [Test]
+    public void TabStatsListExactlyTheCurrentSchoolsBeforeAndAfterANewSchoolPick()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Player");
+        try
+        {
+            setup.klass = "Druid";
+            setup.weapon = Loadout.Beam;
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+            var commitments = new SchoolCommitments(PerkSchool.Control);
+
+            StatsViewData before = StatsViewData.ForRun(stats, 1, null, setup,
+                commitments.Schools);
+            commitments.RecordPick(PerkSchool.Greed, false);
+            StatsViewData after = StatsViewData.ForRun(stats, 2, null, setup,
+                commitments.Schools);
+
+            CollectionAssert.AreEqual(new[] { "Control" }, SchoolValues(before));
+            CollectionAssert.AreEqual(new[] { "Control", "Greed" }, SchoolValues(after));
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
+    public void CurrentSchoolsAreHiddenUntilTheTabStatsPanelOpens()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Player");
+        GameObject panelObject = new GameObject("Stats panel", typeof(RectTransform),
+            typeof(Canvas));
+        panelObject.SetActive(false);
+        try
+        {
+            setup.klass = "Druid";
+            setup.weapon = Loadout.Beam;
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+            CurrentSchools current = player.AddComponent<CurrentSchools>();
+            current.Initialize(new SchoolCommitments(PerkSchool.Control));
+
+            StatsPanel panel = panelObject.AddComponent<StatsPanel>();
+            panel.canvas = panelObject.GetComponent<Canvas>();
+            typeof(StatsPanel).GetMethod("Awake",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Invoke(panel, null);
+
+            Assert.That(panelObject.activeSelf, Is.False,
+                "The TAB stats canvas must start hidden during normal play.");
+            panel.Show(stats, null, null, setup);
+
+            Assert.That(panelObject.activeSelf, Is.True);
+            Assert.That(panelObject.GetComponentsInChildren<TMPro.TMP_Text>()
+                .Any(text => text.text == "CURRENT SCHOOLS"), Is.True);
+            Assert.That(panelObject.GetComponentsInChildren<TMPro.TMP_Text>()
+                .Any(text => text.text == "Control"), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(panelObject);
+            Object.DestroyImmediate(player);
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    private static string[] SchoolValues(StatsViewData data) => data.Sections
+        .Single(section => section.Heading == "Current schools")
+        .Rows.Select(row => row.Value).ToArray();
+
     private static string Value(StatsViewData data, string label) =>
         data.Sections.SelectMany(section => section.Rows).Single(row => row.Label == label).Value;
 }

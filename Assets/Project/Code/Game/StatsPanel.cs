@@ -21,7 +21,9 @@ public class StatsPanel : MonoBehaviour
                 child.gameObject.SetActive(false);
             view = StatsView.Create(canvas.transform, onClose);
         }
-        view.Render(StatsViewData.ForRun(stats, xp ? xp.level : 1, health, gameSetup));
+        CurrentSchools currentSchools = stats.GetComponent<CurrentSchools>();
+        view.Render(StatsViewData.ForRun(stats, xp ? xp.level : 1, health, gameSetup,
+            currentSchools ? currentSchools.Schools : null));
         canvas.gameObject.SetActive(true);
     }
 

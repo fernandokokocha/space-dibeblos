@@ -56,7 +56,6 @@ public class LevelUp : MonoBehaviour
     private TextMeshProUGUI subtitle;
     private TextMeshProUGUI rerollCount;
     private Image background;
-    private SchoolsDisplay schoolsDisplay;
 
     void Awake()
     {
@@ -98,9 +97,9 @@ public class LevelUp : MonoBehaviour
         hero = Calibration.Current.Hero(gameManager.gameSetup.klass);
         perkList = new PerkList(stats, hero);
         committedSchools = new SchoolCommitments(hero.HomeSchool);
-        Canvas hud = GameObject.Find("Canvas Main")?.GetComponent<Canvas>();
-        if (hud)
-            schoolsDisplay = SchoolsDisplay.Create(hud.transform, committedSchools);
+        CurrentSchools currentSchools = player.GetComponent<CurrentSchools>() ??
+            player.gameObject.AddComponent<CurrentSchools>();
+        currentSchools.Initialize(committedSchools);
         choiceQueue = new LevelUpChoiceQueue(gameManager.PauseGame, ShowChoice, gameManager.ResumeGame);
         canvas.enabled = false;
     }

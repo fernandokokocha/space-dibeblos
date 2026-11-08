@@ -43,10 +43,12 @@ public sealed class StatsViewData
         }
     }
 
-    public static StatsViewData ForRun(Stats stats, int level, Health health, GameSetup setup) =>
-        Build(stats, level, health ? health.maxHP : stats.baseHP, setup);
+    public static StatsViewData ForRun(Stats stats, int level, Health health, GameSetup setup,
+        IEnumerable<PerkSchool> schools = null) =>
+        Build(stats, level, health ? health.maxHP : stats.baseHP, setup, schools);
 
-    private static StatsViewData Build(Stats stats, int level, float maxHp, GameSetup setup)
+    private static StatsViewData Build(Stats stats, int level, float maxHp, GameSetup setup,
+        IEnumerable<PerkSchool> schools)
     {
         var result = new StatsViewData();
         string hero = string.IsNullOrWhiteSpace(stats.klass) ? setup.klass : stats.klass;
@@ -59,6 +61,14 @@ public sealed class StatsViewData
 
         result.Sections.Add(new StatsViewSection("Run now")
             .Add("Level", level.ToString(CultureInfo.InvariantCulture)));
+        if (schools != null)
+        {
+            StatsViewSection currentSchools = new StatsViewSection("Current schools");
+            int schoolNumber = 1;
+            foreach (PerkSchool school in schools.Distinct())
+                currentSchools.Add("School " + schoolNumber++, school.ToString());
+            result.Sections.Add(currentSchools);
+        }
         result.Sections.Add(new StatsViewSection("Hero: " + Display(hero, "Pick a hero"))
             .Add("Hero perk", string.IsNullOrWhiteSpace(hero) ? "-" : HeroLevels.NextDescription(hero, heroLevel))
             .Add("Hit points", Number(maxHp))

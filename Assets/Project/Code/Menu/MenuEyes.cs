@@ -3,10 +3,6 @@ using UnityEngine.UI;
 
 public sealed class MenuEyes : MonoBehaviour
 {
-    private static readonly Vector2 RestPosition = new Vector2(135f, 88f);
-    private RectTransform rect;
-    private Vector2 velocity;
-
     public static MenuEyes Create(Transform canvas)
     {
         GameObject root = new GameObject("Solbebid eyes", typeof(RectTransform),
@@ -15,29 +11,17 @@ public sealed class MenuEyes : MonoBehaviour
         root.transform.SetParent(canvas, false);
         root.transform.SetAsFirstSibling();
         RectTransform rect = root.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = new Vector2(.68f, .66f);
+        rect.anchorMin = rect.anchorMax = new Vector2(.43f, .12f);
         rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = RestPosition;
-        rect.sizeDelta = new Vector2(205f, 90f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(168f, 74f);
 
         Image image = root.GetComponent<Image>();
         image.sprite = Resources.Load<Sprite>("Menu/solbebid-eyes");
-        image.color = new Color(1f, 1f, 1f, .62f);
+        image.color = new Color(1f, 1f, 1f, .60f);
         image.preserveAspect = true;
         image.raycastTarget = false;
 
-        MenuEyes eyes = root.AddComponent<MenuEyes>();
-        eyes.rect = rect;
-        return eyes;
-    }
-
-    private void Update()
-    {
-        Vector2 normalized = new Vector2(
-            Screen.width > 0 ? Input.mousePosition.x / Screen.width : .5f,
-            Screen.height > 0 ? Input.mousePosition.y / Screen.height : .5f);
-        Vector2 look = new Vector2((normalized.x - .5f) * 18f, (normalized.y - .5f) * 10f);
-        rect.anchoredPosition = Vector2.SmoothDamp(rect.anchoredPosition,
-            RestPosition + look, ref velocity, .45f, 30f, Time.unscaledDeltaTime);
+        return root.AddComponent<MenuEyes>();
     }
 }

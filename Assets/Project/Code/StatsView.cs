@@ -173,8 +173,9 @@ public sealed class StatsView : MonoBehaviour
         text.fontSize = size;
         text.color = color;
         text.alignment = alignment;
+        text.enableAutoSizing = false;
         text.enableWordWrapping = false;
-        text.overflowMode = TextOverflowModes.Ellipsis;
+        text.overflowMode = TextOverflowModes.Overflow;
         return text;
     }
 

@@ -96,6 +96,37 @@ public class MenuAndSchoolsDisplayTests
         Assert.That(image.sprite, Is.Not.Null);
         Assert.That(image.raycastTarget, Is.False);
         Assert.That(eyes.transform.GetSiblingIndex(), Is.Zero);
+        RectTransform rect = (RectTransform)eyes.transform;
+        Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(.43f, .12f)));
+        Assert.That(typeof(MenuEyes).GetMethod("Update",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic),
+            Is.Null, "The lurking eyes must remain still.");
+    }
+
+    [Test]
+    public void SettingsAndHistoryUseTheSameInsetWindowWithTransparentSurroundings()
+    {
+        Canvas canvas = CreateCanvas();
+        MainMenuView settings = MainMenuView.CreateSettingsOverlay(canvas.transform);
+        Transform settingsScreen = settings.transform.Find("Settings");
+        Transform settingsWindow = settingsScreen.Find("Settings window");
+
+        GameObject historyRoot = new GameObject("History", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        objects.Add(historyRoot);
+        historyRoot.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 600f);
+        GameHistory games = ScriptableObject.CreateInstance<GameHistory>();
+        objects.Add(games);
+        History history = historyRoot.AddComponent<History>();
+        history.games = games;
+        history.Show();
+        Transform historyScreen = history.transform.Find("Run history screen");
+        Transform historyWindow = historyScreen.Find("History window");
+
+        Assert.That(settingsScreen.GetComponent<Image>().color.a, Is.Zero);
+        Assert.That(historyScreen.GetComponent<Image>().color.a, Is.Zero);
+        AssertWindowFrame((RectTransform)settingsWindow);
+        AssertWindowFrame((RectTransform)historyWindow);
     }
 
     [Test]
@@ -129,6 +160,8 @@ public class MenuAndSchoolsDisplayTests
         Assert.That(summaryRect.anchorMin, Is.EqualTo(Vector2.zero));
         Assert.That(summaryRect.anchorMax, Is.EqualTo(Vector2.one));
         Assert.That(summary.Find("Backdrop/Summary card"), Is.Not.Null);
+        Assert.That(summary.Find("Backdrop").GetComponent<Image>().color.a, Is.Zero);
+        AssertWindowFrame((RectTransform)summary.Find("Backdrop/Summary card"));
 
         Button back = summary.GetComponentInChildren<Button>();
         back.onClick.Invoke();
@@ -190,6 +223,15 @@ public class MenuAndSchoolsDisplayTests
         for (int i = 0; i < chips.childCount; i++)
             result[i] = chips.GetChild(i).GetComponentInChildren<TMP_Text>().text;
         return result;
+    }
+
+    private static void AssertWindowFrame(RectTransform rect)
+    {
+        Assert.That(rect.anchorMin, Is.EqualTo(MenuWindowFrame.AnchorMin));
+        Assert.That(rect.anchorMax, Is.EqualTo(MenuWindowFrame.AnchorMax));
+        Assert.That(rect.offsetMin, Is.EqualTo(Vector2.zero));
+        Assert.That(rect.offsetMax, Is.EqualTo(Vector2.zero));
+        Assert.That(rect.GetComponent<Outline>(), Is.Not.Null);
     }
 
     private static void AssertTextFits(Transform root, string screen)

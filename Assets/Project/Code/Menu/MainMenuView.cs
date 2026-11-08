@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 public sealed class MainMenuView : MonoBehaviour
 {
-    private static readonly Color Night = new Color32(18, 22, 40, 255);
     private static readonly Color Ink = new Color32(32, 25, 54, 255);
     private static readonly Color Line = new Color32(23, 17, 38, 255);
     private static readonly Color Paper = Color.white;
@@ -18,35 +17,39 @@ public sealed class MainMenuView : MonoBehaviour
     {
         settings = Rect("Settings", transform);
         Stretch(settings.GetComponent<RectTransform>());
-        settings.AddComponent<Image>().color = Night;
+        settings.AddComponent<Image>().color = Color.clear;
 
         GameObject window = Rect("Settings window", settings.transform);
-        Place(window.GetComponent<RectTransform>(), Vector2.one * .5f, Vector2.one * .5f,
-            Vector2.zero, new Vector2(460f, 270f), Vector2.one * .5f);
+        MenuWindowFrame.Apply(window.GetComponent<RectTransform>());
         window.AddComponent<Image>().color = Paper;
         AddOutline(window, 4f);
 
-        TMP_Text eyebrow = Text("SPACE DIBEBLOS", window.transform, 13f, Ink,
+        GameObject header = Rect("Header", window.transform);
+        Place(header.GetComponent<RectTransform>(), new Vector2(0f, 1f), Vector2.one,
+            Vector2.zero, new Vector2(0f, 74f), new Vector2(.5f, 1f));
+        header.AddComponent<Image>().color = Yellow;
+
+        TMP_Text eyebrow = Text("SPACE DIBEBLOS", header.transform, 12f, Ink,
             TextAlignmentOptions.TopLeft);
         eyebrow.fontStyle = FontStyles.Bold;
         Place(eyebrow.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(24f, -24f), new Vector2(300f, 24f), new Vector2(0f, 1f));
-        TMP_Text heading = Text("SETTINGS", window.transform, 34f, Ink,
+            new Vector2(20f, -9f), new Vector2(300f, 20f), new Vector2(0f, 1f));
+        TMP_Text heading = Text("SETTINGS", header.transform, 31f, Ink,
             TextAlignmentOptions.TopLeft);
         heading.fontStyle = FontStyles.Bold;
         Place(heading.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(24f, -52f), new Vector2(300f, 48f), new Vector2(0f, 1f));
+            new Vector2(20f, -28f), new Vector2(300f, 42f), new Vector2(0f, 1f));
 
         Button sound = Button("", window.transform, Yellow, 62f);
         Place(sound.GetComponent<RectTransform>(), new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-            new Vector2(-82f, -8f), new Vector2(260f, 62f), Vector2.one * .5f);
+            Vector2.zero, new Vector2(320f, 62f), Vector2.one * .5f);
         soundStatus = sound.GetComponentInChildren<TMP_Text>();
         soundStatus.fontSize = 22f;
         sound.onClick.AddListener(ToggleSound);
 
         Button back = Button("< BACK", window.transform, Pink, 48f);
         Place(back.GetComponent<RectTransform>(), new Vector2(.5f, 0f), new Vector2(.5f, 0f),
-            new Vector2(-82f, 18f), new Vector2(260f, 48f), new Vector2(.5f, 0f));
+            new Vector2(0f, 22f), new Vector2(320f, 48f), new Vector2(.5f, 0f));
         back.onClick.AddListener(CloseSettings);
         settings.SetActive(false);
     }
@@ -149,5 +152,19 @@ public sealed class MainMenuView : MonoBehaviour
         rect.pivot = pivot;
         rect.anchoredPosition = position;
         rect.sizeDelta = size;
+    }
+}
+
+public static class MenuWindowFrame
+{
+    // PickHero's 1828 x 1032 chrome inside its 1920 x 1080 reference canvas.
+    public static readonly Vector2 AnchorMin = new Vector2(.024f, .024f);
+    public static readonly Vector2 AnchorMax = new Vector2(.976f, .976f);
+
+    public static void Apply(RectTransform rect)
+    {
+        rect.anchorMin = AnchorMin;
+        rect.anchorMax = AnchorMax;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
 }

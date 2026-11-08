@@ -112,19 +112,19 @@ public class RunSummaryView : MonoBehaviour
         scaler.matchWidthOrHeight = 1f;
 
         RunSummaryView view = canvasObject.AddComponent<RunSummaryView>();
-        view.Build(run, onClose, buttonLabel, runNumber);
+        view.Build(run, onClose, buttonLabel, runNumber, parent != null);
         return view;
     }
 
-    private void Build(Run run, UnityAction onClose, string buttonLabel, int runNumber)
+    private void Build(Run run, UnityAction onClose, string buttonLabel, int runNumber,
+        bool windowed)
     {
-        RectTransform backdrop = CreatePanel("Backdrop", transform, Night);
+        RectTransform backdrop = CreatePanel("Backdrop", transform,
+            windowed ? Color.clear : Night);
         Stretch(backdrop);
 
         RectTransform card = CreatePanel("Summary card", backdrop, Paper, true);
-        card.anchorMin = new Vector2(.04f, .04f);
-        card.anchorMax = new Vector2(.96f, .96f);
-        card.offsetMin = card.offsetMax = Vector2.zero;
+        MenuWindowFrame.Apply(card);
 
         RectTransform footer = CreatePanel("Footer", card, Paper);
         footer.anchorMin = new Vector2(0f, 0f);

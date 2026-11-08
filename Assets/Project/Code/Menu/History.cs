@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 public class History : MonoBehaviour
 {
-    private static readonly Color Night = new Color32(18, 22, 40, 255);
     private static readonly Color Ink = new Color32(32, 25, 54, 255);
     private static readonly Color Line = new Color32(23, 17, 38, 255);
     private static readonly Color Paper = Color.white;
@@ -40,13 +39,11 @@ public class History : MonoBehaviour
     {
         listPanel = Rect("Run history screen", transform);
         Stretch(listPanel.GetComponent<RectTransform>());
-        listPanel.AddComponent<Image>().color = Night;
+        listPanel.AddComponent<Image>().color = Color.clear;
 
         GameObject window = Rect("History window", listPanel.transform);
         RectTransform windowRect = window.GetComponent<RectTransform>();
-        windowRect.anchorMin = new Vector2(.06f, .06f);
-        windowRect.anchorMax = new Vector2(.94f, .94f);
-        windowRect.offsetMin = windowRect.offsetMax = Vector2.zero;
+        MenuWindowFrame.Apply(windowRect);
         window.AddComponent<Image>().color = Paper;
         AddOutline(window, 4f);
 

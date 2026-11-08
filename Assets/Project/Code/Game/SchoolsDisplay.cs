@@ -128,3 +128,14 @@ public sealed class SchoolsDisplay : MonoBehaviour
         outline.useGraphicAlpha = false;
     }
 }
+
+public sealed class CurrentSchools : MonoBehaviour
+{
+    public SchoolCommitments Commitments { get; private set; }
+
+    public IReadOnlyList<PerkSchool> Schools => Commitments == null
+        ? (IReadOnlyList<PerkSchool>)new PerkSchool[0]
+        : Commitments.Schools;
+
+    public void Initialize(SchoolCommitments commitments) => Commitments = commitments;
+}
