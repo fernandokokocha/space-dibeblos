@@ -14,8 +14,14 @@ public static class LevelUpPresentation
 {
     public static readonly Color NormalBackground = new Color32(18, 22, 40, 218);
     public static readonly Color SpecialBackground = new Color32(91, 67, 19, 218);
+    public const float SubtitleTop = 102f;
+    public const float SubtitleHeight = 32f;
+    public const float SubtitleBottom = SubtitleTop + SubtitleHeight;
+    public const float CardRowY = -18f;
+    public const float CardHeight = 310f;
+    public const float CardTop = 600f / 2f - CardRowY - CardHeight / 2f;
 
-    public static Vector2 CardPosition(int index) => new Vector2((index - 1) * 220f, 16f);
+    public static Vector2 CardPosition(int index) => new Vector2((index - 1) * 220f, CardRowY);
 
     public static LevelUpScreen ScreenFor(int level, int specialLevelInterval, bool isShrine) =>
         !isShrine && level > 0 && specialLevelInterval > 0 && level % specialLevelInterval == 0
@@ -183,8 +189,8 @@ public class LevelUp : MonoBehaviour
         RectTransform rect = subtitleObject.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
         rect.pivot = new Vector2(.5f, 1f);
-        rect.anchoredPosition = new Vector2(0f, -96f);
-        rect.sizeDelta = new Vector2(680f, 32f);
+        rect.anchoredPosition = new Vector2(0f, -LevelUpPresentation.SubtitleTop);
+        rect.sizeDelta = new Vector2(680f, LevelUpPresentation.SubtitleHeight);
         TextMeshProUGUI text = subtitleObject.AddComponent<TextMeshProUGUI>();
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 14f;
@@ -215,7 +221,7 @@ public class LevelUp : MonoBehaviour
             RectTransform card = (RectTransform)choices[i].transform;
             card.localScale = Vector3.one;
             card.anchorMin = card.anchorMax = new Vector2(.5f, .5f);
-            card.sizeDelta = new Vector2(205f, 310f);
+            card.sizeDelta = new Vector2(205f, LevelUpPresentation.CardHeight);
             card.anchoredPosition = LevelUpPresentation.CardPosition(i);
         }
 

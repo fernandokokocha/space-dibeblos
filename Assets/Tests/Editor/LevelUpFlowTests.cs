@@ -6,8 +6,15 @@ public class LevelUpFlowTests
     public void EveryLevelUpType_UsesTheSamePerkCardPositions()
     {
         CollectionAssert.AreEqual(
-            new[] { new UnityEngine.Vector2(-220f, 16f), new UnityEngine.Vector2(0f, 16f), new UnityEngine.Vector2(220f, 16f) },
+            new[] { new UnityEngine.Vector2(-220f, -18f), new UnityEngine.Vector2(0f, -18f), new UnityEngine.Vector2(220f, -18f) },
             new[] { LevelUpPresentation.CardPosition(0), LevelUpPresentation.CardPosition(1), LevelUpPresentation.CardPosition(2) });
+    }
+
+    [Test]
+    public void SharedDescription_ClearsTheTopOfThePerkCards()
+    {
+        Assert.That(LevelUpPresentation.CardTop,
+            Is.GreaterThan(LevelUpPresentation.SubtitleBottom + 20f));
     }
 
     [Test]
