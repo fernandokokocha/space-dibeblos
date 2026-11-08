@@ -12,8 +12,10 @@ public enum LevelUpScreen
 
 public static class LevelUpPresentation
 {
-    public static readonly Color NormalBackground = new Color32(18, 22, 40, 255);
-    public static readonly Color SpecialBackground = new Color32(91, 67, 19, 255);
+    public static readonly Color NormalBackground = new Color32(18, 22, 40, 218);
+    public static readonly Color SpecialBackground = new Color32(91, 67, 19, 218);
+
+    public static Vector2 CardPosition(int index) => new Vector2((index - 1) * 220f, 16f);
 
     public static LevelUpScreen ScreenFor(int level, int specialLevelInterval, bool isShrine) =>
         !isShrine && level > 0 && specialLevelInterval > 0 && level % specialLevelInterval == 0
@@ -45,7 +47,7 @@ public class LevelUp : MonoBehaviour
     private ShrineType? activeShrine;
     private TMP_Text heading;
     private TMP_Text eyebrow;
-    private TextMeshProUGUI shrineSubtitle;
+    private TextMeshProUGUI subtitle;
     private TextMeshProUGUI rerollCount;
     private Image background;
 
@@ -63,8 +65,7 @@ public class LevelUp : MonoBehaviour
         heading = transform.Find("Level Up").GetComponent<TMP_Text>();
         background = transform.Find("Panel").GetComponent<Image>();
         BuildLayout();
-        shrineSubtitle = CreateShrineSubtitle();
-        shrineSubtitle.gameObject.SetActive(false);
+        subtitle = CreateSubtitle();
     }
     private void Update()
     {
@@ -147,9 +148,11 @@ public class LevelUp : MonoBehaviour
         }
 
         ApplyScreen(screen);
-        shrineSubtitle.gameObject.SetActive(activeShrine.HasValue);
-        if (activeShrine.HasValue)
-            shrineSubtitle.text = ShrineSettings.LevelUpSubtitle(activeShrine.Value, hero);
+        subtitle.text = activeShrine.HasValue
+            ? ShrineSettings.LevelUpSubtitle(activeShrine.Value, hero)
+            : screen == LevelUpScreen.Special
+                ? "A special perk from one of your committed schools."
+                : "Choose one perk.";
 
         rerollCount.text = $"{stats.rerollsLeft} LEFT";
         rerollButton.gameObject.SetActive(screen == LevelUpScreen.Normal &&
@@ -173,16 +176,16 @@ public class LevelUp : MonoBehaviour
         PreparePerks(true);
     }
 
-    private TextMeshProUGUI CreateShrineSubtitle()
+    private TextMeshProUGUI CreateSubtitle()
     {
-        GameObject subtitle = new GameObject("Shrine Level-Up Subtitle", typeof(RectTransform), typeof(CanvasRenderer));
-        subtitle.transform.SetParent(canvas.transform, false);
-        RectTransform rect = subtitle.GetComponent<RectTransform>();
+        GameObject subtitleObject = new GameObject("Level-Up Subtitle", typeof(RectTransform), typeof(CanvasRenderer));
+        subtitleObject.transform.SetParent(canvas.transform, false);
+        RectTransform rect = subtitleObject.GetComponent<RectTransform>();
         rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
         rect.pivot = new Vector2(.5f, 1f);
-        rect.anchoredPosition = new Vector2(0f, -108f);
-        rect.sizeDelta = new Vector2(680f, 42f);
-        TextMeshProUGUI text = subtitle.AddComponent<TextMeshProUGUI>();
+        rect.anchoredPosition = new Vector2(0f, -96f);
+        rect.sizeDelta = new Vector2(680f, 32f);
+        TextMeshProUGUI text = subtitleObject.AddComponent<TextMeshProUGUI>();
         text.alignment = TextAlignmentOptions.Center;
         text.fontSize = 14f;
         text.fontStyle = FontStyles.Bold;
@@ -213,7 +216,7 @@ public class LevelUp : MonoBehaviour
             card.localScale = Vector3.one;
             card.anchorMin = card.anchorMax = new Vector2(.5f, .5f);
             card.sizeDelta = new Vector2(205f, 310f);
-            card.anchoredPosition = new Vector2((i - 1) * 220f, 16f);
+            card.anchoredPosition = LevelUpPresentation.CardPosition(i);
         }
 
         RectTransform reroll = (RectTransform)rerollButton.transform;
@@ -248,23 +251,18 @@ public class LevelUp : MonoBehaviour
         heading.text = shrine ? Heading(activeShrine) : special ? "CHOOSE A PERK" : "LEVEL UP";
         eyebrow.text = LevelUpPresentation.Eyebrow(choiceQueue.CurrentLevel, shrine, screen);
 
-        Vector2 headingAnchor = special ? new Vector2(.5f, 1f) : new Vector2(0f, 1f);
+        Vector2 headingAnchor = new Vector2(.5f, 1f);
         heading.rectTransform.anchorMin = heading.rectTransform.anchorMax = headingAnchor;
-        heading.rectTransform.pivot = special ? new Vector2(.5f, 1f) : new Vector2(0f, 1f);
-        heading.rectTransform.anchoredPosition = special ? new Vector2(0f, -56f) : new Vector2(62f, -55f);
+        heading.rectTransform.pivot = new Vector2(.5f, 1f);
+        heading.rectTransform.anchoredPosition = new Vector2(0f, -56f);
         heading.rectTransform.sizeDelta = new Vector2(520f, 42f);
-        heading.alignment = special ? TextAlignmentOptions.Top : TextAlignmentOptions.TopLeft;
+        heading.alignment = TextAlignmentOptions.Top;
 
         eyebrow.rectTransform.anchorMin = eyebrow.rectTransform.anchorMax = headingAnchor;
-        eyebrow.rectTransform.pivot = special ? new Vector2(.5f, 1f) : new Vector2(0f, 1f);
-        eyebrow.rectTransform.anchoredPosition = special ? new Vector2(0f, -38f) : new Vector2(62f, -37f);
+        eyebrow.rectTransform.pivot = new Vector2(.5f, 1f);
+        eyebrow.rectTransform.anchoredPosition = new Vector2(0f, -36f);
         eyebrow.rectTransform.sizeDelta = new Vector2(520f, 22f);
-        eyebrow.alignment = special ? TextAlignmentOptions.Top : TextAlignmentOptions.TopLeft;
-
-        float cardY = shrine ? -3f : 16f;
-        foreach (PerkButton choice in choices)
-            ((RectTransform)choice.transform).anchoredPosition = new Vector2(
-                ((RectTransform)choice.transform).anchoredPosition.x, cardY);
+        eyebrow.alignment = TextAlignmentOptions.Top;
     }
 
     private TextMeshProUGUI CreateText(string name, float fontSize, FontStyles style)

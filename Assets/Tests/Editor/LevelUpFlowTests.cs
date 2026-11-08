@@ -2,6 +2,22 @@ using NUnit.Framework;
 
 public class LevelUpFlowTests
 {
+    [Test]
+    public void EveryLevelUpType_UsesTheSamePerkCardPositions()
+    {
+        CollectionAssert.AreEqual(
+            new[] { new UnityEngine.Vector2(-220f, 16f), new UnityEngine.Vector2(0f, 16f), new UnityEngine.Vector2(220f, 16f) },
+            new[] { LevelUpPresentation.CardPosition(0), LevelUpPresentation.CardPosition(1), LevelUpPresentation.CardPosition(2) });
+    }
+
+    [Test]
+    public void EveryLevelUpType_UsesATranslucentBackdrop()
+    {
+        Assert.That(LevelUpPresentation.NormalBackground.a, Is.InRange(.5f, .99f));
+        Assert.That(LevelUpPresentation.SpecialBackground.a, Is.EqualTo(
+            LevelUpPresentation.NormalBackground.a).Within(.001f));
+    }
+
     [TestCase(40, false, ExpectedResult = LevelUpScreen.Special)]
     [TestCase(39, false, ExpectedResult = LevelUpScreen.Normal)]
     [TestCase(41, false, ExpectedResult = LevelUpScreen.Normal)]
