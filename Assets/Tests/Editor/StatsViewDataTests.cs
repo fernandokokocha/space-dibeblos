@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine;
 public class StatsViewDataTests
 {
     [Test]
-    public void WizardAndStartOfRunProduceTheSameLinesAndNumbers()
+    public void RunStatsKeepTheSharedSectionsAndNumbers()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
         GameObject player = new GameObject("Player");
@@ -16,9 +17,6 @@ public class StatsViewDataTests
             setup.weapon = Loadout.Laser;
             setup.passiveItem = Loadout.VampireFangs;
             setup.passiveItemSlot3 = Loadout.PetRock;
-
-            StatsViewData wizard = StatsViewData.ForLoadout(setup, setup.klass, setup.weapon,
-                setup.passiveItem, setup.passiveItemSlot3);
 
             Stats stats = player.AddComponent<Stats>();
             stats.Setup(setup);
@@ -33,7 +31,14 @@ public class StatsViewDataTests
 
             StatsViewData run = StatsViewData.ForRun(stats, 1, health, setup);
 
-            CollectionAssert.AreEqual(wizard.Lines().ToArray(), run.Lines().ToArray());
+            CollectionAssert.AreEqual(new[]
+            {
+                "Run now", "Hero: Welder", "Weapon: Laser", "Run bonuses", "Items"
+            }, run.Sections.Select(section => section.Heading).ToArray());
+            Assert.That(Value(run, "Hit points"),
+                Is.EqualTo(stats.baseHP.ToString("0.##", CultureInfo.InvariantCulture)));
+            Assert.That(Value(run, "Range"),
+                Is.EqualTo(weapon.range.ToString("0.##", CultureInfo.InvariantCulture)));
         }
         finally
         {

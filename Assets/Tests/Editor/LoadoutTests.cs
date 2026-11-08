@@ -22,25 +22,25 @@ public class LoadoutTests
 
             Transform itemsStep = instance.transform.Find("Items step");
             Assert.That(itemsStep.gameObject.activeSelf, Is.False);
-            Assert.That(instance.transform.Find("Loadout header/Item slots").gameObject.activeSelf, Is.False);
+            Assert.That(instance.transform.Find("Loadout footer/Item slots").gameObject.activeSelf, Is.False);
             Transform lockedWeapon = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
             Assert.That(lockedWeapon.gameObject.activeSelf, Is.True);
             Assert.That(lockedWeapon.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
-            Assert.That(lockedWeapon.Find("Question icon").gameObject.activeSelf, Is.True);
-            Assert.That(lockedWeapon.Find("Projectile").gameObject.activeSelf, Is.False);
+            Assert.That(lockedWeapon.Find("Model box/Question").gameObject.activeSelf, Is.True);
+            Assert.That(lockedWeapon.Find("Model box/Projectile").gameObject.activeSelf, Is.False);
 
             Assert.That(setup.UnlockItem(Loadout.Feather), Is.True);
             picker.Pick("Dibeblos");
 
             Assert.That(itemsStep.gameObject.activeSelf, Is.True);
-            Assert.That(instance.transform.Find("Loadout header/Item slots").gameObject.activeSelf, Is.True);
+            Assert.That(instance.transform.Find("Loadout footer/Item slots").gameObject.activeSelf, Is.True);
             Assert.That(itemsStep.Find("Viewport/Cards/Button Feather").gameObject.activeSelf, Is.True);
             Assert.That(itemsStep.Find("Viewport/Cards").childCount, Is.EqualTo(Loadout.PassiveItems.Length));
             Transform lockedItem = itemsStep.Find("Viewport/Cards/Button Pet Rock");
             Assert.That(lockedItem.gameObject.activeSelf, Is.True);
             Assert.That(lockedItem.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
-            Assert.That(lockedItem.Find("Icon").gameObject.activeSelf, Is.False);
-            Assert.That(lockedItem.Find("Question icon").gameObject.activeSelf, Is.True);
+            Assert.That(lockedItem.Find("Model box/Icon").gameObject.activeSelf, Is.False);
+            Assert.That(lockedItem.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(lockedItem.Find("Lock").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("FOUND IN A CHEST"));
         }
@@ -254,7 +254,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_UsesSharedStatsViewAndHidesOldShop()
+    public void LoadoutPicker_HasNoHeaderOrStatsViewAndHidesOldShop()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -263,22 +263,13 @@ public class LoadoutTests
         {
             instance.GetComponent<PickHero>().Setup(null);
 
-            Transform sharedView = instance.transform.Find("Shared stats view");
-            Assert.That(sharedView.GetComponent<StatsView>(), Is.Not.Null);
-            Assert.That(sharedView.gameObject.activeSelf, Is.True);
-            RectTransform viewport = sharedView.Find("Stats window/Viewport").GetComponent<RectTransform>();
-            RectTransform content = viewport.Find("Sections").GetComponent<RectTransform>();
-            Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
-            Assert.That(content.childCount, Is.GreaterThan(12));
-            Assert.That(content.GetChild(0).name, Is.EqualTo("Run now"));
-            Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "HIT POINTS"), Is.True);
+            Assert.That(instance.transform.Find("Shared stats view"), Is.Null);
+            Assert.That(instance.transform.Find("Loadout header"), Is.Null);
 
             Transform upgrades = instance.transform.Find("Panel Upgrades");
             Assert.That(upgrades.gameObject.activeSelf, Is.False);
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text == "VIEW STATS"), Is.False);
-            Assert.That(sharedView.Find("Stats window/Title/×"), Is.Null);
         }
         finally
         {
@@ -333,13 +324,18 @@ public class LoadoutTests
             }, labels);
             Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
             Assert.That(laser.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
-            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("damage"));
+            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("Pierces"));
             Assert.That(laser.Find("Level strip/NOW").GetComponentInChildren<TMP_Text>().text,
-                Does.StartWith("NOW  LVL 1/5"));
+                Does.StartWith("Lvl 1/5 ·"));
             Assert.That(laser.Find("Level strip/Level up Laser").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("+ 1\nCURRENCY"));
+                Is.EqualTo("+ 1"));
+            Assert.That(laser.Find("Level strip/Level up Laser/Currency icon"), Is.Not.Null);
             Assert.That(laser.Find("Level strip/NEXT/Upgrade effect").GetComponent<TMP_Text>().text,
-                Does.Contain("damage"));
+                Does.StartWith("Next: 2 ·"));
+
+            Transform beam = instance.transform.Find("Weapon step/Viewport/Cards/Button Beam");
+            Assert.That(beam.Find("Level strip/NOW").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("Lvl 1/5 · no bonus yet"));
         }
         finally
         {
@@ -368,8 +364,8 @@ public class LoadoutTests
             Assert.That(System.Array.Exists(labels, label => label.text == "???"), Is.True);
             Assert.That(laser.gameObject.activeSelf, Is.True);
             Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Is.Empty);
-            Assert.That(laser.Find("Projectile").gameObject.activeSelf, Is.False);
-            Assert.That(laser.Find("Question icon").gameObject.activeSelf, Is.True);
+            Assert.That(laser.Find("Model box/Projectile").gameObject.activeSelf, Is.False);
+            Assert.That(laser.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(laser.Find("Lock").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("FOUND IN A CHEST"));
             Assert.That(laser.Find("Level strip").gameObject.activeSelf, Is.False);
@@ -419,8 +415,14 @@ public class LoadoutTests
 
             Transform druid = cards.Find("Button Druid");
             Assert.That(druid.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("sheep"));
-            Assert.That(druid.Find("Home").GetComponent<TMP_Text>().text, Does.Contain("+50%"));
-            Assert.That(druid.Find("Banned").GetComponent<TMP_Text>().text, Does.Contain("Hates violence"));
+            Transform schools = druid.Find("Schools");
+            Assert.That(schools.Find("Home school chip/Home school").GetComponent<TMP_Text>().text,
+                Is.EqualTo("CONTROL"));
+            Assert.That(schools.Find("Banned school chip/Banned school").GetComponent<TMP_Text>().text,
+                Is.EqualTo("FIREPOWER"));
+            Assert.That(schools.Find("Joke").GetComponent<TMP_Text>().text, Is.EqualTo("Hates violence."));
+            Assert.That(System.Array.Exists(schools.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text.Contains("+50%")), Is.False);
             Assert.That(druid.Find("Level strip/NEXT").GetComponentInChildren<TMP_Text>().text,
                 Does.Contain("sheep"));
         }
@@ -441,7 +443,10 @@ public class LoadoutTests
         try
         {
             setup.SetUnlockedItems(Loadout.UnlockableItems);
-            instance.GetComponent<PickHero>().Setup(null);
+            PickHero picker = instance.GetComponent<PickHero>();
+            picker.Setup(null);
+            picker.Pick("Druid");
+            picker.SelectWeapon(Loadout.Beam);
             Canvas.ForceUpdateCanvases();
 
             RectTransform heroes = instance.transform.Find("Panel Class").GetComponent<RectTransform>();
@@ -459,14 +464,29 @@ public class LoadoutTests
                     Is.Null, "card event triggers must not swallow drag gestures");
             }
 
-            RectTransform heroPreview = heroes.Find("Viewport/Cards/Button Dibeblos/Pic")
+            RectTransform heroPreview = heroes.Find("Viewport/Cards/Button Dibeblos/Model box")
                 .GetComponent<RectTransform>();
-            RectTransform weaponPreview = weapons.Find("Viewport/Cards/Button Beam/Projectile")
+            RectTransform weaponPreview = weapons.Find("Viewport/Cards/Button Beam/Model box")
                 .GetComponent<RectTransform>();
             Assert.That(heroPreview.anchoredPosition.x, Is.EqualTo(weaponPreview.anchoredPosition.x));
+            Assert.That(heroPreview.anchoredPosition.y, Is.EqualTo(weaponPreview.anchoredPosition.y));
+            Assert.That(heroPreview.rect.size, Is.EqualTo(weaponPreview.rect.size));
+
+            Transform pickedHero = heroes.Find("Viewport/Cards/Button Druid");
+            Transform pickedWeapon = weapons.Find("Viewport/Cards/Button Beam");
+            Assert.That(pickedHero.GetComponent<Outline>().effectDistance,
+                Is.EqualTo(new Vector2(6f, -6f)));
+            Assert.That(pickedWeapon.GetComponent<Outline>().effectDistance,
+                Is.EqualTo(new Vector2(6f, -6f)));
+            Assert.That(heroes.Find("Viewport/Cards/Button Dibeblos").GetComponent<Outline>().effectDistance,
+                Is.EqualTo(new Vector2(3f, -3f)));
+            Assert.That(pickedHero.Find("Name").GetComponent<TMP_Text>().fontSizeMax,
+                Is.EqualTo(pickedWeapon.Find("Name").GetComponent<TMP_Text>().fontSizeMax));
+            Assert.That(pickedHero.Find("Effect").GetComponent<TMP_Text>().fontSizeMax,
+                Is.EqualTo(pickedWeapon.Find("Effect").GetComponent<TMP_Text>().fontSizeMax));
 
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "PICK YOUR LOADOUT"), Is.True);
+                text => text.text == "PICK YOUR LOADOUT"), Is.False);
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text == "SELECTED"), Is.False);
         }
@@ -513,26 +533,20 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_HoverPreviewsAnUnlockedCardInTheAlwaysVisibleStatsView()
+    public void LoadoutPicker_PutsCurrencyAndConditionalItemSlotsInTheFooter()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
         GameObject instance = Object.Instantiate(prefab);
         try
         {
-            PickHero picker = instance.GetComponent<PickHero>();
-            picker.Setup(null);
-            picker.Pick("Dibeblos");
-            Transform stats = instance.transform.Find("Shared stats view/Stats window/Viewport/Sections");
-            Assert.That(stats.Find("Hero: Dibeblos"), Is.Not.Null);
-
-            Transform druid = instance.transform.Find("Panel Class/Viewport/Cards/Button Druid");
-            druid.GetComponent<LoadoutCardHover>().OnPointerEnter(null);
-            Assert.That(stats.Find("Hero: Druid"), Is.Not.Null);
-            Assert.That(stats.Find("Hero: Dibeblos"), Is.Null);
-
-            druid.GetComponent<LoadoutCardHover>().OnPointerExit(null);
-            Assert.That(stats.Find("Hero: Dibeblos"), Is.Not.Null);
+            instance.GetComponent<PickHero>().Setup(null);
+            Transform footer = instance.transform.Find("Loadout footer");
+            Assert.That(footer.Find("Currency"), Is.Not.Null);
+            Assert.That(footer.Find("Item slots").gameObject.activeSelf,
+                Is.EqualTo(PickHero.HasUnlockedItemsStep(
+                    instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup)));
+            Assert.That(footer.Find("START RUN").GetComponent<Outline>(), Is.Not.Null);
         }
         finally
         {
@@ -560,8 +574,10 @@ public class LoadoutTests
 
             Assert.That(strip.gameObject.activeSelf, Is.True);
             Assert.That(strip.Find("NOW").GetComponentInChildren<TMP_Text>().text,
-                Does.StartWith("NOW  LVL 5/5"));
-            Assert.That(strip.Find("NEXT").gameObject.activeSelf, Is.False);
+                Does.StartWith("Lvl 5/5 ·"));
+            Assert.That(strip.Find("NEXT").gameObject.activeSelf, Is.True);
+            Assert.That(strip.Find("NEXT").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("Fully upgraded"));
             Assert.That(strip.Find("Level up Dibeblos").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("MAX"));
         }

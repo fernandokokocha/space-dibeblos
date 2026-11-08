@@ -14,7 +14,6 @@ public sealed class StatsView : MonoBehaviour
 
     private RectTransform content;
     private Action close;
-    private bool embedded;
 
     public static StatsView Create(Transform parent, Action onClose = null)
     {
@@ -25,15 +24,6 @@ public sealed class StatsView : MonoBehaviour
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         StatsView view = root.AddComponent<StatsView>();
         view.close = onClose;
-        view.Build();
-        return view;
-    }
-
-    public static StatsView CreateEmbedded(Transform parent)
-    {
-        GameObject root = Rect("Shared stats view", parent, Vector2.zero, Vector2.zero);
-        StatsView view = root.AddComponent<StatsView>();
-        view.embedded = true;
         view.Build();
         return view;
     }
@@ -58,47 +48,41 @@ public sealed class StatsView : MonoBehaviour
 
     private void Build()
     {
-        gameObject.AddComponent<Image>().color = embedded ? Paper : Night;
+        gameObject.AddComponent<Image>().color = Night;
         GameObject window = Rect("Stats window", transform, Vector2.zero, Vector2.zero);
         RectTransform windowRect = window.GetComponent<RectTransform>();
-        windowRect.anchorMin = embedded ? Vector2.zero : new Vector2(.04f, .04f);
-        windowRect.anchorMax = embedded ? Vector2.one : new Vector2(.96f, .96f);
+        windowRect.anchorMin = new Vector2(.04f, .04f);
+        windowRect.anchorMax = new Vector2(.96f, .96f);
         windowRect.offsetMin = windowRect.offsetMax = Vector2.zero;
         Image paper = window.AddComponent<Image>();
         paper.color = Paper;
         AddOutline(window, 4f);
 
-        float titleHeight = embedded ? 52f : 72f;
-        GameObject title = Rect("Title", window.transform, Vector2.zero, new Vector2(0, titleHeight));
+        GameObject title = Rect("Title", window.transform, Vector2.zero, new Vector2(0, 72));
         RectTransform titleRect = title.GetComponent<RectTransform>();
         titleRect.anchorMin = new Vector2(0, 1);
         titleRect.anchorMax = Vector2.one;
         titleRect.pivot = new Vector2(.5f, 1);
         titleRect.anchoredPosition = Vector2.zero;
         title.AddComponent<Image>().color = Paper;
-        TMP_Text heading = Text(embedded ? "STATS" : "RUN STATS", title.transform,
-            embedded ? 20 : 34, Ink, TextAlignmentOptions.MidlineLeft);
-        Stretch(heading.rectTransform, embedded ? 12 : 24, embedded ? 12 : 90, 0, 0);
+        TMP_Text heading = Text("RUN STATS", title.transform, 34, Ink, TextAlignmentOptions.MidlineLeft);
+        Stretch(heading.rectTransform, 24, 90, 0, 0);
         heading.fontStyle = FontStyles.Bold;
 
-        if (!embedded)
-        {
-            Button closeButton = Button("×", title.transform, Pink);
-            RectTransform closeRect = closeButton.GetComponent<RectTransform>();
-            closeRect.anchorMin = closeRect.anchorMax = new Vector2(1, .5f);
-            closeRect.pivot = new Vector2(1, .5f);
-            closeRect.anchoredPosition = new Vector2(-12, 0);
-            closeRect.sizeDelta = new Vector2(54, 48);
-            closeButton.onClick.AddListener(Close);
-        }
+        Button closeButton = Button("×", title.transform, Pink);
+        RectTransform closeRect = closeButton.GetComponent<RectTransform>();
+        closeRect.anchorMin = closeRect.anchorMax = new Vector2(1, .5f);
+        closeRect.pivot = new Vector2(1, .5f);
+        closeRect.anchoredPosition = new Vector2(-12, 0);
+        closeRect.sizeDelta = new Vector2(54, 48);
+        closeButton.onClick.AddListener(Close);
 
         GameObject viewport = Rect("Viewport", window.transform, Vector2.zero, Vector2.zero);
         RectTransform viewportRect = viewport.GetComponent<RectTransform>();
         viewportRect.anchorMin = Vector2.zero;
         viewportRect.anchorMax = Vector2.one;
-        float margin = embedded ? 4f : 20f;
-        viewportRect.offsetMin = new Vector2(margin, margin);
-        viewportRect.offsetMax = new Vector2(-margin, -titleHeight);
+        viewportRect.offsetMin = new Vector2(20, 20);
+        viewportRect.offsetMax = new Vector2(-20, -74);
         viewport.AddComponent<Image>().color = Paper;
         viewport.AddComponent<RectMask2D>();
 
@@ -126,42 +110,40 @@ public sealed class StatsView : MonoBehaviour
 
     private void AddHeader(string value)
     {
-        float height = embedded ? 36f : 54f;
-        GameObject header = Rect(value, content, Vector2.zero, new Vector2(0, height));
+        GameObject header = Rect(value, content, Vector2.zero, new Vector2(0, 54));
         header.AddComponent<Image>().color = Yellow;
         AddOutline(header, 3f);
         LayoutElement element = header.AddComponent<LayoutElement>();
-        element.preferredHeight = height;
-        TMP_Text text = Text(value.ToUpperInvariant(), header.transform, embedded ? 13 : 24, Ink,
+        element.preferredHeight = 54;
+        TMP_Text text = Text(value.ToUpperInvariant(), header.transform, 24, Ink,
             TextAlignmentOptions.MidlineLeft);
-        Stretch(text.rectTransform, embedded ? 7 : 16, embedded ? 7 : 16, 0, 0);
+        Stretch(text.rectTransform, 16, 16, 0, 0);
         text.fontStyle = FontStyles.Bold;
     }
 
     private void AddRow(StatsViewRow row)
     {
-        float height = embedded ? 36f : 50f;
-        GameObject line = Rect(row.Label, content, Vector2.zero, new Vector2(0, height));
+        GameObject line = Rect(row.Label, content, Vector2.zero, new Vector2(0, 50));
         line.AddComponent<Image>().color = Paper;
         LayoutElement element = line.AddComponent<LayoutElement>();
-        element.preferredHeight = height;
+        element.preferredHeight = 50;
 
-        TMP_Text label = Text(row.Label.ToUpperInvariant(), line.transform, embedded ? 9 : 18, Muted,
+        TMP_Text label = Text(row.Label.ToUpperInvariant(), line.transform, 18, Muted,
             TextAlignmentOptions.MidlineLeft);
         label.fontStyle = FontStyles.Bold;
         RectTransform labelRect = label.rectTransform;
         labelRect.anchorMin = Vector2.zero;
         labelRect.anchorMax = new Vector2(.43f, 1);
-        labelRect.offsetMin = new Vector2(embedded ? 7 : 16, 1);
-        labelRect.offsetMax = new Vector2(embedded ? -3 : -8, -1);
+        labelRect.offsetMin = new Vector2(16, 1);
+        labelRect.offsetMax = new Vector2(-8, -1);
 
-        TMP_Text value = Text(row.Value, line.transform, embedded ? 10 : 19, Ink, TextAlignmentOptions.MidlineLeft);
+        TMP_Text value = Text(row.Value, line.transform, 19, Ink, TextAlignmentOptions.MidlineLeft);
         value.fontStyle = FontStyles.Bold;
         RectTransform valueRect = value.rectTransform;
         valueRect.anchorMin = new Vector2(.43f, 0);
         valueRect.anchorMax = Vector2.one;
-        valueRect.offsetMin = new Vector2(embedded ? 3 : 8, 1);
-        valueRect.offsetMax = new Vector2(embedded ? -7 : -16, -1);
+        valueRect.offsetMin = new Vector2(8, 1);
+        valueRect.offsetMax = new Vector2(-16, -1);
     }
 
     private void Close()

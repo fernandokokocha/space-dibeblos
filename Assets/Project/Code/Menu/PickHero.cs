@@ -1,12 +1,12 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
 {
-    private const float PreviewCenterX = -60f;
+    private const float CardHeight = 190f;
+    private const float LevelHeight = 60f;
 
     public event Action<string, string, string, string> OnLoadoutConfirmed;
 
@@ -31,16 +31,11 @@ public class PickHero : MonoBehaviour
     private string passiveItem;
     private string passiveItemSlot3;
     private bool initialized;
-    private string previewHero;
-    private string previewWeapon;
-    private string previewPassive;
     private AudioSource audio;
     private GameObject heroPanel;
     private GameObject weaponPanel;
     private GameObject upgradesPanelObject;
     private GameObject passivePanel;
-    private GameObject statsDock;
-    private StatsView statsView;
     private UpgradesPanel upgradesPanel;
     private Button rightButton;
     private Button[] heroButtons;
@@ -50,6 +45,8 @@ public class PickHero : MonoBehaviour
     private TMP_Text[] heroDescriptionTexts;
     private TMP_Text[] heroHomeTexts;
     private TMP_Text[] heroBannedTexts;
+    private TMP_Text[] heroJokeTexts;
+    private GameObject[] heroSchoolRows;
     private TMP_Text[] heroUpgradeTexts;
     private GameObject[] heroPortraits;
     private GameObject[] heroQuestions;
@@ -87,11 +84,6 @@ public class PickHero : MonoBehaviour
     }
 
     private void Start() => InitializeUi();
-
-    private void Update()
-    {
-        // Stats are always visible in the redesigned loadout screen.
-    }
 
     public void Pick(string klass)
     {
@@ -139,7 +131,6 @@ public class PickHero : MonoBehaviour
         CreateWeaponPanel();
         CreatePassivePanel();
         CreateChrome();
-        CreateStatsDock();
         RefreshUi();
     }
 
@@ -194,15 +185,15 @@ public class PickHero : MonoBehaviour
             button.name = "Button " + item;
             button.onClick.AddListener(() => SelectPassive(item));
 
-            GameObject iconObject = Rect("Icon", button.transform, new Vector2(PreviewCenterX, 62), new Vector2(64, 64));
+            GameObject iconObject = Rect("Icon", button.transform, Vector2.zero, new Vector2(64, 64));
             Image icon = iconObject.AddComponent<Image>();
             icon.sprite = Resources.Load<Sprite>(Loadout.PassiveIcon(item));
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             passiveIcons[i] = iconObject;
 
-            TMP_Text name = Text(item.ToUpperInvariant(), button.transform, new Vector2(30, 104),
-                new Vector2(120, 25), 14, Color.black);
+            TMP_Text name = Text(item.ToUpperInvariant(), button.transform, Vector2.zero,
+                Vector2.zero, 14, Color.black);
             name.gameObject.name = "Name";
             name.alignment = TextAlignmentOptions.MidlineLeft;
             name.enableAutoSizing = true;
@@ -210,7 +201,7 @@ public class PickHero : MonoBehaviour
             name.fontSizeMax = 14;
             passiveNameTexts[i] = name;
             TMP_Text description = Text(string.Empty, button.transform,
-                new Vector2(30, 65), new Vector2(120, 52), 10, new Color32(42, 45, 58, 255));
+                Vector2.zero, Vector2.zero, 10, new Color32(42, 45, 58, 255));
             description.gameObject.name = "Effect";
             description.alignment = TextAlignmentOptions.MidlineLeft;
             description.enableWordWrapping = true;
@@ -229,12 +220,10 @@ public class PickHero : MonoBehaviour
             passiveUpgradeTexts[i] = nextText;
             TMP_Text slot = Text(string.Empty, button.transform, Vector2.zero, Vector2.zero, 1, Color.clear);
             passiveSlotLabels[i] = slot;
-            passiveQuestions[i] = QuestionIcon(button.transform);
+            passiveQuestions[i] = CreateModelBox(button.transform, iconObject);
+            LayoutAboutText(name, description);
             passiveLockLabels[i] = LockLabel(button.transform, "Found in a chest");
             passiveButtons[i] = button;
-            AddHover(button.gameObject,
-                () => { if (upgradesPanel.gameSetup.IsItemUnlocked(item)) { previewPassive = item; RefreshDock(); } },
-                () => { previewPassive = null; RefreshDock(); });
         }
         passiveHeading = MakeScrollableColumn(passivePanel, "ITEMS", passiveColor, passiveButtons);
     }
@@ -260,6 +249,8 @@ public class PickHero : MonoBehaviour
         heroDescriptionTexts = new TMP_Text[heroes.Length];
         heroHomeTexts = new TMP_Text[heroes.Length];
         heroBannedTexts = new TMP_Text[heroes.Length];
+        heroJokeTexts = new TMP_Text[heroes.Length];
+        heroSchoolRows = new GameObject[heroes.Length];
         heroUpgradeTexts = new TMP_Text[heroes.Length];
         heroPortraits = new GameObject[heroes.Length];
         heroQuestions = new GameObject[heroes.Length];
@@ -279,13 +270,10 @@ public class PickHero : MonoBehaviour
             heroButtons[i].onClick.RemoveAllListeners();
             heroButtons[i].onClick.AddListener(() => Pick(captured));
             RectTransform rect = card.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(239, 260);
+            rect.sizeDelta = new Vector2(239, CardHeight);
 
             RectTransform portrait = card.Find("Pic").GetComponent<RectTransform>();
             heroPortraits[i] = portrait.gameObject;
-            portrait.anchorMin = portrait.anchorMax = portrait.pivot = new Vector2(.5f, .5f);
-            portrait.anchoredPosition = new Vector2(PreviewCenterX, 62f);
-            portrait.sizeDelta = new Vector2(64f, 64f);
             GameObject appearancePrefab = AppearancePrefab(captured);
             SpriteRenderer appearanceRenderer = appearancePrefab
                 ? appearancePrefab.GetComponent<SpriteRenderer>()
@@ -297,14 +285,11 @@ public class PickHero : MonoBehaviour
             TMP_Text heroName = nameObject.GetComponent<TMP_Text>();
             heroName.gameObject.name = "Name";
             heroNameTexts[i] = heroName;
-            RectTransform nameRect = heroName.rectTransform;
-            nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(.5f, .5f);
-            nameRect.anchoredPosition = new Vector2(30f, 104f);
-            nameRect.sizeDelta = new Vector2(120f, 28f);
-            heroName.fontSize = 18f;
+            heroName.fontSize = 14f;
             heroName.enableAutoSizing = true;
-            heroName.fontSizeMin = 14f;
-            heroName.fontSizeMax = 18f;
+            heroName.fontSizeMin = 10f;
+            heroName.fontSizeMax = 14f;
+            heroName.fontStyle = FontStyles.Bold;
             heroName.alignment = TextAlignmentOptions.MidlineLeft;
 
             Transform tagline = card.Find("Desc") ?? card.Find("Effect");
@@ -317,20 +302,16 @@ public class PickHero : MonoBehaviour
                 text.fontSize = 10f;
                 text.enableAutoSizing = true;
                 text.fontSizeMin = 7f;
-                text.fontSizeMax = 11f;
+                text.fontSizeMax = 10f;
                 text.fontStyle = FontStyles.Normal;
                 text.alignment = TextAlignmentOptions.TopLeft;
                 text.lineSpacing = 2f;
                 text.enableWordWrapping = true;
                 text.color = new Color32(35, 38, 50, 255);
-                RectTransform taglineRect = tagline.GetComponent<RectTransform>();
-                taglineRect.anchorMin = taglineRect.anchorMax = taglineRect.pivot = new Vector2(.5f, .5f);
-                taglineRect.anchoredPosition = new Vector2(30f, 65f);
-                taglineRect.sizeDelta = new Vector2(120f, 52f);
                 tagline.gameObject.SetActive(true);
             }
-            heroHomeTexts[i] = FactText("Home", card, 20f);
-            heroBannedTexts[i] = FactText("Banned", card, -12f);
+            heroSchoolRows[i] = CreateSchoolRow(card, heroes[i], out heroHomeTexts[i],
+                out heroBannedTexts[i], out heroJokeTexts[i]);
             Button levelButton;
             TMP_Text levelText;
             TMP_Text upgrade;
@@ -339,11 +320,9 @@ public class PickHero : MonoBehaviour
             heroLevelButtons[i] = levelButton;
             heroLevelButtonTexts[i] = levelText;
             heroUpgradeTexts[i] = upgrade;
-            heroQuestions[i] = QuestionIcon(card);
+            heroQuestions[i] = CreateModelBox(card, portrait.gameObject);
+            LayoutAboutText(heroName, heroDescriptionTexts[i]);
             heroLockLabels[i] = LockLabel(card, "Held by Solbebid");
-            AddHover(card.gameObject,
-                () => { if (upgradesPanel.gameSetup.IsHeroUnlocked(captured)) { previewHero = captured; RefreshDock(); } },
-                () => { previewHero = null; RefreshDock(); });
         }
         MakeScrollableColumn(heroPanel, "HERO", heroColor, heroButtons);
     }
@@ -415,20 +394,17 @@ public class PickHero : MonoBehaviour
             button.name = "Button " + items[i];
             TMP_Text weaponName = button.GetComponentInChildren<TMP_Text>();
             weaponName.gameObject.name = "Name";
-            weaponName.fontSize = 18;
+            weaponName.fontSize = 14;
+            weaponName.fontStyle = FontStyles.Bold;
             weaponNameTexts[i] = weaponName;
             weaponPreviews[i] = ProjectilePreview(button.transform, ProjectileSprite(projectiles[i]),
                 items[i] == Loadout.Laser ? (Color)new Color32(0, 225, 255, 255) : ProjectileColor(projectiles[i]));
-            RectTransform preview = weaponPreviews[i].GetComponent<RectTransform>();
-            preview.anchoredPosition = new Vector2(PreviewCenterX, 62);
-            preview.sizeDelta = new Vector2(64, 64);
-            weaponName.rectTransform.anchoredPosition = new Vector2(30, 104);
-            weaponName.rectTransform.sizeDelta = new Vector2(120, 28);
             weaponName.enableAutoSizing = true;
-            weaponName.fontSizeMin = 12f;
-            weaponName.fontSizeMax = 18f;
-            TMP_Text description = Text(string.Empty, button.transform, new Vector2(30, 65),
-                new Vector2(120, 52), 10, new Color32(42, 45, 58, 255));
+            weaponName.fontSizeMin = 10f;
+            weaponName.fontSizeMax = 14f;
+            weaponName.alignment = TextAlignmentOptions.MidlineLeft;
+            TMP_Text description = Text(string.Empty, button.transform, Vector2.zero,
+                Vector2.zero, 10, new Color32(42, 45, 58, 255));
             description.gameObject.name = "Effect";
             description.alignment = TextAlignmentOptions.MidlineLeft;
             description.enableWordWrapping = true;
@@ -439,7 +415,10 @@ public class PickHero : MonoBehaviour
             button.onClick.AddListener(() => SelectWeapon(items[index]));
             string captured = items[i];
             weaponButtons[i] = button;
-            weaponFactTexts[i] = FactText("Weapon facts", button.transform, 4f);
+            weaponFactTexts[i] = Text(string.Empty, button.transform, Vector2.zero, Vector2.zero,
+                9f, new Color32(92, 83, 108, 255));
+            weaponFactTexts[i].gameObject.name = "Weapon facts";
+            weaponFactTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
             Button levelButton;
             TMP_Text levelText;
             TMP_Text upgrade;
@@ -448,11 +427,9 @@ public class PickHero : MonoBehaviour
             weaponLevelButtons[i] = levelButton;
             weaponLevelButtonTexts[i] = levelText;
             weaponUpgradeTexts[i] = upgrade;
-            weaponQuestions[i] = QuestionIcon(button.transform);
+            weaponQuestions[i] = CreateModelBox(button.transform, weaponPreviews[i]);
+            LayoutAboutText(weaponName, description, weaponFactTexts[i]);
             weaponLockLabels[i] = LockLabel(button.transform, "Found in a chest");
-            AddHover(button.gameObject,
-                () => { if (upgradesPanel.gameSetup.IsItemUnlocked(captured)) { previewWeapon = captured; RefreshDock(); } },
-                () => { previewWeapon = null; RefreshDock(); });
         }
         MakeScrollableColumn(weaponPanel, "WEAPON", weaponColor, weaponButtons);
     }
@@ -466,36 +443,30 @@ public class PickHero : MonoBehaviour
 
     private void CreateChrome()
     {
-        GameObject header = Rect("Loadout header", transform, new Vector2(0, 258), new Vector2(750, 58));
-        StylePanel(header, Color.white);
-        TMP_Text title = Text("PICK YOUR LOADOUT", header.transform, new Vector2(-260, 0),
-            new Vector2(210, 44), 24, new Color32(28, 28, 36, 255));
-        title.fontStyle = FontStyles.Bold;
-        title.alignment = TextAlignmentOptions.MidlineLeft;
-        itemSlotsBox = Rect("Item slots", header.transform, new Vector2(100, 0), new Vector2(128, 40));
-        StylePanel(itemSlotsBox, passiveColor);
-        itemSlotsText = Text(string.Empty, itemSlotsBox.transform, Vector2.zero, new Vector2(120, 36),
-            13, new Color32(28, 28, 36, 255));
-        itemSlotsText.fontStyle = FontStyles.Bold;
-        GameObject wallet = Rect("Currency", header.transform, new Vector2(270, 0), new Vector2(180, 40));
-        StylePanel(wallet, upgradeColor);
-        walletText = Text(string.Empty, wallet.transform, Vector2.zero, new Vector2(172, 36), 14,
-            new Color32(28, 28, 36, 255));
-        walletText.fontStyle = FontStyles.Bold;
-
         GameObject footer = Rect("Loadout footer", transform, new Vector2(0, -257), new Vector2(750, 62));
         StylePanel(footer, Color.white);
-        pickedChips = Rect("Picked chips", footer.transform, new Vector2(-90, 0), new Vector2(540, 50)).transform;
-        rightButton = CreateButton("START RUN", footer.transform, new Vector2(288, 0), new Vector2(156, 48),
-            new Color32(250, 205, 72, 255), Color.black);
-        rightButton.onClick.AddListener(NextStep);
-    }
+        pickedChips = Rect("Picked chips", footer.transform, new Vector2(-150, 0), new Vector2(420, 50)).transform;
 
-    private void CreateStatsDock()
-    {
-        statsView = StatsView.CreateEmbedded(transform);
-        statsDock = statsView.gameObject;
-        statsDock.SetActive(true);
+        itemSlotsBox = Rect("Item slots", footer.transform, new Vector2(102, 0), new Vector2(118, 40));
+        StylePanel(itemSlotsBox, passiveColor);
+        itemSlotsText = Text(string.Empty, itemSlotsBox.transform, Vector2.zero, new Vector2(110, 36),
+            11, new Color32(28, 28, 36, 255));
+        itemSlotsText.fontStyle = FontStyles.Bold;
+
+        GameObject wallet = Rect("Currency", footer.transform, new Vector2(220, 0), new Vector2(108, 40));
+        StylePanel(wallet, upgradeColor);
+        walletText = Text(string.Empty, wallet.transform, Vector2.zero, new Vector2(100, 36), 11,
+            new Color32(28, 28, 36, 255));
+        walletText.fontStyle = FontStyles.Bold;
+        CreateCurrencyIcon(wallet.transform, new Vector2(42f, 0f));
+
+        rightButton = CreateButton("START RUN", footer.transform, new Vector2(315, 0), new Vector2(164, 48),
+            new Color32(250, 205, 72, 255), Color.black);
+        StylePanel(rightButton.gameObject, new Color32(250, 205, 72, 255));
+        TMP_Text startText = rightButton.GetComponentInChildren<TMP_Text>();
+        startText.fontStyle = FontStyles.Bold;
+        startText.fontSize = 16f;
+        rightButton.onClick.AddListener(NextStep);
     }
 
     private void RefreshUi()
@@ -521,12 +492,11 @@ public class PickHero : MonoBehaviour
             heroNameTexts[i].text = Concealed(heroName.ToUpperInvariant(), unlocked);
             if (heroDescriptionTexts[i])
                 heroDescriptionTexts[i].text = unlocked ? HeroCardDescription(heroes[i]) : string.Empty;
-            heroHomeTexts[i].gameObject.SetActive(unlocked);
-            heroBannedTexts[i].gameObject.SetActive(unlocked);
-            heroHomeTexts[i].text = $"<b>HOME</b>  {heroes[i].homeSchool}  +50% to its perks";
-            heroBannedTexts[i].text = $"<b>BANNED</b>  {heroes[i].bannedSchool} — {heroes[i].jokeLine}";
-            if (heroPortraits[i]) heroPortraits[i].SetActive(unlocked);
-            heroQuestions[i].SetActive(!unlocked);
+            heroSchoolRows[i].SetActive(unlocked);
+            heroHomeTexts[i].text = heroes[i].homeSchool.ToUpperInvariant();
+            heroBannedTexts[i].text = heroes[i].bannedSchool.ToUpperInvariant();
+            heroJokeTexts[i].text = heroes[i].jokeLine;
+            SetModelState(heroPortraits[i], heroQuestions[i], unlocked);
             heroLockLabels[i].SetActive(!unlocked);
             RefreshLevelStrip(heroLevelButtons[i], heroLevelButtonTexts[i], heroUpgradeTexts[i],
                 level, unlocked,
@@ -544,12 +514,11 @@ public class PickHero : MonoBehaviour
             weaponDescriptionTexts[i].text = unlocked ? WeaponCardDescription(items[i]) : string.Empty;
             weaponFactTexts[i].gameObject.SetActive(unlocked);
             weaponFactTexts[i].text = unlocked ? WeaponFacts(items[i]) : string.Empty;
-            weaponPreviews[i].SetActive(unlocked);
-            weaponQuestions[i].SetActive(!unlocked);
+            SetModelState(weaponPreviews[i], weaponQuestions[i], unlocked);
             weaponLockLabels[i].SetActive(!unlocked);
             RefreshLevelStrip(weaponLevelButtons[i], weaponLevelButtonTexts[i], weaponUpgradeTexts[i],
                 level, unlocked, upgradesPanel.gameSetup.upgrades,
-                value => WeaponLevels.NextDescription(items[i], value));
+                value => WeaponLevelDescription(items[i], value));
         }
         for (int i = 0; i < passiveButtons.Length; i++)
         {
@@ -564,10 +533,9 @@ public class PickHero : MonoBehaviour
             bool levelledItem = ItemLevels.IsSupported(passive);
             int level = upgradesPanel.gameSetup.LevelOf(ItemLevels.Kind, passive);
             passiveNameTexts[i].text = Concealed(passive.ToUpperInvariant(), unlocked);
-            passiveIcons[i].SetActive(unlocked);
+            SetModelState(passiveIcons[i], passiveQuestions[i], unlocked);
             passiveDescriptions[i].gameObject.SetActive(unlocked);
             passiveDescriptions[i].text = ItemCardDescription(passive);
-            passiveQuestions[i].SetActive(!unlocked);
             passiveLockLabels[i].SetActive(!unlocked);
             RefreshLevelStrip(passiveLevelButtons[i], passiveLevelButtonTexts[i], passiveUpgradeTexts[i],
                 level, unlocked && levelledItem, upgradesPanel.gameSetup.upgrades,
@@ -590,8 +558,8 @@ public class PickHero : MonoBehaviour
         passiveHeading.text = "ITEMS";
         itemSlotsBox.SetActive(hasItemsStep);
         itemSlotsText.text = $"ITEM SLOTS  {selectedCount} / {slotCount}";
+        LayoutFooter(hasItemsStep);
         RefreshPickedChips();
-        RefreshDock();
     }
 
     public static bool HasUnlockedItemsStep(GameSetup setup)
@@ -607,8 +575,8 @@ public class PickHero : MonoBehaviour
         switch (values.name)
         {
             case "Dibeblos": return "Shoots three at a time, in a fan.";
-            case "Druid": return "A random mob becomes a sheep. Sheep take double damage.";
-            case "Welder": return "A shield blocks one hit and pops, pushing mobs away. It returns if you stay unhit.";
+            case "Druid": return "Turns a random mob into a sheep. Sheep take double damage.";
+            case "Welder": return "A shield blocks one hit and pops, pushing mobs away.";
             case "Virus": return "Dashes on Space. Half the hitbox.";
             case "Developer": return "A rubber duck marks a mob: hits on it always crit.";
             case "Politician": return "The first mob that touches you switches sides.";
@@ -621,8 +589,8 @@ public class PickHero : MonoBehaviour
         switch (item)
         {
             case Loadout.Beam: return "Fast straight shot.";
-            case Loadout.DogLauncher: return "Bonks a mob, then fetches a second one for half damage.";
-            case Loadout.Laser: return "Pierces two mobs, losing damage on each.";
+            case Loadout.DogLauncher: return "Bonks a mob, then fetches a second one.";
+            case Loadout.Laser: return "Pierces two mobs, weaker on each.";
             case Loadout.PlasmaGrenade: return "Explodes on hit, hurting every mob nearby.";
             default: return string.Empty;
         }
@@ -646,9 +614,18 @@ public class PickHero : MonoBehaviour
     {
         WeaponCalibration values = Calibration.Current.Weapon(item);
         string range = values.range.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        if (item == Loadout.PlasmaGrenade) return $"<b>RANGE</b>  {range}   <b>FIRE RATE</b>  See level";
-        string cooldown = values.cooldown.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        return $"<b>RANGE</b>  {range}   <b>FIRE RATE</b>  Every {cooldown} s";
+        float seconds = item == Loadout.PlasmaGrenade
+            ? WeaponLevels.Cooldown(item, Calibration.Current.levels.minimum)
+            : values.cooldown;
+        string cooldown = seconds.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        return $"Range {range} · every {cooldown} s";
+    }
+
+    private static string WeaponLevelDescription(string item, int level)
+    {
+        string value = WithoutLevelPrefix(WeaponLevels.NextDescription(item, level));
+        return level == Calibration.Current.levels.minimum && value.StartsWith("+0% damage",
+            StringComparison.Ordinal) ? "no bonus yet" : value;
     }
 
     private static void RefreshLevelStrip(Button buy, TMP_Text now, TMP_Text next, int level,
@@ -660,15 +637,17 @@ public class PickHero : MonoBehaviour
         int maximum = Calibration.Current.levels.maximum;
         bool maxed = level >= maximum;
         int cost = HeroLevels.CostForLevel(level);
-        now.text = $"NOW  LVL {level}/{maximum}  {WithoutLevelPrefix(descriptionAtLevel(level))}";
+        now.text = $"Lvl {level}/{maximum} · {WithoutLevelPrefix(descriptionAtLevel(level))}";
         GameObject nowRow = now.transform.parent.gameObject;
         GameObject nextRow = next.transform.parent.gameObject;
         RectTransform nowRect = nowRow.GetComponent<RectTransform>();
         if (maxed)
         {
-            nextRow.SetActive(false);
-            nowRect.anchorMin = Vector2.zero;
+            nextRow.SetActive(true);
+            nowRect.anchorMin = new Vector2(0f, .5f);
+            next.text = "Fully upgraded";
             buy.GetComponentInChildren<TMP_Text>().text = "MAX";
+            buy.transform.Find("Currency icon").gameObject.SetActive(false);
             buy.image.color = new Color32(238, 233, 240, 255);
             buy.interactable = false;
         }
@@ -676,8 +655,9 @@ public class PickHero : MonoBehaviour
         {
             nextRow.SetActive(true);
             nowRect.anchorMin = new Vector2(0f, .5f);
-            next.text = $"NEXT  LVL {level + 1}/{maximum}  {WithoutLevelPrefix(descriptionAtLevel(level + 1))}";
-            buy.GetComponentInChildren<TMP_Text>().text = "+ " + cost + "\nCURRENCY";
+            next.text = $"Next: {level + 1} · {WithoutLevelPrefix(descriptionAtLevel(level + 1))}";
+            buy.GetComponentInChildren<TMP_Text>().text = "+ " + cost;
+            buy.transform.Find("Currency icon").gameObject.SetActive(true);
             bool affordable = wallet >= cost;
             buy.image.color = affordable ? new Color32(240, 166, 195, 255) : new Color32(199, 191, 201, 255);
             buy.interactable = affordable;
@@ -689,7 +669,12 @@ public class PickHero : MonoBehaviour
         card.image.color = !unlocked ? new Color32(207, 201, 213, 255) :
             picked ? Color.Lerp(Color.white, color, .35f) : Color.white;
         Outline outline = card.GetComponent<Outline>();
-        if (outline) outline.effectColor = picked ? color : new Color32(28, 28, 36, 255);
+        if (outline)
+        {
+            outline.effectColor = picked ? color : new Color32(28, 28, 36, 255);
+            outline.effectDistance = picked ? new Vector2(6f, -6f) : new Vector2(3f, -3f);
+            outline.useGraphicAlpha = false;
+        }
         CanvasGroup group = card.GetComponent<CanvasGroup>();
         if (group) group.alpha = 1f;
     }
@@ -701,7 +686,7 @@ public class PickHero : MonoBehaviour
             GameObject child = pickedChips.GetChild(i).gameObject;
             if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
         }
-        float x = -245f;
+        float x = -200f;
         AddPickedChip(hero, heroColor, ref x);
         AddPickedChip(weapon, weaponColor, ref x);
         AddPickedChip(passiveItem, passiveColor, ref x);
@@ -723,29 +708,26 @@ public class PickHero : MonoBehaviour
         x += width + 8f;
     }
 
+    private void LayoutFooter(bool showItems)
+    {
+        RectTransform wallet = walletText.transform.parent.GetComponent<RectTransform>();
+        wallet.anchoredPosition = new Vector2(showItems ? 220f : 156f, 0f);
+        itemSlotsBox.GetComponent<RectTransform>().anchoredPosition = new Vector2(102f, 0f);
+    }
+
     private void LayoutColumns(bool showItems)
     {
         if (showItems)
         {
-            SetColumn(heroPanel, new Vector2(-285, 1), new Vector2(180, 445));
-            SetColumn(weaponPanel, new Vector2(-95, 1), new Vector2(180, 445));
-            SetColumn(passivePanel, new Vector2(95, 1), new Vector2(180, 445));
-            SetBox(statsDock, new Vector2(285, 1), new Vector2(180, 445));
+            SetColumn(heroPanel, new Vector2(-250, 28), new Vector2(240, 500));
+            SetColumn(weaponPanel, new Vector2(0, 28), new Vector2(240, 500));
+            SetColumn(passivePanel, new Vector2(250, 28), new Vector2(240, 500));
         }
         else
         {
-            SetColumn(heroPanel, new Vector2(-253, 1), new Vector2(243, 445));
-            SetColumn(weaponPanel, new Vector2(0, 1), new Vector2(243, 445));
-            SetBox(statsDock, new Vector2(253, 1), new Vector2(243, 445));
+            SetColumn(heroPanel, new Vector2(-190, 28), new Vector2(365, 500));
+            SetColumn(weaponPanel, new Vector2(190, 28), new Vector2(365, 500));
         }
-    }
-
-    private static void SetBox(GameObject box, Vector2 position, Vector2 size)
-    {
-        RectTransform rect = box.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
     }
 
     private static void SetColumn(GameObject column, Vector2 position, Vector2 size)
@@ -819,14 +801,6 @@ public class PickHero : MonoBehaviour
         group.alpha = unlocked ? 1f : .45f;
     }
 
-    private void RefreshDock()
-    {
-        if (!initialized || statsDock == null) return;
-        statsView.Render(StatsViewData.ForLoadout(upgradesPanel.gameSetup,
-            previewHero ?? hero, previewWeapon ?? weapon, previewPassive ?? passiveItem,
-            passiveItemSlot3));
-    }
-
     public static SoundEffect SoundForWeapon(string item)
     {
         switch (item)
@@ -882,17 +856,16 @@ public class PickHero : MonoBehaviour
             card.transform.SetParent(content, false);
             RectTransform rect = card.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1f);
-            rect.sizeDelta = new Vector2(200f, 260f);
+            rect.sizeDelta = new Vector2(200f, CardHeight);
             Image image = card.image;
             image.sprite = null;
             image.type = Image.Type.Simple;
             image.color = Color.white;
-            if (!card.GetComponent<Outline>())
-            {
-                Outline outline = card.gameObject.AddComponent<Outline>();
-                outline.effectColor = new Color32(28, 28, 36, 255);
-                outline.effectDistance = new Vector2(3f, -3f);
-            }
+            Outline outline = card.GetComponent<Outline>();
+            if (!outline) outline = card.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color32(28, 28, 36, 255);
+            outline.effectDistance = new Vector2(3f, -3f);
+            outline.useGraphicAlpha = false;
         }
         ScrollRect scroll = panel.AddComponent<ScrollRect>();
         scroll.viewport = viewport;
@@ -975,7 +948,7 @@ public class PickHero : MonoBehaviour
         stripRect.anchorMax = new Vector2(1f, 0f);
         stripRect.pivot = new Vector2(.5f, 0f);
         stripRect.offsetMin = Vector2.zero;
-        stripRect.offsetMax = new Vector2(0f, 92f);
+        stripRect.offsetMax = new Vector2(0f, LevelHeight);
         strip.AddComponent<Image>().color = new Color32(251, 231, 239, 255);
 
         GameObject nowRow = Rect("NOW", strip.transform, Vector2.zero, Vector2.zero);
@@ -983,32 +956,36 @@ public class PickHero : MonoBehaviour
         nowRect.anchorMin = new Vector2(0f, .5f);
         nowRect.anchorMax = new Vector2(1f, 1f);
         nowRect.offsetMin = Vector2.zero;
-        nowRect.offsetMax = new Vector2(-64f, 0f);
+        nowRect.offsetMax = new Vector2(-68f, 0f);
         nowRow.AddComponent<Image>().color = Color.white;
         now = Text(string.Empty, nowRow.transform, Vector2.zero, Vector2.zero, 10f,
             new Color32(42, 45, 58, 255));
         Stretch(now.rectTransform, 7f, 5f, 2f, 2f);
         now.alignment = TextAlignmentOptions.MidlineLeft;
-        now.enableWordWrapping = true;
+        now.enableWordWrapping = false;
+        now.overflowMode = TextOverflowModes.Ellipsis;
         now.enableAutoSizing = true;
-        now.fontSizeMin = 7f;
-        now.fontStyle = FontStyles.Bold;
+        now.fontSizeMin = 6f;
+        now.fontSizeMax = 10f;
+        now.fontStyle = FontStyles.Normal;
 
         GameObject nextRow = Rect("NEXT", strip.transform, Vector2.zero, Vector2.zero);
         RectTransform nextRect = nextRow.GetComponent<RectTransform>();
         nextRect.anchorMin = Vector2.zero;
         nextRect.anchorMax = new Vector2(1f, .5f);
         nextRect.offsetMin = Vector2.zero;
-        nextRect.offsetMax = new Vector2(-64f, 0f);
+        nextRect.offsetMax = new Vector2(-68f, 0f);
         next = Text(string.Empty, nextRow.transform, Vector2.zero, Vector2.zero, 10f,
             new Color32(42, 45, 58, 255));
         next.gameObject.name = "Upgrade effect";
         Stretch(next.rectTransform, 7f, 5f, 2f, 2f);
         next.alignment = TextAlignmentOptions.MidlineLeft;
-        next.enableWordWrapping = true;
+        next.enableWordWrapping = false;
+        next.overflowMode = TextOverflowModes.Ellipsis;
         next.enableAutoSizing = true;
-        next.fontSizeMin = 7f;
-        next.fontStyle = FontStyles.Bold;
+        next.fontSizeMin = 6f;
+        next.fontSizeMax = 9f;
+        next.fontStyle = FontStyles.Normal;
 
         button = CreateButton(string.Empty, strip.transform, Vector2.zero, Vector2.zero,
             new Color32(240, 166, 195, 255), new Color32(28, 28, 36, 255));
@@ -1017,55 +994,175 @@ public class PickHero : MonoBehaviour
         buttonRect.anchorMin = new Vector2(1f, 0f);
         buttonRect.anchorMax = Vector2.one;
         buttonRect.pivot = new Vector2(1f, .5f);
-        buttonRect.offsetMin = new Vector2(-64f, 0f);
+        buttonRect.offsetMin = new Vector2(-68f, 0f);
         buttonRect.offsetMax = Vector2.zero;
         button.onClick.AddListener(buy);
+        CreateCurrencyIcon(button.transform, new Vector2(21f, 0f));
         TMP_Text buyText = button.GetComponentInChildren<TMP_Text>();
         Stretch(buyText.rectTransform, 3f, 3f, 3f, 3f);
         buyText.fontStyle = FontStyles.Bold;
         buyText.enableAutoSizing = true;
-        buyText.fontSizeMin = 8f;
+        buyText.fontSize = 16f;
+        buyText.fontSizeMin = 10f;
+        buyText.fontSizeMax = 16f;
     }
 
-    private static GameObject QuestionIcon(Transform card)
+    private static void CreateCurrencyIcon(Transform parent, Vector2 position)
     {
-        GameObject box = Rect("Question icon", card, new Vector2(-60f, 62f), new Vector2(64f, 64f));
-        StylePanel(box, new Color32(170, 162, 177, 255));
-        TMP_Text question = Text("?", box.transform, Vector2.zero, new Vector2(58f, 58f), 42f,
+        GameObject icon = Rect("Currency icon", parent, position, new Vector2(8f, 8f));
+        icon.AddComponent<Image>().color = new Color32(28, 28, 36, 255);
+        icon.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+    }
+
+    private static GameObject CreateModelBox(Transform card, GameObject artwork)
+    {
+        GameObject box = Rect("Model box", card, Vector2.zero, Vector2.zero);
+        RectTransform boxRect = box.GetComponent<RectTransform>();
+        boxRect.anchorMin = boxRect.anchorMax = boxRect.pivot = new Vector2(0f, 1f);
+        boxRect.anchoredPosition = new Vector2(8f, -8f);
+        boxRect.sizeDelta = new Vector2(64f, 64f);
+        StylePanel(box, new Color32(238, 240, 245, 255));
+
+        artwork.transform.SetParent(box.transform, false);
+        Stretch(artwork.GetComponent<RectTransform>(), 5f, 5f, 5f, 5f);
+        TMP_Text question = Text("?", box.transform, Vector2.zero, Vector2.zero, 38f,
             new Color32(73, 65, 81, 255));
+        question.gameObject.name = "Question";
+        Stretch(question.rectTransform, 0f, 0f, 0f, 0f);
         question.fontStyle = FontStyles.Bold;
-        return box;
+        return question.gameObject;
     }
 
-    private static TMP_Text FactText(string name, Transform card, float y)
+    private static void SetModelState(GameObject artwork, GameObject question, bool unlocked)
     {
-        TMP_Text text = Text(string.Empty, card, new Vector2(0f, y), new Vector2(156f, 30f), 10f,
+        artwork.SetActive(unlocked);
+        question.SetActive(!unlocked);
+        Image background = artwork.transform.parent.GetComponent<Image>();
+        if (background)
+            background.color = unlocked ? new Color32(238, 240, 245, 255) : new Color32(170, 162, 177, 255);
+    }
+
+    private static void LayoutAboutText(TMP_Text name, TMP_Text description, TMP_Text detail = null)
+    {
+        AnchorToTop(name.rectTransform, 80f, 8f, 8f, 20f);
+        name.alignment = TextAlignmentOptions.MidlineLeft;
+        name.fontStyle = FontStyles.Bold;
+        name.enableWordWrapping = false;
+        name.overflowMode = TextOverflowModes.Ellipsis;
+
+        AnchorToTop(description.rectTransform, 80f, 8f, 30f, detail ? 38f : 60f);
+        description.alignment = TextAlignmentOptions.TopLeft;
+        description.enableWordWrapping = true;
+        description.fontSize = 10f;
+        description.fontSizeMin = 8f;
+        description.fontSizeMax = 10f;
+        if (!detail) return;
+
+        AnchorToTop(detail.rectTransform, 80f, 8f, 72f, 18f);
+        detail.enableWordWrapping = false;
+        detail.overflowMode = TextOverflowModes.Ellipsis;
+        detail.fontSize = 9f;
+    }
+
+    private static GameObject CreateSchoolRow(Transform card, HeroCalibration hero,
+        out TMP_Text home, out TMP_Text banned, out TMP_Text joke)
+    {
+        GameObject row = Rect("Schools", card, Vector2.zero, Vector2.zero);
+        RectTransform rowRect = row.GetComponent<RectTransform>();
+        rowRect.anchorMin = Vector2.zero;
+        rowRect.anchorMax = new Vector2(1f, 0f);
+        rowRect.pivot = new Vector2(.5f, 0f);
+        rowRect.offsetMin = new Vector2(8f, LevelHeight + 8f);
+        rowRect.offsetMax = new Vector2(-8f, LevelHeight + 34f);
+
+        TMP_Text homeLabel = SchoolText("HOME", row.transform, 0f, 19f, 6f,
+            new Color32(92, 83, 108, 255));
+        homeLabel.fontStyle = FontStyles.Bold;
+        home = SchoolChip("Home school", hero.homeSchool, row.transform, 19f, 38f);
+        TMP_Text bannedLabel = SchoolText("BANNED", row.transform, 59f, 27f, 6f,
+            new Color32(92, 83, 108, 255));
+        bannedLabel.fontStyle = FontStyles.Bold;
+        banned = SchoolChip("Banned school", hero.bannedSchool, row.transform, 86f, 42f);
+        joke = SchoolText(hero.jokeLine, row.transform, 130f, 0f, 6.5f,
             new Color32(42, 45, 58, 255));
+        joke.gameObject.name = "Joke";
+        joke.fontStyle = FontStyles.Italic;
+        RectTransform jokeRect = joke.rectTransform;
+        jokeRect.anchorMax = Vector2.one;
+        jokeRect.offsetMax = Vector2.zero;
+        return row;
+    }
+
+    private static TMP_Text SchoolChip(string name, string school, Transform parent, float x, float width)
+    {
+        GameObject chip = Rect(name + " chip", parent, Vector2.zero, Vector2.zero);
+        RectTransform rect = chip.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 0f);
+        rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, .5f);
+        rect.offsetMin = new Vector2(x, 2f);
+        rect.offsetMax = new Vector2(x + width, -2f);
+        StylePanel(chip, SchoolColor(school));
+        TMP_Text text = Text(school.ToUpperInvariant(), chip.transform, Vector2.zero, Vector2.zero,
+            7f, Color.white);
+        Stretch(text.rectTransform, 3f, 3f, 0f, 0f);
         text.gameObject.name = name;
-        text.alignment = TextAlignmentOptions.MidlineLeft;
-        text.enableWordWrapping = true;
+        text.fontStyle = FontStyles.Bold;
         text.enableAutoSizing = true;
-        text.fontSizeMin = 7f;
+        text.fontSizeMin = 5f;
         return text;
+    }
+
+    private static TMP_Text SchoolText(string value, Transform parent, float x, float width,
+        float size, Color color)
+    {
+        TMP_Text text = Text(value, parent, Vector2.zero, Vector2.zero, size, color);
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = new Vector2(0f, 0f);
+        rect.anchorMax = width <= 0f ? Vector2.one : new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, .5f);
+        rect.offsetMin = new Vector2(x, 0f);
+        rect.offsetMax = width <= 0f ? Vector2.zero : new Vector2(x + width, 0f);
+        text.alignment = TextAlignmentOptions.MidlineLeft;
+        text.enableWordWrapping = false;
+        text.overflowMode = TextOverflowModes.Ellipsis;
+        return text;
+    }
+
+    private static Color SchoolColor(string school)
+    {
+        PerkSchool parsed;
+        return Enum.TryParse(school, true, out parsed)
+            ? PerkSchoolVisuals.SchoolColor(parsed)
+            : new Color32(110, 127, 140, 255);
+    }
+
+    private static void AnchorToTop(RectTransform rect, float left, float right, float top, float height)
+    {
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(.5f, 1f);
+        rect.offsetMin = new Vector2(left, -top - height);
+        rect.offsetMax = new Vector2(-right, -top);
     }
 
     private static GameObject LockLabel(Transform card, string text)
     {
-        GameObject box = Rect("Lock", card, new Vector2(0f, -82f), new Vector2(156f, 38f));
+        GameObject box = Rect("Lock", card, Vector2.zero, Vector2.zero);
+        RectTransform rect = box.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(.5f, 0f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = new Vector2(0f, LevelHeight);
         StylePanel(box, new Color32(184, 176, 191, 255));
         TMP_Text label = Text(text.ToUpperInvariant(), box.transform, Vector2.zero,
-            new Vector2(148f, 32f), 10f, new Color32(73, 65, 81, 255));
+            Vector2.zero, 10f, new Color32(73, 65, 81, 255));
+        Stretch(label.rectTransform, 8f, 8f, 4f, 4f);
         label.fontStyle = FontStyles.Bold;
         label.enableAutoSizing = true;
         label.fontSizeMin = 8f;
         return box;
-    }
-
-    private static void AddHover(GameObject target, Action enter, Action exit)
-    {
-        LoadoutCardHover hover = target.AddComponent<LoadoutCardHover>();
-        hover.enter = enter;
-        hover.exit = exit;
     }
 
     private static void Stretch(RectTransform rect, float left, float right, float bottom, float top)
@@ -1133,13 +1230,4 @@ public class PickHero : MonoBehaviour
         image.raycastTarget = false;
         return preview;
     }
-}
-
-public sealed class LoadoutCardHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
-{
-    public Action enter;
-    public Action exit;
-
-    public void OnPointerEnter(PointerEventData eventData) => enter?.Invoke();
-    public void OnPointerExit(PointerEventData eventData) => exit?.Invoke();
 }

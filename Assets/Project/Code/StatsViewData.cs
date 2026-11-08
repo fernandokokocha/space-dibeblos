@@ -43,34 +43,6 @@ public sealed class StatsViewData
         }
     }
 
-    public static StatsViewData ForLoadout(GameSetup source, string hero, string weapon,
-        string passiveItem, string passiveItemSlot3)
-    {
-        GameSetup setup = Object.Instantiate(source);
-        GameObject preview = new GameObject("Stats preview");
-        try
-        {
-            setup.klass = hero;
-            setup.weapon = weapon;
-            setup.passiveItem = passiveItem;
-            setup.passiveItemSlot3 = passiveItemSlot3;
-            Stats stats = preview.AddComponent<Stats>();
-            stats.Setup(setup);
-            if (!string.IsNullOrWhiteSpace(weapon))
-            {
-                WeaponCalibration values = Calibration.Current.Weapon(weapon);
-                Weapon.ApplyWeaponStats(stats, values.range,
-                    WeaponLevels.Cooldown(weapon, setup.LevelOf(WeaponLevels.Kind, weapon)));
-            }
-            return Build(stats, 1, stats.baseHP, setup);
-        }
-        finally
-        {
-            Destroy(preview);
-            Destroy(setup);
-        }
-    }
-
     public static StatsViewData ForRun(Stats stats, int level, Health health, GameSetup setup) =>
         Build(stats, level, health ? health.maxHP : stats.baseHP, setup);
 
@@ -124,10 +96,4 @@ public sealed class StatsViewData
     private static string Display(string value, string fallback) =>
         string.IsNullOrWhiteSpace(value) ? fallback : value;
 
-    private static void Destroy(Object value)
-    {
-        if (!value) return;
-        if (Application.isPlaying) Object.Destroy(value);
-        else Object.DestroyImmediate(value);
-    }
 }
