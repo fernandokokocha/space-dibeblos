@@ -25,7 +25,7 @@ public class LoadoutTests
             Assert.That(instance.transform.Find("Loadout footer/Item slots").gameObject.activeSelf, Is.False);
             Transform lockedWeapon = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
             Assert.That(lockedWeapon.gameObject.activeSelf, Is.True);
-            Assert.That(lockedWeapon.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
+            Assert.That(lockedWeapon.Find("About text/Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
             Assert.That(lockedWeapon.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(lockedWeapon.Find("Model box/Projectile").gameObject.activeSelf, Is.False);
 
@@ -38,7 +38,7 @@ public class LoadoutTests
             Assert.That(itemsStep.Find("Viewport/Cards").childCount, Is.EqualTo(Loadout.PassiveItems.Length));
             Transform lockedItem = itemsStep.Find("Viewport/Cards/Button Pet Rock");
             Assert.That(lockedItem.gameObject.activeSelf, Is.True);
-            Assert.That(lockedItem.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
+            Assert.That(lockedItem.Find("About text/Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
             Assert.That(lockedItem.Find("Model box/Icon").gameObject.activeSelf, Is.False);
             Assert.That(lockedItem.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(lockedItem.Find("Lock").GetComponentInChildren<TMP_Text>().text,
@@ -263,6 +263,9 @@ public class LoadoutTests
         {
             instance.GetComponent<PickHero>().Setup(null);
 
+            CanvasScaler scaler = instance.GetComponent<CanvasScaler>();
+            Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+
             Assert.That(instance.transform.Find("Shared stats view"), Is.Null);
             Assert.That(instance.transform.Find("Loadout header"), Is.Null);
 
@@ -323,8 +326,8 @@ public class LoadoutTests
                 Loadout.PlasmaGrenade.ToUpperInvariant()
             }, labels);
             Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
-            Assert.That(laser.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
-            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("Pierces"));
+            Assert.That(laser.Find("About text/Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
+            Assert.That(laser.Find("About text/Effect").GetComponent<TMP_Text>().text, Does.Contain("Pierces"));
             Assert.That(laser.Find("Level strip/NOW").GetComponentInChildren<TMP_Text>().text,
                 Does.StartWith("Lvl 1/5 ·"));
             Assert.That(laser.Find("Level strip/Level up Laser").GetComponentInChildren<TMP_Text>().text,
@@ -363,7 +366,7 @@ public class LoadoutTests
                 Is.False);
             Assert.That(System.Array.Exists(labels, label => label.text == "???"), Is.True);
             Assert.That(laser.gameObject.activeSelf, Is.True);
-            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Is.Empty);
+            Assert.That(laser.Find("About text/Effect").GetComponent<TMP_Text>().text, Is.Empty);
             Assert.That(laser.Find("Model box/Projectile").gameObject.activeSelf, Is.False);
             Assert.That(laser.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(laser.Find("Lock").GetComponentInChildren<TMP_Text>().text,
@@ -414,13 +417,18 @@ public class LoadoutTests
                 Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent));
 
             Transform druid = cards.Find("Button Druid");
-            Assert.That(druid.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("sheep"));
-            Transform schools = druid.Find("Schools");
+            Assert.That(druid.Find("About text/Effect").GetComponent<TMP_Text>().text, Does.Contain("sheep"));
+            Transform schools = druid.Find("About text/Schools");
             Assert.That(schools.Find("Home school chip/Home school").GetComponent<TMP_Text>().text,
                 Is.EqualTo("CONTROL"));
             Assert.That(schools.Find("Banned school chip/Banned school").GetComponent<TMP_Text>().text,
                 Is.EqualTo("FIREPOWER"));
             Assert.That(schools.Find("Joke").GetComponent<TMP_Text>().text, Is.EqualTo("Hates violence."));
+            Assert.That(schools.Find("HOME").GetComponent<TMP_Text>().text, Is.EqualTo("HOME"));
+            Assert.That(schools.Find("BANNED").GetComponent<TMP_Text>().text, Is.EqualTo("BANNED"));
+            Assert.That(schools.Find("HOME").GetComponent<TMP_Text>().fontSize, Is.EqualTo(14f));
+            Assert.That(schools.Find("Home school chip/Home school").GetComponent<TMP_Text>().fontSize,
+                Is.EqualTo(14f));
             Assert.That(System.Array.Exists(schools.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text.Contains("+50%")), Is.False);
             Assert.That(druid.Find("Level strip/NEXT").GetComponentInChildren<TMP_Text>().text,
@@ -475,15 +483,15 @@ public class LoadoutTests
             Transform pickedHero = heroes.Find("Viewport/Cards/Button Druid");
             Transform pickedWeapon = weapons.Find("Viewport/Cards/Button Beam");
             Assert.That(pickedHero.GetComponent<Outline>().effectDistance,
-                Is.EqualTo(new Vector2(6f, -6f)));
+                Is.EqualTo(new Vector2(8f, -8f)));
             Assert.That(pickedWeapon.GetComponent<Outline>().effectDistance,
-                Is.EqualTo(new Vector2(6f, -6f)));
+                Is.EqualTo(new Vector2(8f, -8f)));
             Assert.That(heroes.Find("Viewport/Cards/Button Dibeblos").GetComponent<Outline>().effectDistance,
                 Is.EqualTo(new Vector2(3f, -3f)));
-            Assert.That(pickedHero.Find("Name").GetComponent<TMP_Text>().fontSizeMax,
-                Is.EqualTo(pickedWeapon.Find("Name").GetComponent<TMP_Text>().fontSizeMax));
-            Assert.That(pickedHero.Find("Effect").GetComponent<TMP_Text>().fontSizeMax,
-                Is.EqualTo(pickedWeapon.Find("Effect").GetComponent<TMP_Text>().fontSizeMax));
+            Assert.That(pickedHero.Find("About text/Name").GetComponent<TMP_Text>().fontSize, Is.EqualTo(24f));
+            Assert.That(pickedHero.Find("About text/Name").GetComponent<TMP_Text>().enableAutoSizing, Is.False);
+            Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().fontSize, Is.EqualTo(18f));
+            Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().enableAutoSizing, Is.False);
 
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text == "PICK YOUR LOADOUT"), Is.False);
@@ -513,6 +521,7 @@ public class LoadoutTests
 
             float expected = instance.transform.Find("Panel Class/Viewport/Cards/Button Dibeblos")
                 .GetComponent<RectTransform>().rect.height;
+            Assert.That(expected, Is.EqualTo(236f));
             string[] paths =
             {
                 "Panel Class/Viewport/Cards/Button Developer",
@@ -547,6 +556,10 @@ public class LoadoutTests
                 Is.EqualTo(PickHero.HasUnlockedItemsStep(
                     instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup)));
             Assert.That(footer.Find("START RUN").GetComponent<Outline>(), Is.Not.Null);
+            Assert.That(footer.GetComponent<RectTransform>().rect.size,
+                Is.EqualTo(new Vector2(1828f, 84f)));
+            Assert.That(footer.Find("Picked chips/Picked Druid"), Is.Not.Null);
+            Assert.That(footer.Find("Picked chips/Picked Beam"), Is.Not.Null);
         }
         finally
         {

@@ -5,8 +5,10 @@ using UnityEngine.UI;
 
 public class PickHero : MonoBehaviour
 {
-    private const float CardHeight = 190f;
-    private const float LevelHeight = 60f;
+    private const float CardHeight = 236f;
+    private const float LevelHeight = 76f;
+    private const float ModelSize = 100f;
+    private const float ThinBorder = 3f;
 
     public event Action<string, string, string, string> OnLoadoutConfirmed;
 
@@ -127,6 +129,8 @@ public class PickHero : MonoBehaviour
         heroPanel = transform.Find("Panel Class").gameObject;
         upgradesPanelObject = transform.Find("Panel Upgrades").gameObject;
         upgradesPanel = upgradesPanelObject.GetComponent<UpgradesPanel>();
+        hero = upgradesPanel.gameSetup.IsHeroUnlocked("Druid") ? "Druid" : GameSetup.StartingHeroes[0];
+        weapon = upgradesPanel.gameSetup.IsItemUnlocked(Loadout.Beam) ? Loadout.Beam : null;
         ConfigureHeroPanel();
         CreateWeaponPanel();
         CreatePassivePanel();
@@ -193,21 +197,17 @@ public class PickHero : MonoBehaviour
             passiveIcons[i] = iconObject;
 
             TMP_Text name = Text(item.ToUpperInvariant(), button.transform, Vector2.zero,
-                Vector2.zero, 14, Color.black);
+                Vector2.zero, 24, Color.black);
             name.gameObject.name = "Name";
             name.alignment = TextAlignmentOptions.MidlineLeft;
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 10;
-            name.fontSizeMax = 14;
+            name.enableAutoSizing = false;
             passiveNameTexts[i] = name;
             TMP_Text description = Text(string.Empty, button.transform,
-                Vector2.zero, Vector2.zero, 10, new Color32(42, 45, 58, 255));
+                Vector2.zero, Vector2.zero, 18, new Color32(42, 45, 58, 255));
             description.gameObject.name = "Effect";
             description.alignment = TextAlignmentOptions.MidlineLeft;
             description.enableWordWrapping = true;
-            description.enableAutoSizing = true;
-            description.fontSizeMin = 8;
-            description.fontSizeMax = 10;
+            description.enableAutoSizing = false;
             passiveDescriptions[i] = description;
             Button levelButton;
             TMP_Text levelText;
@@ -221,7 +221,7 @@ public class PickHero : MonoBehaviour
             TMP_Text slot = Text(string.Empty, button.transform, Vector2.zero, Vector2.zero, 1, Color.clear);
             passiveSlotLabels[i] = slot;
             passiveQuestions[i] = CreateModelBox(button.transform, iconObject);
-            LayoutAboutText(name, description);
+            LayoutAboutStack(button.transform, name, description);
             passiveLockLabels[i] = LockLabel(button.transform, "Found in a chest");
             passiveButtons[i] = button;
         }
@@ -285,10 +285,8 @@ public class PickHero : MonoBehaviour
             TMP_Text heroName = nameObject.GetComponent<TMP_Text>();
             heroName.gameObject.name = "Name";
             heroNameTexts[i] = heroName;
-            heroName.fontSize = 14f;
-            heroName.enableAutoSizing = true;
-            heroName.fontSizeMin = 10f;
-            heroName.fontSizeMax = 14f;
+            heroName.fontSize = 24f;
+            heroName.enableAutoSizing = false;
             heroName.fontStyle = FontStyles.Bold;
             heroName.alignment = TextAlignmentOptions.MidlineLeft;
 
@@ -299,10 +297,8 @@ public class PickHero : MonoBehaviour
                 tagline.gameObject.name = "Effect";
                 heroDescriptionTexts[i] = text;
                 text.text = string.Empty;
-                text.fontSize = 10f;
-                text.enableAutoSizing = true;
-                text.fontSizeMin = 7f;
-                text.fontSizeMax = 10f;
+                text.fontSize = 18f;
+                text.enableAutoSizing = false;
                 text.fontStyle = FontStyles.Normal;
                 text.alignment = TextAlignmentOptions.TopLeft;
                 text.lineSpacing = 2f;
@@ -321,7 +317,7 @@ public class PickHero : MonoBehaviour
             heroLevelButtonTexts[i] = levelText;
             heroUpgradeTexts[i] = upgrade;
             heroQuestions[i] = CreateModelBox(card, portrait.gameObject);
-            LayoutAboutText(heroName, heroDescriptionTexts[i]);
+            LayoutAboutStack(card, heroName, heroDescriptionTexts[i], heroSchoolRows[i].transform);
             heroLockLabels[i] = LockLabel(card, "Held by Solbebid");
         }
         MakeScrollableColumn(heroPanel, "HERO", heroColor, heroButtons);
@@ -394,29 +390,25 @@ public class PickHero : MonoBehaviour
             button.name = "Button " + items[i];
             TMP_Text weaponName = button.GetComponentInChildren<TMP_Text>();
             weaponName.gameObject.name = "Name";
-            weaponName.fontSize = 14;
+            weaponName.fontSize = 24;
             weaponName.fontStyle = FontStyles.Bold;
             weaponNameTexts[i] = weaponName;
             weaponPreviews[i] = ProjectilePreview(button.transform, ProjectileSprite(projectiles[i]),
                 items[i] == Loadout.Laser ? (Color)new Color32(0, 225, 255, 255) : ProjectileColor(projectiles[i]));
-            weaponName.enableAutoSizing = true;
-            weaponName.fontSizeMin = 10f;
-            weaponName.fontSizeMax = 14f;
+            weaponName.enableAutoSizing = false;
             weaponName.alignment = TextAlignmentOptions.MidlineLeft;
             TMP_Text description = Text(string.Empty, button.transform, Vector2.zero,
-                Vector2.zero, 10, new Color32(42, 45, 58, 255));
+                Vector2.zero, 18, new Color32(42, 45, 58, 255));
             description.gameObject.name = "Effect";
             description.alignment = TextAlignmentOptions.MidlineLeft;
             description.enableWordWrapping = true;
-            description.enableAutoSizing = true;
-            description.fontSizeMin = 8;
-            description.fontSizeMax = 10;
+            description.enableAutoSizing = false;
             weaponDescriptionTexts[i] = description;
             button.onClick.AddListener(() => SelectWeapon(items[index]));
             string captured = items[i];
             weaponButtons[i] = button;
             weaponFactTexts[i] = Text(string.Empty, button.transform, Vector2.zero, Vector2.zero,
-                9f, new Color32(92, 83, 108, 255));
+                17f, new Color32(92, 83, 108, 255));
             weaponFactTexts[i].gameObject.name = "Weapon facts";
             weaponFactTexts[i].alignment = TextAlignmentOptions.MidlineLeft;
             Button levelButton;
@@ -428,7 +420,7 @@ public class PickHero : MonoBehaviour
             weaponLevelButtonTexts[i] = levelText;
             weaponUpgradeTexts[i] = upgrade;
             weaponQuestions[i] = CreateModelBox(button.transform, weaponPreviews[i]);
-            LayoutAboutText(weaponName, description, weaponFactTexts[i]);
+            LayoutAboutStack(button.transform, weaponName, description, weaponFactTexts[i].transform);
             weaponLockLabels[i] = LockLabel(button.transform, "Found in a chest");
         }
         MakeScrollableColumn(weaponPanel, "WEAPON", weaponColor, weaponButtons);
@@ -443,29 +435,30 @@ public class PickHero : MonoBehaviour
 
     private void CreateChrome()
     {
-        GameObject footer = Rect("Loadout footer", transform, new Vector2(0, -257), new Vector2(750, 62));
+        GameObject footer = Rect("Loadout footer", transform, new Vector2(0, -474), new Vector2(1828, 84));
         StylePanel(footer, Color.white);
-        pickedChips = Rect("Picked chips", footer.transform, new Vector2(-150, 0), new Vector2(420, 50)).transform;
+        pickedChips = Rect("Picked chips", footer.transform, new Vector2(-300, 0), new Vector2(1160, 62)).transform;
 
-        itemSlotsBox = Rect("Item slots", footer.transform, new Vector2(102, 0), new Vector2(118, 40));
-        StylePanel(itemSlotsBox, passiveColor);
-        itemSlotsText = Text(string.Empty, itemSlotsBox.transform, Vector2.zero, new Vector2(110, 36),
-            11, new Color32(28, 28, 36, 255));
+        itemSlotsBox = Rect("Item slots", footer.transform, new Vector2(387, 0), new Vector2(190, 48));
+        StylePanel(itemSlotsBox, passiveColor, ThinBorder);
+        itemSlotsText = Text(string.Empty, itemSlotsBox.transform, Vector2.zero, new Vector2(178, 42),
+            18, new Color32(28, 28, 36, 255));
         itemSlotsText.fontStyle = FontStyles.Bold;
 
-        GameObject wallet = Rect("Currency", footer.transform, new Vector2(220, 0), new Vector2(108, 40));
-        StylePanel(wallet, upgradeColor);
-        walletText = Text(string.Empty, wallet.transform, Vector2.zero, new Vector2(100, 36), 11,
+        GameObject wallet = Rect("Currency", footer.transform, new Vector2(587, 0), new Vector2(190, 48));
+        StylePanel(wallet, upgradeColor, ThinBorder);
+        walletText = Text(string.Empty, wallet.transform, new Vector2(-10f, 0f), new Vector2(156, 42), 18,
             new Color32(28, 28, 36, 255));
         walletText.fontStyle = FontStyles.Bold;
-        CreateCurrencyIcon(wallet.transform, new Vector2(42f, 0f));
+        CreateCurrencyIcon(wallet.transform, new Vector2(72f, 0f), 12f);
 
-        rightButton = CreateButton("START RUN", footer.transform, new Vector2(315, 0), new Vector2(164, 48),
+        rightButton = CreateButton("START RUN", footer.transform, new Vector2(797, 0), new Vector2(210, 62),
             new Color32(250, 205, 72, 255), Color.black);
-        StylePanel(rightButton.gameObject, new Color32(250, 205, 72, 255));
+        StylePanel(rightButton.gameObject, new Color32(250, 205, 72, 255), ThinBorder);
         TMP_Text startText = rightButton.GetComponentInChildren<TMP_Text>();
         startText.fontStyle = FontStyles.Bold;
-        startText.fontSize = 16f;
+        startText.fontSize = 30f;
+        startText.enableAutoSizing = false;
         rightButton.onClick.AddListener(NextStep);
     }
 
@@ -672,7 +665,7 @@ public class PickHero : MonoBehaviour
         if (outline)
         {
             outline.effectColor = picked ? color : new Color32(28, 28, 36, 255);
-            outline.effectDistance = picked ? new Vector2(6f, -6f) : new Vector2(3f, -3f);
+            outline.effectDistance = picked ? new Vector2(8f, -8f) : new Vector2(ThinBorder, -ThinBorder);
             outline.useGraphicAlpha = false;
         }
         CanvasGroup group = card.GetComponent<CanvasGroup>();
@@ -686,7 +679,7 @@ public class PickHero : MonoBehaviour
             GameObject child = pickedChips.GetChild(i).gameObject;
             if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
         }
-        float x = -200f;
+        float x = -570f;
         AddPickedChip(hero, heroColor, ref x);
         AddPickedChip(weapon, weaponColor, ref x);
         AddPickedChip(passiveItem, passiveColor, ref x);
@@ -696,37 +689,36 @@ public class PickHero : MonoBehaviour
     private void AddPickedChip(string value, Color color, ref float x)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
-        float width = Mathf.Clamp(54f + value.Length * 5f, 78f, 128f);
+        float width = Mathf.Clamp(42f + value.Length * 12f, 110f, 210f);
         GameObject chip = Rect("Picked " + value, pickedChips, new Vector2(x + width * .5f, 0f),
-            new Vector2(width, 36f));
-        StylePanel(chip, color);
+            new Vector2(width, 42f));
+        StylePanel(chip, color, ThinBorder);
         TMP_Text label = Text(value.ToUpperInvariant(), chip.transform, Vector2.zero,
-            new Vector2(width - 8f, 30f), 10f, new Color32(28, 28, 36, 255));
+            new Vector2(width - 18f, 36f), 20f, new Color32(28, 28, 36, 255));
         label.fontStyle = FontStyles.Bold;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 7f;
-        x += width + 8f;
+        label.enableAutoSizing = false;
+        x += width + 10f;
     }
 
     private void LayoutFooter(bool showItems)
     {
-        RectTransform wallet = walletText.transform.parent.GetComponent<RectTransform>();
-        wallet.anchoredPosition = new Vector2(showItems ? 220f : 156f, 0f);
-        itemSlotsBox.GetComponent<RectTransform>().anchoredPosition = new Vector2(102f, 0f);
+        itemSlotsBox.GetComponent<RectTransform>().anchoredPosition = new Vector2(387f, 0f);
     }
 
     private void LayoutColumns(bool showItems)
     {
         if (showItems)
         {
-            SetColumn(heroPanel, new Vector2(-250, 28), new Vector2(240, 500));
-            SetColumn(weaponPanel, new Vector2(0, 28), new Vector2(240, 500));
-            SetColumn(passivePanel, new Vector2(250, 28), new Vector2(240, 500));
+            float width = (1828f - 32f) / 3f;
+            SetColumn(heroPanel, new Vector2(-width - 16f, 48f), new Vector2(width, 928f));
+            SetColumn(weaponPanel, new Vector2(0f, 48f), new Vector2(width, 928f));
+            SetColumn(passivePanel, new Vector2(width + 16f, 48f), new Vector2(width, 928f));
         }
         else
         {
-            SetColumn(heroPanel, new Vector2(-190, 28), new Vector2(365, 500));
-            SetColumn(weaponPanel, new Vector2(190, 28), new Vector2(365, 500));
+            float width = (1828f - 16f) / 2f;
+            SetColumn(heroPanel, new Vector2(-(width + 16f) * .5f, 48f), new Vector2(width, 928f));
+            SetColumn(weaponPanel, new Vector2((width + 16f) * .5f, 48f), new Vector2(width, 928f));
         }
     }
 
@@ -738,19 +730,19 @@ public class PickHero : MonoBehaviour
         ScrollRect scroll = column.GetComponent<ScrollRect>();
         if (!scroll || !scroll.content) return;
         foreach (RectTransform card in scroll.content)
-            card.sizeDelta = new Vector2(size.x - 22f, card.sizeDelta.y);
+            card.sizeDelta = new Vector2(size.x - 70f, CardHeight);
     }
 
     private static void RelayoutVisibleCards(GameObject column)
     {
         ScrollRect scroll = column.GetComponent<ScrollRect>();
         if (!scroll || !scroll.content) return;
-        float y = -8f;
+        float y = -12f;
         foreach (RectTransform card in scroll.content)
         {
             if (!card.gameObject.activeSelf) continue;
             card.anchoredPosition = new Vector2(0f, y);
-            y -= card.sizeDelta.y + 10f;
+            y -= card.sizeDelta.y + 12f;
         }
         scroll.content.sizeDelta = new Vector2(0f, Mathf.Max(0f, -y));
     }
@@ -823,16 +815,16 @@ public class PickHero : MonoBehaviour
         headingRect.anchorMin = new Vector2(0f, 1f);
         headingRect.anchorMax = new Vector2(1f, 1f);
         headingRect.pivot = new Vector2(.5f, 1f);
-        headingRect.offsetMin = new Vector2(0f, -52f);
+        headingRect.offsetMin = new Vector2(0f, -64f);
         headingRect.offsetMax = Vector2.zero;
         heading.AddComponent<Image>().color = titleColor;
-        TMP_Text headingText = Text(title, heading.transform, Vector2.zero, Vector2.zero, 20,
+        TMP_Text headingText = Text(title, heading.transform, Vector2.zero, Vector2.zero, 30,
             new Color32(28, 28, 36, 255));
         RectTransform textRect = headingText.rectTransform;
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(12f, 0f);
-        textRect.offsetMax = new Vector2(-8f, 0f);
+        textRect.offsetMin = new Vector2(16f, 0f);
+        textRect.offsetMax = new Vector2(-12f, 0f);
         headingText.fontStyle = FontStyles.Bold;
         headingText.alignment = TextAlignmentOptions.MidlineLeft;
 
@@ -840,8 +832,8 @@ public class PickHero : MonoBehaviour
         RectTransform viewport = viewportObject.GetComponent<RectTransform>();
         viewport.anchorMin = Vector2.zero;
         viewport.anchorMax = Vector2.one;
-        viewport.offsetMin = new Vector2(6f, 6f);
-        viewport.offsetMax = new Vector2(-20f, -58f);
+        viewport.offsetMin = new Vector2(12f, 12f);
+        viewport.offsetMax = new Vector2(-34f, -68f);
         viewportObject.AddComponent<RectMask2D>();
 
         GameObject contentObject = Rect("Cards", viewport, Vector2.zero, Vector2.zero);
@@ -864,7 +856,7 @@ public class PickHero : MonoBehaviour
             Outline outline = card.GetComponent<Outline>();
             if (!outline) outline = card.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color32(28, 28, 36, 255);
-            outline.effectDistance = new Vector2(3f, -3f);
+            outline.effectDistance = new Vector2(ThinBorder, -ThinBorder);
             outline.useGraphicAlpha = false;
         }
         ScrollRect scroll = panel.AddComponent<ScrollRect>();
@@ -874,7 +866,7 @@ public class PickHero : MonoBehaviour
         scroll.vertical = true;
         scroll.inertia = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 24f;
+        scroll.scrollSensitivity = 40f;
         scroll.verticalScrollbar = CreateScrollbar(panel.transform, titleColor);
         scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
         scroll.verticalScrollbarSpacing = 4f;
@@ -888,8 +880,8 @@ public class PickHero : MonoBehaviour
         trackRect.anchorMin = new Vector2(1f, 0f);
         trackRect.anchorMax = Vector2.one;
         trackRect.pivot = new Vector2(1f, .5f);
-        trackRect.offsetMin = new Vector2(-16f, 6f);
-        trackRect.offsetMax = new Vector2(-4f, -58f);
+        trackRect.offsetMin = new Vector2(-22f, 12f);
+        trackRect.offsetMax = new Vector2(0f, -68f);
         track.AddComponent<Image>().color = new Color32(216, 210, 220, 255);
 
         GameObject sliding = Rect("Sliding area", track.transform, Vector2.zero, Vector2.zero);
@@ -915,7 +907,7 @@ public class PickHero : MonoBehaviour
         return scrollbar;
     }
 
-    private static void StylePanel(GameObject panel, Color color)
+    private static void StylePanel(GameObject panel, Color color, float borderWidth = 4f)
     {
         Image image = panel.GetComponent<Image>();
         if (!image) image = panel.AddComponent<Image>();
@@ -925,7 +917,8 @@ public class PickHero : MonoBehaviour
         Outline outline = panel.GetComponent<Outline>();
         if (!outline) outline = panel.AddComponent<Outline>();
         outline.effectColor = new Color32(28, 28, 36, 255);
-        outline.effectDistance = new Vector2(4f, -4f);
+        outline.effectDistance = new Vector2(borderWidth, -borderWidth);
+        outline.useGraphicAlpha = false;
     }
 
     private static TMP_Text LabelBox(string objectName, Transform parent, Vector2 position,
@@ -956,17 +949,15 @@ public class PickHero : MonoBehaviour
         nowRect.anchorMin = new Vector2(0f, .5f);
         nowRect.anchorMax = new Vector2(1f, 1f);
         nowRect.offsetMin = Vector2.zero;
-        nowRect.offsetMax = new Vector2(-68f, 0f);
+        nowRect.offsetMax = new Vector2(-96f, 0f);
         nowRow.AddComponent<Image>().color = Color.white;
-        now = Text(string.Empty, nowRow.transform, Vector2.zero, Vector2.zero, 10f,
+        now = Text(string.Empty, nowRow.transform, Vector2.zero, Vector2.zero, 17f,
             new Color32(42, 45, 58, 255));
-        Stretch(now.rectTransform, 7f, 5f, 2f, 2f);
+        Stretch(now.rectTransform, 14f, 8f, 2f, 2f);
         now.alignment = TextAlignmentOptions.MidlineLeft;
         now.enableWordWrapping = false;
         now.overflowMode = TextOverflowModes.Ellipsis;
-        now.enableAutoSizing = true;
-        now.fontSizeMin = 6f;
-        now.fontSizeMax = 10f;
+        now.enableAutoSizing = false;
         now.fontStyle = FontStyles.Normal;
 
         GameObject nextRow = Rect("NEXT", strip.transform, Vector2.zero, Vector2.zero);
@@ -974,17 +965,15 @@ public class PickHero : MonoBehaviour
         nextRect.anchorMin = Vector2.zero;
         nextRect.anchorMax = new Vector2(1f, .5f);
         nextRect.offsetMin = Vector2.zero;
-        nextRect.offsetMax = new Vector2(-68f, 0f);
-        next = Text(string.Empty, nextRow.transform, Vector2.zero, Vector2.zero, 10f,
-            new Color32(42, 45, 58, 255));
+        nextRect.offsetMax = new Vector2(-96f, 0f);
+        next = Text(string.Empty, nextRow.transform, Vector2.zero, Vector2.zero, 17f,
+            new Color32(92, 83, 108, 255));
         next.gameObject.name = "Upgrade effect";
-        Stretch(next.rectTransform, 7f, 5f, 2f, 2f);
+        Stretch(next.rectTransform, 14f, 8f, 2f, 2f);
         next.alignment = TextAlignmentOptions.MidlineLeft;
         next.enableWordWrapping = false;
         next.overflowMode = TextOverflowModes.Ellipsis;
-        next.enableAutoSizing = true;
-        next.fontSizeMin = 6f;
-        next.fontSizeMax = 9f;
+        next.enableAutoSizing = false;
         next.fontStyle = FontStyles.Normal;
 
         button = CreateButton(string.Empty, strip.transform, Vector2.zero, Vector2.zero,
@@ -994,22 +983,24 @@ public class PickHero : MonoBehaviour
         buttonRect.anchorMin = new Vector2(1f, 0f);
         buttonRect.anchorMax = Vector2.one;
         buttonRect.pivot = new Vector2(1f, .5f);
-        buttonRect.offsetMin = new Vector2(-68f, 0f);
+        buttonRect.offsetMin = new Vector2(-96f, 0f);
         buttonRect.offsetMax = Vector2.zero;
         button.onClick.AddListener(buy);
-        CreateCurrencyIcon(button.transform, new Vector2(21f, 0f));
+        Outline buyOutline = button.gameObject.AddComponent<Outline>();
+        buyOutline.effectColor = new Color32(28, 28, 36, 255);
+        buyOutline.effectDistance = new Vector2(ThinBorder, -ThinBorder);
+        buyOutline.useGraphicAlpha = false;
+        CreateCurrencyIcon(button.transform, new Vector2(29f, 0f), 12f);
         TMP_Text buyText = button.GetComponentInChildren<TMP_Text>();
         Stretch(buyText.rectTransform, 3f, 3f, 3f, 3f);
         buyText.fontStyle = FontStyles.Bold;
-        buyText.enableAutoSizing = true;
-        buyText.fontSize = 16f;
-        buyText.fontSizeMin = 10f;
-        buyText.fontSizeMax = 16f;
+        buyText.enableAutoSizing = false;
+        buyText.fontSize = 20f;
     }
 
-    private static void CreateCurrencyIcon(Transform parent, Vector2 position)
+    private static void CreateCurrencyIcon(Transform parent, Vector2 position, float size)
     {
-        GameObject icon = Rect("Currency icon", parent, position, new Vector2(8f, 8f));
+        GameObject icon = Rect("Currency icon", parent, position, new Vector2(size, size));
         icon.AddComponent<Image>().color = new Color32(28, 28, 36, 255);
         icon.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
     }
@@ -1019,13 +1010,13 @@ public class PickHero : MonoBehaviour
         GameObject box = Rect("Model box", card, Vector2.zero, Vector2.zero);
         RectTransform boxRect = box.GetComponent<RectTransform>();
         boxRect.anchorMin = boxRect.anchorMax = boxRect.pivot = new Vector2(0f, 1f);
-        boxRect.anchoredPosition = new Vector2(8f, -8f);
-        boxRect.sizeDelta = new Vector2(64f, 64f);
-        StylePanel(box, new Color32(238, 240, 245, 255));
+        boxRect.anchoredPosition = new Vector2(12f, -12f);
+        boxRect.sizeDelta = new Vector2(ModelSize, ModelSize);
+        StylePanel(box, new Color32(238, 240, 245, 255), ThinBorder);
 
         artwork.transform.SetParent(box.transform, false);
-        Stretch(artwork.GetComponent<RectTransform>(), 5f, 5f, 5f, 5f);
-        TMP_Text question = Text("?", box.transform, Vector2.zero, Vector2.zero, 38f,
+        Stretch(artwork.GetComponent<RectTransform>(), 6f, 6f, 6f, 6f);
+        TMP_Text question = Text("?", box.transform, Vector2.zero, Vector2.zero, 60f,
             new Color32(73, 65, 81, 255));
         question.gameObject.name = "Question";
         Stretch(question.rectTransform, 0f, 0f, 0f, 0f);
@@ -1042,48 +1033,78 @@ public class PickHero : MonoBehaviour
             background.color = unlocked ? new Color32(238, 240, 245, 255) : new Color32(170, 162, 177, 255);
     }
 
-    private static void LayoutAboutText(TMP_Text name, TMP_Text description, TMP_Text detail = null)
+    private static void LayoutAboutStack(Transform card, TMP_Text name, TMP_Text description,
+        Transform detail = null)
     {
-        AnchorToTop(name.rectTransform, 80f, 8f, 8f, 20f);
+        GameObject stack = Rect("About text", card, Vector2.zero, Vector2.zero);
+        RectTransform stackRect = stack.GetComponent<RectTransform>();
+        stackRect.anchorMin = new Vector2(0f, 1f);
+        stackRect.anchorMax = Vector2.one;
+        stackRect.pivot = new Vector2(.5f, 1f);
+        stackRect.offsetMin = new Vector2(126f, -CardHeight + LevelHeight + 10f);
+        stackRect.offsetMax = new Vector2(-16f, -12f);
+
+        VerticalLayoutGroup layout = stack.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 4f;
+        layout.childAlignment = TextAnchor.UpperLeft;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        name.transform.SetParent(stack.transform, false);
         name.alignment = TextAlignmentOptions.MidlineLeft;
         name.fontStyle = FontStyles.Bold;
         name.enableWordWrapping = false;
         name.overflowMode = TextOverflowModes.Ellipsis;
+        name.fontSize = 24f;
+        name.enableAutoSizing = false;
+        LayoutElement nameLayout = name.gameObject.AddComponent<LayoutElement>();
+        nameLayout.preferredHeight = 28f;
 
-        AnchorToTop(description.rectTransform, 80f, 8f, 30f, detail ? 38f : 60f);
+        description.transform.SetParent(stack.transform, false);
         description.alignment = TextAlignmentOptions.TopLeft;
         description.enableWordWrapping = true;
-        description.fontSize = 10f;
-        description.fontSizeMin = 8f;
-        description.fontSizeMax = 10f;
-        if (!detail) return;
+        description.overflowMode = TextOverflowModes.Overflow;
+        description.fontSize = 18f;
+        description.enableAutoSizing = false;
 
-        AnchorToTop(detail.rectTransform, 80f, 8f, 72f, 18f);
-        detail.enableWordWrapping = false;
-        detail.overflowMode = TextOverflowModes.Ellipsis;
-        detail.fontSize = 9f;
+        if (!detail) return;
+        detail.SetParent(stack.transform, false);
+        TMP_Text detailText = detail.GetComponent<TMP_Text>();
+        if (detailText)
+        {
+            detailText.fontSize = 17f;
+            detailText.enableAutoSizing = false;
+            detailText.enableWordWrapping = false;
+            detailText.overflowMode = TextOverflowModes.Ellipsis;
+            LayoutElement detailLayout = detail.gameObject.AddComponent<LayoutElement>();
+            detailLayout.preferredHeight = 24f;
+        }
     }
 
     private static GameObject CreateSchoolRow(Transform card, HeroCalibration hero,
         out TMP_Text home, out TMP_Text banned, out TMP_Text joke)
     {
         GameObject row = Rect("Schools", card, Vector2.zero, Vector2.zero);
-        RectTransform rowRect = row.GetComponent<RectTransform>();
-        rowRect.anchorMin = Vector2.zero;
-        rowRect.anchorMax = new Vector2(1f, 0f);
-        rowRect.pivot = new Vector2(.5f, 0f);
-        rowRect.offsetMin = new Vector2(8f, LevelHeight + 8f);
-        rowRect.offsetMax = new Vector2(-8f, LevelHeight + 34f);
+        LayoutElement rowLayout = row.AddComponent<LayoutElement>();
+        rowLayout.preferredHeight = 30f;
 
-        TMP_Text homeLabel = SchoolText("HOME", row.transform, 0f, 19f, 6f,
+        float homeWidth = SchoolChipWidth(hero.homeSchool);
+        float bannedWidth = SchoolChipWidth(hero.bannedSchool);
+        TMP_Text homeLabel = SchoolText("HOME", row.transform, 0f, 40f, 14f,
             new Color32(92, 83, 108, 255));
+        homeLabel.gameObject.name = "HOME";
         homeLabel.fontStyle = FontStyles.Bold;
-        home = SchoolChip("Home school", hero.homeSchool, row.transform, 19f, 38f);
-        TMP_Text bannedLabel = SchoolText("BANNED", row.transform, 59f, 27f, 6f,
+        home = SchoolChip("Home school", hero.homeSchool, row.transform, 44f, homeWidth);
+        float bannedLabelX = 44f + homeWidth + 6f;
+        TMP_Text bannedLabel = SchoolText("BANNED", row.transform, bannedLabelX, 55f, 14f,
             new Color32(92, 83, 108, 255));
+        bannedLabel.gameObject.name = "BANNED";
         bannedLabel.fontStyle = FontStyles.Bold;
-        banned = SchoolChip("Banned school", hero.bannedSchool, row.transform, 86f, 42f);
-        joke = SchoolText(hero.jokeLine, row.transform, 130f, 0f, 6.5f,
+        float bannedChipX = bannedLabelX + 59f;
+        banned = SchoolChip("Banned school", hero.bannedSchool, row.transform, bannedChipX, bannedWidth);
+        joke = SchoolText(hero.jokeLine, row.transform, bannedChipX + bannedWidth + 8f, 0f, 17f,
             new Color32(42, 45, 58, 255));
         joke.gameObject.name = "Joke";
         joke.fontStyle = FontStyles.Italic;
@@ -1093,6 +1114,8 @@ public class PickHero : MonoBehaviour
         return row;
     }
 
+    private static float SchoolChipWidth(string school) => Mathf.Max(44f, 16f + school.Length * 6.5f);
+
     private static TMP_Text SchoolChip(string name, string school, Transform parent, float x, float width)
     {
         GameObject chip = Rect(name + " chip", parent, Vector2.zero, Vector2.zero);
@@ -1100,16 +1123,15 @@ public class PickHero : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(0f, 1f);
         rect.pivot = new Vector2(0f, .5f);
-        rect.offsetMin = new Vector2(x, 2f);
-        rect.offsetMax = new Vector2(x + width, -2f);
-        StylePanel(chip, SchoolColor(school));
+        rect.offsetMin = new Vector2(x, 1f);
+        rect.offsetMax = new Vector2(x + width, -1f);
+        StylePanel(chip, SchoolColor(school), ThinBorder);
         TMP_Text text = Text(school.ToUpperInvariant(), chip.transform, Vector2.zero, Vector2.zero,
-            7f, Color.white);
-        Stretch(text.rectTransform, 3f, 3f, 0f, 0f);
+            14f, Color.white);
+        Stretch(text.rectTransform, 6f, 6f, 0f, 0f);
         text.gameObject.name = name;
         text.fontStyle = FontStyles.Bold;
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 5f;
+        text.enableAutoSizing = false;
         return text;
     }
 
@@ -1155,13 +1177,12 @@ public class PickHero : MonoBehaviour
         rect.pivot = new Vector2(.5f, 0f);
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = new Vector2(0f, LevelHeight);
-        StylePanel(box, new Color32(184, 176, 191, 255));
+        StylePanel(box, new Color32(184, 176, 191, 255), ThinBorder);
         TMP_Text label = Text(text.ToUpperInvariant(), box.transform, Vector2.zero,
-            Vector2.zero, 10f, new Color32(73, 65, 81, 255));
-        Stretch(label.rectTransform, 8f, 8f, 4f, 4f);
+            Vector2.zero, 17f, new Color32(73, 65, 81, 255));
+        Stretch(label.rectTransform, 14f, 14f, 4f, 4f);
         label.fontStyle = FontStyles.Bold;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 8f;
+        label.enableAutoSizing = false;
         return box;
     }
 
