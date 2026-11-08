@@ -55,6 +55,10 @@ A failed build: look in the log for `error CS`, `Compilation failed` and the fir
 - In the report's "how to check", list what to try in the playtest: concrete actions and what
   should happen, in the order to try them.
 - Don't commit, publish or upload anything; the dispatcher commits and the user publishes.
+- UI text is never cropped: no ellipsis, truncation, mid-word wrapping or auto-shrinking. The layout
+  grows to fit the text, never the other way round. A card that builds or changes a screen adds an
+  EditMode test that fills it with the longest real content and asserts that no TMP text overflows or
+  truncates.
 - Unity edits scenes, prefabs and `.meta` files as text. Keep each `.meta` next to its asset and
   never change an existing GUID.
 - Keep generators (scripts, sfxr definitions) next to the art and sound they produce, so the
