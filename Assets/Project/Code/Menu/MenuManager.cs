@@ -28,7 +28,7 @@ public class MenuManager : MonoBehaviour
         gameSetup.Clear();
         Canvas canvas = FindObjectOfType<Canvas>();
         settingsView = MainMenuView.CreateSettingsOverlay(canvas.transform);
-        MenuLayout.Apply(canvas.transform, settingsView.OpenSettings);
+        MenuLayout.Apply(canvas.transform, settingsView.ToggleSettings);
         MenuEyes.Create(canvas.transform);
     }
 

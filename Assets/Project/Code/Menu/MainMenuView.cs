@@ -17,7 +17,9 @@ public sealed class MainMenuView : MonoBehaviour
     {
         settings = Rect("Settings", transform);
         Stretch(settings.GetComponent<RectTransform>());
-        settings.AddComponent<Image>().color = Color.clear;
+        Image settingsOutside = settings.AddComponent<Image>();
+        settingsOutside.color = Color.clear;
+        settingsOutside.raycastTarget = false;
 
         GameObject window = Rect("Settings window", settings.transform);
         MenuWindowFrame.Apply(window.GetComponent<RectTransform>(), MenuWindowFrame.SettingsSize);
@@ -29,16 +31,13 @@ public sealed class MainMenuView : MonoBehaviour
             Vector2.zero, new Vector2(0f, 74f), new Vector2(.5f, 1f));
         header.AddComponent<Image>().color = Yellow;
 
-        TMP_Text eyebrow = Text("SPACE DIBEBLOS", header.transform, 12f, Ink,
-            TextAlignmentOptions.TopLeft);
-        eyebrow.fontStyle = FontStyles.Bold;
-        Place(eyebrow.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(20f, -9f), new Vector2(300f, 20f), new Vector2(0f, 1f));
         TMP_Text heading = Text("SETTINGS", header.transform, 31f, Ink,
-            TextAlignmentOptions.TopLeft);
+            TextAlignmentOptions.MidlineLeft);
         heading.fontStyle = FontStyles.Bold;
-        Place(heading.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(20f, -28f), new Vector2(300f, 42f), new Vector2(0f, 1f));
+        heading.rectTransform.anchorMin = Vector2.zero;
+        heading.rectTransform.anchorMax = Vector2.one;
+        heading.rectTransform.offsetMin = new Vector2(20f, 0f);
+        heading.rectTransform.offsetMax = new Vector2(-85f, 0f);
 
         Button close = Button("×", header.transform, Pink, 50f);
         Place(close.GetComponent<RectTransform>(), new Vector2(1f, .5f),
@@ -69,11 +68,15 @@ public sealed class MainMenuView : MonoBehaviour
         return view;
     }
 
-    public void OpenSettings()
+    public void ToggleSettings()
     {
-        transform.SetAsLastSibling();
-        settings.SetActive(true);
-        UpdateSoundStatus();
+        bool open = !settings.activeSelf;
+        settings.SetActive(open);
+        if (open)
+        {
+            transform.SetAsLastSibling();
+            UpdateSoundStatus();
+        }
     }
 
     private void CloseSettings()
@@ -160,14 +163,15 @@ public sealed class MainMenuView : MonoBehaviour
 
 public static class MenuWindowFrame
 {
-    public static readonly Vector2 SettingsSize = new Vector2(460f, 280f);
-    public static readonly Vector2 HistorySize = new Vector2(560f, 420f);
-    public static readonly Vector2 SummarySize = new Vector2(620f, 470f);
+    public static readonly Vector2 SettingsSize = new Vector2(420f, 280f);
+    public static readonly Vector2 HistorySize = new Vector2(430f, 420f);
+    public static readonly Vector2 SummarySize = new Vector2(450f, 470f);
+    public static readonly Vector2 Center = new Vector2(170f, 0f);
 
     public static void Apply(RectTransform rect, Vector2 size)
     {
         rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
-        rect.anchoredPosition = Vector2.zero;
+        rect.anchoredPosition = Center;
         rect.sizeDelta = size;
     }
 }

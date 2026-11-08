@@ -123,6 +123,8 @@ public class RunSummaryView : MonoBehaviour
         RectTransform backdrop = CreatePanel("Backdrop", transform,
             windowed ? Color.clear : Night);
         Stretch(backdrop);
+        if (windowed)
+            backdrop.GetComponent<Image>().raycastTarget = false;
 
         RectTransform card = CreatePanel("Summary card", backdrop, Paper, true);
         if (windowed)
@@ -268,7 +270,7 @@ public class RunSummaryView : MonoBehaviour
         PlaceFromTop(meta.rectTransform, 18f, 12f, -160f, 25f);
 
         TMP_Text result = CreateText("Result", header, run.success ? "VICTORY" : "RUN OVER",
-            38, run.success ? new Color32(50, 121, 76, 255) : LoseColor, FontStyles.Bold);
+            32, run.success ? new Color32(50, 121, 76, 255) : LoseColor, FontStyles.Bold);
         result.alignment = TextAlignmentOptions.Left;
         PlaceFromTop(result.rectTransform, 18f, 40f, -160f, 54f);
 

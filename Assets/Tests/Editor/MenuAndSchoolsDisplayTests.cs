@@ -105,7 +105,7 @@ public class MenuAndSchoolsDisplayTests
     }
 
     [Test]
-    public void SettingsAndHistoryUseModestCenteredWindowsWithTopRightCloseButtons()
+    public void SettingsAndHistoryLeaveMenuButtonsClickableAndUseTopRightCloseButtons()
     {
         Canvas canvas = CreateCanvas();
         MainMenuView settings = MainMenuView.CreateSettingsOverlay(canvas.transform);
@@ -126,12 +126,24 @@ public class MenuAndSchoolsDisplayTests
 
         Assert.That(settingsScreen.GetComponent<Image>().color.a, Is.Zero);
         Assert.That(historyScreen.GetComponent<Image>().color.a, Is.Zero);
+        Assert.That(settingsScreen.GetComponent<Image>().raycastTarget, Is.False);
+        Assert.That(historyScreen.GetComponent<Image>().raycastTarget, Is.False);
         AssertWindowFrame((RectTransform)settingsWindow, MenuWindowFrame.SettingsSize);
         AssertWindowFrame((RectTransform)historyWindow, MenuWindowFrame.HistorySize);
         AssertTopRightClose(settingsWindow);
         AssertTopRightClose(historyWindow);
         Assert.That(settingsWindow.GetComponentsInChildren<TMP_Text>(true)
             .Any(text => text.text.Contains("BACK")), Is.False);
+        Assert.That(settingsWindow.GetComponentsInChildren<TMP_Text>(true)
+            .Any(text => text.text == "SPACE DIBEBLOS"), Is.False);
+        Assert.That(historyWindow.GetComponentsInChildren<TMP_Text>(true)
+            .Any(text => text.text == "SPACE DIBEBLOS"), Is.False);
+
+        Assert.That(settingsScreen.gameObject.activeSelf, Is.False);
+        settings.ToggleSettings();
+        Assert.That(settingsScreen.gameObject.activeSelf, Is.True);
+        settings.ToggleSettings();
+        Assert.That(settingsScreen.gameObject.activeSelf, Is.False);
     }
 
     [Test]
@@ -166,6 +178,7 @@ public class MenuAndSchoolsDisplayTests
         Assert.That(summaryRect.anchorMax, Is.EqualTo(Vector2.one));
         Assert.That(summary.Find("Backdrop/Summary card"), Is.Not.Null);
         Assert.That(summary.Find("Backdrop").GetComponent<Image>().color.a, Is.Zero);
+        Assert.That(summary.Find("Backdrop").GetComponent<Image>().raycastTarget, Is.False);
         Transform summaryCard = summary.Find("Backdrop/Summary card");
         AssertWindowFrame((RectTransform)summaryCard, MenuWindowFrame.SummarySize);
         AssertTopRightClose(summaryCard);
@@ -239,8 +252,10 @@ public class MenuAndSchoolsDisplayTests
     {
         Assert.That(rect.anchorMin, Is.EqualTo(Vector2.one * .5f));
         Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one * .5f));
-        Assert.That(rect.anchoredPosition, Is.EqualTo(Vector2.zero));
+        Assert.That(rect.anchoredPosition, Is.EqualTo(MenuWindowFrame.Center));
         Assert.That(rect.sizeDelta, Is.EqualTo(size));
+        Assert.That(rect.anchoredPosition.x - size.x * .5f, Is.GreaterThanOrEqualTo(-60f),
+            "The dialog must stay to the right of the 340 px menu strip.");
         Assert.That(rect.GetComponent<Outline>(), Is.Not.Null);
     }
 

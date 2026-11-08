@@ -39,7 +39,9 @@ public class History : MonoBehaviour
     {
         listPanel = Rect("Run history screen", transform);
         Stretch(listPanel.GetComponent<RectTransform>());
-        listPanel.AddComponent<Image>().color = Color.clear;
+        Image historyOutside = listPanel.AddComponent<Image>();
+        historyOutside.color = Color.clear;
+        historyOutside.raycastTarget = false;
 
         GameObject window = Rect("History window", listPanel.transform);
         RectTransform windowRect = window.GetComponent<RectTransform>();
@@ -56,14 +58,10 @@ public class History : MonoBehaviour
         headerRect.anchoredPosition = Vector2.zero;
         header.AddComponent<Image>().color = Yellow;
 
-        TMP_Text eyebrow = Text("SPACE DIBEBLOS", header.transform, 12f, Ink,
-            TextAlignmentOptions.TopLeft);
-        eyebrow.fontStyle = FontStyles.Bold;
-        SetOffsets(eyebrow.rectTransform, 20f, 85f, 43f, 8f);
         TMP_Text title = Text("RUN HISTORY", header.transform, 31f, Ink,
-            TextAlignmentOptions.BottomLeft);
+            TextAlignmentOptions.MidlineLeft);
         title.fontStyle = FontStyles.Bold;
-        SetOffsets(title.rectTransform, 20f, 85f, 7f, 23f);
+        SetOffsets(title.rectTransform, 20f, 85f, 0f, 0f);
 
         Button close = Button("×", header.transform, Pink, 50f);
         RectTransform closeRect = close.GetComponent<RectTransform>();
