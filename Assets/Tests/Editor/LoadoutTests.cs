@@ -423,12 +423,23 @@ public class LoadoutTests
                 Is.EqualTo("CONTROL"));
             Assert.That(schools.Find("Banned school chip/Banned school").GetComponent<TMP_Text>().text,
                 Is.EqualTo("FIREPOWER"));
-            Assert.That(schools.Find("Joke").GetComponent<TMP_Text>().text, Is.EqualTo("Hates violence."));
+            Assert.That(druid.Find("About text/Title/Joke").GetComponent<TMP_Text>().text,
+                Is.EqualTo("Hates violence."));
+            Assert.That(schools.Find("Joke"), Is.Null);
             Assert.That(schools.Find("HOME").GetComponent<TMP_Text>().text, Is.EqualTo("HOME"));
             Assert.That(schools.Find("BANNED").GetComponent<TMP_Text>().text, Is.EqualTo("BANNED"));
             Assert.That(schools.Find("HOME").GetComponent<TMP_Text>().fontSize, Is.EqualTo(14f));
             Assert.That(schools.Find("Home school chip/Home school").GetComponent<TMP_Text>().fontSize,
                 Is.EqualTo(14f));
+            foreach (string path in new[]
+            {
+                "HOME", "Home school chip/Home school", "BANNED", "Banned school chip/Banned school"
+            })
+            {
+                TMP_Text text = schools.Find(path).GetComponent<TMP_Text>();
+                Assert.That(text.enableWordWrapping, Is.False, path);
+                Assert.That(text.rectTransform.rect.width, Is.GreaterThanOrEqualTo(text.preferredWidth), path);
+            }
             Assert.That(System.Array.Exists(schools.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text.Contains("+50%")), Is.False);
             Assert.That(druid.Find("Level strip/NEXT").GetComponentInChildren<TMP_Text>().text,
@@ -488,8 +499,10 @@ public class LoadoutTests
                 Is.EqualTo(new Vector2(8f, -8f)));
             Assert.That(heroes.Find("Viewport/Cards/Button Dibeblos").GetComponent<Outline>().effectDistance,
                 Is.EqualTo(new Vector2(3f, -3f)));
-            Assert.That(pickedHero.Find("About text/Name").GetComponent<TMP_Text>().fontSize, Is.EqualTo(24f));
-            Assert.That(pickedHero.Find("About text/Name").GetComponent<TMP_Text>().enableAutoSizing, Is.False);
+            Assert.That(pickedHero.Find("About text/Title/Name").GetComponent<TMP_Text>().fontSize,
+                Is.EqualTo(24f));
+            Assert.That(pickedHero.Find("About text/Title/Name").GetComponent<TMP_Text>().enableAutoSizing,
+                Is.False);
             Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().fontSize, Is.EqualTo(18f));
             Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().enableAutoSizing, Is.False);
 
@@ -521,7 +534,7 @@ public class LoadoutTests
 
             float expected = instance.transform.Find("Panel Class/Viewport/Cards/Button Dibeblos")
                 .GetComponent<RectTransform>().rect.height;
-            Assert.That(expected, Is.EqualTo(236f));
+            Assert.That(expected, Is.EqualTo(206f));
             string[] paths =
             {
                 "Panel Class/Viewport/Cards/Button Developer",
@@ -547,6 +560,8 @@ public class LoadoutTests
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
         GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
         try
         {
             instance.GetComponent<PickHero>().Setup(null);
@@ -560,9 +575,21 @@ public class LoadoutTests
                 Is.EqualTo(new Vector2(1828f, 84f)));
             Assert.That(footer.Find("Picked chips/Picked Druid"), Is.Not.Null);
             Assert.That(footer.Find("Picked chips/Picked Beam"), Is.Not.Null);
+
+            PickHero picker = instance.GetComponent<PickHero>();
+            setup.UnlockItem(Loadout.DogLauncher);
+            picker.SelectWeapon(Loadout.DogLauncher);
+            TMP_Text dog = footer.Find("Picked chips/Picked Dog Launcher").GetComponentInChildren<TMP_Text>();
+            Assert.That(dog.enableWordWrapping, Is.False);
+            Assert.That(dog.rectTransform.rect.width, Is.GreaterThanOrEqualTo(dog.preferredWidth));
+
+            RectTransform beam = instance.transform.Find(
+                "Weapon step/Viewport/Cards/Button Beam/Model box/Projectile").GetComponent<RectTransform>();
+            Assert.That(beam.rect.width, Is.GreaterThan(beam.rect.height * 3f));
         }
         finally
         {
+            setup.SetUnlockedItems(originalUnlocks);
             Object.DestroyImmediate(instance);
         }
     }
