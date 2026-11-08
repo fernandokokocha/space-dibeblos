@@ -24,9 +24,10 @@ public class HealthBar : MonoBehaviour
         if (!bar)
         {
             SpriteRenderer track = maxHPtransform.GetComponent<SpriteRenderer>();
+            Color mobHealthColor = currentHPtransform.GetComponent<SpriteRenderer>().color;
             GameObject root = new GameObject("Hero health bar");
             bar = root.AddComponent<WorldBar>();
-            bar.Initialize(track.sprite, WorldBar.HeroSize, new Color32(255, 0, 0, 255), false);
+            bar.Initialize(track.sprite, WorldBar.HeroSize, mobHealthColor, false);
             layout.Register(HeroBarKind.Health, root);
         }
 

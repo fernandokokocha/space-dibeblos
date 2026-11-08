@@ -25,7 +25,10 @@ public class WorldBarTests
             Assert.That(bar.IsReady, Is.EqualTo(expectedReady));
             Assert.That(bar.ReadyBeacon.activeSelf, Is.EqualTo(expectedReady));
             Assert.That(bar.OutlineRenderer.color,
-                Is.EqualTo(expectedReady ? Color.white : (Color)new Color32(23, 17, 38, 255)));
+                Is.EqualTo((Color)new Color32(23, 17, 38, 255)));
+            Assert.That(owner.transform.Find("Track").GetComponent<SpriteRenderer>().color,
+                Is.EqualTo((Color)new Color32(75, 67, 92, 255)),
+                "missing value uses the dark track, not a white background");
         }
         finally
         {
@@ -74,6 +77,9 @@ public class WorldBarTests
             Assert.That(bar.ReadyBeacon.transform.Find("Dark outline"), Is.Not.Null);
             Assert.That(bar.ReadyBeacon.transform.Find("White outline"), Is.Not.Null);
             Assert.That(bar.ReadyBeacon.transform.Find("Diamond"), Is.Not.Null);
+            Assert.That(bar.OutlineRenderer.color,
+                Is.EqualTo((Color)new Color32(23, 17, 38, 255)),
+                "ready only adds the diamond; it does not change the bar border");
         }
         finally
         {
@@ -129,5 +135,33 @@ public class WorldBarTests
             Is.EqualTo(new Vector3(3.2f, .36f, 1f)));
         Assert.That(bossHealth.GetComponent<WorldBar>(), Is.Null);
         Assert.That(bossHealth.GetComponent<HealthBarBoss>(), Is.Not.Null);
+    }
+
+    [Test]
+    public void HeroHealthUsesTheExactMobHealthFillColor()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Health.prefab");
+        GameObject health = Object.Instantiate(prefab);
+        GameObject hero = new GameObject("Hero");
+        try
+        {
+            Color mobColor = health.transform.Find("CurrentHealth")
+                .GetComponent<SpriteRenderer>().color;
+            HeroBarLayout layout = hero.AddComponent<HeroBarLayout>();
+            layout.Initialize(1.5f);
+
+            health.GetComponent<HealthBar>().UseHeroStyle(layout);
+
+            Color heroColor = layout.Bar(HeroBarKind.Health).transform.Find("Fill")
+                .GetComponent<SpriteRenderer>().color;
+            Assert.That(heroColor, Is.EqualTo(mobColor));
+            Assert.That(WorldBar.HeroSize.x, Is.EqualTo(1.6f).Within(.001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(health);
+            Object.DestroyImmediate(hero);
+        }
     }
 }

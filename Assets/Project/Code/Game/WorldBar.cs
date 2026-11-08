@@ -5,11 +5,11 @@ using UnityEngine;
 /// </summary>
 public sealed class WorldBar : MonoBehaviour
 {
-    // The mockup's 112 x 9 bar, scaled to the existing 1.28-unit hero-bar width.
-    public static readonly Vector2 HeroSize = new Vector2(1.28f, 1.28f * 9f / 112f);
-    public const float HeroBorder = 1.28f * 3f / 112f;
+    // The enlarged mockup's 144 x 12 bar, mapped to 1.6 world units.
+    public static readonly Vector2 HeroSize = new Vector2(1.6f, 1.6f * 12f / 144f);
+    public const float HeroBorder = 1.6f * 3f / 144f;
 
-    private static readonly Color TrackColor = new Color32(215, 208, 215, 255);
+    private static readonly Color TrackColor = new Color32(75, 67, 92, 255);
     private static readonly Color OutlineColor = new Color32(23, 17, 38, 255);
 
     private Transform fill;
@@ -52,9 +52,6 @@ public sealed class WorldBar : MonoBehaviour
         Value = Mathf.Clamp01(value);
         IsReady = showsReady && ready && Value >= 1f;
 
-        if (outline)
-            outline.color = IsReady ? Color.white : OutlineColor;
-
         if (fill)
         {
             fill.localScale = new Vector3(size.x * Value, size.y, 1f);
@@ -77,7 +74,7 @@ public sealed class WorldBar : MonoBehaviour
     {
         GameObject beacon = new GameObject("Ready diamond");
         beacon.transform.SetParent(transform, false);
-        float pip = size.x * 6f / 112f;
+        float pip = size.x * 7f / 144f;
         beacon.transform.localPosition = new Vector3(
             size.x * .5f + HeroBorder * 2.6f + pip * 1.3f, 0f, 0f);
         beacon.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
@@ -116,7 +113,7 @@ public enum HeroBarKind
 /// <summary>Stacks the available hero bars without leaving holes for unavailable abilities.</summary>
 public sealed class HeroBarLayout : MonoBehaviour
 {
-    public const float Gap = 1.28f * 4f / 112f;
+    public const float Gap = 1.6f * 5f / 144f;
     public static float Step => WorldBar.HeroSize.y + WorldBar.HeroBorder * 2f + Gap;
 
     private readonly GameObject[] bars = new GameObject[3];
