@@ -490,6 +490,10 @@ public class LoadoutTests
             Assert.That(heroPreview.anchoredPosition.x, Is.EqualTo(weaponPreview.anchoredPosition.x));
             Assert.That(heroPreview.anchoredPosition.y, Is.EqualTo(weaponPreview.anchoredPosition.y));
             Assert.That(heroPreview.rect.size, Is.EqualTo(weaponPreview.rect.size));
+            RectTransform heroArtwork = heroPreview.Find("Pic").GetComponent<RectTransform>();
+            Assert.That(heroArtwork.rect.size, Is.EqualTo(new Vector2(92f, 92f)));
+            Assert.That(heroArtwork.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(heroArtwork.GetComponent<RawImage>().texture.filterMode, Is.EqualTo(FilterMode.Point));
 
             Transform pickedHero = heroes.Find("Viewport/Cards/Button Druid");
             Transform pickedWeapon = weapons.Find("Viewport/Cards/Button Beam");
@@ -534,7 +538,7 @@ public class LoadoutTests
 
             float expected = instance.transform.Find("Panel Class/Viewport/Cards/Button Dibeblos")
                 .GetComponent<RectTransform>().rect.height;
-            Assert.That(expected, Is.EqualTo(206f));
+            Assert.That(expected, Is.GreaterThanOrEqualTo(198f));
             string[] paths =
             {
                 "Panel Class/Viewport/Cards/Button Developer",
@@ -585,12 +589,71 @@ public class LoadoutTests
 
             RectTransform beam = instance.transform.Find(
                 "Weapon step/Viewport/Cards/Button Beam/Model box/Projectile").GetComponent<RectTransform>();
-            Assert.That(beam.rect.width, Is.GreaterThan(beam.rect.height * 3f));
+            Assert.That(beam.rect.width, Is.EqualTo(beam.rect.height));
+            Assert.That(beam.rect.size, Is.EqualTo(new Vector2(64f, 64f)));
+            Assert.That(beam.GetComponent<Outline>(), Is.Not.Null);
         }
         finally
         {
             setup.SetUnlockedItems(originalUnlocks);
             Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
+    public void LoadoutPicker_NeverOverflowsOrTruncatesCardAndFooterText()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        UpgradesPanel upgrades = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>();
+        GameSetup setup = Object.Instantiate(upgrades.gameSetup);
+        upgrades.gameSetup = setup;
+        try
+        {
+            setup.UnlockEverything();
+            PickHero picker = instance.GetComponent<PickHero>();
+            picker.Setup(null);
+            picker.SelectWeapon(Loadout.DogLauncher);
+            picker.SelectPassive(Loadout.VampireFangs);
+            picker.SelectPassive(Loadout.MagicMirror);
+            Canvas.ForceUpdateCanvases();
+            AssertWizardTextFits(instance.transform, "unlocked");
+
+            setup.LockEverything();
+            picker.Pick("Dibeblos");
+            Canvas.ForceUpdateCanvases();
+            AssertWizardTextFits(instance.transform, "locked");
+        }
+        finally
+        {
+            Object.DestroyImmediate(setup);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    private static void AssertWizardTextFits(Transform wizard, string state)
+    {
+        string[] roots =
+        {
+            "Panel Class/Viewport/Cards", "Weapon step/Viewport/Cards",
+            "Items step/Viewport/Cards", "Loadout footer"
+        };
+        foreach (string rootPath in roots)
+        {
+            Transform root = wizard.Find(rootPath);
+            Assert.That(root, Is.Not.Null, rootPath);
+            foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (string.IsNullOrWhiteSpace(text.text)) continue;
+                text.ForceMeshUpdate(true, true);
+                string context = $"{state}: {rootPath}/{text.transform.name} = {text.text}; " +
+                    $"rect {text.rectTransform.rect.size}, preferred {text.preferredWidth}x{text.preferredHeight}";
+                Assert.That(text.enableAutoSizing, Is.False, context);
+                Assert.That(text.overflowMode, Is.EqualTo(TextOverflowModes.Overflow), context);
+                Assert.That(text.isTextOverflowing, Is.False, context);
+                Assert.That(text.isTextTruncated, Is.False, context);
+            }
         }
     }
 
@@ -618,6 +681,10 @@ public class LoadoutTests
             Assert.That(strip.Find("NEXT").gameObject.activeSelf, Is.True);
             Assert.That(strip.Find("NEXT").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("Fully upgraded"));
+            Assert.That(strip.Find("NOW").GetComponent<Image>().color,
+                Is.EqualTo((Color)new Color32(251, 231, 239, 255)));
+            Assert.That(strip.Find("NEXT").GetComponent<Image>().color,
+                Is.EqualTo((Color)new Color32(239, 191, 209, 255)));
             Assert.That(strip.Find("Level up Dibeblos").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("MAX"));
         }
