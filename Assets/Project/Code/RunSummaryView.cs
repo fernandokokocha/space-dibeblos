@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,10 +9,13 @@ using UnityEngine.UI;
 public class RunSummaryView : MonoBehaviour
 {
     private static readonly Color WinColor = new Color32(86, 222, 111, 255);
-    private static readonly Color LoseColor = new Color32(255, 111, 111, 255);
-    private static readonly Color Ink = new Color32(245, 242, 222, 255);
-    private static readonly Color Panel = new Color32(27, 22, 45, 248);
-    private static readonly Color ButtonColor = new Color32(173, 164, 0, 255);
+    private static readonly Color LoseColor = new Color32(215, 141, 148, 255);
+    private static readonly Color Ink = new Color32(32, 25, 54, 255);
+    private static readonly Color Muted = new Color32(92, 83, 108, 255);
+    private static readonly Color Paper = Color.white;
+    private static readonly Color Night = new Color32(18, 22, 40, 255);
+    private static readonly Color Line = new Color32(23, 17, 38, 255);
+    private static readonly Color Yellow = new Color32(255, 232, 135, 255);
     private TMP_Text submissionStatus;
 
     public static string HistoryLabel(int number, Run run)
@@ -82,7 +87,7 @@ public class RunSummaryView : MonoBehaviour
     }
 
     public static RunSummaryView Show(Run run, UnityAction onClose, string buttonLabel,
-        Transform parent = null)
+        Transform parent = null, int runNumber = 0)
     {
         GameObject canvasObject = new GameObject("Canvas Run Summary", typeof(RectTransform),
             typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -101,95 +106,94 @@ public class RunSummaryView : MonoBehaviour
         scaler.matchWidthOrHeight = 1f;
 
         RunSummaryView view = canvasObject.AddComponent<RunSummaryView>();
-        view.Build(run, onClose, buttonLabel);
+        view.Build(run, onClose, buttonLabel, runNumber);
         return view;
     }
 
-    private void Build(Run run, UnityAction onClose, string buttonLabel)
+    private void Build(Run run, UnityAction onClose, string buttonLabel, int runNumber)
     {
-        RectTransform backdrop = CreatePanel("Backdrop", transform, new Color32(7, 5, 18, 245));
+        RectTransform backdrop = CreatePanel("Backdrop", transform, Night);
         Stretch(backdrop);
 
-        RectTransform card = CreatePanel("Summary card", backdrop, Panel);
-        card.anchorMin = card.anchorMax = new Vector2(.5f, .5f);
-        card.sizeDelta = new Vector2(620, 590);
-        card.anchoredPosition = Vector2.zero;
+        RectTransform card = CreatePanel("Summary card", backdrop, Paper, true);
+        card.anchorMin = new Vector2(.04f, .04f);
+        card.anchorMax = new Vector2(.96f, .96f);
+        card.offsetMin = card.offsetMax = Vector2.zero;
 
-        TMP_Text title = CreateText("Result", card, run.success ? "VICTORY!" : "RUN OVER",
-            42, run.success ? WinColor : LoseColor, FontStyles.Bold);
-        Place(title.rectTransform, 0, -42, 500, 58);
+        RectTransform footer = CreatePanel("Footer", card, Paper);
+        footer.anchorMin = new Vector2(0f, 0f);
+        footer.anchorMax = new Vector2(1f, 0f);
+        footer.pivot = new Vector2(.5f, 0f);
+        footer.sizeDelta = new Vector2(0f, 74f);
+        footer.anchoredPosition = Vector2.zero;
+        AddBorder(footer.gameObject);
 
-        TMP_Text details = CreateText("Details", card,
-            $"<color=#AAA6B8>HERO</color>  {run.klass} · Level {run.heroLevel}\n" +
-            $"<color=#AAA6B8>ITEMS</color>  {run.ItemsWithWeaponLevelText()}\n\n" +
-            $"<color=#AAA6B8>SURVIVAL TIME</color>  {run.PlayTime()}     " +
-            $"<color=#AAA6B8>LEVEL</color>  {run.level}     " +
-            $"<color=#AAA6B8>REROLLS USED / GAINED</color>  {run.RerollsText()}     " +
-            $"<color=#AAA6B8>DASHES</color>  {run.DashesUsedText()}     " +
-            $"<color=#AAA6B8>SWIFT SHRINE DASHES</color>  {run.SwiftShrineDashesUsedText()}     " +
-            $"<color=#AAA6B8>HICCUP HITS</color>  {run.HiccupHitsTakenText()}     " +
-            $"<color=#AAA6B8>HICCUP DASHES</color>  {run.HiccupDashesUsedText()}     " +
-            $"<color=#AAA6B8>SHIELD BLOCKS</color>  {run.ShieldHitsBlockedText()}     " +
-            (run.WoreFeather()
-                ? $"<color=#AAA6B8>FEATHER ABSORBED</color>  {run.FeatherAbsorbedText()}     "
-                : string.Empty) +
-            $"<color=#AAA6B8>RUBBER DUCK CRITS</color>  {run.DuckCritsText()}     " +
-            $"<color=#AAA6B8>FIRST-HIT CRITS</color>  {run.FirstHitCritsText()}     " +
-            $"<color=#AAA6B8>DODGES</color>  {run.DodgesText()}     " +
-            $"<color=#AAA6B8>FREEZES</color>  {run.PerkFreezesText()}     " +
-            $"<color=#AAA6B8>AREA</color>  {run.AreaText()}     " +
-            $"<color=#AAA6B8>AIM WANDER</color>  {run.AimWanderText()}     " +
-            $"<color=#AAA6B8>STANDING-STILL MAX</color>  {run.StandingStillMaximumText()}     " +
-            $"<color=#AAA6B8>SHOCKWAVES</color>  {run.ShockwavesFiredText()}     " +
-            $"<color=#AAA6B8>BIG SHOTS</color>  {run.BigShotsFiredText()}     " +
-            (run.CopiesMadeText() == null ? string.Empty :
-                $"<color=#AAA6B8>COPIES</color>  {run.CopiesMadeText()}     ") +
-            $"<color=#AAA6B8>SHEEP MADE</color>  {run.MobsTurnedIntoSheepText()}     " +
-            $"<color=#AAA6B8>MOBS SWITCHED</color>  {run.MobsSwitchedText()}     " +
-            $"<color=#AAA6B8>SHEEP KILLED</color>  {run.SheepKilledText()}     " +
-            $"<color=#AAA6B8>FULL SPEED</color>  {run.DibeblosFullSpeedTimeText()}     " +
-            $"<color=#AAA6B8>CRIT HEALING</color>  {run.CritHealingText()}\n\n" +
-            $"<color=#AAA6B8>GEM HEALING</color>  {run.GemHealingText()}\n" +
-            $"<color=#AAA6B8>DOUBLE GEMS DROPPED</color>  {run.DoubleGemsDroppedText()}\n" +
-            (run.WoreVampireFangs()
-                ? $"<color=#AAA6B8>FANGS HEALED</color>  {run.FangsHealingText()} HP\n" +
-                  $"<color=#AAA6B8>HEALING BLOCKED BY FANGS</color>  {run.BlockedHealingText()}\n"
-                : string.Empty) +
-            (run.WoreGreedyWig()
-                ? $"<color=#AAA6B8>GEMS THAT COOLED DOWN</color>  {run.CooledGemsText()}\n"
-                : string.Empty) +
-            $"<color=#AAA6B8>SCHOOLS</color>  {run.SchoolsText()}\n\n" +
-            $"<color=#AAA6B8>SHRINES</color>  {run.ShrinesText()}\n\n" +
-            $"<color=#AAA6B8>WHAT KILLED YOU</color>  {run.killedBy}\n" +
-            $"<color=#AAA6B8>UPGRADES GATHERED</color>  {run.UpgradesGatheredText()}\n\n" +
-            $"<color=#AAA6B8>DAMAGE</color>  {run.DamageText()}\n" +
-            $"<color=#AAA6B8>KILLS</color>  {run.KillsText()}\n" +
-            $"<color=#AAA6B8>LEVEL-UPS</color>  {run.LevelUpTimesText()}\n\n" +
-            $"<color=#6BE890>NEW UNLOCKS</color>\n{run.UnlocksText()}" +
-            (run.ChestRewardText() == null ? string.Empty :
-                $"\n<color=#6BE890>CHEST REWARD</color>  {run.ChestRewardText()}") +
-            (run.HeroFreedText() == null ? string.Empty :
-                $"\n<color=#6BE890>{run.HeroFreedText()}</color>") +
-            (run.BossFightText() == null ? string.Empty :
-                $"\n<color=#6BE890>BOSS FIGHT</color>  {run.BossFightText()}") +
-            (run.BossLootText() == null ? string.Empty :
-                $"\n<color=#6BE890>BOSS LOOT</color>  {run.BossLootText()}"),
-            19, Ink, FontStyles.Normal);
-        details.alignment = TextAlignmentOptions.TopLeft;
-        details.lineSpacing = 3;
-        Place(details.rectTransform, 0, -104, 550, 425);
+        GameObject scrollObject = new GameObject("Summary scroll", typeof(RectTransform),
+            typeof(CanvasRenderer), typeof(Image), typeof(Mask), typeof(ScrollRect));
+        scrollObject.transform.SetParent(card, false);
+        RectTransform viewport = scrollObject.GetComponent<RectTransform>();
+        viewport.anchorMin = new Vector2(0f, 0f);
+        viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(22f, 84f);
+        viewport.offsetMax = new Vector2(-22f, -18f);
+        scrollObject.GetComponent<Image>().color = Paper;
+        scrollObject.GetComponent<Mask>().showMaskGraphic = true;
 
-        submissionStatus = CreateText("Submission status", card, string.Empty, 16,
-            WinColor, FontStyles.Bold);
-        Place(submissionStatus.rectTransform, 0, -490, 550, 28);
+        RectTransform content = new GameObject("Sections", typeof(RectTransform),
+            typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
+        content.SetParent(viewport, false);
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(.5f, 1f);
+        content.sizeDelta = Vector2.zero;
+        VerticalLayoutGroup layout = content.GetComponent<VerticalLayoutGroup>();
+        layout.spacing = 18f;
+        layout.padding = new RectOffset(8, 8, 8, 20);
+        layout.childControlWidth = true;
+        layout.childForceExpandWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandHeight = false;
+        content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        ScrollRect scroll = scrollObject.GetComponent<ScrollRect>();
+        scroll.viewport = viewport;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 32f;
+
+        BuildHeader(content, run, runNumber);
+        BuildSummarySection(content, run);
+        BuildLoadoutSection(content, run);
+        BuildSourceSection(content, "KILLS BY MOB", run.telemetry?.kills,
+            value => value.source, value => value.count.ToString("N0"));
+        BuildSourceSection(content, "DAMAGE", run.telemetry?.damageDealt,
+            value => RunTelemetryNames.Display(value.source), value => value.value.ToString("N0"));
+        BuildShrinesSection(content, run);
+        BuildBossSection(content, run);
+        BuildUnlocksSection(content, run);
+
+        submissionStatus = CreateText("Submission status", footer, string.Empty, 15,
+            new Color32(50, 121, 76, 255), FontStyles.Bold);
+        submissionStatus.alignment = TextAlignmentOptions.Left;
+        submissionStatus.rectTransform.anchorMin = new Vector2(0f, 0f);
+        submissionStatus.rectTransform.anchorMax = new Vector2(.55f, 1f);
+        submissionStatus.rectTransform.offsetMin = new Vector2(20f, 0f);
+        submissionStatus.rectTransform.offsetMax = Vector2.zero;
 
         GameObject buttonObject = new GameObject("Button " + buttonLabel, typeof(RectTransform),
             typeof(CanvasRenderer), typeof(Image), typeof(Button));
-        buttonObject.transform.SetParent(card, false);
+        buttonObject.transform.SetParent(footer, false);
         RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        Place(buttonRect, 0, -530, 310, 52);
+        buttonRect.anchorMin = new Vector2(1f, .5f);
+        buttonRect.anchorMax = new Vector2(1f, .5f);
+        buttonRect.pivot = new Vector2(1f, .5f);
+        buttonRect.anchoredPosition = new Vector2(-18f, 0f);
+        buttonRect.sizeDelta = new Vector2(290f, 50f);
         Image image = buttonObject.GetComponent<Image>();
-        image.color = ButtonColor;
+        image.color = Yellow;
+        AddBorder(buttonObject);
         Button button = buttonObject.GetComponent<Button>();
         button.targetGraphic = image;
         button.onClick.AddListener(onClose);
@@ -198,18 +202,189 @@ public class RunSummaryView : MonoBehaviour
         Stretch(label.rectTransform);
     }
 
+    private static void BuildHeader(Transform parent, Run run, int runNumber)
+    {
+        RectTransform header = CreateLayoutPanel("Run header", parent, Paper, 108f);
+        string eyebrow = (runNumber > 0 ? $"RUN {runNumber} · " : string.Empty) +
+            run.ended.ToString("dd.MM.yyyy HH:mm");
+        TMP_Text meta = CreateText("Run and date", header, eyebrow.ToUpperInvariant(), 16,
+            Ink, FontStyles.Bold);
+        meta.alignment = TextAlignmentOptions.Left;
+        PlaceFromTop(meta.rectTransform, 18f, 12f, -160f, 25f);
+
+        TMP_Text result = CreateText("Result", header, run.success ? "VICTORY" : "RUN OVER",
+            38, run.success ? new Color32(50, 121, 76, 255) : LoseColor, FontStyles.Bold);
+        result.alignment = TextAlignmentOptions.Left;
+        PlaceFromTop(result.rectTransform, 18f, 40f, -160f, 54f);
+
+        TMP_Text time = CreateText("Survival time", header, run.PlayTime(), 30, Ink, FontStyles.Bold);
+        time.alignment = TextAlignmentOptions.Right;
+        time.rectTransform.anchorMin = new Vector2(1f, 0f);
+        time.rectTransform.anchorMax = Vector2.one;
+        time.rectTransform.offsetMin = new Vector2(-150f, 0f);
+        time.rectTransform.offsetMax = new Vector2(-18f, 0f);
+    }
+
+    private static void BuildSummarySection(Transform parent, Run run)
+    {
+        RectTransform section = CreateSection(parent, "SUMMARY");
+        AddRow(section, "Hero", $"{run.klass} · Level {run.heroLevel}");
+        AddRow(section, "Schools", SchoolsWithLevels(run));
+        AddRow(section, "Run level", run.level.ToString("N0"));
+        AddRow(section, "Total kills", TotalKills(run).ToString("N0"));
+        AddRow(section, "Total damage", TotalDamage(run).ToString("N0"));
+        AddRow(section, "Currency", run.UpgradesGatheredText());
+        AddRow(section, "Upgrades", UpgradeCount(run).ToString("N0"));
+        AddRow(section, "Rerolls", run.telemetry == null ? "0" : run.telemetry.rerollsUsed.ToString("N0"));
+        if (!run.success) AddRow(section, "What killed you", run.killedBy);
+    }
+
+    private static void BuildLoadoutSection(Transform parent, Run run)
+    {
+        RectTransform section = CreateSection(parent, "LOADOUT");
+        List<string> items = run.items ?? new List<string>();
+        if (items.Count == 0)
+        {
+            AddRow(section, "Weapon", $"{run.item ?? "N/A"} · Level {run.weaponLevel}");
+            return;
+        }
+        AddRow(section, "Weapon", $"{items[0]} · Level {run.weaponLevel}");
+        foreach (string item in items.Skip(1))
+        {
+            ThingLevel level = run.telemetry?.levels?.items?.FirstOrDefault(value => value.name == item);
+            AddRow(section, "Item", level == null ? item : $"{item} · Level {level.level}");
+        }
+    }
+
+    private static void BuildSourceSection<T>(Transform parent, string title, IEnumerable<T> values,
+        Func<T, string> label, Func<T, string> amount)
+    {
+        List<T> rows = values == null ? new List<T>() : values.ToList();
+        if (rows.Count == 0) return;
+        RectTransform section = CreateSection(parent, title);
+        foreach (T row in rows) AddRow(section, label(row), amount(row));
+    }
+
+    private static void BuildShrinesSection(Transform parent, Run run)
+    {
+        if (run.telemetry?.shrines == null || run.telemetry.shrines.Count == 0) return;
+        RectTransform section = CreateSection(parent, "SHRINES");
+        foreach (ShrineTelemetry shrine in run.telemetry.shrines)
+        {
+            string value = shrine.claimed ? "Picked" : "Found, not picked";
+            if (shrine.claimed && shrine.perkPicked != null) value += $" · {shrine.perkPicked.name}";
+            AddRow(section, RunTelemetryNames.Display(shrine.type).Replace(" Shrine", string.Empty), value);
+        }
+    }
+
+    private static void BuildBossSection(Transform parent, Run run)
+    {
+        if (run.telemetry == null || run.telemetry.bossSpawnTime < 0f) return;
+        RectTransform section = CreateSection(parent, "BOSS FIGHT");
+        AddRow(section, "Started", FormatTime(run.telemetry.bossSpawnTime));
+        if (run.BossFightText() != null) AddRow(section, "Result", run.BossFightText());
+        if (run.ChestRewardText() != null) AddRow(section, "Chest", run.ChestRewardText());
+        if (run.BossLootText() != null) AddRow(section, "Loot", run.BossLootText());
+    }
+
+    private static void BuildUnlocksSection(Transform parent, Run run)
+    {
+        bool hasUnlocks = run.newUnlocks != null && run.newUnlocks.Count > 0;
+        if (!hasUnlocks && run.HeroFreedText() == null) return;
+        RectTransform section = CreateSection(parent, "NEW UNLOCKS");
+        if (run.HeroFreedText() != null) AddRow(section, "Hero", run.telemetry.heroFreed);
+        if (hasUnlocks)
+            foreach (string unlocked in run.newUnlocks)
+                AddRow(section, Loadout.CanEquip(run.klass, unlocked) ? "Weapon" : "Item", unlocked);
+    }
+
+    private static RectTransform CreateSection(Transform parent, string title)
+    {
+        RectTransform section = CreateLayoutPanel(title, parent, Paper, -1f);
+        AddBorder(section.gameObject);
+        VerticalLayoutGroup layout = section.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.childControlHeight = true;
+        layout.childControlWidth = true;
+        layout.childForceExpandHeight = false;
+        layout.childForceExpandWidth = true;
+        section.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        RectTransform heading = CreateLayoutPanel("Heading", section, Yellow, 52f);
+        TMP_Text text = CreateText("Title", heading, title, 25, Ink, FontStyles.Bold);
+        text.alignment = TextAlignmentOptions.Left;
+        text.rectTransform.anchorMin = Vector2.zero;
+        text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.offsetMin = new Vector2(16f, 0f);
+        text.rectTransform.offsetMax = new Vector2(-16f, 0f);
+        return section;
+    }
+
+    private static void AddRow(Transform section, string label, string value)
+    {
+        RectTransform row = CreateLayoutPanel(label, section, Paper, 50f);
+        TMP_Text labelText = CreateText("Label", row, label.ToUpperInvariant(), 17, Muted, FontStyles.Bold);
+        labelText.alignment = TextAlignmentOptions.Left;
+        labelText.rectTransform.anchorMin = Vector2.zero;
+        labelText.rectTransform.anchorMax = new Vector2(.35f, 1f);
+        labelText.rectTransform.offsetMin = new Vector2(16f, 0f);
+        labelText.rectTransform.offsetMax = new Vector2(-8f, 0f);
+        TMP_Text valueText = CreateText("Value", row, value, 19, Ink, FontStyles.Bold);
+        valueText.alignment = TextAlignmentOptions.Left;
+        valueText.rectTransform.anchorMin = new Vector2(.35f, 0f);
+        valueText.rectTransform.anchorMax = Vector2.one;
+        valueText.rectTransform.offsetMin = new Vector2(8f, 0f);
+        valueText.rectTransform.offsetMax = new Vector2(-16f, 0f);
+        GameObject divider = new GameObject("Divider", typeof(RectTransform), typeof(Image));
+        divider.transform.SetParent(row, false);
+        RectTransform dividerRect = divider.GetComponent<RectTransform>();
+        dividerRect.anchorMin = new Vector2(0f, 0f);
+        dividerRect.anchorMax = new Vector2(1f, 0f);
+        dividerRect.sizeDelta = new Vector2(0f, 2f);
+        dividerRect.anchoredPosition = Vector2.zero;
+        divider.GetComponent<Image>().color = new Color32(201, 195, 207, 255);
+    }
+
+    private static RectTransform CreateLayoutPanel(string name, Transform parent, Color color, float height)
+    {
+        RectTransform panel = CreatePanel(name, parent, color);
+        LayoutElement element = panel.gameObject.AddComponent<LayoutElement>();
+        if (height >= 0f) element.preferredHeight = height;
+        return panel;
+    }
+
+    private static int TotalKills(Run run) => run.telemetry?.kills == null
+        ? 0 : run.telemetry.kills.Sum(value => value.count);
+    private static float TotalDamage(Run run) => run.telemetry?.damageDealt == null
+        ? 0f : run.telemetry.damageDealt.Sum(value => value.value);
+    private static int UpgradeCount(Run run) => run.telemetry?.levelUps == null
+        ? 0 : run.telemetry.levelUps.Count(value => !value.isShrine);
+    private static string SchoolsWithLevels(Run run) => run.telemetry?.schools == null ||
+        run.telemetry.schools.Count == 0 ? "None" : string.Join("   ", run.telemetry.schools.Select(
+            value => $"{RunTelemetryNames.Display(value.school)} · {value.level}"));
+    private static string FormatTime(float seconds) =>
+        TimeSpan.FromSeconds(Math.Max(0, Math.Round(seconds))).ToString(@"m\:ss");
+
     public void MarkSent()
     {
         if (submissionStatus)
             submissionStatus.text = "Run sent to Dibeblos Headquarter";
     }
 
-    private static RectTransform CreatePanel(string name, Transform parent, Color color)
+    private static RectTransform CreatePanel(string name, Transform parent, Color color,
+        bool border = false)
     {
         GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         panel.transform.SetParent(parent, false);
         panel.GetComponent<Image>().color = color;
+        if (border) AddBorder(panel);
         return panel.GetComponent<RectTransform>();
+    }
+
+    private static void AddBorder(GameObject target)
+    {
+        Outline outline = target.GetComponent<Outline>() ?? target.AddComponent<Outline>();
+        outline.effectColor = Line;
+        outline.effectDistance = new Vector2(4f, -4f);
+        outline.useGraphicAlpha = false;
     }
 
     private static TMP_Text CreateText(string name, Transform parent, string value, float size,
@@ -236,11 +411,13 @@ public class RunSummaryView : MonoBehaviour
         rect.offsetMax = Vector2.zero;
     }
 
-    private static void Place(RectTransform rect, float x, float y, float width, float height)
+    private static void PlaceFromTop(RectTransform rect, float left, float top, float right,
+        float height)
     {
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(.5f, 1f);
-        rect.anchoredPosition = new Vector2(x, y);
-        rect.sizeDelta = new Vector2(width, height);
+        rect.offsetMin = new Vector2(left, -top - height);
+        rect.offsetMax = new Vector2(right, -top);
     }
 }

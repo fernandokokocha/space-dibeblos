@@ -83,4 +83,55 @@ public class ProgressPersistenceTests
         Assert.That(setup.LevelOf(HeroLevels.Kind, "Dibeblos"), Is.EqualTo(1));
         CollectionAssert.AreEquivalent(Loadout.StartingItems, setup.UnlockedItems);
     }
+
+    [Test]
+    public void FinishedRunSummaryIsIdenticalAfterSavingAndLoadingHistory()
+    {
+        var telemetry = new RunTelemetry
+        {
+            rerollsUsed = 7,
+            rerollsGainedFromPerks = 2,
+            dashesUsed = 11,
+            upgradeGemsDropped = 20,
+            currencyPerRunCap = 20,
+            bossSpawnTime = 600f,
+            bossDeathTime = 638f,
+            bossFightDuration = 38f,
+            bossDropsCollected = true,
+            chestReward = "+1 currency",
+            heroFreed = "Politician",
+            heroHomeSchool = "Control"
+        };
+        telemetry.levels.items.Add(new ThingLevel
+            { kind = ItemLevels.Kind, name = Loadout.MagicMirror, level = 5 });
+        telemetry.schools.Add(new SchoolCommitment { school = "Control", level = 7 });
+        telemetry.schools.Add(new SchoolCommitment { school = "Precision", level = 6 });
+        telemetry.damageDealt.Add(new SourceFloat { source = Loadout.Laser, value = 48201.5f });
+        telemetry.damageDealt.Add(new SourceFloat { source = "Mirror copy", value = 19208.25f });
+        telemetry.kills.Add(new SourceCount { source = "Blob", count = 1204 });
+        telemetry.kills.Add(new SourceCount { source = "Solbebid", count = 1 });
+        telemetry.shrines.Add(new ShrineTelemetry
+        {
+            type = "Control Shrine",
+            guardHp = 120f,
+            claimed = true,
+            perkPicked = new PerkOffer { name = "Sheepish Business", rarity = "Rare", school = "Control" }
+        });
+        telemetry.levelUps.Add(new LevelUpTelemetry { time = 65f });
+
+        var original = new Run(new DateTime(2026, 11, 7, 22, 14, 0, DateTimeKind.Local), "Druid",
+            new[] { Loadout.Laser, Loadout.MagicMirror }, 42, 638, 18, true,
+            "Nothing — Solbebid got dibeblosed", new[] { Loadout.PlasmaGrenade }, telemetry,
+            new BuildIdentity { version = "0.9", commit = "quad", calibrationHash = "hash" },
+            "player", 5, 5);
+        history.runs.Add(original);
+        string summaryAtRunEnd = RunSummaryView.SummaryText(original);
+
+        ProgressPersistence.Save(setup, history);
+        history.runs.Clear();
+        Assert.That(ProgressPersistence.Load(setup, history), Is.True);
+
+        Assert.That(history.runs, Has.Count.EqualTo(1));
+        Assert.That(RunSummaryView.SummaryText(history.runs[0]), Is.EqualTo(summaryAtRunEnd));
+    }
 }

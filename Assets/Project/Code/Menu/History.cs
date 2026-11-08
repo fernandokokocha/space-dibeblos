@@ -28,17 +28,18 @@ public class History : MonoBehaviour
                 row.transform.GetChild(0).GetComponent<TMP_Text>().text = RunSummaryView.HistoryLabel(index + 1, run);
                 Button button = row.AddComponent<Button>();
                 button.targetGraphic = row.GetComponent<Image>();
-                button.onClick.AddListener(() => ShowSummary(run));
+                int runNumber = index + 1;
+                button.onClick.AddListener(() => ShowSummary(run, runNumber));
             }
 
             Destroy(row1.gameObject);
         }
     }
 
-    private void ShowSummary(Run run)
+    private void ShowSummary(Run run, int runNumber)
     {
         listPanel.SetActive(false);
-        summary = RunSummaryView.Show(run, BackToList, "BACK TO RUNS", transform);
+        summary = RunSummaryView.Show(run, BackToList, "< HISTORY", transform, runNumber);
     }
 
     private void BackToList()

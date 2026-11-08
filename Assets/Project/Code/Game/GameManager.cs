@@ -77,7 +77,8 @@ public class GameManager : MonoBehaviour
         string submissionId = RunSubmissionQueue.Enqueue(run);
         Time.timeScale = 0f;
         paused = true;
-        RunSummaryView summary = RunSummaryView.Show(run, ReturnToMenu, "RETURN TO MENU");
+        RunSummaryView summary = RunSummaryView.Show(run, ReturnToMenu, "RETURN TO MENU",
+            null, history.runs.Count);
         RunSubmission.SendQueued(this, submissionId, summary.MarkSent);
     }
 
