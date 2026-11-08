@@ -1,74 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Loadout proposal</title><link rel="stylesheet" href="style.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Loadout</title><link rel="stylesheet" href="style.css">
 <style>
 .wz-states { position:fixed; z-index:9999; top:0; left:0; right:0; height:58px; display:flex; background:var(--paper); border-bottom:4px solid var(--line); }
 .wz-states a { flex:1; display:grid; place-items:center; color:var(--ink); text-decoration:none; font-size:22px; font-weight:900; text-transform:uppercase; border-right:4px solid var(--line); }
 .wz-states a.on { background:var(--yellow); }
 
-.wz-body { position:absolute; left:46px; right:46px; top:112px; bottom:124px; display:grid; gap:16px; grid-template-columns:1fr 1fr 1fr .95fr; }
-.wz-body.no-items { grid-template-columns:1fr 1fr .95fr; }
+.wz-body { position:absolute; left:46px; right:46px; top:28px; bottom:124px; display:grid; gap:16px; grid-template-columns:1fr 1fr 1fr; }
+.wz-body.no-items { grid-template-columns:1fr 1fr; }
 
 .wz-list { min-height:0; display:flex; flex-direction:column; background:var(--white); border:4px solid var(--line); }
-.wz-list > header { display:flex; align-items:baseline; gap:12px; padding:12px 16px; border-bottom:4px solid var(--line); }
+.wz-list > header { display:flex; align-items:baseline; gap:12px; padding:12px 16px; border-bottom:4px solid var(--line); background:var(--pick); }
 .wz-list > header h2 { font-size:30px; }
 .wz-list > header span { margin-left:auto; font-size:18px; font-weight:900; text-transform:uppercase; }
 .wz-scroll { flex:1; min-height:0; overflow-y:scroll; padding:12px; display:flex; flex-direction:column; gap:12px; }
 .wz-scroll::-webkit-scrollbar { width:22px; }
 .wz-scroll::-webkit-scrollbar-track { background:#d7d0d7; border-left:4px solid var(--line); }
-.wz-scroll::-webkit-scrollbar-thumb { background:var(--pick, var(--yellow)); border:4px solid var(--line); border-right:0; }
-@supports not selector(::-webkit-scrollbar) { .wz-scroll { scrollbar-color:var(--pick, var(--yellow)) #d7d0d7; } }
+.wz-scroll::-webkit-scrollbar-thumb { background:var(--pick); border:4px solid var(--line); border-right:0; }
+@supports not selector(::-webkit-scrollbar) { .wz-scroll { scrollbar-color:var(--pick) #d7d0d7; } }
 
-.wz-card { flex:none; height:332px; display:flex; flex-direction:column; border:3px solid var(--line); background:var(--white); }
+.wz-card { flex:none; height:236px; display:flex; flex-direction:column; border:3px solid var(--line); background:var(--white); }
 .wz-card.picked { outline:8px solid var(--pick); outline-offset:-8px; background:var(--pick-bg); }
-.wz-top { flex:none; height:128px; overflow:hidden; display:grid; grid-template-columns:84px 1fr; gap:12px; padding:12px 14px 10px 12px; }
-.wz-icon { width:84px; height:84px; display:grid; place-items:center; border:3px solid var(--line); background:#eef0f5; overflow:hidden; }
-.wz-icon img { max-width:76px; max-height:76px; object-fit:contain; image-rendering:pixelated; }
-.wz-icon .sprite-frame { width:80px; height:80px; }
-.wz-name h3 { font-size:24px; white-space:nowrap; }
-.wz-text { margin-top:6px; font-size:18px; line-height:1.3; }
-
-.wz-facts { flex:1; border-top:2px solid #c9c3cf; }
-.wz-fact { display:grid; grid-template-columns:92px 1fr; gap:10px; padding:6px 14px; font-size:17px; line-height:1.25; }
-.wz-fact + .wz-fact { border-top:2px solid #c9c3cf; }
-.wz-fact > b { text-transform:uppercase; color:#5c536c; font-size:15px; padding-top:2px; }
-.wz-fact .school { min-height:28px; padding:3px 8px; font-size:14px; margin-right:6px; }
+.wz-about { flex:1; min-height:0; display:grid; grid-template-columns:100px 1fr; gap:14px; padding:12px 16px 10px 12px; }
+.wz-model { width:100px; height:100px; display:grid; place-items:center; border:3px solid var(--line); background:#eef0f5; overflow:hidden; }
+.wz-model img { max-width:90px; max-height:90px; object-fit:contain; image-rendering:pixelated; }
+.wz-model .sprite-frame { width:96px; height:96px; }
+.wz-q { font-size:60px; font-weight:900; color:#494151; background:#aaa2b1; }
+.wz-about h3 { font-size:24px; }
+.wz-about p { margin-top:4px; font-size:18px; line-height:1.3; }
+.wz-about .muted { color:#5c536c; }
+.wz-schools { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; font-size:17px; }
+.wz-schools b { font-size:14px; text-transform:uppercase; color:#5c536c; }
+.wz-schools b + .school { margin-right:8px; }
+.wz-schools .school { min-height:28px; padding:3px 8px; font-size:14px; }
 .wz-joke { font-style:italic; }
 
-.wz-level { flex:none; height:112px; display:grid; grid-template-columns:1fr 96px; border-top:3px solid var(--line); background:#fbe7ef; }
+.wz-level { flex:none; height:76px; display:grid; grid-template-columns:1fr 96px; border-top:3px solid var(--line); background:#fbe7ef; }
 .wz-level-rows { display:grid; grid-template-rows:1fr 1fr; }
-.wz-level-row { display:grid; grid-template-columns:64px 1fr; gap:8px; align-items:center; padding:4px 12px; font-size:17px; line-height:1.25; }
-.wz-level-row > b { align-self:center; }
-.wz-level-row + .wz-level-row { border-top:2px solid #e3bccb; }
-.wz-level-row > b { text-transform:uppercase; font-size:15px; padding-top:1px; }
-.wz-level-row strong { margin-right:4px; }
-.wz-level-row.now { background:var(--white); }
+.wz-level-row { display:flex; align-items:center; gap:10px; padding:0 14px; font-size:17px; white-space:nowrap; overflow:hidden; }
+.wz-level-row strong { min-width:84px; }
+.wz-level-row.now { background:var(--white); border-bottom:2px solid #e3bccb; }
+.wz-level-row.next { color:#5c536c; }
 .wz-buy { display:grid; place-items:center; border:0; border-left:3px solid var(--line); background:var(--pink); font-size:20px; font-weight:900; }
 .wz-buy.poor { background:#c7bfc9; color:#5b5265; }
 .wz-buy.max { background:#eee9f0; color:#5b5265; font-size:17px; }
 
 .wz-card.locked { background:#cfc9d5; color:#494151; }
-.wz-card.locked .wz-icon { background:#aaa2b1; }
-.wz-q { font-size:54px; font-weight:900; color:#494151; }
-.wz-lock { display:flex; align-items:center; gap:8px; border-top:3px solid var(--line); padding:8px 12px; background:#b8b0bf; font-size:17px; font-weight:900; text-transform:uppercase; }
-
-.wz-stats .wz-scroll { gap:0; padding:0; }
-.wz-stats section { border-bottom:4px solid var(--line); }
-.wz-stats section:last-child { border-bottom:0; }
-.wz-stats h4 { margin:0; position:sticky; top:0; padding:8px 14px; background:var(--yellow); border-bottom:3px solid var(--line); font-size:19px; text-transform:uppercase; }
-.wz-row { display:grid; grid-template-columns:1fr auto; gap:10px; padding:7px 14px; font-size:18px; border-bottom:2px solid #c9c3cf; }
-.wz-row:last-child { border-bottom:0; }
-.wz-row span { font-weight:900; text-transform:uppercase; color:#5c536c; font-size:16px; }
-.wz-row b { text-align:right; }
-.wz-row.long { grid-template-columns:1fr; gap:2px; }
-.wz-row.long b { text-align:left; font-size:17px; }
-.wz-hint { padding:8px 14px; font-size:16px; background:#eef0f5; border-bottom:3px solid var(--line); }
+.wz-card.locked .wz-level { background:#b8b0bf; grid-template-columns:1fr; }
+.wz-card.locked .wz-level-row { font-weight:900; text-transform:uppercase; }
 
 .wz-foot { position:absolute; left:46px; right:46px; bottom:24px; height:84px; display:flex; align-items:center; gap:10px; padding:10px 12px 10px 18px; background:var(--white); border:4px solid var(--line); }
 .wz-foot .selected-chip { font-size:20px; }
-.wz-foot .button { margin-left:auto; font-size:30px; min-height:62px; padding:8px 40px; }
+.wz-foot .slot-count { margin-left:auto; }
+.wz-foot .upgrade-wallet { margin-left:auto; }
+.wz-foot .slot-count + .upgrade-wallet { margin-left:0; }
+.wz-foot .button { margin-left:10px; font-size:30px; min-height:62px; padding:8px 40px; }
 </style></head><body>
 <nav class="wz-states"><a href="?state=fresh" id="tab-fresh">A · Fresh save</a><a href="?state=later" id="tab-later">B · A few runs later</a></nav>
 <main class="screen" style="background:var(--night)">
-  <header class="loadout-header"><h1>Pick your loadout</h1><div class="loadout-header-info" id="header-info"></div></header>
   <section class="wz-body" id="body"></section>
   <footer class="wz-foot" id="foot"></footer>
 </main>
@@ -78,55 +65,46 @@ const img = (src, extra = '') => `<img src="${src}" alt="" ${extra}>`;
 const pick = (values, lvl) => values[lvl - 1];
 
 const heroes = {
-  Dibeblos: { icon: img(art + 'COPY%20SPRIGHT/Comic%20Battle%20Royale/2D%20Character%20-%20Astronaut/Variant%20A/Sprites/Character/bomb_hold/down/01.png', 'style="image-rendering:auto"'),
+  Dibeblos: { model: img(art + 'COPY%20SPRIGHT/Comic%20Battle%20Royale/2D%20Character%20-%20Astronaut/Variant%20A/Sprites/Character/bomb_hold/down/01.png', 'style="image-rendering:auto"'),
     home: ['firepower', 'Firepower'], banned: ['precision', 'Precision'], joke: "Doesn't aim.",
     perk: 'Shoots three at a time, in a fan.',
     level: lvl => `shots fan ${pick([20, 18.5, 17, 15.5, 14], lvl)}° apart` },
-  Druid: { icon: '<div class="sprite-frame sprite-druid"></div>',
+  Druid: { model: '<div class="sprite-frame sprite-druid"></div>',
     home: ['control', 'Control'], banned: ['firepower', 'Firepower'], joke: 'Hates violence.',
-    perk: 'A random mob becomes a sheep for 3 s. Sheep take double damage.',
+    perk: 'Turns a random mob into a sheep. Sheep take double damage.',
     level: lvl => `a sheep every ${pick([6, 5.25, 4.5, 3.75, 3], lvl)} s` },
-  Welder: { icon: img(art + 'Super%20Grotto%20Escape/Characters/Player/Player-idle/player-idle1.png'),
+  Welder: { model: img(art + 'Super%20Grotto%20Escape/Characters/Player/Player-idle/player-idle1.png'),
     home: ['bulk', 'Bulk'], banned: ['swift', 'Swift'], joke: "Doesn't do cardio.",
-    perk: 'A shield blocks one hit and pops, pushing mobs away. It comes back if you stay unhit.',
+    perk: 'A shield blocks one hit and pops, pushing mobs away.',
     level: lvl => `shield back after ${pick([8, 7, 6, 5, 4], lvl)} s` },
-  Virus: { icon: img(art + 'Project/Textures/glut.png'),
+  Virus: { model: img(art + 'Project/Textures/glut.png'),
     home: ['swift', 'Swift'], banned: ['bulk', 'Bulk'], joke: "Doesn't bulk.",
     perk: 'Dashes on Space. Half the hitbox.',
     level: lvl => `dash recharges in ${pick([4, 3.5, 3, 2.5, 2], lvl)} s` },
-  Developer: { icon: '<div class="sprite-frame sprite-developer"></div>',
+  Developer: { model: '<div class="sprite-frame sprite-developer"></div>',
     home: ['precision', 'Precision'], banned: ['greed', 'Greed'], joke: 'Contributes to OSS.',
     perk: 'A rubber duck marks a mob: hits on it always crit.',
     level: lvl => `duck's mob takes +${(lvl - 1) * 10}% damage` },
-  Politician: { icon: `<div class="sprite-frame" style="background-image:url('${art}Project/Art/Heroes/Politician.png')"></div>`,
-    home: ['greed', 'Greed'], banned: ['control', 'Control'], joke: 'No self-control.',
-    perk: 'The first mob that touches you switches sides.',
-    level: lvl => `switched for ${pick([5, 5.75, 6.5, 7.25, 8], lvl)} s` }
+  Politician: {}
 };
 const weaponBonus = (lvl, trait) => `+${(lvl - 1) * 10}% damage, ${trait}`;
 const weapons = {
-  'Beam': { icon: '<span class="beam-shot"></span>', text: 'Fast straight shot.', shoots: 'Range 8 · every 1 s',
-    level: lvl => lvl === 1 ? 'no bonus yet' : weaponBonus(lvl, `+${pick([0, 2, 5, 8, 10], lvl)}% crit chance`) },
-  'Dog Launcher': { icon: img(art + 'Project/Textures/dog.png'), text: 'The dog bonks a mob, then fetches a second one for half damage.', shoots: 'Range 6 · every 1.5 s',
+  'Beam': { model: '<span class="beam-shot"></span>', text: 'Fast straight shot.', shoots: 'Range 8 · every 1 s',
+    level: lvl => lvl === 1 ? 'no bonus yet' : weaponBonus(lvl, `+${pick([0, 2, 5, 8, 10], lvl)}% crit`) },
+  'Dog Launcher': { model: img(art + 'Project/Textures/dog.png'), text: 'Bonks a mob, then fetches a second one.', shoots: 'Range 6 · every 1.5 s',
     level: lvl => lvl === 1 ? 'no bonus yet' : weaponBonus(lvl, `second hit +${(lvl - 1) * 10}%`) },
-  'Laser': { icon: '<span class="laser-shot"></span>', text: 'Pierces two mobs, losing damage on each.', shoots: 'Range 14 · every 1.35 s',
+  'Laser': { model: '<span class="laser-shot"></span>', text: 'Pierces two mobs, weaker on each.', shoots: 'Range 14 · every 1.35 s',
     level: lvl => weaponBonus(lvl, `loses ${pick([80, 74, 68, 61, 55], lvl)}% per pierce`) },
-  'Plasma Grenade': { icon: img(art + 'Project/Art/Weapons/Plasma%20Grenade.png'), text: 'Explodes on hit, hurting every mob nearby.', shoots: 'Range 8',
-    level: lvl => weaponBonus(lvl, `${pick([1.35, 1.3, 1.25, 1.2, 1.15], lvl)} s cooldown`) }
+  'Plasma Grenade': {}
 };
-const itemIcon = name => img('../item-icons/originals/' + name.toLowerCase().replace(/ /g, '-') + '.png');
+const itemModel = name => img('../item-icons/originals/' + name.toLowerCase().replace(/ /g, '-') + '.png');
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const items = {
-  'Feather': { text: 'Caps how hard a single hit can hurt. Dash goes twice as far.',
+  'Feather': { text: 'Caps how hard one hit can hurt. Dash goes twice as far.',
     level: lvl => `no hit over ${pick([33, 30, 27, 23, 20], lvl)}% of max HP` },
   'Vampire Fangs': { text: 'Hits heal you. No other healing works.',
-    level: lvl => `hits heal ${pick([2, 2.8, 3.5, 4.3, 5], lvl)}% of their damage` },
-  'Magic Mirror': { text: 'Doubles your projectiles; mirrored shots hit softer.',
-    level: lvl => `mirrored hits ${pick([50, 63, 75, 88, 100], lvl)}%` },
-  'Plot Armor': { text: 'Survive a lethal hit at 1 HP.',
-    level: lvl => plural(pick([1, 1, 2, 2, 3], lvl), 'save') },
-  'Greedy Wig': { text: 'Gems are worth ×1.5 XP, but vanish if you don\'t grab them in time.',
-    level: lvl => `gems stay ${pick([4, 5, 6, 7, 8], lvl)} s` },
+    level: lvl => `hits heal ${pick([2, 2.8, 3.5, 4.3, 5], lvl)}% of damage` },
+  'Magic Mirror': {}, 'Plot Armor': {}, 'Greedy Wig': {},
   'Pet Rock': { text: 'Rocks circle you, bonking mobs away.',
     level: lvl => plural(pick([1, 1, 2, 2, 3], lvl), 'rock') }
 };
@@ -138,45 +116,41 @@ const states = {
     heroes: { Dibeblos: 1, Druid: 2, Welder: 1, Virus: 1 },
     weapons: { 'Beam': 1, 'Dog Launcher': 1 },
     items: {},
-    picked: { hero: 'Druid', weapon: 'Beam', items: [] },
-    stats: { range: 8, cooldown: '1 s', damage: 1 }
+    picked: { hero: 'Druid', weapon: 'Beam', items: [] }
   },
   later: {
     currency: 6, slots: 1,
     heroes: { Dibeblos: 3, Druid: 5, Welder: 2, Virus: 1, Developer: 3 },
     weapons: { 'Beam': 4, 'Dog Launcher': 2, 'Laser': 2 },
     items: { 'Feather': 1, 'Vampire Fangs': 3, 'Pet Rock': 2 },
-    picked: { hero: 'Developer', weapon: 'Laser', items: ['Pet Rock'] },
-    stats: { range: 14, cooldown: '1.35 s', damage: 1.1 }
+    picked: { hero: 'Developer', weapon: 'Laser', items: ['Pet Rock'] }
   }
 };
 
 function levelStrip(lvl, wallet, describe) {
-  const now = `<div class="wz-level-row now"><b>Now</b><div><strong>Lvl ${lvl}/5</strong> ${describe(lvl)}</div></div>`;
+  const now = `<div class="wz-level-row now"><strong>Lvl ${lvl}/5</strong>${describe(lvl)}</div>`;
   if (lvl >= 5)
-    return `<div class="wz-level"><div class="wz-level-rows">${now}</div><button class="wz-buy max">MAX</button></div>`;
+    return `<div class="wz-level"><div class="wz-level-rows">${now}<div class="wz-level-row next">Fully upgraded</div></div><button class="wz-buy max">MAX</button></div>`;
   const price = cost(lvl);
   return `<div class="wz-level"><div class="wz-level-rows">${now}` +
-    `<div class="wz-level-row"><b>Next</b><div><strong>Lvl ${lvl + 1}</strong> ${describe(lvl + 1)}</div></div></div>` +
+    `<div class="wz-level-row next"><strong>Next: ${lvl + 1}</strong>${describe(lvl + 1)}</div></div>` +
     `<button class="wz-buy${wallet < price ? ' poor' : ''}">+ ${price} ◆</button></div>`;
 }
 
-function card({ icon, name, text, facts, picked, bottom }) {
+function card({ model, name, about, picked, strip }) {
   return `<article class="wz-card${picked ? ' picked' : ''}">
-    <div class="wz-top"><div class="wz-icon">${icon}</div><div>
-      <div class="wz-name"><h3>${name}</h3></div><p class="wz-text">${text}</p></div></div>
-    <div class="wz-facts">${facts || ''}</div>${bottom}</article>`;
+    <div class="wz-about"><div class="wz-model">${model}</div><div><h3>${name}</h3>${about}</div></div>${strip}</article>`;
 }
 
 function lockedCard(how) {
-  return `<article class="wz-card locked"><div class="wz-top"><div class="wz-icon wz-q">?</div><div>
-    <div class="wz-name"><h3>???</h3></div><p class="wz-text">Not yours yet.</p></div></div>
-    <div class="wz-facts"></div><div class="wz-lock">🔒 ${how}</div></article>`;
+  return `<article class="wz-card locked">
+    <div class="wz-about"><div class="wz-model wz-q">?</div><div><h3>???</h3></div></div>
+    <div class="wz-level"><div class="wz-level-row">🔒 ${how}</div></div></article>`;
 }
 
 function list(title, color, pickBg, aside, cards) {
   return `<div class="wz-list" style="--pick:${color};--pick-bg:${pickBg}">
-    <header style="background:${color}"><h2>${title}</h2><span>${aside}</span></header>
+    <header><h2>${title}</h2><span>${aside}</span></header>
     <div class="wz-scroll">${cards}</div></div>`;
 }
 
@@ -189,61 +163,43 @@ function cards(catalog, owned, render, lockedHow) {
 function render(name) {
   const s = states[name];
   document.getElementById('tab-' + name).classList.add('on');
-  document.getElementById('header-info').innerHTML =
-    (Object.keys(s.items).length ? `<div class="slot-count"><span>Item slots</span><b>${s.picked.items.length} / ${s.slots}</b></div>` : '') +
-    `<div class="upgrade-wallet"><span>Currency</span><b>${s.currency} ◆</b></div>`;
+  const anyItem = Object.keys(s.items).length > 0;
 
   const heroCards = cards(heroes, s.heroes, (n, lvl) => {
     const h = heroes[n];
-    return card({ icon: h.icon, name: n, text: h.perk, picked: s.picked.hero === n,
-      facts: `<div class="wz-fact"><b>Home</b><div><span class="school ${h.home[0]}">${h.home[1]}</span>+50% to its perks</div></div>` +
-        `<div class="wz-fact"><b>Banned</b><div><span class="school ${h.banned[0]}">${h.banned[1]}</span><span class="wz-joke">${h.joke}</span></div></div>`,
-      bottom: levelStrip(lvl, s.currency, h.level) });
+    return card({ model: h.model, name: n, picked: s.picked.hero === n,
+      about: `<p>${h.perk}</p><div class="wz-schools"><b>Home</b><span class="school ${h.home[0]}">${h.home[1]}</span>` +
+        `<b>Banned</b><span class="school ${h.banned[0]}">${h.banned[1]}</span><span class="wz-joke">${h.joke}</span></div>`,
+      strip: levelStrip(lvl, s.currency, h.level) });
   }, 'Held by Solbebid');
 
   const weaponCards = cards(weapons, s.weapons, (n, lvl) => {
     const w = weapons[n];
-    return card({ icon: w.icon, name: n, text: w.text, picked: s.picked.weapon === n,
-      facts: `<div class="wz-fact"><b>Shoots</b><div>${w.shoots}</div></div>`,
-      bottom: levelStrip(lvl, s.currency, w.level) });
+    return card({ model: w.model, name: n, picked: s.picked.weapon === n,
+      about: `<p>${w.text}</p><p class="muted">${w.shoots}</p>`,
+      strip: levelStrip(lvl, s.currency, w.level) });
   }, 'Found in a chest');
 
   const itemCards = cards(items, s.items, (n, lvl) => {
     const it = items[n];
-    return card({ icon: itemIcon(n), name: n, text: it.text, picked: s.picked.items.includes(n),
-      bottom: levelStrip(lvl, s.currency, it.level) });
+    return card({ model: itemModel(n), name: n, picked: s.picked.items.includes(n),
+      about: `<p>${it.text}</p>`,
+      strip: levelStrip(lvl, s.currency, it.level) });
   }, 'Found in a chest');
 
-  const row = (label, value) => `<div class="wz-row"><span>${label}</span><b>${value}</b></div>`;
-  const heroLvl = s.heroes[s.picked.hero];
-  const weaponLvl = s.weapons[s.picked.weapon];
-  const st = s.stats;
-  const stats = `<div class="wz-list wz-stats"><header style="background:var(--yellow)"><h2>Stats</h2><span>Run start</span></header>
-    <div class="wz-hint">Same view as TAB in a run. Hover a card to preview it.</div>
-    <div class="wz-scroll">
-      <section><h4>Hero: ${s.picked.hero}</h4>
-        <div class="wz-row long"><span>Hero perk</span><b>Level ${heroLvl}: ${heroes[s.picked.hero].level(heroLvl)}</b></div>
-        ${row('Hit points', 3)}${row('Move speed', 6)}${row('HP regen', '0 / min')}${row('Armor', '0 (0% less)')}${row('Dodge', '0%')}${row('Hitbox', '100%')}</section>
-      <section><h4>Weapon: ${s.picked.weapon}</h4>
-        <div class="wz-row long"><span>Level perk</span><b>Level ${weaponLvl}: ${weapons[s.picked.weapon].level(weaponLvl)}</b></div>
-        ${row('Damage', st.damage)}${row('Cooldown', st.cooldown)}${row('Range', st.range)}${row('Projectiles', 1)}${row('Crit chance', '1%')}${row('Crit damage', '×2')}</section>
-      <section><h4>Run bonuses</h4>${row('Pull range', 6)}${row('XP gain', '+0%')}${row('Rerolls', 3)}</section>
-      <section><h4>Items</h4>${s.picked.items.map(n => row(n, 'Level ' + s.items[n])).join('') || row('None', 'No suspicious trinkets')}</section>
-    </div></div>`;
-
-  const anyItem = Object.keys(s.items).length > 0;
   const body = document.getElementById('body');
   body.classList.toggle('no-items', !anyItem);
   body.innerHTML = [
     list('Hero', 'var(--hero)', '#dff7ff', 'pick one', heroCards),
     list('Weapon', 'var(--weapon)', '#fff0ce', 'pick one', weaponCards),
-    anyItem ? list('Items', 'var(--passive)', '#f0dcff', `${s.picked.items.length} / ${s.slots} slot`, itemCards) : '',
-    stats
+    anyItem ? list('Items', 'var(--passive)', '#f0dcff', `${s.picked.items.length} / ${s.slots} slot`, itemCards) : ''
   ].join('');
 
   document.getElementById('foot').innerHTML =
     `<span class="selected-chip category-hero">${s.picked.hero}</span><span class="selected-chip category-weapon">${s.picked.weapon}</span>` +
     s.picked.items.map(n => `<span class="selected-chip category-passive">${n}</span>`).join('') +
+    (anyItem ? `<div class="slot-count"><span>Item slots</span><b>${s.picked.items.length} / ${s.slots}</b></div>` : '') +
+    `<div class="upgrade-wallet"><span>Currency</span><b>${s.currency} ◆</b></div>` +
     `<button class="button">Start run</button>`;
 }
 
