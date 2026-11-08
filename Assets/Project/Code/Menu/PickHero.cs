@@ -1,7 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -26,8 +23,6 @@ public class PickHero : MonoBehaviour
     private readonly Color weaponColor = new Color32(255, 194, 74, 255);
     private readonly Color upgradeColor = new Color32(107, 232, 144, 255);
     private readonly Color passiveColor = new Color32(199, 126, 255, 255);
-    private readonly Dictionary<string, DockRow> dockRows = new Dictionary<string, DockRow>();
-    private readonly Dictionary<string, string> previousDockValues = new Dictionary<string, string>();
 
     private string hero;
     private string weapon;
@@ -37,13 +32,14 @@ public class PickHero : MonoBehaviour
     private string previewWeapon;
     private int step;
     private bool initialized;
-    private bool dockOpen = true;
+    private bool dockOpen;
     private AudioSource audio;
     private GameObject heroPanel;
     private GameObject weaponPanel;
     private GameObject upgradesPanelObject;
     private GameObject passivePanel;
     private GameObject statsDock;
+    private StatsView statsView;
     private UpgradesPanel upgradesPanel;
     private TMP_Text stepIndicator;
     private TMP_Text rightButtonText;
@@ -70,15 +66,6 @@ public class PickHero : MonoBehaviour
     private GameObject[] passiveIcons;
     private GameObject[] passiveDescriptions;
     private TMP_Text passiveHeading;
-    private float dockCursor;
-
-    private sealed class DockRow
-    {
-        public TMP_Text Value;
-        public TMP_Text Sources;
-        public Image Flash;
-        public Coroutine FlashRoutine;
-    }
 
     public void Setup(AudioSource audioSource)
     {
@@ -472,112 +459,13 @@ public class PickHero : MonoBehaviour
 
     private void CreateStatsDock()
     {
-        statsDock = Rect("Live stats dock", transform, Vector2.zero, new Vector2(280, 600));
-        RectTransform dockRect = statsDock.GetComponent<RectTransform>();
-        dockRect.anchorMin = dockRect.anchorMax = new Vector2(1, .5f);
-        dockRect.pivot = new Vector2(1, .5f);
-        dockRect.anchoredPosition = Vector2.zero;
-        statsDock.AddComponent<Image>().color = new Color32(9, 12, 22, 250);
-        Text("LIVE LOADOUT", statsDock.transform, new Vector2(0, 274), new Vector2(250, 36), 22,
-            new Color32(255, 231, 145, 255));
-        Text("TAB  hide/show", statsDock.transform, new Vector2(0, 249), new Vector2(250, 22), 13,
-            new Color32(145, 154, 180, 255));
-
-        GameObject viewport = Rect("Viewport", statsDock.transform, new Vector2(0, -27), new Vector2(264, 510));
-        Image viewportImage = viewport.AddComponent<Image>();
-        viewportImage.color = Color.clear;
-        viewportImage.raycastTarget = true;
-        viewport.AddComponent<RectMask2D>();
-        GameObject content = Rect("Rows", viewport.transform, Vector2.zero, new Vector2(250, 780));
-        RectTransform contentRect = content.GetComponent<RectTransform>();
-        contentRect.anchorMin = new Vector2(0, 1);
-        contentRect.anchorMax = new Vector2(1, 1);
-        contentRect.pivot = new Vector2(.5f, 1);
-        contentRect.anchoredPosition = Vector2.zero;
-        ScrollRect scroll = viewport.AddComponent<ScrollRect>();
-        scroll.viewport = viewport.GetComponent<RectTransform>();
-        scroll.content = contentRect;
-        scroll.horizontal = false;
-        scroll.vertical = true;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 24;
-
-        dockCursor = 0;
-        AddSection(content.transform, "HERO", heroColor);
-        AddDockRow(content.transform, "hp", "HP");
-        AddDockRow(content.transform, "speed", "Move speed");
-        AddDockRow(content.transform, "regen", "HP regen");
-        AddDockRow(content.transform, "armor", "Armor");
-        AddDockRow(content.transform, "dodge", "Dodge");
-        AddDockRow(content.transform, "hitbox", "Hitbox");
-        AddSection(content.transform, "WEAPON", weaponColor);
-        AddDockRow(content.transform, "range", "Range");
-        AddDockRow(content.transform, "cooldown", "Cooldown");
-        AddDockRow(content.transform, "effect", "Effect");
-        AddSection(content.transform, "PASSIVE", passiveColor);
-        AddDockRow(content.transform, "passive", "Slot 2");
-        AddDockRow(content.transform, "passive3", "Slot 3");
-        AddSection(content.transform, "RUN", upgradeColor);
-        AddDockRow(content.transform, "rerolls", "Rerolls");
-        contentRect.sizeDelta = new Vector2(0, dockCursor + 6);
-        Canvas.ForceUpdateCanvases();
-        contentRect.anchoredPosition = Vector2.zero;
-        scroll.verticalNormalizedPosition = 1f;
-        StartCoroutine(KeepDockAtTopOnFirstFrame(scroll));
-    }
-
-    private IEnumerator KeepDockAtTopOnFirstFrame(ScrollRect scroll)
-    {
-        yield return null;
-        Canvas.ForceUpdateCanvases();
-        scroll.StopMovement();
-        scroll.verticalNormalizedPosition = 1f;
-    }
-
-    private void AddSection(Transform parent, string label, Color color)
-    {
-        GameObject section = Rect(label, parent, Vector2.zero, new Vector2(250, 29));
-        PlaceDockItem(section.GetComponent<RectTransform>(), 29);
-        TMP_Text text = Text(label, section.transform, Vector2.zero, new Vector2(238, 27), 14, color);
-        text.alignment = TextAlignmentOptions.BottomLeft;
-    }
-
-    private void AddDockRow(Transform parent, string key, string label)
-    {
-        GameObject row = Rect(label, parent, Vector2.zero, new Vector2(250, 44));
-        PlaceDockItem(row.GetComponent<RectTransform>(), 44);
-        Image flash = row.AddComponent<Image>();
-        flash.color = Color.clear;
-        TMP_Text name = Text(label, row.transform, new Vector2(-61, 9), new Vector2(122, 21), 15, Color.white);
-        name.alignment = TextAlignmentOptions.MidlineLeft;
-        name.enableAutoSizing = true;
-        name.fontSizeMin = 11;
-        name.fontSizeMax = 15;
-        name.enableWordWrapping = false;
-        TMP_Text value = Text("-", row.transform, new Vector2(64, 9), new Vector2(116, 21), 16, Color.white);
-        value.alignment = TextAlignmentOptions.MidlineRight;
-        value.enableAutoSizing = true;
-        value.fontSizeMin = 10;
-        value.fontSizeMax = 16;
-        value.enableWordWrapping = false;
-        TMP_Text sources = Text(string.Empty, row.transform, new Vector2(0, -12), new Vector2(238, 20), 11,
-            new Color32(170, 178, 198, 255));
-        sources.alignment = TextAlignmentOptions.MidlineLeft;
-        sources.enableAutoSizing = true;
-        sources.fontSizeMin = 9;
-        sources.fontSizeMax = 11;
-        sources.enableWordWrapping = false;
-        dockRows[key] = new DockRow { Value = value, Sources = sources, Flash = flash };
-    }
-
-    private void PlaceDockItem(RectTransform rect, float height)
-    {
-        rect.anchorMin = new Vector2(0, 1);
-        rect.anchorMax = new Vector2(1, 1);
-        rect.pivot = new Vector2(.5f, 1);
-        rect.anchoredPosition = new Vector2(0, -dockCursor);
-        rect.sizeDelta = new Vector2(0, height);
-        dockCursor += height + 2;
+        statsView = StatsView.Create(transform, () =>
+        {
+            dockOpen = false;
+            statsDock.SetActive(false);
+        });
+        statsDock = statsView.gameObject;
+        statsDock.SetActive(false);
     }
 
     private void RefreshUi()
@@ -692,86 +580,9 @@ public class PickHero : MonoBehaviour
         if (!initialized || statsDock == null) return;
         string shownHero = previewHero ?? hero;
         string shownWeapon = previewWeapon ?? weapon;
-        Weapon weaponProfile = WeaponProfile(shownWeapon);
-        MenuStatsSnapshot stats = MenuStatsBreakdown.Build(upgradesPanel.gameSetup, shownHero, weaponProfile);
-        SetDock("hp", Number(stats.Hero.HitPoints.Total), Sources(stats.Hero.HitPoints, false, shownHero));
-        SetDock("speed", Number(stats.Hero.MoveSpeed.Total), Sources(stats.Hero.MoveSpeed, false, shownHero));
-        SetDock("regen", Number(stats.Hero.HpRegen.Total) + "/min", Sources(stats.Hero.HpRegen, false, shownHero));
-        SetDock("armor", Number(stats.Hero.Armor.Total) + "  (" + Mathf.RoundToInt(stats.Hero.DamageReduction * 100) + "% less)", Sources(stats.Hero.Armor, false, shownHero));
-        SetDock("dodge", Percent(stats.Hero.Dodge.Total), Sources(stats.Hero.Dodge, true, shownHero));
-        SetDock("hitbox", Percent(stats.Hero.Hitbox.Total), Sources(stats.Hero.Hitbox, true, shownHero));
-        SetDock("range", weaponProfile ? Number(stats.Weapon.Range.Total) : "-", weaponProfile ? Sources(stats.Weapon.Range, false, null, shownWeapon) : "pick a weapon");
-        SetDock("cooldown", weaponProfile ? Number(stats.Weapon.Cooldown.Total) + "s" : "-", weaponProfile ? Sources(stats.Weapon.Cooldown, false, null, shownWeapon) : "pick a weapon");
-        SetDock("effect", weaponProfile ? stats.Weapon.Effect : "-", weaponProfile ? ColorSource(stats.Weapon.Name, "#FFC24A") : "pick a weapon");
-        SetDock("passive", string.IsNullOrEmpty(passiveItem) ? "Empty" : passiveItem,
-            string.IsNullOrEmpty(passiveItem) ? "optional" : Loadout.PassiveDescription(passiveItem));
-        bool slot3Unlocked = upgradesPanel.gameSetup.IsThirdPassiveSlotUnlocked;
-        SetDock("passive3", !slot3Unlocked ? "LOCKED" : string.IsNullOrEmpty(passiveItemSlot3) ? "Empty" : passiveItemSlot3,
-            !slot3Unlocked ? "unlock every item" : string.IsNullOrEmpty(passiveItemSlot3)
-                ? "optional" : Loadout.PassiveDescription(passiveItemSlot3));
-        SetDock("rerolls", Calibration.Current.levels.rerollsPerRun.ToString(), "fixed every run");
+        statsView.Render(StatsViewData.ForLoadout(upgradesPanel.gameSetup, shownHero, shownWeapon,
+            passiveItem, passiveItemSlot3));
     }
-
-    private void SetDock(string key, string value, string sources)
-    {
-        DockRow row = dockRows[key];
-        string combined = value + "|" + sources;
-        if (previousDockValues.TryGetValue(key, out string previous) && previous != combined && gameObject.activeInHierarchy)
-        {
-            if (row.FlashRoutine != null) StopCoroutine(row.FlashRoutine);
-            row.FlashRoutine = StartCoroutine(Flash(row));
-        }
-        previousDockValues[key] = combined;
-        row.Value.text = value;
-        row.Sources.text = sources;
-    }
-
-    private IEnumerator Flash(DockRow row)
-    {
-        float elapsed = 0;
-        while (elapsed < .45f)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            row.Flash.color = new Color(1f, .83f, .25f, Mathf.Lerp(.42f, 0, elapsed / .45f));
-            yield return null;
-        }
-        row.Flash.color = Color.clear;
-        row.FlashRoutine = null;
-    }
-
-    private Weapon WeaponProfile(string item)
-    {
-        GameObject prefab = null;
-        switch (item)
-        {
-            case Loadout.Beam: prefab = beamWeaponPrefab; break;
-            case Loadout.DogLauncher: prefab = dogWeaponPrefab; break;
-            case Loadout.Laser: prefab = laserWeaponPrefab; break;
-            case Loadout.PlasmaGrenade: prefab = plasmaGrenadeWeaponPrefab; break;
-        }
-        return prefab ? prefab.GetComponent<Weapon>() : null;
-    }
-
-    private static string Sources(MenuStatValue value, bool percent = false, string heroName = null,
-        string weaponName = null)
-    {
-        var parts = new List<string> { ColorSource(FormatSource(value.Base, "base", percent, false), "#AAB2C8") };
-        if (!Mathf.Approximately(value.Upgrades, 0)) parts.Add(ColorSource(FormatSource(value.Upgrades, "upgrades", percent, true), "#6BE890"));
-        if (!Mathf.Approximately(value.Hero, 0)) parts.Add(ColorSource(FormatSource(value.Hero, heroName ?? "hero", percent, true), "#5CDAFF"));
-        if (!Mathf.Approximately(value.Weapon, 0)) parts.Add(ColorSource(FormatSource(value.Weapon, weaponName ?? "weapon", percent, true), "#FFC24A"));
-        return string.Join("  ·  ", parts);
-    }
-
-    private static string FormatSource(float amount, string source, bool percent, bool withSign)
-    {
-        string number = percent ? Percent(Mathf.Abs(amount)) : Number(Mathf.Abs(amount));
-        if (withSign) number = amount >= 0 ? "+" + number : "-" + number;
-        return number + " " + source;
-    }
-
-    private static string ColorSource(string text, string hex) => "<color=" + hex + ">" + text + "</color>";
-    private static string Number(float value) => value.ToString("0.#", CultureInfo.InvariantCulture);
-    private static string Percent(float value) => Mathf.RoundToInt(value * 100) + "%";
 
     public static SoundEffect SoundForWeapon(string item)
     {

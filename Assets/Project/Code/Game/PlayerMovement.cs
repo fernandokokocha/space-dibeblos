@@ -201,13 +201,21 @@ public class PlayerMovement : MonoBehaviour
         {
             gameManager.PauseGame();
             statsPanel = Instantiate(statsPanelPrefab, transform.position, Quaternion.identity).GetComponent<StatsPanel>();
-            statsPanel.Show(stats, GetComponent<XP>(), health, gameSetup);
+            statsPanel.Show(stats, GetComponent<XP>(), health, gameSetup, CloseStats);
         }
         else
         {
             statsPanel.Hide();
             gameManager.ResumeGame();
         }
+    }
+
+    private void CloseStats()
+    {
+        if (!showStats) return;
+        showStats = false;
+        statsPanel.Hide();
+        gameManager.ResumeGame();
     }
 
     public void RescalePullGems()

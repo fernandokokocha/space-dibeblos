@@ -209,7 +209,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_RuntimeLayoutShowsLevelsAndHidesOldShop()
+    public void LoadoutPicker_UsesSharedStatsViewAndHidesOldShop()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -218,14 +218,15 @@ public class LoadoutTests
         {
             instance.GetComponent<PickHero>().Setup(null);
 
-            RectTransform viewport = instance.transform.Find("Live stats dock/Viewport").GetComponent<RectTransform>();
-            RectTransform content = viewport.Find("Rows").GetComponent<RectTransform>();
+            Transform sharedView = instance.transform.Find("Shared stats view");
+            Assert.That(sharedView.GetComponent<StatsView>(), Is.Not.Null);
+            RectTransform viewport = sharedView.Find("Stats window/Viewport").GetComponent<RectTransform>();
+            RectTransform content = viewport.Find("Sections").GetComponent<RectTransform>();
             Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
-            Assert.That(content.rect.height, Is.GreaterThan(viewport.rect.height));
-            Assert.That(content.childCount, Is.EqualTo(16));
-            Assert.That(content.GetChild(0).name, Is.EqualTo("HERO"));
-            Assert.That(content.GetChild(0).GetComponent<RectTransform>().anchoredPosition.y, Is.EqualTo(0));
-            Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(), text => text.text == "HP"), Is.True);
+            Assert.That(content.childCount, Is.GreaterThan(12));
+            Assert.That(content.GetChild(0).name, Is.EqualTo("Run now"));
+            Assert.That(System.Array.Exists(content.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text == "HIT POINTS"), Is.True);
 
             Transform upgrades = instance.transform.Find("Panel Upgrades");
             Assert.That(upgrades.gameObject.activeSelf, Is.False);
