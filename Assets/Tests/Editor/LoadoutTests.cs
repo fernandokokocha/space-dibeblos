@@ -267,7 +267,7 @@ public class LoadoutTests
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
                 text => text.text.Contains("LEVEL 1")), Is.True);
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text.Contains("1 currency")), Is.True);
+                text => text.text == "LEVEL 1/5 · 1"), Is.True);
         }
         finally
         {
@@ -293,7 +293,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void LoadoutPicker_ShowsWeaponNamesAndLevelsWithoutDescriptions()
+    public void LoadoutPicker_SeparatesWeaponNameEffectLevelAndUpgradeButton()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -309,12 +309,18 @@ public class LoadoutTests
 
             CollectionAssert.IsSubsetOf(new[]
             {
-                Loadout.Beam.ToUpperInvariant() + "  ·  LEVEL 1",
-                Loadout.DogLauncher.ToUpperInvariant() + "  ·  LEVEL 1",
-                Loadout.Laser.ToUpperInvariant() + "  ·  LEVEL 1",
-                Loadout.PlasmaGrenade.ToUpperInvariant() + "  ·  LEVEL 1"
+                Loadout.Beam.ToUpperInvariant(),
+                Loadout.DogLauncher.ToUpperInvariant(),
+                Loadout.Laser.ToUpperInvariant(),
+                Loadout.PlasmaGrenade.ToUpperInvariant()
             }, labels);
-            Assert.That(System.Array.Exists(labels, label => label.Contains("•")), Is.False);
+            Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
+            Assert.That(laser.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
+            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("damage"));
+            Assert.That(laser.Find("Level").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("LEVEL 1/5 · 1"));
+            Assert.That(laser.Find("Level up Laser").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("+"));
         }
         finally
         {
