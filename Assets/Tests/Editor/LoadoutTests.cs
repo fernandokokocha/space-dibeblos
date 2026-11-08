@@ -7,6 +7,40 @@ using UnityEngine.UI;
 public class LoadoutTests
 {
     [Test]
+    public void LoadoutPicker_AddsItemsStepOnlyAfterFirstPassiveUnlock()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
+        try
+        {
+            setup.LockAllItems();
+            PickHero picker = instance.GetComponent<PickHero>();
+            picker.Setup(null);
+
+            Transform itemsStep = instance.transform.Find("Items step");
+            Assert.That(itemsStep.gameObject.activeSelf, Is.False);
+            Assert.That(instance.transform.Find("Weapon step/Viewport/Cards/Button Laser").gameObject.activeSelf,
+                Is.False, "locked weapons should not be advertised");
+
+            Assert.That(setup.UnlockItem(Loadout.Feather), Is.True);
+            picker.Pick("Dibeblos");
+
+            Assert.That(itemsStep.gameObject.activeSelf, Is.True);
+            Assert.That(itemsStep.Find("Viewport/Cards/Button Feather").gameObject.activeSelf, Is.True);
+            Assert.That(itemsStep.Find("Viewport/Cards/Button Pet Rock").gameObject.activeSelf, Is.False,
+                "only unlocked items should be shown");
+        }
+        finally
+        {
+            setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
     public void ThirdPassiveSlot_UnlocksOnlyAfterEveryUnlockableItem()
     {
         GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
@@ -79,7 +113,7 @@ public class LoadoutTests
             Assert.That(confirmedSlot2, Is.EqualTo(Loadout.Feather));
             Assert.That(confirmedSlot3, Is.EqualTo(Loadout.PetRock));
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text.Contains("SLOT 3  —  OPTIONAL")), Is.True);
+                text => text.text == "ITEMS · 2 / 2"), Is.True);
         }
         finally
         {
@@ -327,7 +361,7 @@ public class LoadoutTests
     }
 
     [Test]
-    public void HeroPicker_BuildsSixCalibrationHeroesInThreeByTwoGrid()
+    public void HeroPicker_BuildsSixCalibrationHeroesInReadableScrollableColumn()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
             "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
@@ -336,16 +370,16 @@ public class LoadoutTests
         {
             instance.GetComponent<PickHero>().Setup(null);
             Transform panel = instance.transform.Find("Panel Class");
+            Transform cards = panel.Find("Viewport/Cards");
 
             foreach (HeroCalibration hero in Calibration.Current.heroes)
-                Assert.That(panel.Find("Button " + hero.name), Is.Not.Null, hero.name);
+                Assert.That(cards.Find("Button " + hero.name), Is.Not.Null, hero.name);
 
-            RectTransform first = panel.Find("Button Dibeblos").GetComponent<RectTransform>();
-            RectTransform third = panel.Find("Button Welder").GetComponent<RectTransform>();
-            RectTransform fourth = panel.Find("Button Virus").GetComponent<RectTransform>();
-            Assert.That(first.anchoredPosition.y, Is.EqualTo(third.anchoredPosition.y));
-            Assert.That(first.anchoredPosition.y, Is.Not.EqualTo(fourth.anchoredPosition.y));
-            Assert.That(first.rect.width, Is.LessThan(170f));
+            RectTransform first = cards.Find("Button Dibeblos").GetComponent<RectTransform>();
+            RectTransform second = cards.Find("Button Druid").GetComponent<RectTransform>();
+            Assert.That(first.anchoredPosition.y, Is.GreaterThan(second.anchoredPosition.y));
+            Assert.That(first.rect.width, Is.GreaterThan(300f));
+            Assert.That(panel.GetComponent<ScrollRect>(), Is.Not.Null);
         }
         finally
         {
