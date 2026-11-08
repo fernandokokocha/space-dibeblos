@@ -9,6 +9,7 @@ public class PickHero : MonoBehaviour
     private const float LevelHeight = 76f;
     private const float ModelSize = 100f;
     private const float ThinBorder = 3f;
+    private const float HeroModelScale = 1.45f;
 
     public event Action<string, string, string, string> OnLoadoutConfirmed;
 
@@ -322,7 +323,7 @@ public class PickHero : MonoBehaviour
             heroLevelButtons[i] = levelButton;
             heroLevelButtonTexts[i] = levelText;
             heroUpgradeTexts[i] = upgrade;
-            heroQuestions[i] = CreateModelBox(card, portrait.gameObject);
+            heroQuestions[i] = CreateModelBox(card, portrait.gameObject, true);
             LayoutAboutStack(card, heroName, heroDescriptionTexts[i], heroSchoolRows[i].transform,
                 heroJokeTexts[i]);
             heroLockLabels[i] = LockLabel(card, "Held by Solbebid");
@@ -623,8 +624,6 @@ public class PickHero : MonoBehaviour
             {
                 RectTransform rect = card.GetComponent<RectTransform>();
                 rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
-                RectTransform stack = card.transform.Find("About text") as RectTransform;
-                if (stack) stack.offsetMin = new Vector2(126f, -height + LevelHeight + 10f);
             }
         }
     }
@@ -1078,7 +1077,8 @@ public class PickHero : MonoBehaviour
         icon.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
     }
 
-    private static GameObject CreateModelBox(Transform card, GameObject artwork)
+    private static GameObject CreateModelBox(Transform card, GameObject artwork,
+        bool preserveHeroScale = false)
     {
         GameObject box = Rect("Model box", card, Vector2.zero, Vector2.zero);
         RectTransform boxRect = box.GetComponent<RectTransform>();
@@ -1086,10 +1086,24 @@ public class PickHero : MonoBehaviour
         boxRect.anchoredPosition = new Vector2(12f, -12f);
         boxRect.sizeDelta = new Vector2(ModelSize, ModelSize);
         StylePanel(box, new Color32(238, 240, 245, 255), ThinBorder);
+        box.AddComponent<RectMask2D>();
 
+        RectTransform artworkRect = artwork.GetComponent<RectTransform>();
+        Vector2 heroSize = artworkRect.sizeDelta;
+        Vector3 heroScale = artworkRect.localScale;
         artwork.transform.SetParent(box.transform, false);
-        artwork.transform.localScale = Vector3.one;
-        Stretch(artwork.GetComponent<RectTransform>(), 4f, 4f, 4f, 4f);
+        if (preserveHeroScale)
+        {
+            artworkRect.anchorMin = artworkRect.anchorMax = artworkRect.pivot = new Vector2(.5f, .5f);
+            artworkRect.anchoredPosition = Vector2.zero;
+            artworkRect.sizeDelta = heroSize;
+            artworkRect.localScale = heroScale * HeroModelScale;
+        }
+        else
+        {
+            artwork.transform.localScale = Vector3.one;
+            Stretch(artworkRect, 4f, 4f, 4f, 4f);
+        }
         RawImage rawArtwork = artwork.GetComponent<RawImage>();
         if (rawArtwork && rawArtwork.texture)
             rawArtwork.texture.filterMode = FilterMode.Point;
@@ -1124,9 +1138,9 @@ public class PickHero : MonoBehaviour
         GameObject stack = Rect("About text", card, Vector2.zero, Vector2.zero);
         RectTransform stackRect = stack.GetComponent<RectTransform>();
         stackRect.anchorMin = new Vector2(0f, 1f);
-        stackRect.anchorMax = Vector2.one;
+        stackRect.anchorMax = new Vector2(1f, 1f);
         stackRect.pivot = new Vector2(.5f, 1f);
-        stackRect.offsetMin = new Vector2(126f, -CardHeight + LevelHeight + 10f);
+        stackRect.offsetMin = new Vector2(126f, -12f);
         stackRect.offsetMax = new Vector2(-16f, -12f);
 
         VerticalLayoutGroup layout = stack.AddComponent<VerticalLayoutGroup>();
@@ -1136,6 +1150,8 @@ public class PickHero : MonoBehaviour
         layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
+        ContentSizeFitter fitter = stack.AddComponent<ContentSizeFitter>();
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         Transform nameParent = stack.transform;
         if (inlineJoke)
@@ -1179,7 +1195,7 @@ public class PickHero : MonoBehaviour
         description.alignment = TextAlignmentOptions.TopLeft;
         description.enableWordWrapping = true;
         description.overflowMode = TextOverflowModes.Overflow;
-        description.fontSize = 18f;
+        description.fontSize = 20f;
         description.enableAutoSizing = false;
 
         if (!detail) return;

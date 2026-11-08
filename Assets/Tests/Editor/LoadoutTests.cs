@@ -491,9 +491,17 @@ public class LoadoutTests
             Assert.That(heroPreview.anchoredPosition.y, Is.EqualTo(weaponPreview.anchoredPosition.y));
             Assert.That(heroPreview.rect.size, Is.EqualTo(weaponPreview.rect.size));
             RectTransform heroArtwork = heroPreview.Find("Pic").GetComponent<RectTransform>();
-            Assert.That(heroArtwork.rect.size, Is.EqualTo(new Vector2(92f, 92f)));
-            Assert.That(heroArtwork.localScale, Is.EqualTo(Vector3.one));
             Assert.That(heroArtwork.GetComponent<RawImage>().texture.filterMode, Is.EqualTo(FilterMode.Point));
+            RectTransform druidArtwork = heroes.Find("Viewport/Cards/Button Druid/Model box/Pic")
+                .GetComponent<RectTransform>();
+            RectTransform virusArtwork = heroes.Find("Viewport/Cards/Button Virus/Model box/Pic")
+                .GetComponent<RectTransform>();
+            float druidHeight = druidArtwork.rect.height * druidArtwork.localScale.y;
+            float virusHeight = virusArtwork.rect.height * virusArtwork.localScale.y;
+            Assert.That(virusHeight, Is.LessThan(druidHeight * .7f));
+            Assert.That(heroArtwork.rect.height * heroArtwork.localScale.y,
+                Is.GreaterThan(heroPreview.rect.height), "Dibeblos margins should be clipped by the model box");
+            Assert.That(heroPreview.GetComponent<RectMask2D>(), Is.Not.Null);
 
             Transform pickedHero = heroes.Find("Viewport/Cards/Button Druid");
             Transform pickedWeapon = weapons.Find("Viewport/Cards/Button Beam");
@@ -507,7 +515,7 @@ public class LoadoutTests
                 Is.EqualTo(24f));
             Assert.That(pickedHero.Find("About text/Title/Name").GetComponent<TMP_Text>().enableAutoSizing,
                 Is.False);
-            Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().fontSize, Is.EqualTo(18f));
+            Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().fontSize, Is.EqualTo(20f));
             Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().enableAutoSizing, Is.False);
 
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
@@ -619,6 +627,7 @@ public class LoadoutTests
             picker.SelectPassive(Loadout.MagicMirror);
             Canvas.ForceUpdateCanvases();
             AssertWizardTextFits(instance.transform, "unlocked");
+            AssertCardStackLayout(instance.transform);
 
             setup.LockEverything();
             picker.Pick("Dibeblos");
@@ -655,6 +664,59 @@ public class LoadoutTests
                 Assert.That(text.isTextTruncated, Is.False, context);
             }
         }
+    }
+
+    private static void AssertCardStackLayout(Transform wizard)
+    {
+        string[] roots =
+        {
+            "Panel Class/Viewport/Cards", "Weapon step/Viewport/Cards", "Items step/Viewport/Cards"
+        };
+        float? cardHeight = null;
+        float tallestContent = 0f;
+        foreach (string rootPath in roots)
+        {
+            foreach (RectTransform card in wizard.Find(rootPath))
+            {
+                if (!card.gameObject.activeSelf) continue;
+                if (!cardHeight.HasValue) cardHeight = card.rect.height;
+                Assert.That(card.rect.height, Is.EqualTo(cardHeight.Value).Within(.1f), card.name);
+
+                RectTransform stack = card.Find("About text") as RectTransform;
+                RectTransform model = card.Find("Model box") as RectTransform;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
+                Vector3[] stackCorners = new Vector3[4];
+                Vector3[] modelCorners = new Vector3[4];
+                stack.GetWorldCorners(stackCorners);
+                model.GetWorldCorners(modelCorners);
+                float stackTop = card.InverseTransformPoint(stackCorners[1]).y;
+                float modelTop = card.InverseTransformPoint(modelCorners[1]).y;
+                Assert.That(stackTop, Is.EqualTo(modelTop).Within(.1f), card.name);
+                tallestContent = Mathf.Max(tallestContent,
+                    Mathf.Max(stack.rect.height, model.rect.height));
+
+                RectTransform previous = null;
+                foreach (RectTransform child in stack)
+                {
+                    if (!child.gameObject.activeSelf) continue;
+                    if (previous)
+                    {
+                        Vector3[] previousCorners = new Vector3[4];
+                        Vector3[] childCorners = new Vector3[4];
+                        previous.GetWorldCorners(previousCorners);
+                        child.GetWorldCorners(childCorners);
+                        float previousBottom = stack.InverseTransformPoint(previousCorners[0]).y;
+                        float childTop = stack.InverseTransformPoint(childCorners[1]).y;
+                        Assert.That(previousBottom - childTop,
+                            Is.EqualTo(4f).Within(.2f), card.name + "/" + child.name);
+                    }
+                    previous = child;
+                }
+
+            }
+        }
+        Assert.That(cardHeight.Value,
+            Is.EqualTo(Mathf.Ceil(12f + tallestContent + 10f + 76f)).Within(.1f));
     }
 
     [Test]
