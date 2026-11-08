@@ -6,15 +6,40 @@ public class HealthBar : MonoBehaviour
     [SerializeField] Transform currentHPtransform;
     Health health;
     WorldBar bar;
+    bool initialized;
+    bool heroStyle;
 
     void Start()
     {
-        health = GetComponent<Health>();
-        bar = gameObject.AddComponent<WorldBar>();
-        bar.InitializeExisting(maxHPtransform.GetComponent<SpriteRenderer>(),
-            currentHPtransform.GetComponent<SpriteRenderer>(), false);
-        health.OnHPChanged += ResizeCurrent;
+        EnsureInitialized();
         ResizeCurrent(health.currentHP);
+    }
+
+    public bool UsesHeroStyle => heroStyle;
+
+    public void UseHeroStyle(HeroBarLayout layout)
+    {
+        heroStyle = true;
+        EnsureInitialized();
+        if (!bar)
+        {
+            SpriteRenderer track = maxHPtransform.GetComponent<SpriteRenderer>();
+            GameObject root = new GameObject("Hero health bar");
+            bar = root.AddComponent<WorldBar>();
+            bar.Initialize(track.sprite, WorldBar.HeroSize, new Color32(255, 0, 0, 255), false);
+            layout.Register(HeroBarKind.Health, root);
+        }
+
+        SetLegacyRenderersVisible(false);
+        ResizeCurrent(health.currentHP);
+    }
+
+    private void EnsureInitialized()
+    {
+        if (initialized) return;
+        initialized = true;
+        health = GetComponent<Health>();
+        health.OnHPChanged += ResizeCurrent;
     }
 
     public static bool ShouldShow(float currentHP, float maxHP)
@@ -25,10 +50,27 @@ public class HealthBar : MonoBehaviour
     void ResizeCurrent(float currentHP)
     {
         float percentage = Mathf.Clamp01(currentHP / health.maxHP);
-        bar.SetValue(percentage, false);
-
         bool visible = ShouldShow(currentHP, health.maxHP);
-        bar.SetVisible(visible);
+        if (heroStyle && bar)
+        {
+            bar.SetValue(percentage, false);
+            bar.SetVisible(visible);
+            return;
+        }
+
+        float missingPercentage = 1f - percentage;
+        currentHPtransform.localPosition = new Vector3(
+            maxHPtransform.localPosition.x - missingPercentage * .5f * maxHPtransform.localScale.x,
+            maxHPtransform.localPosition.y, 0f);
+        currentHPtransform.localScale = new Vector3(maxHPtransform.localScale.x * percentage,
+            maxHPtransform.localScale.y, maxHPtransform.localScale.z);
+        SetLegacyRenderersVisible(visible);
+    }
+
+    private void SetLegacyRenderersVisible(bool visible)
+    {
+        maxHPtransform.GetComponent<SpriteRenderer>().enabled = visible;
+        currentHPtransform.GetComponent<SpriteRenderer>().enabled = visible;
     }
 
     void OnDestroy()

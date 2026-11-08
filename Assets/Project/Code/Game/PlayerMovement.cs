@@ -52,6 +52,7 @@ public class PlayerMovement : MonoBehaviour
     private DashAbility dash;
     private GameObject dashIndicator;
     private WorldBar dashBar;
+    private HeroBarLayout heroBars;
     private AudioSource dashAudio;
     private Vector2 lastMovementDirection;
     private StandingStillAttackSpeed standingStillAttackSpeed;
@@ -90,6 +91,9 @@ public class PlayerMovement : MonoBehaviour
         Vector3 healthPosition = health.transform.localPosition;
         healthPosition.y = HealthBarOffset(gameSetup.klass, healthPosition.y);
         health.transform.localPosition = healthPosition;
+        heroBars = gameObject.AddComponent<HeroBarLayout>();
+        heroBars.Initialize(healthPosition.y);
+        health.GetComponent<HealthBar>().UseHeroStyle(heroBars);
         health.playerInvulnerabilityDuration = Calibration.Current.player.invulnerability;
         health.SetMaxHP(stats.baseHP);
 
@@ -161,7 +165,8 @@ public class PlayerMovement : MonoBehaviour
         {
             HeroCalibration welder = Calibration.Current.Hero("Welder");
             gameObject.AddComponent<PlayerShield>().Initialize(health,
-                HeroLevels.PerkValue("Welder", gameSetup.LevelOf(HeroLevels.Kind, "Welder")));
+                HeroLevels.PerkValue("Welder", gameSetup.LevelOf(HeroLevels.Kind, "Welder")),
+                true, heroBars);
         }
     }
 
@@ -358,16 +363,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void CreateDashIndicator()
     {
-        DashCalibration values = Calibration.Current.dash;
         Sprite barSprite = health.transform.Find("MaxHealth").GetComponent<SpriteRenderer>().sprite;
         dashIndicator = new GameObject("Dash recharge bar");
-        dashIndicator.transform.SetParent(transform, false);
-        dashIndicator.transform.localPosition = new Vector3(values.indicatorOffsetX, values.indicatorOffsetY, 0f);
-
         dashBar = dashIndicator.AddComponent<WorldBar>();
-        dashBar.Initialize(barSprite, new Vector2(values.indicatorWidth, values.indicatorHeight),
+        dashBar.Initialize(barSprite, WorldBar.HeroSize,
             new Color32(75, 255, 135, 255), true, 20);
-        dashIndicator.SetActive(false);
+        heroBars.Register(HeroBarKind.Dash, dashIndicator, false);
     }
 
     public void GrantSwiftShrineDash()
@@ -378,7 +379,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateDashIndicator(float now)
     {
-        dashIndicator.SetActive(dash.IsAvailable);
+        heroBars.SetShown(HeroBarKind.Dash, dash.IsAvailable);
         if (!dash.IsAvailable) return;
 
         float progress = dash.ShrineCharges > 0 ? 1f : dash.RechargeProgress(now);

@@ -9,6 +9,7 @@ public sealed class PlayerShield : MonoBehaviour
     private LineRenderer bubble;
     private WorldBar indicator;
     private AudioSource breakAudio;
+    private HeroBarLayout heroBars;
     private int oneShotBlocks;
 
     public bool IsCharged { get; private set; }
@@ -16,7 +17,8 @@ public sealed class PlayerShield : MonoBehaviour
         ? 1f
         : Mathf.Clamp01(timeSinceHit / rechargeSeconds);
 
-    public void Initialize(Health playerHealth, float rechargeDelay, bool createVisual = true)
+    public void Initialize(Health playerHealth, float rechargeDelay, bool createVisual = true,
+        HeroBarLayout barLayout = null)
     {
         Unsubscribe();
         health = playerHealth;
@@ -24,6 +26,7 @@ public sealed class PlayerShield : MonoBehaviour
         timeSinceHit = 0f;
         oneShotBlocks = 0;
         IsCharged = true;
+        heroBars = barLayout;
         if (health)
         {
             health.AttachShield(this);
@@ -115,16 +118,16 @@ public sealed class PlayerShield : MonoBehaviour
         SpriteRenderer healthBar = maxHealth ? maxHealth.GetComponent<SpriteRenderer>() : null;
         if (!healthBar || !healthBar.sprite) return;
 
-        DashCalibration values = Calibration.Current.dash;
         GameObject indicator = new GameObject("Shield recharge bar");
-        indicator.transform.SetParent(transform, false);
-        indicator.transform.localPosition = new Vector3(values.indicatorOffsetX,
-            values.indicatorOffsetY, 0f);
-
         this.indicator = indicator.AddComponent<WorldBar>();
-        this.indicator.Initialize(healthBar.sprite,
-            new Vector2(values.indicatorWidth, values.indicatorHeight),
+        this.indicator.Initialize(healthBar.sprite, WorldBar.HeroSize,
             new Color32(90, 225, 255, 255), true, 20);
+        if (!heroBars)
+            heroBars = GetComponent<HeroBarLayout>();
+        if (heroBars)
+            heroBars.Register(HeroBarKind.Shield, indicator);
+        else
+            indicator.transform.SetParent(transform, false);
     }
 
     private void RefreshVisual()

@@ -1,15 +1,38 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Run HUD</title><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Run HUD</title><link rel="stylesheet" href="style.css">
+<style>
+  .hero-bars { position:absolute; display:grid; gap:4px; }
+  .wbar { position:relative; width:var(--w); height:var(--h); border:var(--b) solid var(--line); background:#d7d0d7; }
+  .wbar i { position:absolute; inset:0 auto 0 0; width:var(--fill); background:var(--bar); }
+  .wbar.ready { border-color:var(--white); }
+  .wbar.ready::after { content:""; position:absolute; top:50%; left:100%; width:var(--pip); height:var(--pip);
+    margin-left:calc(var(--pip) * .6 + var(--b)); background:var(--bar); border:var(--b) solid var(--white);
+    box-shadow:0 0 0 var(--b) var(--line); transform:translate(0,-50%) rotate(45deg); }
+  .hero-bars .wbar { --w:112px; --h:9px; --b:3px; --pip:6px; }
+  .closeup .wbar { --w:448px; --h:36px; --b:8px; --pip:22px; }
+  .closeup .row { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:18px; margin:14px 0; font-size:22px; font-weight:900; text-transform:uppercase; }
+</style></head><body>
 <main class="screen game-bg">
-  <section style="position:absolute;left:30px;top:28px;width:760px;display:grid;gap:10px">
-    <div class="hud-meter" style="--fill:72%;--bar:#ff0000"><b>Health</b><span class="hud-track"><i></i></span><strong>72 / 100</strong></div>
-    <div class="hud-meter" style="--fill:100%;--bar:#5ae1ff"><b>Shield</b><span class="hud-track"><i></i></span><span class="ready-dot" title="Ready"></span></div>
-    <div class="hud-meter" style="--fill:100%;--bar:#4bff87"><b>Dash</b><span class="hud-track"><i></i></span><span class="ready-dot" title="Ready"></span></div>
-  </section>
   <section class="panel dark" style="position:absolute;top:32px;left:50%;transform:translateX(-50%);width:240px;padding:12px 18px;text-align:center"><div style="font-size:46px;font-weight:900">09:42</div></section>
+
+  <div class="hero-bars" style="left:calc(50% - 56px);top:calc(51% - 44px - 52px)">
+    <div class="wbar" style="--fill:72%;--bar:#ff0000"><i></i></div>
+    <div class="wbar ready" style="--fill:100%;--bar:#5ae1ff"><i></i></div>
+    <div class="wbar" style="--fill:40%;--bar:#4bff87"><i></i></div>
+  </div>
   <div style="position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:88px;height:88px;border:6px solid var(--ink);background:var(--green);display:grid;place-items:center;font-size:52px;font-weight:900">D</div>
   <div style="position:absolute;left:38%;top:47%;font-size:72px">●</div><div style="position:absolute;left:65%;top:64%;font-size:52px;color:#4b3e75">◆</div><div style="position:absolute;left:57%;top:35%;font-size:60px;color:#9b526b">♟</div>
+
   <section class="panel" style="position:absolute;right:30px;top:28px;width:500px;padding:10px 14px">
     <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:5px;font-size:19px;font-weight:900"><span>LEVEL 37</span><span>1,742 / 2,000</span></div>
     <div style="height:24px;border:3px solid var(--line);background:var(--white)"><i style="display:block;width:87%;height:100%;background:#ff930b"></i></div>
+  </section>
+
+  <section class="panel closeup" style="background:#76966f;position:absolute;left:30px;bottom:30px;width:760px;padding:16px 22px">
+    <div style="font-size:17px;font-weight:900;letter-spacing:2px;color:var(--line)">MOCKUP NOTE · HERO BARS ×4 · NOT IN THE GAME</div>
+    <div class="row"><span>Health</span><div class="wbar" style="--fill:72%;--bar:#ff0000"><i></i></div></div>
+    <div class="row"><span>Shield</span><div class="wbar" style="--fill:55%;--bar:#5ae1ff"><i></i></div></div>
+    <div class="row"><span>Ready</span><div class="wbar ready" style="--fill:100%;--bar:#5ae1ff"><i></i></div></div>
+    <div class="row"><span>Dash</span><div class="wbar" style="--fill:40%;--bar:#4bff87"><i></i></div></div>
+    <div class="row"><span>Ready</span><div class="wbar ready" style="--fill:100%;--bar:#4bff87"><i></i></div></div>
   </section>
 </main><script src="fit-screen.js"></script></body></html>

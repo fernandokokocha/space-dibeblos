@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 public class WorldBarTests
@@ -14,15 +15,17 @@ public class WorldBarTests
         try
         {
             WorldBar bar = owner.AddComponent<WorldBar>();
-            bar.Initialize(sprite, new Vector2(4f, .5f), Color.green, true);
+            bar.Initialize(sprite, WorldBar.HeroSize, Color.green, true);
 
             bar.SetValue(value, value >= 1f);
 
             Assert.That(bar.Value, Is.EqualTo(expectedFill).Within(.001f));
             Assert.That(bar.FillTransform.localScale.x,
-                Is.EqualTo(4f * expectedFill).Within(.001f));
+                Is.EqualTo(WorldBar.HeroSize.x * expectedFill).Within(.001f));
             Assert.That(bar.IsReady, Is.EqualTo(expectedReady));
             Assert.That(bar.ReadyBeacon.activeSelf, Is.EqualTo(expectedReady));
+            Assert.That(bar.OutlineRenderer.color,
+                Is.EqualTo(expectedReady ? Color.white : (Color)new Color32(23, 17, 38, 255)));
         }
         finally
         {
@@ -40,7 +43,7 @@ public class WorldBarTests
         try
         {
             WorldBar bar = owner.AddComponent<WorldBar>();
-            bar.Initialize(sprite, new Vector2(4f, .5f), Color.cyan, true);
+            bar.Initialize(sprite, WorldBar.HeroSize, Color.cyan, true);
 
             bar.SetValue(.99f, true);
 
@@ -52,5 +55,79 @@ public class WorldBarTests
             Object.DestroyImmediate(sprite);
             Object.DestroyImmediate(owner);
         }
+    }
+
+    [Test]
+    public void ReadyMarkerIsAnOutlinedDiamond()
+    {
+        GameObject owner = new GameObject("Diamond ready marker");
+        Sprite sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1),
+            new Vector2(.5f, .5f), 1f);
+        try
+        {
+            WorldBar bar = owner.AddComponent<WorldBar>();
+            bar.Initialize(sprite, WorldBar.HeroSize, Color.green, true);
+            bar.SetValue(1f, true);
+
+            Assert.That(bar.ReadyBeacon.name, Is.EqualTo("Ready diamond"));
+            Assert.That(bar.ReadyBeacon.transform.localEulerAngles.z, Is.EqualTo(45f).Within(.01f));
+            Assert.That(bar.ReadyBeacon.transform.Find("Dark outline"), Is.Not.Null);
+            Assert.That(bar.ReadyBeacon.transform.Find("White outline"), Is.Not.Null);
+            Assert.That(bar.ReadyBeacon.transform.Find("Diamond"), Is.Not.Null);
+        }
+        finally
+        {
+            Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(owner);
+        }
+    }
+
+    [Test]
+    public void LayoutStacksAvailableBarsAndClosesMissingShieldGap()
+    {
+        GameObject hero = new GameObject("Hero bar layout");
+        try
+        {
+            HeroBarLayout layout = hero.AddComponent<HeroBarLayout>();
+            layout.Initialize(1.5f);
+            GameObject health = new GameObject("Health");
+            GameObject shield = new GameObject("Shield");
+            GameObject dash = new GameObject("Dash");
+            layout.Register(HeroBarKind.Health, health);
+            layout.Register(HeroBarKind.Shield, shield);
+            layout.Register(HeroBarKind.Dash, dash);
+
+            Assert.That(health.transform.localPosition.y, Is.EqualTo(1.5f).Within(.001f));
+            Assert.That(shield.transform.localPosition.y,
+                Is.EqualTo(1.5f - HeroBarLayout.Step).Within(.001f));
+            Assert.That(dash.transform.localPosition.y,
+                Is.EqualTo(1.5f - HeroBarLayout.Step * 2f).Within(.001f));
+
+            layout.SetShown(HeroBarKind.Shield, false);
+
+            Assert.That(shield.activeSelf, Is.False);
+            Assert.That(dash.transform.localPosition.y,
+                Is.EqualTo(1.5f - HeroBarLayout.Step).Within(.001f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(hero);
+        }
+    }
+
+    [Test]
+    public void HeroStyleIsOptInAndDoesNotAlterMobOrBossPrefabs()
+    {
+        GameObject mobHealth = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Health.prefab");
+        GameObject bossHealth = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/HealthBarBoss.prefab");
+
+        Assert.That(mobHealth.GetComponent<HealthBar>().UsesHeroStyle, Is.False);
+        Assert.That(mobHealth.GetComponent<WorldBar>(), Is.Null);
+        Assert.That(mobHealth.transform.Find("MaxHealth").localScale,
+            Is.EqualTo(new Vector3(3.2f, .36f, 1f)));
+        Assert.That(bossHealth.GetComponent<WorldBar>(), Is.Null);
+        Assert.That(bossHealth.GetComponent<HealthBarBoss>(), Is.Not.Null);
     }
 }
