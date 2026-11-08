@@ -21,7 +21,8 @@
 .wz-card.picked { outline:8px solid var(--pick); outline-offset:-8px; background:var(--pick-bg); }
 .wz-about { flex:1; min-height:0; display:grid; grid-template-columns:100px 1fr; gap:14px; padding:12px 16px 10px 12px; }
 .wz-model { width:100px; height:100px; display:grid; place-items:center; border:3px solid var(--line); background:#eef0f5; overflow:hidden; }
-.wz-model img { max-width:90px; max-height:90px; object-fit:contain; image-rendering:pixelated; }
+.wz-model img { width:92px; height:92px; object-fit:contain; image-rendering:pixelated; }
+.wz-beam { width:64px; height:64px; border-radius:50%; background:#e2ff00; border:3px solid var(--line); }
 .wz-model .sprite-frame { width:96px; height:96px; }
 .wz-q { font-size:60px; font-weight:900; color:#494151; background:#aaa2b1; }
 .wz-about h3 { font-size:24px; }
@@ -39,8 +40,8 @@
 .wz-level-rows { display:grid; grid-template-rows:1fr 1fr; }
 .wz-level-row { display:flex; align-items:center; gap:10px; padding:0 14px; font-size:17px; white-space:nowrap; overflow:hidden; }
 .wz-level-row strong { min-width:84px; }
-.wz-level-row.now { background:var(--white); border-bottom:2px solid #e3bccb; }
-.wz-level-row.next { color:#5c536c; }
+.wz-level-row.now { background:#fbe7ef; border-bottom:2px solid #d9a3b8; }
+.wz-level-row.next { background:#efbfd1; color:#4d3a48; }
 .wz-buy { display:grid; place-items:center; border:0; border-left:3px solid var(--line); background:var(--pink); font-size:20px; font-weight:900; }
 .wz-buy.poor { background:#c7bfc9; color:#5b5265; }
 .wz-buy.max { background:#eee9f0; color:#5b5265; font-size:17px; }
@@ -91,7 +92,7 @@ const heroes = {
 };
 const weaponBonus = (lvl, trait) => `+${(lvl - 1) * 10}% damage, ${trait}`;
 const weapons = {
-  'Beam': { model: '<span class="beam-shot"></span>', text: 'Fast straight shot.', shoots: 'Range 8 · every 1 s',
+  'Beam': { model: '<span class="wz-beam"></span>', text: 'Fast straight shot.', shoots: 'Range 8 · every 1 s',
     level: lvl => lvl === 1 ? 'no bonus yet' : weaponBonus(lvl, `+${pick([0, 2, 5, 8, 10], lvl)}% crit`) },
   'Dog Launcher': { model: img(art + 'Project/Textures/dog.png'), text: 'Bonks a mob, then fetches a second one.', shoots: 'Range 6 · every 1.5 s',
     level: lvl => lvl === 1 ? 'no bonus yet' : weaponBonus(lvl, `second hit +${(lvl - 1) * 10}%`) },
