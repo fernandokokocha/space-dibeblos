@@ -95,6 +95,12 @@ public class RunSummaryView : MonoBehaviour
         {
             canvasObject.transform.SetParent(parent, false);
             canvasObject.GetComponent<Canvas>().overrideSorting = true;
+            RectTransform root = canvasObject.GetComponent<RectTransform>();
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            root.offsetMin = Vector2.zero;
+            root.offsetMax = Vector2.zero;
+            root.localScale = Vector3.one;
         }
 
         Canvas canvas = canvasObject.GetComponent<Canvas>();

@@ -1,7 +1,7 @@
-# UI redesign and polish — the Quad release (agreed 2026-11-01)
+# UI redesign and polish — the 0.9 release (agreed 2026-11-01)
 
-The last big step before releasing the next version: Space ~~Di~~**Quad**beblos. It's many small
-cards, not one. Every card in `cards/` starts by reading this file.
+The last big step before releasing the next version of Space Dibeblos. It's many small cards, not
+one. Every card in `cards/` starts by reading this file.
 
 ## Order
 
@@ -53,8 +53,10 @@ Nothing from the world is ever drawn over a panel. Once this holds, every change
 
 ## Decisions
 
-- **A fresh save.** The Quad release starts from zero: no upgrades, unlocks or run history carry over
+- **A fresh save.** The 0.9 release starts from zero: no upgrades, unlocks or run history carry over
   from 0.8. The save moves to a new name, and there are no old saves or history entries to support.
+- **The main menu keeps its identity.** Its existing background, logos, version label and button
+  style stay. The main-menu mockup controls the entry list and order only, not the look.
 - **Bigger projectiles get bigger hitboxes.** A projectile's hitbox follows its sprite.
 - **Redesigns come as three proposals.** The Druid and the boss each get three proposals as preview
   images. The user picks one before anything goes into Unity. The Druid must be green.

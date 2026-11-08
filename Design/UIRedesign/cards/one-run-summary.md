@@ -12,7 +12,7 @@ it did when it ended.
 
 - History stores everything the run summary (`RunSummaryView.cs`) shows.
 - One view, used at the end of a run and when opening a run in history, laid out as the mockup shows.
-- The Quad release starts from a fresh save (README, "Decisions"): there are no old history entries
+- The 0.9 release starts from a fresh save (README, "Decisions"): there are no old history entries
   to support.
 
 ## Tests

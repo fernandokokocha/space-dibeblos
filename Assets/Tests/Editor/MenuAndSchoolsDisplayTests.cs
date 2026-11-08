@@ -57,6 +57,48 @@ public class MenuAndSchoolsDisplayTests
     }
 
     [Test]
+    public void MainMenuBuildsAllFiveEntriesInMockupOrderWithOriginalButtonStyle()
+    {
+        Canvas canvas = CreateCanvas();
+        Transform backdrop = Rect("Backdrop", canvas.transform);
+        Button play = OriginalButton("Button Play", "Play", backdrop);
+        Button history = OriginalButton("Button History", "History", backdrop);
+        Button quit = OriginalButton("Button Quit", "Quit", backdrop);
+        Color originalColor = history.GetComponent<Image>().color;
+        Vector3 originalScale = history.transform.localScale;
+        Rect("SD logo", backdrop).gameObject.AddComponent<RawImage>();
+        Rect("DS image", backdrop).gameObject.AddComponent<RawImage>();
+        Rect("Version", backdrop).gameObject.AddComponent<TextMeshProUGUI>().text =
+            "v 0.8 (2026-10-23)";
+
+        Assert.DoesNotThrow(() => MenuLayout.Apply(canvas.transform, () => { }));
+
+        CollectionAssert.AreEqual(MenuLayout.Entries, MenuLayout.VisibleEntries(canvas.transform));
+        foreach (Button button in backdrop.GetComponentsInChildren<Button>())
+        {
+            Assert.That(button.GetComponent<Image>().color, Is.EqualTo(originalColor));
+            Assert.That(button.transform.localScale, Is.EqualTo(originalScale));
+            Assert.That(button.interactable, Is.True, button.name);
+        }
+        Assert.That(play.GetComponent<RectTransform>().anchoredPosition.x,
+            Is.EqualTo(history.GetComponent<RectTransform>().anchoredPosition.x));
+        Assert.That(quit.GetComponent<RectTransform>().anchoredPosition.x,
+            Is.EqualTo(history.GetComponent<RectTransform>().anchoredPosition.x));
+    }
+
+    [Test]
+    public void MenuEyesUseApprovedArtAndSitBehindTheMenuPanel()
+    {
+        Canvas canvas = CreateCanvas();
+        MenuEyes eyes = MenuEyes.Create(canvas.transform);
+
+        Image image = eyes.GetComponent<Image>();
+        Assert.That(image.sprite, Is.Not.Null);
+        Assert.That(image.raycastTarget, Is.False);
+        Assert.That(eyes.transform.GetSiblingIndex(), Is.Zero);
+    }
+
+    [Test]
     public void HistoryRowClickOpensItsRunSummaryAboveTheList()
     {
         GameObject root = new GameObject("History", typeof(RectTransform), typeof(Canvas),
@@ -65,8 +107,12 @@ public class MenuAndSchoolsDisplayTests
         root.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 600f);
         GameHistory games = ScriptableObject.CreateInstance<GameHistory>();
         objects.Add(games);
-        games.runs.Add(new Run(new System.DateTime(2026, 11, 8, 12, 30, 0), "Dibeblos",
-            5, 120, 2, false));
+        Run legacyRun = new Run(new System.DateTime(2026, 11, 8, 12, 30, 0), "Dibeblos",
+            5, 120, 2, false);
+        legacyRun.items = null;
+        legacyRun.newUnlocks = null;
+        legacyRun.telemetry = null;
+        games.runs.Add(legacyRun);
         History history = root.AddComponent<History>();
         history.games = games;
         history.Show();
@@ -79,6 +125,14 @@ public class MenuAndSchoolsDisplayTests
         Assert.That(summary, Is.Not.Null);
         Assert.That(summary.GetComponent<Canvas>().sortingOrder, Is.GreaterThan(
             history.GetComponent<Canvas>().sortingOrder));
+        RectTransform summaryRect = (RectTransform)summary;
+        Assert.That(summaryRect.anchorMin, Is.EqualTo(Vector2.zero));
+        Assert.That(summaryRect.anchorMax, Is.EqualTo(Vector2.one));
+        Assert.That(summary.Find("Backdrop/Summary card"), Is.Not.Null);
+
+        Button back = summary.GetComponentInChildren<Button>();
+        back.onClick.Invoke();
+        Assert.That(history.transform.Find("Run history screen").gameObject.activeSelf, Is.True);
     }
 
     [Test]
@@ -106,6 +160,27 @@ public class MenuAndSchoolsDisplayTests
         RectTransform rect = root.GetComponent<RectTransform>();
         rect.sizeDelta = new Vector2(800f, 600f);
         return root.GetComponent<Canvas>();
+    }
+
+    private static RectTransform Rect(string name, Transform parent)
+    {
+        GameObject result = new GameObject(name, typeof(RectTransform));
+        result.transform.SetParent(parent, false);
+        return result.GetComponent<RectTransform>();
+    }
+
+    private static Button OriginalButton(string name, string label, Transform parent)
+    {
+        RectTransform rect = Rect(name, parent);
+        rect.sizeDelta = new Vector2(112.977295f, 28.656616f);
+        rect.localScale = new Vector3(2f, 2f, 1f);
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.color = Color.white;
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        TMP_Text text = Rect("Text (TMP)", rect).gameObject.AddComponent<TextMeshProUGUI>();
+        text.text = label;
+        return button;
     }
 
     private static string[] ChipLabels(SchoolsDisplay display)

@@ -5,11 +5,11 @@ Context: `Design/UIRedesign/README.md`, "Decisions".
 ## Why
 
 Progress saved by 0.8 (upgrades, unlocks, run history) comes from a game that played very
-differently. The Quad release starts everyone from zero, on desktop and in the browser.
+differently. The 0.9 release starts everyone from zero, on desktop and in the browser.
 
 ## Build
 
-- The save moves to a new PlayerPrefs key, e.g. `space-dibeblos-quad.save`
+- The save moves to a new PlayerPrefs key, e.g. `space-dibeblos-v09.save`
   (`ProgressPersistence.PlayerPrefsKey`). The old key is never read again. Leave it in place, so
   going back to 0.8 still finds it.
 - With no old save to read, the migrations for older save versions are dead code: delete them. The

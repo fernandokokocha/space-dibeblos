@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class ProgressPersistence
 {
-    public const string PlayerPrefsKey = "space-dibeblos-quad.save";
+    public const string PlayerPrefsKey = "space-dibeblos-v09.save";
     public const int MaxRunHistory = 50;
 
     private const int CurrentVersion = 1;

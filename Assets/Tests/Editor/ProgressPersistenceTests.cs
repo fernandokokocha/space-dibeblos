@@ -122,7 +122,7 @@ public class ProgressPersistenceTests
         var original = new Run(new DateTime(2026, 11, 7, 22, 14, 0, DateTimeKind.Local), "Druid",
             new[] { Loadout.Laser, Loadout.MagicMirror }, 42, 638, 18, true,
             "Nothing — Solbebid got dibeblosed", new[] { Loadout.PlasmaGrenade }, telemetry,
-            new BuildIdentity { version = "0.9", commit = "quad", calibrationHash = "hash" },
+            new BuildIdentity { version = "0.9", commit = "menu-feedback", calibrationHash = "hash" },
             "player", 5, 5);
         history.runs.Add(original);
         string summaryAtRunEnd = RunSummaryView.SummaryText(original);

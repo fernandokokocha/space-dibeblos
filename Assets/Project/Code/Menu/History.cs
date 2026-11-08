@@ -147,7 +147,11 @@ public class History : MonoBehaviour
 
     private void BackToList()
     {
-        if (summary) Destroy(summary.gameObject);
+        if (summary)
+        {
+            if (Application.isPlaying) Destroy(summary.gameObject);
+            else DestroyImmediate(summary.gameObject);
+        }
         listPanel.SetActive(true);
     }
 
