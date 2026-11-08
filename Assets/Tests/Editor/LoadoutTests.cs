@@ -386,4 +386,41 @@ public class LoadoutTests
             Object.DestroyImmediate(instance);
         }
     }
+
+    [Test]
+    public void HeroAndWeaponColumns_AreEqualAndTheirLongListsCanScroll()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
+        try
+        {
+            setup.SetUnlockedItems(Loadout.UnlockableItems);
+            instance.GetComponent<PickHero>().Setup(null);
+            Canvas.ForceUpdateCanvases();
+
+            RectTransform heroes = instance.transform.Find("Panel Class").GetComponent<RectTransform>();
+            RectTransform weapons = instance.transform.Find("Weapon step").GetComponent<RectTransform>();
+            Assert.That(heroes.rect.size, Is.EqualTo(weapons.rect.size));
+
+            foreach (RectTransform column in new[] { heroes, weapons })
+            {
+                ScrollRect scroll = column.GetComponent<ScrollRect>();
+                Assert.That(scroll.vertical, Is.True);
+                Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                Assert.That(scroll.content.GetComponentInChildren<UnityEngine.EventSystems.EventTrigger>(),
+                    Is.Null, "card event triggers must not swallow drag gestures");
+            }
+
+            Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text == "PICK YOUR LOADOUT" || text.text == "SELECTED"), Is.False);
+        }
+        finally
+        {
+            setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
 }
