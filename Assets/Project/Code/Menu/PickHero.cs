@@ -495,10 +495,7 @@ public class PickHero : MonoBehaviour
             heroNameTexts[i].text = Concealed(heroName.ToUpperInvariant(), unlocked);
             SetIntrinsicWidth(heroNameTexts[i], 32f);
             if (heroDescriptionTexts[i])
-            {
                 heroDescriptionTexts[i].text = unlocked ? HeroCardDescription(heroes[i]) : string.Empty;
-                FitWrappedText(heroDescriptionTexts[i]);
-            }
             heroSchoolRows[i].SetActive(unlocked);
             heroJokeTexts[i].gameObject.SetActive(unlocked);
             heroHomeTexts[i].text = heroes[i].homeSchool.ToUpperInvariant();
@@ -521,7 +518,6 @@ public class PickHero : MonoBehaviour
             int level = upgradesPanel.gameSetup.LevelOf(WeaponLevels.Kind, items[i]);
             weaponNameTexts[i].text = Concealed(items[i].ToUpperInvariant(), unlocked);
             weaponDescriptionTexts[i].text = unlocked ? WeaponCardDescription(items[i]) : string.Empty;
-            FitWrappedText(weaponDescriptionTexts[i]);
             weaponFactTexts[i].gameObject.SetActive(unlocked);
             weaponFactTexts[i].text = unlocked ? WeaponFacts(items[i]) : string.Empty;
             SetModelState(weaponPreviews[i], weaponQuestions[i], unlocked);
@@ -546,7 +542,6 @@ public class PickHero : MonoBehaviour
             SetModelState(passiveIcons[i], passiveQuestions[i], unlocked);
             passiveDescriptions[i].gameObject.SetActive(unlocked);
             passiveDescriptions[i].text = ItemCardDescription(passive);
-            FitWrappedText(passiveDescriptions[i]);
             passiveLockLabels[i].SetActive(!unlocked);
             RefreshLevelStrip(passiveLevelButtons[i], passiveLevelButtonTexts[i], passiveUpgradeTexts[i],
                 level, unlocked && levelledItem, upgradesPanel.gameSetup.upgrades,
@@ -590,17 +585,6 @@ public class PickHero : MonoBehaviour
             text.enableAutoSizing = false;
             text.overflowMode = TextOverflowModes.Overflow;
         }
-    }
-
-    private static void FitWrappedText(TMP_Text text)
-    {
-        RectTransform parent = text.transform.parent as RectTransform;
-        float width = text.rectTransform.rect.width;
-        if (width <= 0f && parent) width = parent.rect.width;
-        if (width <= 0f) return;
-        LayoutElement layout = text.GetComponent<LayoutElement>();
-        if (!layout) layout = text.gameObject.AddComponent<LayoutElement>();
-        layout.preferredHeight = Mathf.Ceil(text.GetPreferredValues(text.text, width, 0f).y) + 1f;
     }
 
     private void ResizeCardsToContent()

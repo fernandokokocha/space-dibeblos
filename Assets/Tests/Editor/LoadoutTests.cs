@@ -676,11 +676,16 @@ public class LoadoutTests
         float tallestContent = 0f;
         foreach (string rootPath in roots)
         {
-            foreach (RectTransform card in wizard.Find(rootPath))
+            Transform cards = wizard.Find(rootPath);
+            ScrollRect column = cards.GetComponentInParent<ScrollRect>();
+            foreach (RectTransform card in cards)
             {
                 if (!card.gameObject.activeSelf) continue;
                 if (!cardHeight.HasValue) cardHeight = card.rect.height;
                 Assert.That(card.rect.height, Is.EqualTo(cardHeight.Value).Within(.1f), card.name);
+                Assert.That(card.rect.width,
+                    Is.EqualTo(column.GetComponent<RectTransform>().rect.width - 70f).Within(.1f), card.name);
+                Assert.That(card.rect.width, Is.GreaterThan(500f), card.name);
 
                 RectTransform stack = card.Find("About text") as RectTransform;
                 RectTransform model = card.Find("Model box") as RectTransform;
@@ -694,6 +699,19 @@ public class LoadoutTests
                 Assert.That(stackTop, Is.EqualTo(modelTop).Within(.1f), card.name);
                 tallestContent = Mathf.Max(tallestContent,
                     Mathf.Max(stack.rect.height, model.rect.height));
+
+                TMP_Text description = stack.Find("Effect")?.GetComponent<TMP_Text>();
+                if (description && description.gameObject.activeSelf &&
+                    !string.IsNullOrWhiteSpace(description.text))
+                {
+                    Assert.That(description.GetComponent<LayoutElement>(), Is.Null, card.name);
+                    description.ForceMeshUpdate();
+                    float renderedLinesHeight = 0f;
+                    for (int line = 0; line < description.textInfo.lineCount; line++)
+                        renderedLinesHeight += description.textInfo.lineInfo[line].lineHeight;
+                    Assert.That(description.rectTransform.rect.height,
+                        Is.EqualTo(renderedLinesHeight).Within(1.5f), card.name + "/Effect");
+                }
 
                 RectTransform previous = null;
                 foreach (RectTransform child in stack)
@@ -717,6 +735,31 @@ public class LoadoutTests
         }
         Assert.That(cardHeight.Value,
             Is.EqualTo(Mathf.Ceil(12f + tallestContent + 10f + 76f)).Within(.1f));
+
+        foreach (string rootPath in roots)
+        {
+            foreach (RectTransform card in wizard.Find(rootPath))
+            {
+                if (!card.gameObject.activeSelf) continue;
+                RectTransform stack = card.Find("About text") as RectTransform;
+                RectTransform model = card.Find("Model box") as RectTransform;
+                RectTransform level = card.Find("Level strip") as RectTransform;
+                float contentHeight = Mathf.Max(stack.rect.height, model.rect.height);
+                Vector3[] stackCorners = new Vector3[4];
+                Vector3[] modelCorners = new Vector3[4];
+                Vector3[] levelCorners = new Vector3[4];
+                stack.GetWorldCorners(stackCorners);
+                model.GetWorldCorners(modelCorners);
+                level.GetWorldCorners(levelCorners);
+                float contentBottom = Mathf.Min(
+                    card.InverseTransformPoint(stackCorners[0]).y,
+                    card.InverseTransformPoint(modelCorners[0]).y);
+                float levelTop = card.InverseTransformPoint(levelCorners[1]).y;
+                float requiredSharedHeightSlack = tallestContent - contentHeight;
+                Assert.That(contentBottom - levelTop,
+                    Is.EqualTo(10f + requiredSharedHeightSlack).Within(1.1f), card.name);
+            }
+        }
     }
 
     [Test]
