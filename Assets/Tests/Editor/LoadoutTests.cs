@@ -22,17 +22,27 @@ public class LoadoutTests
 
             Transform itemsStep = instance.transform.Find("Items step");
             Assert.That(itemsStep.gameObject.activeSelf, Is.False);
+            Assert.That(instance.transform.Find("Loadout header/Item slots").gameObject.activeSelf, Is.False);
             Transform lockedWeapon = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
             Assert.That(lockedWeapon.gameObject.activeSelf, Is.True);
             Assert.That(lockedWeapon.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
+            Assert.That(lockedWeapon.Find("Question icon").gameObject.activeSelf, Is.True);
+            Assert.That(lockedWeapon.Find("Projectile").gameObject.activeSelf, Is.False);
 
             Assert.That(setup.UnlockItem(Loadout.Feather), Is.True);
             picker.Pick("Dibeblos");
 
             Assert.That(itemsStep.gameObject.activeSelf, Is.True);
+            Assert.That(instance.transform.Find("Loadout header/Item slots").gameObject.activeSelf, Is.True);
             Assert.That(itemsStep.Find("Viewport/Cards/Button Feather").gameObject.activeSelf, Is.True);
-            Assert.That(itemsStep.Find("Viewport/Cards/Button Pet Rock").gameObject.activeSelf, Is.False,
-                "only unlocked items should be shown");
+            Assert.That(itemsStep.Find("Viewport/Cards").childCount, Is.EqualTo(Loadout.PassiveItems.Length));
+            Transform lockedItem = itemsStep.Find("Viewport/Cards/Button Pet Rock");
+            Assert.That(lockedItem.gameObject.activeSelf, Is.True);
+            Assert.That(lockedItem.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("???"));
+            Assert.That(lockedItem.Find("Icon").gameObject.activeSelf, Is.False);
+            Assert.That(lockedItem.Find("Question icon").gameObject.activeSelf, Is.True);
+            Assert.That(lockedItem.Find("Lock").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("FOUND IN A CHEST"));
         }
         finally
         {
@@ -114,7 +124,7 @@ public class LoadoutTests
             Assert.That(confirmedSlot2, Is.EqualTo(Loadout.Feather));
             Assert.That(confirmedSlot3, Is.EqualTo(Loadout.PetRock));
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "ITEMS · 2 / 2"), Is.True);
+                text => text.text == "ITEM SLOTS  2 / 2"), Is.True);
         }
         finally
         {
@@ -255,6 +265,7 @@ public class LoadoutTests
 
             Transform sharedView = instance.transform.Find("Shared stats view");
             Assert.That(sharedView.GetComponent<StatsView>(), Is.Not.Null);
+            Assert.That(sharedView.gameObject.activeSelf, Is.True);
             RectTransform viewport = sharedView.Find("Stats window/Viewport").GetComponent<RectTransform>();
             RectTransform content = viewport.Find("Sections").GetComponent<RectTransform>();
             Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null);
@@ -266,9 +277,8 @@ public class LoadoutTests
             Transform upgrades = instance.transform.Find("Panel Upgrades");
             Assert.That(upgrades.gameObject.activeSelf, Is.False);
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text.Contains("LEVEL 1")), Is.True);
-            Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "LEVEL 1/5"), Is.True);
+                text => text.text == "VIEW STATS"), Is.False);
+            Assert.That(sharedView.Find("Stats window/Title/×"), Is.Null);
         }
         finally
         {
@@ -324,11 +334,11 @@ public class LoadoutTests
             Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
             Assert.That(laser.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
             Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("damage"));
-            Assert.That(laser.Find("Level").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("LEVEL 1/5"));
-            Assert.That(laser.Find("Level up Laser").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("+"));
-            Assert.That(laser.Find("Upgrade effect").GetComponent<TMP_Text>().text,
+            Assert.That(laser.Find("Level strip/NOW").GetComponentInChildren<TMP_Text>().text,
+                Does.StartWith("NOW  LVL 1/5"));
+            Assert.That(laser.Find("Level strip/Level up Laser").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("+ 1\nCURRENCY"));
+            Assert.That(laser.Find("Level strip/NEXT/Upgrade effect").GetComponent<TMP_Text>().text,
                 Does.Contain("damage"));
         }
         finally
@@ -357,9 +367,12 @@ public class LoadoutTests
                 Is.False);
             Assert.That(System.Array.Exists(labels, label => label.text == "???"), Is.True);
             Assert.That(laser.gameObject.activeSelf, Is.True);
-            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text,
-                Is.EqualTo("Still hiding in a chest."));
+            Assert.That(laser.Find("Effect").GetComponent<TMP_Text>().text, Is.Empty);
             Assert.That(laser.Find("Projectile").gameObject.activeSelf, Is.False);
+            Assert.That(laser.Find("Question icon").gameObject.activeSelf, Is.True);
+            Assert.That(laser.Find("Lock").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("FOUND IN A CHEST"));
+            Assert.That(laser.Find("Level strip").gameObject.activeSelf, Is.False);
         }
         finally
         {
@@ -398,19 +411,17 @@ public class LoadoutTests
             RectTransform first = cards.Find("Button Dibeblos").GetComponent<RectTransform>();
             RectTransform second = cards.Find("Button Druid").GetComponent<RectTransform>();
             Assert.That(first.anchoredPosition.y, Is.GreaterThan(second.anchoredPosition.y));
-            Assert.That(first.rect.width, Is.GreaterThan(300f));
+            Assert.That(first.rect.width, Is.GreaterThan(200f));
             ScrollRect scroll = panel.GetComponent<ScrollRect>();
             Assert.That(scroll.verticalScrollbar, Is.Not.Null);
             Assert.That(scroll.verticalScrollbarVisibility,
                 Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent));
 
             Transform druid = cards.Find("Button Druid");
-            string description = druid.Find("Effect").GetComponent<TMP_Text>().text;
-            Assert.That(description.IndexOf("HERO PERK", System.StringComparison.Ordinal),
-                Is.LessThan(description.IndexOf("HOME", System.StringComparison.Ordinal)));
-            Assert.That(description.IndexOf("HOME", System.StringComparison.Ordinal),
-                Is.LessThan(description.IndexOf("BANNED", System.StringComparison.Ordinal)));
-            Assert.That(druid.Find("Upgrade effect").GetComponent<TMP_Text>().text,
+            Assert.That(druid.Find("Effect").GetComponent<TMP_Text>().text, Does.Contain("sheep"));
+            Assert.That(druid.Find("Home").GetComponent<TMP_Text>().text, Does.Contain("+50%"));
+            Assert.That(druid.Find("Banned").GetComponent<TMP_Text>().text, Does.Contain("Hates violence"));
+            Assert.That(druid.Find("Level strip/NEXT").GetComponentInChildren<TMP_Text>().text,
                 Does.Contain("sheep"));
         }
         finally
@@ -455,11 +466,108 @@ public class LoadoutTests
             Assert.That(heroPreview.anchoredPosition.x, Is.EqualTo(weaponPreview.anchoredPosition.x));
 
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "PICK YOUR LOADOUT" || text.text == "SELECTED"), Is.False);
+                text => text.text == "PICK YOUR LOADOUT"), Is.True);
+            Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
+                text => text.text == "SELECTED"), Is.False);
         }
         finally
         {
             setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
+    public void LoadoutPicker_AllCardKindsIncludingLockedCardsHaveTheSameHeight()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
+        try
+        {
+            setup.LockAllItems();
+            setup.UnlockItem(Loadout.Feather);
+            instance.GetComponent<PickHero>().Setup(null);
+
+            float expected = instance.transform.Find("Panel Class/Viewport/Cards/Button Dibeblos")
+                .GetComponent<RectTransform>().rect.height;
+            string[] paths =
+            {
+                "Panel Class/Viewport/Cards/Button Developer",
+                "Weapon step/Viewport/Cards/Button Beam",
+                "Weapon step/Viewport/Cards/Button Laser",
+                "Items step/Viewport/Cards/Button Feather",
+                "Items step/Viewport/Cards/Button Pet Rock"
+            };
+            foreach (string path in paths)
+                Assert.That(instance.transform.Find(path).GetComponent<RectTransform>().rect.height,
+                    Is.EqualTo(expected), path);
+        }
+        finally
+        {
+            setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
+    public void LoadoutPicker_HoverPreviewsAnUnlockedCardInTheAlwaysVisibleStatsView()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        try
+        {
+            PickHero picker = instance.GetComponent<PickHero>();
+            picker.Setup(null);
+            picker.Pick("Dibeblos");
+            Transform stats = instance.transform.Find("Shared stats view/Stats window/Viewport/Sections");
+            Assert.That(stats.Find("Hero: Dibeblos"), Is.Not.Null);
+
+            Transform druid = instance.transform.Find("Panel Class/Viewport/Cards/Button Druid");
+            druid.GetComponent<LoadoutCardHover>().OnPointerEnter(null);
+            Assert.That(stats.Find("Hero: Druid"), Is.Not.Null);
+            Assert.That(stats.Find("Hero: Dibeblos"), Is.Null);
+
+            druid.GetComponent<LoadoutCardHover>().OnPointerExit(null);
+            Assert.That(stats.Find("Hero: Dibeblos"), Is.Not.Null);
+        }
+        finally
+        {
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
+    public void LoadoutPicker_MaxLevelShowsNowAndMaxWithoutNext()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalLevels = setup.SavedLevels();
+        try
+        {
+            setup.SetLevels(new[]
+            {
+                new ThingLevel { kind = HeroLevels.Kind, name = "Dibeblos", level = 5 }
+            });
+            instance.GetComponent<PickHero>().Setup(null);
+            Transform strip = instance.transform.Find(
+                "Panel Class/Viewport/Cards/Button Dibeblos/Level strip");
+
+            Assert.That(strip.gameObject.activeSelf, Is.True);
+            Assert.That(strip.Find("NOW").GetComponentInChildren<TMP_Text>().text,
+                Does.StartWith("NOW  LVL 5/5"));
+            Assert.That(strip.Find("NEXT").gameObject.activeSelf, Is.False);
+            Assert.That(strip.Find("Level up Dibeblos").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("MAX"));
+        }
+        finally
+        {
+            setup.SetLevels(originalLevels);
             Object.DestroyImmediate(instance);
         }
     }
