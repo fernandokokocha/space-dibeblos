@@ -237,15 +237,10 @@ public class MenuAndSchoolsDisplayTests
         objects.Add(games);
         for (int i = 1; i <= ProgressPersistence.MaxRunHistory; i++)
         {
-            var telemetry = new RunTelemetry
-            {
-                chestDropTime = i,
-                chestDroppedBy = "Boss"
-            };
             games.runs.Add(new Run(new System.DateTime(2026, 11, 8).AddMinutes(i),
                 "Politician", new[] { Loadout.PlasmaGrenade, Loadout.GreedyWig,
-                    Loadout.MagicMirror, Loadout.VampireFangs }, 42, 638, 12480, true,
-                "Nobody", null, telemetry));
+                    Loadout.MagicMirror, Loadout.VampireFangs }, 42, 638, 12480, i % 2 == 0,
+                i % 2 == 0 ? "Nobody" : "Blob"));
         }
         History history = root.AddComponent<History>();
         history.games = games;
@@ -257,13 +252,18 @@ public class MenuAndSchoolsDisplayTests
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)runs);
         Canvas.ForceUpdateCanvases();
         TMP_Text newest = runs.GetChild(0).GetComponentInChildren<TMP_Text>();
-        Assert.That(newest.text, Does.Contain($"RUN {ProgressPersistence.MaxRunHistory}"));
+        Assert.That(newest.text, Does.StartWith("08.11.2026 · 00:50"));
         Assert.That(runs.GetChild(runs.childCount - 1).GetComponentInChildren<TMP_Text>().text,
-            Does.Contain("RUN 1"));
+            Does.StartWith("08.11.2026 · 00:01"));
         ScrollRect scroll = window.GetComponent<ScrollRect>();
         Assert.That(scroll.vertical, Is.True);
         Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
         Button first = runs.GetChild(0).GetComponent<Button>();
+        Button second = runs.GetChild(1).GetComponent<Button>();
+        Assert.That(first.GetComponent<Image>().color,
+            Is.EqualTo((Color)new Color32(107, 232, 144, 255)));
+        Assert.That(second.GetComponent<Image>().color,
+            Is.EqualTo((Color)new Color32(215, 141, 148, 255)));
         Assert.That(first.colors.highlightedColor, Is.Not.EqualTo(first.colors.normalColor));
         AssertTextFits(history.transform.Find("Run history screen"), "full run history");
     }

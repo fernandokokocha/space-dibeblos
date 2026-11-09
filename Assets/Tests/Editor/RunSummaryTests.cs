@@ -136,39 +136,16 @@ public class RunSummaryTests
     }
 
     [Test]
-    public void HistoryLabel_TellsTheRunAtAGlance()
+    public void HistoryLabel_IsOneRowWithDateTimeHeroWeaponAndLevel()
     {
-        var telemetry = new RunTelemetry
-        {
-            chestDropTime = 611f,
-            chestDroppedBy = "Boss"
-        };
         Run run = new Run(new DateTime(2026, 10, 24, 18, 42, 0), "Politician",
-            new[] { Loadout.PlasmaGrenade }, 42, 638, 12480, true, "Nobody", null, telemetry);
+            new[] { Loadout.PlasmaGrenade }, 42, 638, 12480, true, "Nobody");
 
         string label = RunSummaryView.HistoryLabel(12, run);
 
-        Assert.That(label, Does.Contain("RUN 12"));
-        Assert.That(label, Does.Contain("POLITICIAN"));
-        Assert.That(label, Does.Contain("PLASMA GRENADE"));
-        Assert.That(label, Does.Contain("10:38"));
-        Assert.That(label, Does.Contain("BOSS KILLED"));
-        Assert.That(label, Does.Contain("LEVEL 42"));
-        Assert.That(label, Does.Contain("12,480"));
-        Assert.That(label, Does.Contain("CHEST DROPPED"));
-        Assert.That(label, Does.Contain("OPEN FULL SUMMARY"));
-    }
-
-    [Test]
-    public void HistoryLabel_DescribesADeathWithoutAChest()
-    {
-        Run run = new Run(new DateTime(2026, 10, 24), "Druid",
-            new[] { Loadout.DogLauncher }, 3, 65, 2, false, "Blob");
-
-        string label = RunSummaryView.HistoryLabel(2, run);
-
-        Assert.That(label, Does.Contain("DIED"));
-        Assert.That(label, Does.Contain("NO CHEST"));
+        Assert.That(label, Is.EqualTo(
+            "24.10.2026 · 18:42 · Politician · Plasma Grenade · Level 42"));
+        Assert.That(label, Does.Not.Contain("\n"));
     }
 
     [Test]

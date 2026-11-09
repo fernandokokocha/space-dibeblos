@@ -1,22 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Run history</title><link rel="stylesheet" href="style.css"><style>
-.history-window{position:absolute;left:760px;top:110px;width:620px;height:860px;overflow:hidden}
+.history-window{position:absolute;left:560px;top:110px;width:980px;height:860px;overflow:hidden}
 .history-head{height:120px;padding:25px 34px;background:var(--yellow);border-bottom:4px solid var(--line)}
 .history-head p{margin-top:9px;font-size:19px;font-weight:900;color:var(--muted);text-transform:uppercase}
-.history-list{height:736px;overflow-y:scroll;padding:20px;display:flex;flex-direction:column;gap:14px;scrollbar-color:var(--pink) var(--paper);scrollbar-width:auto}
-.history-run{position:relative;flex:none;min-height:190px;padding:18px 22px;border:4px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer}
+.history-columns,.history-run{display:grid;grid-template-columns:170px 100px 170px 1fr 120px;align-items:center;column-gap:16px}
+.history-columns{height:54px;padding:0 24px;background:var(--paper);border-bottom:3px solid var(--line);font-size:16px;font-weight:900;text-transform:uppercase;color:var(--muted)}
+.history-list{height:682px;overflow-y:scroll;padding:16px;display:flex;flex-direction:column;gap:10px;scrollbar-color:var(--pink) var(--paper);scrollbar-width:auto}
+.history-run{flex:none;min-height:72px;padding:0 20px;border:4px solid var(--line);color:var(--ink);font-size:20px;font-weight:900;text-decoration:none;cursor:pointer;white-space:nowrap}
 .history-run.win{background:var(--green)} .history-run.loss{background:var(--red)}
 .history-run:hover{background:var(--yellow)}
-.history-run h2{margin-top:7px;font-size:27px}.history-run .date{font-size:16px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
-.history-run .result{margin-top:10px;font-size:22px;font-weight:900;text-transform:uppercase}
-.history-run .loot{margin-top:8px;font-size:19px;font-weight:900;text-transform:uppercase}
-.history-run .open{position:absolute;right:18px;bottom:17px;font-size:18px;font-weight:900;text-transform:uppercase}
-.history-run .arrow{font-size:28px;margin-left:8px}
 </style></head><body><main class="screen menu-bg">
-<section class="panel history-window"><header class="history-head"><div class="eyebrow">Previous expeditions</div><h1>Run history</h1><p>Newest first · pick a run for every suspicious detail</p></header>
+<section class="panel history-window"><header class="history-head"><div class="eyebrow">Previous expeditions</div><h1>Run history</h1><p>Green: boss killed · red: space won</p></header>
+<div class="history-columns"><span>Date</span><span>Time</span><span>Hero</span><span>Weapon played</span><span>Level</span></div>
 <div class="history-list">
-  <a class="history-run win" href="run-summary.html"><span class="date">Run 28 · 07.11.2026 · 22:14</span><h2>Druid · Laser</h2><div class="result">10:38 · Boss killed · Level 42</div><div class="loot">12,480 currency · Chest dropped</div><div class="open">Open full summary <span class="arrow">›</span></div></a>
-  <a class="history-run loss" href="run-summary.html"><span class="date">Run 27 · 07.11.2026 · 21:46</span><h2>Politician · Plasma Grenade</h2><div class="result">07:23 · Died · Level 31</div><div class="loot">8,240 currency · Chest dropped</div><div class="open">Open full summary <span class="arrow">›</span></div></a>
-  <a class="history-run loss" href="run-summary.html"><span class="date">Run 26 · 07.11.2026 · 21:20</span><h2>Welder · Dog Launcher</h2><div class="result">03:09 · Died · Level 14</div><div class="loot">2,018 currency · No chest</div><div class="open">Open full summary <span class="arrow">›</span></div></a>
-  <a class="history-run win" href="run-summary.html"><span class="date">Run 25 · 07.11.2026 · 20:58</span><h2>Virus · Beam</h2><div class="result">10:51 · Boss killed · Level 44</div><div class="loot">13,102 currency · Chest dropped</div><div class="open">Open full summary <span class="arrow">›</span></div></a>
-</div></section><div class="corner-note">Hover preview: the second run is ready to turn yellow.</div>
-</main><script src="fit-screen.js"></script></body></html>
+  <a class="history-run win" href="run-summary.html"><span>07.11.2026</span><span>22:14</span><span>Druid</span><span>Laser</span><span>42</span></a>
+  <a class="history-run loss" href="run-summary.html"><span>07.11.2026</span><span>21:46</span><span>Politician</span><span>Plasma Grenade</span><span>31</span></a>
+  <a class="history-run loss" href="run-summary.html"><span>07.11.2026</span><span>21:20</span><span>Welder</span><span>Dog Launcher</span><span>14</span></a>
+  <a class="history-run win" href="run-summary.html"><span>07.11.2026</span><span>20:58</span><span>Virus</span><span>Beam</span><span>44</span></a>
+  <a class="history-run loss" href="run-summary.html"><span>06.11.2026</span><span>23:51</span><span>Developer</span><span>Laser</span><span>27</span></a>
+  <a class="history-run loss" href="run-summary.html"><span>06.11.2026</span><span>23:22</span><span>Dibeblos</span><span>Shockwave</span><span>19</span></a>
+  <a class="history-run win" href="run-summary.html"><span>06.11.2026</span><span>22:47</span><span>Druid</span><span>Plasma Grenade</span><span>43</span></a>
+</div></section></main><script src="fit-screen.js"></script></body></html>

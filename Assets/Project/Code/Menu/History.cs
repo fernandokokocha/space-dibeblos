@@ -123,13 +123,12 @@ public class History : MonoBehaviour
     {
         Color normal = run.success ? Win : Lose;
         Button button = Button(RunSummaryView.HistoryLabel(runNumber, run), parent,
-            normal, 116f);
-        button.GetComponent<LayoutElement>().preferredHeight = 116f;
+            normal, 50f);
+        button.GetComponent<LayoutElement>().preferredHeight = 50f;
         TMP_Text label = button.GetComponentInChildren<TMP_Text>();
-        label.fontSize = 15f;
-        label.lineSpacing = -8f;
+        label.fontSize = 12f;
         label.alignment = TextAlignmentOptions.MidlineLeft;
-        SetOffsets(label.rectTransform, 16f, 16f, 8f, 8f);
+        SetOffsets(label.rectTransform, 12f, 12f, 4f, 4f);
         ColorBlock colors = button.colors;
         colors.normalColor = normal;
         colors.highlightedColor = Yellow;
