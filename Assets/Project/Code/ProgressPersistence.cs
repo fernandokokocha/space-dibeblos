@@ -25,6 +25,8 @@ public static class ProgressPersistence
         public List<string> unlockedItems;
         public List<string> unlockedHeroes;
         public List<string> bossKillHeroes;
+        public List<string> discoveredPerks;
+        public List<string> discoveredMobs;
         public string playerId;
     }
 
@@ -170,6 +172,8 @@ public static class ProgressPersistence
             unlockedItems = new List<string>(gameSetup.UnlockedItems),
             unlockedHeroes = new List<string>(gameSetup.UnlockedHeroes),
             bossKillHeroes = new List<string>(gameSetup.BossKillHeroes),
+            discoveredPerks = new List<string>(gameSetup.DiscoveredPerks),
+            discoveredMobs = new List<string>(gameSetup.DiscoveredMobs),
             playerId = EnsurePlayerId(gameSetup)
         };
     }
@@ -202,6 +206,7 @@ public static class ProgressPersistence
         gameSetup.SetLevels(data.levels);
         gameSetup.SetUnlockedItems(data.unlockedItems);
         gameSetup.SetHeroProgress(data.unlockedHeroes, data.bossKillHeroes);
+        gameSetup.SetDiscoveries(data.discoveredPerks, data.discoveredMobs);
         gameSetup.playerId = string.IsNullOrWhiteSpace(data.playerId)
             ? Guid.NewGuid().ToString("N")
             : data.playerId;

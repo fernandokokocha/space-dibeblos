@@ -72,7 +72,7 @@ public class MenuAndSchoolsDisplayTests
             Transform column = BuildMenuFixture(canvas);
             Color originalColor = column.Find("Button History").GetComponent<Image>().color;
 
-            Assert.DoesNotThrow(() => MenuLayout.Apply(canvas.transform, () => { }));
+            Assert.DoesNotThrow(() => MenuLayout.Apply(canvas.transform, () => { }, () => { }));
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)column);
             Canvas.ForceUpdateCanvases();
 

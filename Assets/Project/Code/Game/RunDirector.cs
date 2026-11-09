@@ -255,6 +255,8 @@ public class RunDirector : MonoBehaviour
         }
 
         instance.name = mob.definition ? $"{mob.definition.displayName} {index++}" : $"Mob {index++}";
+        if (mob.definition && CatalogDiscovery.MeetMob(gameSetup, mob.definition.displayName))
+            ProgressPersistence.SaveProgression(gameSetup);
         mob.player = player;
         mob.gemsXPContainer = gemsXPContainer;
         mob.gemsUpgradeContainer = gemsUpgradeContainer;

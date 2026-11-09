@@ -19,6 +19,8 @@ public class GameSetup : ScriptableObject
     [SerializeField] private List<string> unlockedItems = new List<string>(Loadout.StartingItems);
     [SerializeField] private List<string> unlockedHeroes = new List<string>(StartingHeroes);
     [SerializeField] private List<string> bossKillHeroes = new List<string>();
+    [SerializeField] private List<string> discoveredPerks = new List<string>();
+    [SerializeField] private List<string> discoveredMobs = new List<string>();
     [SerializeField] private List<ThingLevel> levels = new List<ThingLevel>();
     [NonSerialized] private List<string> newUnlocksThisRun;
 
@@ -48,6 +50,22 @@ public class GameSetup : ScriptableObject
         {
             EnsureHeroesInitialized();
             return bossKillHeroes;
+        }
+    }
+    public IReadOnlyList<string> DiscoveredPerks
+    {
+        get
+        {
+            EnsureDiscoveriesInitialized();
+            return discoveredPerks;
+        }
+    }
+    public IReadOnlyList<string> DiscoveredMobs
+    {
+        get
+        {
+            EnsureDiscoveriesInitialized();
+            return discoveredMobs;
         }
     }
 
@@ -82,6 +100,8 @@ public class GameSetup : ScriptableObject
         LockAllItems();
         unlockedHeroes = new List<string>(StartingHeroes);
         bossKillHeroes = new List<string>();
+        discoveredPerks = new List<string>();
+        discoveredMobs = new List<string>();
     }
 
     public void UnlockEverything()
@@ -163,6 +183,34 @@ public class GameSetup : ScriptableObject
             : bossKillers.Where(IsKnownHero).Distinct().ToList();
     }
 
+    public bool DiscoverPerk(string perkId)
+    {
+        EnsureDiscoveriesInitialized();
+        if (string.IsNullOrWhiteSpace(perkId) || !CatalogData.IsKnownPerk(perkId) ||
+            discoveredPerks.Contains(perkId)) return false;
+        discoveredPerks.Add(perkId);
+        return true;
+    }
+
+    public bool DiscoverMob(string mobName)
+    {
+        EnsureDiscoveriesInitialized();
+        if (string.IsNullOrWhiteSpace(mobName) ||
+            !Calibration.Current.mobs.Any(value => value.name == mobName) ||
+            discoveredMobs.Contains(mobName)) return false;
+        discoveredMobs.Add(mobName);
+        return true;
+    }
+
+    public void SetDiscoveries(IEnumerable<string> perks, IEnumerable<string> mobs)
+    {
+        discoveredPerks = perks == null ? new List<string>() : perks
+            .Where(CatalogData.IsKnownPerk).Distinct().ToList();
+        discoveredMobs = mobs == null ? new List<string>() : mobs
+            .Where(name => Calibration.Current.mobs.Any(value => value.name == name))
+            .Distinct().ToList();
+    }
+
     public List<string> EquippedItems()
     {
         var items = new List<string>();
@@ -194,6 +242,12 @@ public class GameSetup : ScriptableObject
         foreach (string hero in StartingHeroes)
             if (!unlockedHeroes.Contains(hero)) unlockedHeroes.Add(hero);
         if (bossKillHeroes == null) bossKillHeroes = new List<string>();
+    }
+
+    private void EnsureDiscoveriesInitialized()
+    {
+        if (discoveredPerks == null) discoveredPerks = new List<string>();
+        if (discoveredMobs == null) discoveredMobs = new List<string>();
     }
 
     private static bool IsKnownHero(string hero) =>

@@ -78,6 +78,8 @@ public class MobController : MonoBehaviour
         var newMob = Instantiate(prefab, spawnPosition, rotation, mobsContainer);
         Mob mob = newMob.GetComponent<Mob>();
         newMob.name = mob.definition ? $"{mob.definition.displayName} {myIndex}" : $"Mob {myIndex}";
+        if (mob.definition && CatalogDiscovery.MeetMob(gameSetup, mob.definition.displayName))
+            ProgressPersistence.SaveProgression(gameSetup);
         mob.player = player;
         mob.gemsXPContainer = gemsXPContainer;
         mob.gemsUpgradeContainer = gemsUpgradeContainer;

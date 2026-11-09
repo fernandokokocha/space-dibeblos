@@ -141,6 +141,8 @@ public class LevelUp : MonoBehaviour
             ? perkList.RollShrinePerks(ShrineSettings.School(activeShrine.Value)).ToArray()
             : perkList.RollPerks(3, choiceQueue.CurrentLevel,
                 committedSchools.Schools, null).ToArray();
+        if (CatalogDiscovery.OfferPerks(gameManager.gameSetup, perksRolled))
+            ProgressPersistence.SaveProgression(gameManager.gameSetup);
         if (isReroll)
             RunTelemetryRecorder.Active?.RecordReroll(perksRolled);
         else if (activeShrine.HasValue)

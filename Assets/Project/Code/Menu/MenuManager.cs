@@ -18,6 +18,7 @@ public class MenuManager : MonoBehaviour
     private PickHero pickHero;
     private History history;
     private MainMenuView settingsView;
+    private CatalogView catalogView;
     private bool gameSetupOpen = false;
     private bool historyOpen = false;
     public void Start()
@@ -28,7 +29,8 @@ public class MenuManager : MonoBehaviour
         gameSetup.Clear();
         Canvas canvas = FindObjectOfType<Canvas>();
         settingsView = MainMenuView.CreateSettingsOverlay(canvas.transform);
-        MenuLayout.Apply(canvas.transform, settingsView.ToggleSettings);
+        catalogView = CatalogView.Create(canvas.transform, gameSetup);
+        MenuLayout.Apply(canvas.transform, catalogView.Toggle, settingsView.ToggleSettings);
         MenuBackgroundCover.Attach(GameObject.Find("Background")?.GetComponent<SpriteRenderer>(),
             Camera.main);
     }
@@ -119,7 +121,7 @@ public static class MenuLayout
     public static readonly Vector2 SoftwareLogoSize = new Vector2(140f, 140f);
     public static readonly Vector2 VersionSize = new Vector2(260f, 28f);
 
-    public static void Apply(Transform canvas, UnityAction openSettings)
+    public static void Apply(Transform canvas, UnityAction openCatalog, UnityAction openSettings)
     {
         Transform backdrop = canvas.Find("Backdrop");
         if (!backdrop)
@@ -129,6 +131,7 @@ public static class MenuLayout
         Button history = RequiredButton(backdrop, "Button History");
         Button quit = RequiredButton(backdrop, "Button Quit");
         Button catalog = CloneButton(history, "Button Catalog", "Catalog");
+        catalog.onClick.AddListener(openCatalog);
         Button settings = CloneButton(history, "Button Settings", "Settings");
         settings.onClick.AddListener(openSettings);
 
