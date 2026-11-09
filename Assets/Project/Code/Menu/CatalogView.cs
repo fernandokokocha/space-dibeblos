@@ -59,17 +59,15 @@ public static class CatalogData
 
     public static bool IsKnownPerk(string id) => Perks.Any(value => value.id == id);
 
-    public static string SchoolLine(PerkSchool school)
+    public static Dictionary<string, string> PerkDescriptions()
     {
-        switch (school)
-        {
-            case PerkSchool.Firepower: return "Accuracy is somebody else's problem.";
-            case PerkSchool.Precision: return "Put the pointy bit exactly where it hurts.";
-            case PerkSchool.Bulk: return "More hero per hero.";
-            case PerkSchool.Swift: return "Being elsewhere is excellent armor.";
-            case PerkSchool.Greed: return "Pick it up. It might be important.";
-            default: return "The crowd belongs over there.";
-        }
+        GameObject preview = new GameObject("Catalog perk descriptions");
+        Stats stats = preview.AddComponent<Stats>();
+        var result = new PerkList(stats).AllPerks.ToDictionary(
+            perk => perk.GetType().Name, perk => perk.GetNameWithRarity());
+        if (Application.isPlaying) UnityEngine.Object.Destroy(preview);
+        else UnityEngine.Object.DestroyImmediate(preview);
+        return result;
     }
 }
 
@@ -90,7 +88,6 @@ public static class CatalogDiscovery
 
 public sealed class CatalogView : MonoBehaviour
 {
-    private static readonly Color Night = new Color32(18, 22, 40, 255);
     private static readonly Color Ink = new Color32(32, 25, 54, 255);
     private static readonly Color Line = new Color32(23, 17, 38, 255);
     private static readonly Color Paper = new Color32(255, 251, 239, 255);
@@ -101,6 +98,7 @@ public sealed class CatalogView : MonoBehaviour
     private GameObject screen;
     private Transform content;
     private Transform page;
+    private ScrollRect scroll;
     private TMP_Text title;
     private Button schoolsTab;
     private Button mobsTab;
@@ -130,111 +128,168 @@ public sealed class CatalogView : MonoBehaviour
     {
         ClearContent();
         page = Rect("Schools page", content).transform;
-        Stretch((RectTransform)page);
+        ConfigureScrollPage(720f);
         title.text = "SCHOOLS AND PERKS";
         SetActiveTab(schoolsTab, mobsTab);
         VerticalLayoutGroup rows = page.gameObject.AddComponent<VerticalLayoutGroup>();
         rows.spacing = 6f;
-        rows.childControlHeight = false;
+        rows.childControlHeight = true;
         rows.childControlWidth = true;
         rows.childForceExpandHeight = false;
         rows.padding = new RectOffset(0, 0, 3, 0);
 
+        Dictionary<string, string> descriptions = CatalogData.PerkDescriptions();
         foreach (PerkSchool school in CatalogData.Schools)
-            BuildSchoolRow(school);
+            BuildSchoolRow(school, descriptions);
+        scroll.verticalNormalizedPosition = 1f;
     }
 
     public void ShowMobs()
     {
         ClearContent();
         page = Rect("Mobs page", content).transform;
-        Stretch((RectTransform)page);
+        ConfigureScrollPage(642f);
         title.text = "MOBS";
         SetActiveTab(mobsTab, schoolsTab);
         GridLayoutGroup grid = page.gameObject.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(158f, 182f);
+        grid.cellSize = new Vector2(184f, 150f);
         grid.spacing = new Vector2(10f, 10f);
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = 4;
+        grid.constraintCount = 2;
         grid.childAlignment = TextAnchor.UpperCenter;
         grid.padding = new RectOffset(0, 0, 10, 0);
         foreach (MobCalibration mob in Calibration.Current.mobs)
             BuildMobCard(mob);
+        scroll.verticalNormalizedPosition = 1f;
     }
 
     private void Build()
     {
         screen = Rect("Catalog screen", transform);
         Stretch(screen.GetComponent<RectTransform>());
-        Image shade = screen.AddComponent<Image>();
-        shade.color = Night;
-        shade.raycastTarget = true;
+        Image outside = screen.AddComponent<Image>();
+        outside.color = Color.clear;
+        outside.raycastTarget = false;
 
         GameObject panel = Rect("Catalog panel", screen.transform);
-        Place(panel.GetComponent<RectTransform>(), Vector2.one * .5f, Vector2.one * .5f,
-            Vector2.zero, new Vector2(720f, 540f), Vector2.one * .5f);
+        MenuWindowFrame.Apply(panel.GetComponent<RectTransform>(), MenuWindowFrame.CatalogSize);
         panel.AddComponent<Image>().color = Paper;
         Outline(panel, 4f);
 
         TMP_Text eyebrow = Text("CATALOG", panel.transform, 13f, Ink, TextAlignmentOptions.Left);
         eyebrow.fontStyle = FontStyles.Bold;
         Place(eyebrow.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(22f, -20f), new Vector2(180f, 22f), new Vector2(0f, 1f));
+            new Vector2(16f, -14f), new Vector2(180f, 18f), new Vector2(0f, 1f));
         title = Text("SCHOOLS AND PERKS", panel.transform, 27f, Ink, TextAlignmentOptions.Left);
         title.fontStyle = FontStyles.Bold;
         Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(22f, -42f), new Vector2(340f, 40f), new Vector2(0f, 1f));
+            new Vector2(16f, -32f), new Vector2(300f, 34f), new Vector2(0f, 1f));
 
-        schoolsTab = Button("Schools and perks", panel.transform, Yellow, 150f, 38f, 14f);
-        Place(schoolsTab.GetComponent<RectTransform>(), Vector2.one, Vector2.one,
-            new Vector2(-330f, -29f), new Vector2(150f, 38f), Vector2.one);
+        schoolsTab = Button("Schools and perks", panel.transform, Yellow, 150f, 34f, 12f);
+        Place(schoolsTab.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(16f, -70f), new Vector2(150f, 34f), new Vector2(0f, 1f));
         schoolsTab.onClick.AddListener(ShowSchools);
-        mobsTab = Button("Mobs", panel.transform, Paper, 90f, 38f, 14f);
-        Place(mobsTab.GetComponent<RectTransform>(), Vector2.one, Vector2.one,
-            new Vector2(-232f, -29f), new Vector2(90f, 38f), Vector2.one);
+        mobsTab = Button("Mobs", panel.transform, Paper, 90f, 34f, 12f);
+        Place(mobsTab.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(174f, -70f), new Vector2(90f, 34f), new Vector2(0f, 1f));
         mobsTab.onClick.AddListener(ShowMobs);
         Button close = Button("×", panel.transform, Pink, 48f, 42f, 26f);
         Place(close.GetComponent<RectTransform>(), Vector2.one, Vector2.one,
-            new Vector2(-14f, -14f), new Vector2(48f, 42f), Vector2.one);
+            new Vector2(-10f, -10f), new Vector2(44f, 40f), Vector2.one);
         close.onClick.AddListener(Toggle);
 
         GameObject rule = Rect("Header rule", panel.transform);
         Place(rule.GetComponent<RectTransform>(), new Vector2(0f, 1f), Vector2.one,
-            new Vector2(0f, -91f), new Vector2(-44f, 4f), new Vector2(.5f, 1f));
+            new Vector2(0f, -111f), new Vector2(-32f, 3f), new Vector2(.5f, 1f));
         rule.AddComponent<Image>().color = Line;
 
-        content = Rect("Content", panel.transform).transform;
-        RectTransform contentRect = (RectTransform)content;
-        contentRect.anchorMin = Vector2.zero;
-        contentRect.anchorMax = Vector2.one;
-        contentRect.offsetMin = new Vector2(22f, 18f);
-        contentRect.offsetMax = new Vector2(-22f, -98f);
+        BuildScrollArea(panel.transform);
         screen.SetActive(false);
     }
 
-    private void BuildSchoolRow(PerkSchool school)
+    private void BuildScrollArea(Transform panel)
+    {
+        GameObject area = Rect("Scroll area", panel);
+        RectTransform areaRect = area.GetComponent<RectTransform>();
+        areaRect.anchorMin = Vector2.zero;
+        areaRect.anchorMax = Vector2.one;
+        areaRect.offsetMin = new Vector2(16f, 14f);
+        areaRect.offsetMax = new Vector2(-16f, -120f);
+        scroll = area.AddComponent<ScrollRect>();
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 28f;
+
+        GameObject viewport = Rect("Viewport", area.transform);
+        RectTransform viewportRect = viewport.GetComponent<RectTransform>();
+        Stretch(viewportRect);
+        viewportRect.offsetMax = new Vector2(-20f, 0f);
+        viewport.AddComponent<RectMask2D>();
+
+        content = Rect("Content", viewport.transform).transform;
+        RectTransform contentRect = (RectTransform)content;
+        contentRect.anchorMin = new Vector2(0f, 1f);
+        contentRect.anchorMax = Vector2.one;
+        contentRect.pivot = new Vector2(.5f, 1f);
+        contentRect.anchoredPosition = Vector2.zero;
+        contentRect.sizeDelta = Vector2.zero;
+        scroll.viewport = viewportRect;
+        scroll.content = contentRect;
+
+        GameObject barObject = Rect("Scrollbar", area.transform);
+        Image barImage = barObject.AddComponent<Image>();
+        barImage.color = new Color32(207, 203, 211, 255);
+        Outline(barObject, 2f);
+        RectTransform barRect = barObject.GetComponent<RectTransform>();
+        barRect.anchorMin = new Vector2(1f, 0f);
+        barRect.anchorMax = Vector2.one;
+        barRect.pivot = new Vector2(1f, .5f);
+        barRect.anchoredPosition = Vector2.zero;
+        barRect.sizeDelta = new Vector2(14f, 0f);
+
+        GameObject handleArea = Rect("Sliding area", barObject.transform);
+        Stretch(handleArea.GetComponent<RectTransform>(), 2f);
+        GameObject handle = Rect("Handle", handleArea.transform);
+        Stretch(handle.GetComponent<RectTransform>());
+        Image handleImage = handle.AddComponent<Image>();
+        handleImage.color = Line;
+
+        Scrollbar bar = barObject.AddComponent<Scrollbar>();
+        bar.targetGraphic = handleImage;
+        bar.handleRect = handle.GetComponent<RectTransform>();
+        bar.direction = Scrollbar.Direction.BottomToTop;
+        scroll.verticalScrollbar = bar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+        scroll.verticalScrollbarSpacing = 6f;
+    }
+
+    private void ConfigureScrollPage(float height)
+    {
+        RectTransform contentRect = (RectTransform)content;
+        contentRect.sizeDelta = new Vector2(0f, height);
+        contentRect.anchoredPosition = Vector2.zero;
+        Stretch((RectTransform)page);
+    }
+
+    private void BuildSchoolRow(PerkSchool school, Dictionary<string, string> descriptions)
     {
         GameObject row = Rect(school.ToString(), page);
-        row.AddComponent<LayoutElement>().preferredHeight = 64f;
+        row.AddComponent<LayoutElement>().preferredHeight = 114f;
         HorizontalLayoutGroup layout = row.AddComponent<HorizontalLayoutGroup>();
-        layout.spacing = 6f;
+        layout.spacing = 4f;
         layout.childControlHeight = true;
-        layout.childControlWidth = false;
+        layout.childControlWidth = true;
         layout.childForceExpandHeight = true;
         layout.childForceExpandWidth = false;
 
         GameObject schoolCell = Cell(school.ToString(), row.transform,
-            PerkSchoolVisuals.SchoolColor(school), 130f);
+            PerkSchoolVisuals.SchoolColor(school), 96f);
         TMP_Text schoolName = Text(school.ToString().ToUpperInvariant(), schoolCell.transform,
-            16f, Color.white, TextAlignmentOptions.TopLeft);
+            12f, Color.white, TextAlignmentOptions.Center);
         schoolName.fontStyle = FontStyles.Bold;
         Stretch(schoolName.rectTransform, 8f);
-        schoolName.margin = new Vector4(0f, 4f, 0f, 24f);
-        TMP_Text line = Text(CatalogData.SchoolLine(school), schoolCell.transform,
-            9.5f, Color.white, TextAlignmentOptions.BottomLeft);
-        line.enableWordWrapping = true;
-        Stretch(line.rectTransform, 8f);
-        line.margin = new Vector4(0f, 28f, 0f, 0f);
+        schoolName.margin = Vector4.zero;
 
         foreach (CatalogPerkEntry perk in CatalogData.Perks.Where(value => value.school == school))
         {
@@ -242,9 +297,10 @@ public sealed class CatalogView : MonoBehaviour
             Color color = discovered
                 ? (perk.special ? PerkSchoolVisuals.SpecialColor : PerkSchoolVisuals.Tint(school, 1))
                 : Unknown;
-            GameObject cell = Cell(discovered ? perk.label : "Unknown", row.transform, color, 130f);
-            string label = discovered ? perk.label : "?  UNKNOWN";
-            TMP_Text text = Text(label, cell.transform, 11.5f, Ink, TextAlignmentOptions.Center);
+            string description = descriptions[perk.id];
+            GameObject cell = Cell(discovered ? description : "Unknown", row.transform, color, 68f);
+            string label = discovered ? description : "?  UNKNOWN";
+            TMP_Text text = Text(label, cell.transform, 8.5f, Ink, TextAlignmentOptions.Center);
             text.fontStyle = FontStyles.Bold;
             text.enableWordWrapping = true;
             Stretch(text.rectTransform, 7f);
@@ -253,9 +309,9 @@ public sealed class CatalogView : MonoBehaviour
                 TMP_Text special = Text("SPECIAL", cell.transform, 8.5f, Ink,
                     TextAlignmentOptions.Bottom);
                 special.fontStyle = FontStyles.Bold;
-                Stretch(special.rectTransform, 5f);
-                special.margin = new Vector4(0f, 42f, 0f, 0f);
-                text.margin = new Vector4(0f, 0f, 0f, 14f);
+                Place(special.rectTransform, Vector2.zero, new Vector2(1f, 0f),
+                    new Vector2(0f, 5f), new Vector2(-10f, 12f), new Vector2(.5f, 0f));
+                text.rectTransform.offsetMin = new Vector2(7f, 19f);
             }
         }
     }

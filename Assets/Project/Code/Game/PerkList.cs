@@ -9,6 +9,7 @@ public class PerkList
     private List<IPerk> specialPerks;
     private readonly PerkSchool? homeSchool;
     private readonly PerkSchool? bannedSchool;
+    public IReadOnlyList<IPerk> AllPerks => perks;
     public PerkList(Stats stats, HeroCalibration hero = null)
     {
         float[] weight = Calibration.Current.perks.weights;
