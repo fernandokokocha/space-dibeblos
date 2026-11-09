@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -21,7 +22,20 @@ public class RunSummaryView : MonoBehaviour
 
     public static string HistoryLabel(int number, Run run)
     {
-        return $"Run {number} – {run.ended:dd.MM.yyyy HH:mm}";
+        string weapon = run.items != null && run.items.Count > 0
+            ? run.items[0]
+            : run.item ?? "N/A";
+        string outcome = run.success ? "BOSS KILLED" : "DIED";
+        bool chestDropped = run.telemetry != null &&
+            (run.telemetry.chestDropTime >= 0f ||
+             !string.IsNullOrWhiteSpace(run.telemetry.chestDroppedBy));
+        string chest = chestDropped ? "CHEST DROPPED" : "NO CHEST";
+        string currency = run.upgradesGathered.ToString("N0", CultureInfo.InvariantCulture);
+        return $"RUN {number} · {run.ended:dd.MM.yyyy HH:mm}\n" +
+            $"{(run.klass ?? "N/A").ToUpperInvariant()} · {weapon.ToUpperInvariant()}\n" +
+            $"{run.PlayTime()} · {outcome} · LEVEL {run.level}\n" +
+            $"{currency} CURRENCY · {chest}\n" +
+            "OPEN FULL SUMMARY ›";
     }
 
     public static string SummaryText(Run run)

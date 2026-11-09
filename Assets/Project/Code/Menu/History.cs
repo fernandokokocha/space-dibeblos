@@ -121,13 +121,24 @@ public class History : MonoBehaviour
 
     private void AddRun(Transform parent, Run run, int runNumber)
     {
+        Color normal = run.success ? Win : Lose;
         Button button = Button(RunSummaryView.HistoryLabel(runNumber, run), parent,
-            run.success ? Win : Lose, 58f);
-        button.GetComponent<LayoutElement>().preferredHeight = 58f;
+            normal, 116f);
+        button.GetComponent<LayoutElement>().preferredHeight = 116f;
         TMP_Text label = button.GetComponentInChildren<TMP_Text>();
-        label.fontSize = 19f;
+        label.fontSize = 15f;
+        label.lineSpacing = -8f;
         label.alignment = TextAlignmentOptions.MidlineLeft;
-        SetOffsets(label.rectTransform, 18f, 18f, 4f, 4f);
+        SetOffsets(label.rectTransform, 16f, 16f, 8f, 8f);
+        ColorBlock colors = button.colors;
+        colors.normalColor = normal;
+        colors.highlightedColor = Yellow;
+        colors.pressedColor = Pink;
+        colors.selectedColor = Yellow;
+        colors.disabledColor = new Color32(184, 176, 191, 255);
+        colors.colorMultiplier = 1f;
+        colors.fadeDuration = .08f;
+        button.colors = colors;
         button.onClick.AddListener(() => ShowSummary(run, runNumber));
     }
 

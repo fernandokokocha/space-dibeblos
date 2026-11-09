@@ -226,6 +226,48 @@ public class MenuAndSchoolsDisplayTests
         AssertTextFits(history.transform.Find("Run history screen"), "run history");
     }
 
+    [Test]
+    public void FullHistoryShowsNewestFirstScrollsAndLongestRealTextFits()
+    {
+        GameObject root = new GameObject("History", typeof(RectTransform), typeof(Canvas),
+            typeof(CanvasScaler), typeof(GraphicRaycaster));
+        objects.Add(root);
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 600f);
+        GameHistory games = ScriptableObject.CreateInstance<GameHistory>();
+        objects.Add(games);
+        for (int i = 1; i <= ProgressPersistence.MaxRunHistory; i++)
+        {
+            var telemetry = new RunTelemetry
+            {
+                chestDropTime = i,
+                chestDroppedBy = "Boss"
+            };
+            games.runs.Add(new Run(new System.DateTime(2026, 11, 8).AddMinutes(i),
+                "Politician", new[] { Loadout.PlasmaGrenade, Loadout.GreedyWig,
+                    Loadout.MagicMirror, Loadout.VampireFangs }, 42, 638, 12480, true,
+                "Nobody", null, telemetry));
+        }
+        History history = root.AddComponent<History>();
+        history.games = games;
+
+        history.Show();
+
+        Transform window = history.transform.Find("Run history screen/History window");
+        Transform runs = window.Find("Viewport/Runs");
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)runs);
+        Canvas.ForceUpdateCanvases();
+        TMP_Text newest = runs.GetChild(0).GetComponentInChildren<TMP_Text>();
+        Assert.That(newest.text, Does.Contain($"RUN {ProgressPersistence.MaxRunHistory}"));
+        Assert.That(runs.GetChild(runs.childCount - 1).GetComponentInChildren<TMP_Text>().text,
+            Does.Contain("RUN 1"));
+        ScrollRect scroll = window.GetComponent<ScrollRect>();
+        Assert.That(scroll.vertical, Is.True);
+        Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+        Button first = runs.GetChild(0).GetComponent<Button>();
+        Assert.That(first.colors.highlightedColor, Is.Not.EqualTo(first.colors.normalColor));
+        AssertTextFits(history.transform.Find("Run history screen"), "full run history");
+    }
+
     private Canvas CreateCanvas() => CreateCanvas(new Vector2(800f, 600f));
 
     private Canvas CreateCanvas(Vector2 size)
