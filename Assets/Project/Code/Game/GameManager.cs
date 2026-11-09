@@ -63,6 +63,9 @@ public class GameManager : MonoBehaviour
         isEnding = true;
         Stats finalStats = player ? player.GetComponent<Stats>() : null;
         telemetryRecorder?.RecordFinalArea(finalStats ? finalStats.area : 0f);
+        telemetryRecorder?.RecordProjectileCount(finalStats
+            ? Weapon.ProjectileCount(finalStats.projectiles, finalStats.magicMirror)
+            : 0);
         telemetryRecorder?.RecordFinalFirepower(finalStats ? finalStats.aimWander : 0f,
             gameSetup.klass == "Dibeblos"
                 ? HeroLevels.PerkValue("Dibeblos", gameSetup.LevelOf(HeroLevels.Kind, "Dibeblos"))

@@ -97,7 +97,7 @@ public class Weapon : MonoBehaviour
             bool isMainProjectile = i == mainIndex;
             int originalIndex = i % baseProjectileCount;
             float angle = VolleyAngle(i, baseProjectileCount, stats.magicMirror,
-                stats.projectileFanDegrees);
+                stats.projectileFanDegrees, Calibration.Current.player.projectileMaxFanDegrees);
             float wander = wanderAngles[originalIndex];
             Vector3 direction = Quaternion.Euler(0, 0, angle + wander) * baseVelocity;
             FireProjectile(direction, targetPosition, isMainProjectile,
@@ -157,16 +157,31 @@ public class Weapon : MonoBehaviour
 
     public static float SpreadAngle(int index, int count, float step)
     {
-        return step * (index - MainProjectileIndex(count));
+        return SpreadAngle(index, count, step, float.PositiveInfinity);
+    }
+
+    public static float SpreadAngle(int index, int count, float step, float maximumSpread)
+    {
+        float spacing = count <= 1
+            ? 0f
+            : Mathf.Min(Mathf.Max(0f, step), Mathf.Max(0f, maximumSpread) / (count - 1));
+        return spacing * (index - MainProjectileIndex(count));
     }
 
     public static float VolleyAngle(int index, int baseProjectileCount, bool magicMirror, float step)
+    {
+        return VolleyAngle(index, baseProjectileCount, magicMirror, step,
+            float.PositiveInfinity);
+    }
+
+    public static float VolleyAngle(int index, int baseProjectileCount, bool magicMirror,
+        float step, float maximumSpread)
     {
         int count = Mathf.Max(0, baseProjectileCount);
         if (count == 0) return 0f;
 
         int originalIndex = index % count;
-        float angle = SpreadAngle(originalIndex, count, step);
+        float angle = SpreadAngle(originalIndex, count, step, maximumSpread);
         return magicMirror && index >= count ? angle + 180f : angle;
     }
 

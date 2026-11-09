@@ -301,6 +301,7 @@ public class RunTelemetryTests
             PlayerPrefs.DeleteKey(ProgressPersistence.PlayerPrefsKey);
             var recorder = new RunTelemetryRecorder(() => 5f);
             recorder.RecordDamageDealt("Beam", 10f);
+            recorder.RecordProjectileCount(6);
             Run run = new Run(DateTime.UtcNow, "Druid", new[] { Loadout.Beam }, 2, 5, 0,
                 false, "Blob", null, recorder.Finish());
             history.runs.Add(run);
@@ -311,10 +312,12 @@ public class RunTelemetryTests
             Assert.That(json, Does.Contain($"\"version\":{RunTelemetry.CurrentVersion}"));
             Assert.That(json, Does.Not.Contain("maxProjectiles"));
             Assert.That(json, Does.Not.Contain("projectilesWithEffects"));
+            Assert.That(json, Does.Contain("\"projectileCount\":6"));
 
             history.runs.Clear();
             Assert.That(ProgressPersistence.Load(setup, history), Is.True);
             Assert.That(Value(history.runs[0].telemetry.damageDealt, "Beam"), Is.EqualTo(10f));
+            Assert.That(history.runs[0].telemetry.projectileCount, Is.EqualTo(6));
         }
         finally
         {

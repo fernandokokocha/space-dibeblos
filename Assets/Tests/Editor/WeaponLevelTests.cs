@@ -3,6 +3,45 @@ using UnityEngine;
 
 public class WeaponLevelTests
 {
+    [TestCase(Loadout.Beam)]
+    [TestCase(Loadout.Laser)]
+    [TestCase(Loadout.DogLauncher)]
+    [TestCase(Loadout.PlasmaGrenade)]
+    public void EveryWeapon_GainsProjectilesAtLevelsThreeAndFive(string weapon)
+    {
+        Assert.That(WeaponLevels.ProjectileCount(weapon, 1), Is.EqualTo(1));
+        Assert.That(WeaponLevels.ProjectileCount(weapon, 2), Is.EqualTo(1));
+        Assert.That(WeaponLevels.ProjectileCount(weapon, 3), Is.EqualTo(2));
+        Assert.That(WeaponLevels.ProjectileCount(weapon, 4), Is.EqualTo(2));
+        Assert.That(WeaponLevels.ProjectileCount(weapon, 5), Is.EqualTo(3));
+    }
+
+    [TestCase("Dibeblos")]
+    [TestCase("Druid")]
+    [TestCase("Welder")]
+    [TestCase("Virus")]
+    [TestCase("Developer")]
+    [TestCase("Politician")]
+    public void EveryHero_GetsTheSameVolleyWithAndWithoutMirror(string hero)
+    {
+        int weaponProjectiles = WeaponLevels.ProjectileCount(Loadout.Beam, 5);
+
+        Assert.That(weaponProjectiles, Is.EqualTo(3), hero);
+        Assert.That(Weapon.ProjectileCount(weaponProjectiles, false), Is.EqualTo(3), hero);
+        Assert.That(Weapon.ProjectileCount(weaponProjectiles, true), Is.EqualTo(6), hero);
+    }
+
+    [TestCase(Loadout.DogLauncher)]
+    [TestCase(Loadout.PlasmaGrenade)]
+    public void EveryExtraDogAndGrenade_UsesTheFirstProjectilesFullDamage(string weapon)
+    {
+        int count = WeaponLevels.ProjectileCount(weapon, 5);
+
+        for (int index = 0; index < count; index++)
+            Assert.That(Weapon.ProjectileDamageMultiplier(index, count, .5f), Is.EqualTo(1f),
+                $"{weapon} projectile {index + 1}");
+    }
+
     [TestCase(Loadout.Beam, 1, 1f)]
     [TestCase(Loadout.Beam, 3, 1.2f)]
     [TestCase(Loadout.Beam, 5, 1.4f)]
@@ -44,10 +83,10 @@ public class WeaponLevelTests
         Assert.That(WeaponLevels.CritChance(Loadout.Laser, 5, .01f), Is.EqualTo(.01f));
     }
 
-    [TestCase(Loadout.Beam, 3, "Level 3: +20% damage, +5% crit chance")]
-    [TestCase(Loadout.Laser, 3, "Level 3: +20% damage, loses 68% per pierce")]
-    [TestCase(Loadout.DogLauncher, 3, "Level 3: +20% damage, second hit +20%")]
-    [TestCase(Loadout.PlasmaGrenade, 3, "Level 3: +20% damage, 1.3 s cooldown")]
+    [TestCase(Loadout.Beam, 3, "Level 3: +1 projectile, +20% damage, +5% crit chance")]
+    [TestCase(Loadout.Laser, 3, "Level 3: +1 projectile, +20% damage, loses 68% per pierce")]
+    [TestCase(Loadout.DogLauncher, 3, "Level 3: +1 projectile, +20% damage, second hit +20%")]
+    [TestCase(Loadout.PlasmaGrenade, 3, "Level 3: +1 projectile, +20% damage, 1.3 s cooldown")]
     public void NextDescription_NamesDamageAndWeaponTrait(
         string weapon, int level, string expected)
     {

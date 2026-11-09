@@ -4,6 +4,17 @@ using NUnit.Framework;
 public class RunSummaryTests
 {
     [Test]
+    public void Summary_ShowsProjectileCount()
+    {
+        var telemetry = new RunTelemetry { projectileCount = 6 };
+        Run run = new Run(new DateTime(2026, 11, 9), "Druid",
+            new[] { Loadout.Beam, Loadout.MagicMirror }, 10, 300, 2, false, "Blob", null,
+            telemetry);
+
+        Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Projectiles\n6"));
+    }
+
+    [Test]
     public void Summary_ShowsRerollsGainedNextToRerollsUsed()
     {
         var telemetry = new RunTelemetry { rerollsUsed = 4, rerollsGainedFromPerks = 3 };

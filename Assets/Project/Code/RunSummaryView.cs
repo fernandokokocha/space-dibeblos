@@ -67,6 +67,7 @@ public class RunSummaryView : MonoBehaviour
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
             $"Area\n{run.AreaText()}\n\n" +
+            $"Projectiles\n{(run.telemetry == null ? 0 : run.telemetry.projectileCount)}\n\n" +
             $"Aim wander\n{run.AimWanderText()}\n\n" +
             $"Standing-still maximum\n{run.StandingStillMaximumText()}\n\n" +
             $"Shockwaves fired\n{run.ShockwavesFiredText()}\n\n" +
@@ -295,6 +296,7 @@ public class RunSummaryView : MonoBehaviour
         AddRow(section, "Total damage", TotalDamage(run).ToString("N0"));
         AddRow(section, "Currency", run.UpgradesGatheredText());
         AddRow(section, "Upgrades", UpgradeCount(run).ToString("N0"));
+        AddRow(section, "Projectiles", (run.telemetry?.projectileCount ?? 0).ToString("N0"));
         AddRow(section, "Rerolls", run.telemetry == null ? "0" : run.telemetry.rerollsUsed.ToString("N0"));
         if (!run.success) AddRow(section, "What killed you", run.killedBy);
     }

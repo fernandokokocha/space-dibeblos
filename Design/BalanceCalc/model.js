@@ -117,13 +117,20 @@
     effectiveProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?2:1); }
     damagingProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
     projectileHitFactor(st,situation) {
-      if(this.hero!=="Dibeblos"||st.projectiles<=1)return st.projectiles;
-      return 1+(st.projectiles-1)*this.dibeblosSideHitShare(situation);
+      const count=Math.round(st.projectiles);
+      if(count<=1)return count;
+      const fixed=+this.raw.player.projectileFanDegrees;
+      const maximum=+this.raw.player.projectileMaxFanDegrees;
+      const spacing=Math.min(fixed,maximum/(count-1)),main=Math.floor((count-1)/2);
+      let result=0;
+      for(let i=0;i<count;i++) {
+        const angle=spacing*Math.abs(i-main);
+        result+=angle===0?1:this.projectileHitShare(angle,situation);
+      }
+      return result;
     }
-    dibeblosSideHitShare(situation) {
-      const hero=this.raw.heroes.find(h=>h.name==="Dibeblos"),t=(this.heroLevel-1)/4;
-      const fan=+hero.projectileFanDegrees+(+hero.projectileFanDegreesAtLevel5-+hero.projectileFanDegrees)*t;
-      return Math.max(0,Math.min(1,situation==="boss"?.9-.03*fan:.9-.015*fan));
+    projectileHitShare(angle,situation) {
+      return Math.max(0,Math.min(1,situation==="boss"?.9-.03*angle:.9-.015*angle));
     }
     mirrorDamageMultiplier() {
       const p=this.raw.passives, t=(this.itemLevel-1)/4;
@@ -203,7 +210,8 @@
       const standingStart=+hero.standingStillMaxAttackSpeedMultiplier||1;
       const standingEnd=+hero.standingStillMaxAttackSpeedMultiplierAtLevel5||standingStart;
       const standingStillMax=this.hero==="Dibeblos"?standingStart+(standingEnd-standingStart)*(this.heroLevel-1)/4:1;
-      return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
+      return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,
+        projectiles:+p.projectiles+(this.weaponLevel>=3?1:0)+(this.weaponLevel>=5?1:0),
         bigShot:0,crit:+p.critChance,weaponCrit:w.critBonus,critMult:+p.critMultiplier,
         firstHits:0,maxHp:+p.hp,range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax,
         gemPopDamage:0,doubleGemChance:0,area:0};

@@ -37,6 +37,25 @@ public class WeaponSpreadTests
     }
 
     [Test]
+    public void LargeVolleys_BunchUpInsideTheMaximumSpread()
+    {
+        Assert.That(new[] { Weapon.SpreadAngle(0, 5, 20f, 60f),
+                            Weapon.SpreadAngle(1, 5, 20f, 60f),
+                            Weapon.SpreadAngle(2, 5, 20f, 60f),
+                            Weapon.SpreadAngle(3, 5, 20f, 60f),
+                            Weapon.SpreadAngle(4, 5, 20f, 60f) },
+            Is.EqualTo(new[] { -30f, -15f, 0f, 15f, 30f }));
+    }
+
+    [Test]
+    public void SmallVolleys_KeepTheFixedAngleAndAimTheMiddleAtTheTarget()
+    {
+        Assert.That(Weapon.SpreadAngle(0, 3, 20f, 60f), Is.EqualTo(-20f));
+        Assert.That(Weapon.SpreadAngle(1, 3, 20f, 60f), Is.Zero);
+        Assert.That(Weapon.SpreadAngle(2, 3, 20f, 60f), Is.EqualTo(20f));
+    }
+
+    [Test]
     public void EvenCounts_PutTheExtraProjectileOnOneSide()
     {
         Assert.That(new[] { Weapon.SpreadAngle(0, 4, 20f), Weapon.SpreadAngle(1, 4, 20f),

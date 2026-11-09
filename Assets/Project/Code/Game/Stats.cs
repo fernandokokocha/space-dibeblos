@@ -122,8 +122,9 @@ public class Stats : MonoBehaviour
 
         HeroCalibration hero = Calibration.Current.heroes.FirstOrDefault(value => value.name == klass);
         int heroLevel = gameSetup.LevelOf(HeroLevels.Kind, klass);
-        projectiles = baseProjectiles;
-        projectileFanDegrees = 20f;
+        projectiles = WeaponLevels.ProjectileCount(gameSetup.weapon,
+            gameSetup.LevelOf(WeaponLevels.Kind, gameSetup.weapon));
+        projectileFanDegrees = Calibration.Current.player.projectileFanDegrees;
         weaponCritChanceBonus = gameSetup.weapon == Loadout.Beam
             ? WeaponLevels.TraitValue(gameSetup.weapon,
                 gameSetup.LevelOf(WeaponLevels.Kind, gameSetup.weapon))

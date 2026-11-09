@@ -107,7 +107,7 @@ public class BossEventTelemetry
 [Serializable]
 public class RunTelemetry
 {
-    public const int CurrentVersion = 34;
+    public const int CurrentVersion = 35;
 
     public int version = CurrentVersion;
     public List<SourceFloat> damageDealt = new List<SourceFloat>();
@@ -163,6 +163,7 @@ public class RunTelemetry
     public int mobsSwitched;
     public int sheepKilled;
     public float area;
+    public int projectileCount;
     public float aimWander;
     public float standingStillMaximum = 1f;
     public float dibeblosFullSpeedSeconds;
@@ -335,6 +336,7 @@ public class RunTelemetryRecorder
     public void RecordMobSwitched() => result.mobsSwitched++;
     public void RecordSheepKilled() => result.sheepKilled++;
     public void RecordFinalArea(float area) => result.area = Math.Max(0f, area);
+    public void RecordProjectileCount(int count) => result.projectileCount = Math.Max(0, count);
     public void RecordFinalFirepower(float aimWander, float standingStillMaximum)
     {
         result.aimWander = Math.Max(0f, aimWander);

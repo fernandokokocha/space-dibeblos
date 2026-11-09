@@ -39,7 +39,7 @@ public sealed class CalibrationData
     }
 }
 
-[Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critChance, critMultiplier, pullRange, invulnerability; public int projectiles; }
+[Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critChance, critMultiplier, pullRange, invulnerability, projectileFanDegrees, projectileMaxFanDegrees; public int projectiles; }
 [Serializable]
 public sealed class HeroCalibration
 {

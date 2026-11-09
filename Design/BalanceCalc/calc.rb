@@ -147,16 +147,21 @@ module Calc
     end
 
     def projectile_hit_factor(st, situation)
-      return st[:projectiles] unless @hero == 'Dibeblos' && st[:projectiles] > 1
-      1 + (st[:projectiles] - 1) * dibeblos_side_hit_share(situation)
+      count = st[:projectiles].round
+      return count if count <= 1
+      player = raw.fetch('player')
+      fixed = player.fetch('projectileFanDegrees').to_f
+      maximum = player.fetch('projectileMaxFanDegrees').to_f
+      spacing = [fixed, maximum / (count - 1)].min
+      main = (count - 1) / 2
+      (0...count).sum do |index|
+        angle = spacing * (index - main).abs
+        angle.zero? ? 1.0 : projectile_hit_share(angle, situation)
+      end
     end
 
-    def dibeblos_side_hit_share(situation)
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == 'Dibeblos' }
-      level_t = (@hero_level - 1) / 4.0
-      fan = hero.fetch('projectileFanDegrees').to_f +
-        (hero.fetch('projectileFanDegreesAtLevel5').to_f - hero.fetch('projectileFanDegrees').to_f) * level_t
-      (situation == :boss ? 0.9 - 0.03 * fan : 0.9 - 0.015 * fan).clamp(0.0, 1.0)
+    def projectile_hit_share(angle, situation)
+      (situation == :boss ? 0.9 - 0.03 * angle : 0.9 - 0.015 * angle).clamp(0.0, 1.0)
     end
 
     def mirror_damage_multiplier
@@ -278,7 +283,7 @@ module Calc
       damage = pl[:damage]
       hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
       { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
-        projectiles: pl[:projectiles] + hero.fetch('extraProjectiles', 0).to_f,
+        projectiles: pl[:projectiles] + (@weapon_level >= 3 ? 1 : 0) + (@weapon_level >= 5 ? 1 : 0),
         big_shot: 0.0, crit: pl[:crit], weapon_crit: weapon[:crit_bonus],
         crit_mult: pl[:crit_mult], first_hits: 0.0,
         max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
