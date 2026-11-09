@@ -23,8 +23,8 @@ The user's notes after playing the 0.9 build. Everything here ships in one relea
 | | Teach the calculator | after the four above are merged (it reads their calibration) |
 
 Snappier shockwave and Mob crowd movement both touch how mobs get pushed. Whichever is built second
-starts from the other's merged code. More projectiles and Hero levels and the Politician both touch
-`HeroLevels.cs`; the same rule applies.
+starts from the other's merged code. More projectiles, Hero levels and the Politician, and Perks and
+limits (Dibeblos's hero perk) all touch `HeroLevels.cs`; the same rule applies.
 
 The perk rework's final rebalance comes last, after everything else is merged and the calculator
 is taught, so its numbers are tuned against the finished game. It is a session, not a card; its

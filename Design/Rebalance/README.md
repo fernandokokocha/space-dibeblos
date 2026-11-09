@@ -143,9 +143,9 @@ picks for ×5), and the Druid could never get any. No perk adds projectiles any 
 goes.
 
 **Changed 2026-11-09** (perk rework). Projectiles come from levels: every weapon gains +1 at
-weapon level 3 and +1 at level 5, and **Dibeblos's hero perk is "+X projectiles"**, +1 / +1 / +2
-/ +2 / +3 by hero level, on top. Shots fan 20° apart, 60° in total at most. The Magic Mirror
-(section 5) doubles the whole volley. Perks still never add projectiles.
+weapon level 3 and +1 at level 5, for every hero alike. Dibeblos's hero perk no longer adds
+projectiles (standing-still fire rate since the same day, section 4). Shots fan 20° apart, 60° in total at most. The Magic Mirror
+(section 5) doubles the whole volley. Perks and hero perks never add projectiles.
 
 ### Damage schools and aim
 
@@ -158,8 +158,8 @@ four can deal damage too, but less. They play differently:
   only Firepower makes it worse. Every shot leaves within ±wander of its aim, leaning to the center
   (card 53b): most shots hit, the occasional one flies wide. In a crowd a stray
   shot still finds someone; a lone mob or the boss gets missed. Nothing makes aim better.
-- Dibeblos's old standing-still fire rate moves into Firepower's special, so any hero with
-  Firepower can play turret (card 53).
+- Dibeblos's old standing-still fire rate moved into Firepower's special (card 53), and back to
+  Dibeblos on 2026-11-09. Firepower's special is now the sloppy damage-and-range perk.
 
 ### Schools
 
@@ -202,7 +202,7 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
 
 | school | main job | second job | normal perks | special perk |
 |---|---|---|---|---|
-| **Firepower** | hit hard, sloppily | — (range and knockback only; a pure damage school by choice) | +% damage · **+10% damage, +5% range, shots wander 1° more, all per rarity** (2026-11-09) · **every 5th shot is a big one: +X% damage, knocks mobs back** | **stand still to fire up to 50% faster (ramps over ~1.5 s), shots wander 4° more** (no damage since 2026-11-09) |
+| **Firepower** | hit hard, sloppily | crowd control: knockback (2026-11-09) | +% damage · **knockback: every hit pushes the mob away, further per rarity** (never the boss or shrine guards; 2026-11-09) · **every 5th shot is a big one: +X% damage** (its knockback moved to the knockback perk) | **sloppy: +X% damage, +Y% range, shots wander Z° more, per pick** (a normal perk until 2026-11-09; standing still went back to Dibeblos) |
 | **Precision** | crit damage | healing | **+X% crit chance** · **+Y% crit multiplier** (two perks since 2026-11-09; first-hit crit removed) · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
 | **Bulk** | tank | damage | HP regen · +X max HP · **intimidate aura: nearby mobs move slower** (was Control's) | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
 | **Swift** | don't get hit | damage | +% attack speed (was Firepower's) · dodge · movement speed | every dodged hit zaps the attacker for **damage that grows with movement speed**, more per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
@@ -210,8 +210,8 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
 | **Control** | manage the crowd | damage | freeze chance (**frozen mobs take ×2 damage**) · **+X armor** (was Toughness's) · **+X% area** | shockwave: every few seconds, pushes mobs away **and hits each one for X per mob caught** (capped at ~10 mobs) |
 
 - Crits have a **1% base chance**, so a crit is never impossible.
-- Standing-still fire rate is Firepower's special (card 53; it was the Dibeblos hero perk) and
-  the Firepower Shrine gives a taste of it; plain attack speed is Swift's.
+- Standing-still fire rate is Dibeblos's hero perk again (2026-11-09; Firepower's special since
+  card 53 until then), and the Firepower Shrine gives a taste of it; plain attack speed is Swift's.
 - Removed in the redesign: +% damage to Brutes, Chargers and the boss (boring); crits knock back;
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
   currency" special. Removed in the reshuffle: leftover damage jumping to the nearest mob, the
@@ -253,7 +253,7 @@ lasting version.
 
 | school | shrine | instant effect |
 |---|---|---|
-| Firepower | Firepower Shrine (was Frenzy) | 2× attack speed for 10 s (a taste of Firepower's standing-still special) |
+| Firepower | Firepower Shrine (was Frenzy) | 2× attack speed for 10 s (a taste of Dibeblos's standing still) |
 | Precision | Precision Shrine (was Bomb) | kills every mob on screen, as today (fallback if too strong late: Brutes and Chargers lose half their HP instead) |
 | Control | Control Shrine (was Freeze) | every mob freezes for 5 s (a taste of the Druid's) |
 | Greed | Greed Shrine (was Magnet) | pulls in every gem |
@@ -284,7 +284,7 @@ Signature perks are gone too; the hero perk replaces them.
 
 | hero | home | bans | joke line | hero perk |
 |---|---|---|---|---|
-| **Dibeblos** | Firepower | Precision | "Doesn't aim." | **+X projectiles**: +1 / +1 / +2 / +2 / +3 by hero level (2026-11-09; was a flat +2) |
+| **Dibeblos** | Firepower | Precision | "Doesn't aim." | **stand still to fire up to X% faster** (ramps over ~1.5 s, no wander): +50% → +100% by hero level (2026-11-09; was a flat +2 projectiles) |
 | **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
 | **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit and pops like a shockwave, pushing and hurting the mobs around for the Welder's max HP (card 57b); it comes back after ~8 s without being hit |
 | **Virus** | Swift | Bulk | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
@@ -326,7 +326,7 @@ Roughly the same total strength in typical fights; they differ in how they are u
 
 - **Beam:** the basic one: single target, hard hits, best on the boss. Fits Precision.
 - **Laser:** like the Beam, but pierces, each mob behind taking less; long range, so it suits
-  standing still (Firepower's special) and crowds, and doesn't need aim.
+  standing still (Dibeblos's hero perk) and crowds, and doesn't need aim.
 - **Plasma Grenade:** splash; every mob in the blast takes equal damage, lower per target than the
   Beam. The blast grows with area (card 55).
 - **Dog Launcher:** the fetch hit, a weaker second hit, and knockback. The fetch radius grows with
@@ -344,7 +344,7 @@ school**: Dibeblos may wear the Fangs.
 
 | school | item | what it does | card |
 |---|---|---|---|
-| Firepower | **Magic Mirror** | doubles your projectiles (2, or 6 for Dibeblos); replaces the backward copies at 50% | 29, 52 |
+| Firepower | **Magic Mirror** | doubles your volley; replaces the backward copies at 50% | 29, 52 |
 | Bulk | **Plot Armor** | survive one lethal hit at 1 HP (unchanged) | — |
 | Swift | **Feather** | no single hit takes more than ⅓ of max HP. **Secret:** every dash goes twice as far (the Virus's and the Swift Shrine's); the description never says so | 36 |
 | Greed | **Greedy Wig** | hot gems: XP gems are worth ×2 but cool down and vanish 4 s after they drop (replaces +XP / −1 max HP) | 29 |
@@ -383,7 +383,7 @@ goes, rerolls included.
 
 | | thing | level 1 → level 5 |
 |---|---|---|
-| hero | Dibeblos | +1 / +1 / +2 / +2 / +3 projectiles; +5% damage per level |
+| hero | Dibeblos | stand still to fire up to 50% → 100% faster; +5% damage per level |
 | | Druid | a sheep every 6 s → 3 s; +10% area per level |
 | | Welder | the shield comes back after 8 s → 4 s; +0.5 max HP per level |
 | | Virus | dash recharge 4 s → 2 s; +3% dodge per level |

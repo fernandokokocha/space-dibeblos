@@ -28,6 +28,6 @@ Hero levels only move one number of the hero perk today, which feels small. Each
 
 ## Not in this card
 
-Dibeblos's projectiles; final stat sizes (the rebalance run).
+Dibeblos's hero perk itself (it changes with the perks); final stat sizes (the rebalance run).
 
 Run `ruby Design/BalanceCalc/calc.rb` before and after and put the comparison in the report.

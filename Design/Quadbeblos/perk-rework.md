@@ -1,5 +1,9 @@
 # Perk rework — design (agreed 2026-11-09)
 
+**Revised later the same day: Dibeblos and Firepower.** Dibeblos's hero perk is standing-still
+fire rate instead of extra projectiles, and Firepower's perks are reshuffled around a new
+knockback perk (sections 1, 2, 4 and 5; the math is in "Calculator what-if").
+
 Agreed with the user in the interactive session from `balance-discussion.md`. This file is the
 source of truth for everything it changes; where `Design/Rebalance/README.md` says otherwise, this
 file wins. What it doesn't mention stays as the Rebalance README and `calibration.json` have it.
@@ -21,7 +25,7 @@ card teaches it first, in both `calc.rb` and `model.js`, with `check_parity.rb` 
 - **shrines** from `spawnTimes` and `typeWeights` (today it reads fields that no longer exist and
   models none);
 - **this design:** the perk list in section 1, the limits in section 2, weapon projectiles,
-  Dibeblos's projectiles and hero-level stats (sections 4–5), and a wide fan's lower hit share;
+  Dibeblos's standing-still fire rate and hero-level stats (sections 4–5), and a wide fan's lower hit share;
 - **the damage it doesn't model yet:** shockwave, Bulk burn, the dodge zap, freeze's ×2 and the
   Druid's sheep.
 
@@ -34,9 +38,9 @@ Rarity, home bonus (×1.5) and the school rules are unchanged. C / R / E = Commo
 | school | perk | C / R / E | limit |
 |---|---|---|---|
 | Firepower | +X% damage | 5 / 15 / 30% | none |
-| | **+X% damage, +Y% range, shots wander Z° more** | 10 / 30 / 60% · 5 / 15 / 30% · 1 / 3 / 6° | range: see section 2 |
-| | every 5th shot is a big one: +X% damage, knocks back | unchanged (50 / 150 / 300%) | none |
-| | *special:* **stand still to fire up to X% faster, shots wander 4° more** | +50% per pick, repeatable | none |
+| | **knockback: every hit pushes the mob X units away** | 0.3 / 0.9 / 1.8 | **3 units** |
+| | every 5th shot is a big one: **+X% damage** (no knockback of its own) | unchanged (50 / 150 / 300%) | none |
+| | *special:* **sloppy: +X% damage, +Y% range, shots wander Z° more** | +30% · +25% · 4° per pick, repeatable | range: see section 2 |
 | Precision | **+X% crit chance** | 8 / 24 / 48% | **90%** |
 | | **+X% crit multiplier** | 30 / 90 / 180% | none |
 | | crit kills pop | unchanged (20 / 60 / 120% of the hit) | none |
@@ -59,19 +63,21 @@ Changes, in words:
 - **First-hit crit is gone.** It crit every one-hit kill from a single Common. The Developer's
   rubber duck is now the only forced crit in the game (section 4).
 - **Crit chance and crit multiplier are two perks**, keeping Precision at three normal perks.
-- **Firepower's mixed perk is the sloppy option:** twice the plain damage perk, a little range,
-  and wander that now grows with rarity like the rest (it was a flat 2° at every rarity, and the
-  damage was five times the plain perk's).
-- **Standing still loses its +25% damage**, which applied even while moving: it is faster fire
-  for wander now.
+- **Firepower's mixed perk becomes its special, "sloppy":** damage, range and wander, growing
+  with every repeat pick. Past the range limit it is still offered; only its range stops.
+- **Knockback is a new normal Firepower perk**, on every hit and growing with rarity. It is
+  Firepower's control and survival, outside pure damage. The boss and shrine guards are never
+  pushed, as with every push today. The big shot keeps only its damage.
+- **Standing still is no longer a Firepower perk:** it is Dibeblos's hero perk again (section 4),
+  without its damage and without wander.
 - **Gem pop loses its +1 pull range.** No perk raises pull range any more; the Greed Shrine
   still pulls in every gem.
-- Kept as they are: freeze's ×2, big shot's knockback, shockwave's push and damage, the zap
+- Kept as they are: freeze's ×2, shockwave's push and damage, the zap
   growing with movement speed, and burn also firing on hits a shield blocks.
 - **Freeze keeps touch damage:** a frozen mob stops moving and stops shooting, but walking into it
   still hurts. Only the Control Shrine's freeze makes mobs harmless. This is the intended
   behaviour, not a bug.
-- With these, combining things in one perk is rare: the sloppy Firepower perk is the only normal
+- With these, combining things in one perk is rare: the sloppy Firepower special is the only
   perk left with a free extra (range), and its wander is the cost.
 
 ## 2. Limits
@@ -87,6 +93,7 @@ perks small enough that hitting one takes a dedicated build.
 | double gems | 100% | unchanged |
 | crit chance | 90% | counts everything: the 1% base, perks, hero levels and the Beam's level bonus |
 | movement speed | +150% (15 units/s) | the Charger's charge speed |
+| knockback | 3 units per hit | the shockwave's push; the boss and shrine guards are never pushed |
 | range | 12 units | just past the screen corner; a weapon whose base range is longer (Laser 14) keeps its base |
 | armor | none | reduction is armor ÷ (armor + 50), which never reaches immunity |
 | shockwave interval | fixed 6 s | it stays once per run, so no floor is needed |
@@ -113,13 +120,12 @@ Home school, ban and joke line are unchanged.
 
 | hero | change |
 |---|---|
-| **Dibeblos** | the hero perk becomes **"+X projectiles"**: +1 at hero levels 1–2, +2 at 3–4, +3 at 5 (was a flat +2). It adds to the weapon's extra shots (section 5). |
+| **Dibeblos** | the hero perk becomes **"stand still to fire up to X% faster"**: +50% at hero level 1 to +100% at level 5 (50 / 62.5 / 75 / 87.5 / 100%). It ramps up over 1.5 s of standing still, with the full-speed glow, as Firepower's special did; no wander. It replaces the flat +2 projectiles: Dibeblos's shots come from weapon levels, like everyone's. |
 | **Developer** | unchanged: the duck's mob always takes crits. With first-hit crit gone, it no longer doubles up with Precision. It's one random mob in range at a time and never the boss. |
 | **Politician** | **nothing the Politician deals hurts a switched mob**: shots, blasts and pops pass it by, and the Pet Rock, burn and zap skip it. The switched mob keeps hurting other mobs and getting hurt by them, as today. |
 | Druid, Welder, Virus | unchanged |
 
-**Fan:** every hero whose volley has more than one shot (Dibeblos, or anyone with weapon-level
-shots) fans them 20° apart, with a total spread of at most 60°. Past four shots they bunch up
+**Fan:** every volley with more than one shot (from weapon levels) fans them 20° apart, with a total spread of at most 60°. Past four shots they bunch up
 inside the 60°. Dibeblos's old level bump (fan 20° → 14°) is gone.
 
 ### Hero levels: a stat and a perk bump
@@ -129,7 +135,7 @@ Costs are unchanged (1 / 2 / 3 / 4).
 
 | hero | stat per level (total at level 5) | perk, level 1 → 5 |
 |---|---|---|
-| Dibeblos | +5% damage (+20%) | +1 / +1 / +2 / +2 / +3 projectiles |
+| Dibeblos | +5% damage (+20%) | stand still to fire up to 50% → 100% faster |
 | Druid | +10% area (+40%) | a sheep every 6 s → 3 s |
 | Welder | +0.5 max HP (+2) | shield back after 8 s → 4 s |
 | Virus | +3% dodge (+12%) | dash recharge 4 s → 2 s |
@@ -142,7 +148,7 @@ levels to be the real power.
 ## 5. Weapons
 
 Each weapon gains **+1 projectile at weapon level 3 and another at level 5**: 1 / 1 / 2 / 2 / 3
-shots, on top of Dibeblos's extra ones. The +10% damage per level and each weapon's own trait
+shots, for every hero. The +10% damage per level and each weapon's own trait
 stay. Extra Beam shots, Laser beams, grenades and dogs all fan out the way section 4 describes.
 The Magic Mirror doubles the whole volley.
 
@@ -150,11 +156,11 @@ Perks still never add projectiles. This replaces the reasoning of 2026-10-31 (ca
 projectiles dwarfed every other multiplier and the Druid could never get any. Through weapon
 levels every hero gets them, and the rebalance answers with mobs and XP.
 
-| weapon level | others' shots | Dibeblos's shots (hero at the same level) | with the Mirror |
-|---|---|---|---|
-| 1 | 1 | 2 | 2 / 4 |
-| 3 | 2 | 4 | 4 / 8 |
-| 5 | 3 | 6 | 6 / 12 |
+| weapon level | shots | with the Mirror |
+|---|---|---|
+| 1 | 1 | 2 |
+| 3 | 2 | 4 |
+| 5 | 3 | 6 |
 
 Items and item levels are unchanged.
 
@@ -214,11 +220,42 @@ This is the shape the design wants: a fresh build is weaker than today, and goin
 to level 5 roughly triples damage (today about ×1.2). Dibeblos's lead over the Welder shrinks
 from 2.7× at level 1 to 1.8× at level 5.
 
+### Revision: Dibeblos and Firepower
+
+The table above still has Dibeblos's projectiles. The revision is rough, scaled from it with the
+model's own rules: a side shot in a 20° fan hits 60% in a crowd and 30% on the boss, and a hero
+stands still half the time.
+
+- The projectile perk was about ×1.6 in crowds and ×1.3 on the boss at every level. Standing
+  still at +50% → +100% gives ×1.25 → ×1.5, crowd and boss alike.
+- A Common normal Firepower pick averaged about +8% damage; now about +5%, since knockback adds
+  none. The special goes from about +25% (faster fire half the time) to about +30% per pick. A
+  focused Firepower build ends about 10% lower at 10:00 and gains the pushback and the range.
+
+| Dibeblos level | with projectiles: ratio · boss | revised (rough): ratio · boss |
+|---|---|---|
+| 1 | 1.59–1.84× · 57–78 s | ~1.1–1.3× · ~65–90 s |
+| 3 | 2.84–3.00× · 25–35 s | ~2.2–2.3× · ~26–37 s |
+| 5 | 4.01–4.60× · 11–17 s | ~3.4–3.9× · ~11–16 s |
+
+Dibeblos stays the easiest starter, about 1.8× the Welder at level 1 and 1.5× at level 5 (2.7×
+and 1.8× with projectiles). Other heroes' Firepower builds lose about 10% too; the school-aware
+calculator checks them in the rebalance run.
+
+Knockback, as the share of a mob's approach undone at 1 hit per second on it (double at 2):
+
+| mob (speed) | Common 0.3 | Rare 0.9 | Epic 1.8 |
+|---|---|---|---|
+| Brute (1.2/s) | 25% | 75% | 150%: it never reaches you |
+| Charger (2.4/s) | 13% | 38% | 75% |
+| Blob (2/s) | 15% | 45% | 90% |
+
 ## Assumptions
 
 - The boss's 2 currency gems stay outside the cap of 2.
 - The fan is 20° apart, at most 60° in total.
 - Level stats start at level 2, so level 1 is the base hero.
+- Knockback pushes away from the hero, like every push today; its limit counts all picks together.
 - An extra dog or grenade from a weapon level behaves like the first one: same fetch or blast,
   fanned like bullets.
 
