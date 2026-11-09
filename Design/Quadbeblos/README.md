@@ -9,9 +9,8 @@ The user's notes after playing the 0.9 build. Everything here ships in one relea
 - **Two design sessions**, each a prompt for an interactive session with the user:
   - `stats-panel-discussion.md`: the TAB stats panel, iterated as a mockup;
   - `balance-discussion.md`: the perk rework. It covers the whole perk list, schools, heroes,
-    levels, weapons and items, and ends in a rebalance.
-
-  Their cards get written from those sessions.
+    levels, weapons and items, and ends in a rebalance. It writes `perk-rework.md`, and its cards
+    are written from that afterwards.
 
 ## Order
 
@@ -19,7 +18,7 @@ The user's notes after playing the 0.9 build. Everything here ships in one relea
 |---|---|---|
 | fixes | No joke on shrines · Mob crowd movement · Snappier shockwave · Druid head · Welder speed | now, in parallel |
 | TAB | Run history redesign · the TAB panel card from `stats-panel-discussion.md` | history now (mockup first); the panel after its session |
-| perk rework | written after `balance-discussion.md` is done | after the session |
+| perk rework | written from `perk-rework.md` | after the session |
 
 Snappier shockwave and Mob crowd movement both touch how mobs get pushed. Whichever is built second
 starts from the other's merged code.

@@ -2,7 +2,7 @@
 
 Paste this into a fresh session. The session is **interactive**: it works in rounds with the user and
 brings options with numbers, never finished decisions. It ends with an agreed
-design written into this folder and the cards that build it.
+design written into this folder. Cards are written from it later, outside this session.
 
 ---
 
@@ -64,8 +64,6 @@ flag a perk only when it's dead even inside its own school.
 
 ## Step 3: write it down
 
-- Write the agreed design into `Design/Quadbeblos/perk-rework.md`, as the new source of truth for
-  what it changes, and update the Rebalance README sections it replaces.
-- Write the cards in `Design/Quadbeblos/cards/`, with exact numbers, following the card
-  conventions. The rebalance card comes last and is built after everything else is merged.
-- Add them to the order table in `Design/Quadbeblos/README.md`.
+- Write the agreed design into `Design/Quadbeblos/perk-rework.md`, with exact numbers, as the new
+  source of truth for what it changes, and update the Rebalance README sections it replaces.
+- Don't write cards, and don't touch `Design/Quadbeblos/cards/` or the README's order table.
