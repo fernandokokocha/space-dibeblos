@@ -7,6 +7,13 @@ approved Druid identity and five walk rows live in `candidates/`. Run:
 ./Design/HeroSpritePack/generate_sprite_pack.sh
 ```
 
+The Druid head proportion study and its untouched source rows live in `druid-head/`. Regenerate the
+three alternatives and apply the selected smaller head before rebuilding the pack with:
+
+```sh
+ruby Design/HeroSpritePack/generate_druid_head.rb
+```
+
 The script requires `ffmpeg` and Ruby. It produces the three 4x6 smooth-cartoon
 96-pixel animation sheets in `Assets/Project/Art/Heroes/`, the two 96-pixel perk markers in
 `Assets/Project/Resources/HeroPerks/`, their deterministic Unity metadata, clips, controllers and
