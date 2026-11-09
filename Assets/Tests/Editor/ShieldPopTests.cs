@@ -76,6 +76,22 @@ public class ShieldPopTests
     }
 
     [Test]
+    public void ShieldPop_CentresOnHeroInsteadOfOffsetHealthBar()
+    {
+        Health player = CreatePlayer(3f, true);
+        player.transform.localPosition = new Vector2(0f, 1.23f);
+        Mob southInside = CreateMob("South inside", new Vector2(0f, -2.99f), 10f);
+        Mob northOutside = CreateMob("North outside", new Vector2(0f, 3.01f), 10f);
+
+        player.DealDamage(-1f);
+
+        Assert.That(southInside.myHealth.currentHP, Is.EqualTo(7f));
+        Assert.That(southInside.IsPushSliding, Is.True);
+        Assert.That(northOutside.myHealth.currentHP, Is.EqualTo(10f));
+        Assert.That(northOutside.IsPushSliding, Is.False);
+    }
+
+    [Test]
     public void BulkShrineShieldPopsForHeroWithoutWelderShield()
     {
         Health player = CreatePlayer(3f, false);

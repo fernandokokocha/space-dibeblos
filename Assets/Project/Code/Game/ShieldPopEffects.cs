@@ -30,7 +30,7 @@ public static class ShieldPopEffects
         if (!host || !playerHealth) return;
 
         Stats stats = playerHealth.stats;
-        Vector2 origin = playerHealth.transform.position;
+        Vector2 origin = stats ? stats.transform.position : host.transform.position;
         float radius = Radius(stats ? stats.area : 0f);
         float damage = Damage(playerHealth.maxHP);
         ApplyBurst(stats, origin, radius, damage, Object.FindObjectsOfType<Mob>());
