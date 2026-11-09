@@ -41,7 +41,7 @@ public class DruidAppearanceAssetTests
     {
         Texture2D sheet = LoadPng("Assets/Project/Art/Heroes/Druid.png");
         string[] directions = { "idle", "up", "up-right", "down", "down-right", "side" };
-        int[] headCutoffs = { 39, 36, 38, 39, 40, 40 };
+        int[] headCutoffs = { 39, 36, 38, 36, 38, 40 };
 
         try
         {
@@ -63,6 +63,11 @@ public class DruidAppearanceAssetTests
                             $"{directions[row]} frame {frame}: height changed too much");
                         Assert.That(after.yMax, Is.EqualTo(before.yMax),
                             $"{directions[row]} frame {frame}: foot baseline moved");
+
+                        RectInt head = ContentBounds(sheet, frame * 96, row * 96,
+                            headCutoffs[row]);
+                        Assert.That(head.height, Is.InRange(26, 29),
+                            $"{directions[row]} frame {frame}: head is out of scale with the other animations");
 
                         for (int y = headCutoffs[row]; y < 96; y++)
                         for (int x = 0; x < 96; x++)
@@ -92,9 +97,14 @@ public class DruidAppearanceAssetTests
 
     private static RectInt ContentBounds(Texture2D texture, int left, int top)
     {
+        return ContentBounds(texture, left, top, 96);
+    }
+
+    private static RectInt ContentBounds(Texture2D texture, int left, int top, int height)
+    {
         Color32 background = Pixel(texture, left, top);
         int minX = 96, minY = 96, maxX = -1, maxY = -1;
-        for (int y = 0; y < 96; y++)
+        for (int y = 0; y < height; y++)
         for (int x = 0; x < 96; x++)
         {
             Color32 pixel = Pixel(texture, left + x, top + y);

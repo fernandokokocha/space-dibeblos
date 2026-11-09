@@ -18,8 +18,10 @@ DIRECTIONS = {
   'idle' => 39,
   'up' => 36,
   'up-right' => 38,
-  'down' => 39,
-  'down-right' => 40,
+  # The front walk collars start higher than the first version assumed. Keeping them out of the
+  # head crop is what makes the apparent head height match the idle, rear and side drawings.
+  'down' => 36,
+  'down-right' => 38,
   'side' => 40
 }.freeze
 
