@@ -10,6 +10,10 @@ file disagree, ask.
 describes the new design; cards 15 onward were rewritten for it, and the first of them change what
 01–14 built.
 
+**Perk rework 2026-11-09.** `Design/Quadbeblos/perk-rework.md` changes the perks, their limits,
+the hero perks of Dibeblos and the Politician, hero and weapon levels, and currency. The sections
+below are updated to match; where they still disagree, `perk-rework.md` wins.
+
 ## The problem
 
 Playtest feedback from friends: the first 2–4 minutes are dynamic, then the run becomes a chore.
@@ -44,7 +48,7 @@ around runs 10–15; a slow player around run 30, almost by accident.
 **The expert's edge is knowledge:** no wasted runs on poor builds, knowing what comes when, what to
 gather, and which final build suits their style. A little grind is expected for everyone.
 
-**Weak picks are fine.** A school may hold a weak or situational perk (gem pull range; area
+**Weak picks are fine.** A school may hold a weak or situational perk (rerolls; area
 outside Control): knowing which picks are stronger is part of the expert's edge. Items and levels
 should each be worth picking. Perfect balance is never reached.
 
@@ -79,18 +83,22 @@ Firepower (without Dibeblos) and Precision within 1.3× of each other, the other
 every hero (all six) can finish a run; each of every hero's 6 school builds (home school plus 2 of the 4 it
 may take) is survivable; no single loadout dominates.
 
+Since the perk rework, currency comes slower (about 1.6 per run), so 30 currency arrives around
+run 20 and 75 around run 45. Whether the stages move or the levels get stronger is the rebalance
+run's call (`perk-rework.md`, "Left to the rebalance run").
+
 ## 1. Currency and unlocks
 
 ### Currency (levels)
 
 - Dropped as upgrade gems by tougher mobs only. Chance per kill: **Rogue 4%, Leakwalker 8%,
   Brute 20%, Charger 60%.** Blob and Swarmer never drop currency.
-- **At most 3 per run.**
-- **Guarantee:** if nothing has dropped by 4:00, the next eligible kill drops one.
+- **At most 2 per run** (perk rework; was 3).
+- **The first** can drop from any eligible kill; if nothing has dropped by 4:00, the next eligible
+  kill drops it, so a run that reaches 5:00 always has it.
+- **The second** can only drop from 5:00 on.
 - **Boss:** drops 2 currency gems on death, on top of the cap.
-- Expected: a run that ends before 4:00 may get 1; past 4:00 gets at least 1 and usually 2; a good
-  ~5:00 run approaches the cap of 3. Totals ≈ 10 by run 5, ≈ 30 by run 12, ≈ 75 by run 30 — the levels are sized to
-  match (~75 points).
+- Expected: about 1.6 per run; ≈ 20 by run 12, ≈ 30 by run 20, ≈ 50 by run 30.
 - An unusually short run may earn 0; the 4:00 guarantee makes that exceptional under the final
   4:00–6:00 fresh-run target.
 
@@ -132,8 +140,12 @@ projectiles" meta upgrade.
 
 **Changed 2026-10-31** (card 52). Projectiles were the one multiplier that dwarfed everything (four
 picks for ×5), and the Druid could never get any. No perk adds projectiles any more, and the cap
-goes. **Dibeblos's hero perk becomes +2 projectiles** (3 shots; +1 in card 52, +2 since card 53b), its only bonus; everyone else has 1. The Magic Mirror (section 5)
-doubles the count: 2, or 6 for Dibeblos.
+goes.
+
+**Changed 2026-11-09** (perk rework). Projectiles come from levels: every weapon gains +1 at
+weapon level 3 and +1 at level 5, and **Dibeblos's hero perk is "+X projectiles"**, +1 / +1 / +2
+/ +2 / +3 by hero level, on top. Shots fan 20° apart, 60° in total at most. The Magic Mirror
+(section 5) doubles the whole volley. Perks still never add projectiles.
 
 ### Damage schools and aim
 
@@ -183,15 +195,18 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
   **Since 2026-10-31 (card 55) it also grows the Plasma Grenade's blast and the Dog Launcher's
   fetch radius**, which makes those two the Druid's weapons. Beam bullets and the Laser still
   ignore it, so area doesn't become a general damage perk. Outside Control it does little, and
-  that is accepted.
+  that is accepted. Since 2026-11-09 every number area scales shows an area icon next to it.
+- **Limits** (2026-11-09): dodge, freeze and intimidate stop at 90%, crit chance at 90%, double
+  gems at 100%, movement speed at +150%, range at 12 units. The full table is in
+  `perk-rework.md`.
 
 | school | main job | second job | normal perks | special perk |
 |---|---|---|---|---|
-| **Firepower** | hit hard, sloppily | — (range and knockback only; a pure damage school by choice) | +% damage · **+25% damage, +10% range, shots wander 2° more** (replaces +% range) · **every 5th shot is a big one: +X% damage, knocks mobs back** | **stand still to fire up to 50% faster (ramps over ~1.5 s), +25% damage, shots wander 4° more** (replaces +1 projectile) |
-| **Precision** | crit damage | healing | **+X% crit chance and +Y% crit multiplier** (one perk) · **the first X hits on each mob always crit** · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
+| **Firepower** | hit hard, sloppily | — (range and knockback only; a pure damage school by choice) | +% damage · **+10% damage, +5% range, shots wander 1° more, all per rarity** (2026-11-09) · **every 5th shot is a big one: +X% damage, knocks mobs back** | **stand still to fire up to 50% faster (ramps over ~1.5 s), shots wander 4° more** (no damage since 2026-11-09) |
+| **Precision** | crit damage | healing | **+X% crit chance** · **+Y% crit multiplier** (two perks since 2026-11-09; first-hit crit removed) · crit kills pop, damaging mobs around (radius fixed, grows with area; **more of the hit's damage per pick**) | **every crit heals a little of max HP**, no cooldown — the only lifesteal among perks (Vampire Fangs is the item one) |
 | **Bulk** | tank | damage | HP regen · +X max HP · **intimidate aura: nearby mobs move slower** (was Control's) | **every hit you take sprays sparks that burn the mobs around you for your max HP** |
 | **Swift** | don't get hit | damage | +% attack speed (was Firepower's) · dodge · movement speed | every dodged hit zaps the attacker for **damage that grows with movement speed**, more per further pick. Ranged hits go back to the shooter; if it is gone, to the nearest mob. |
-| **Greed** | grow faster, more choice | healing, a little damage | **+X reroll** (replaces +% XP, card 54) · **gems pop when picked up: X damage around you, +1 pull range** (replaces gem pull range, card 54) · **X% of gems are worth double** (replaces luck) | **every N gems picked up heal X% of max HP** (fewer gems per further pick) |
+| **Greed** | grow faster, more choice | healing, a little damage | **+X reroll** (replaces +% XP, card 54) · **gems pop when picked up: X damage around you** (replaces gem pull range, card 54; its +1 pull range removed 2026-11-09) · **X% of gems are worth double** (replaces luck) | **every N gems picked up heal X% of max HP** (fewer gems per further pick) |
 | **Control** | manage the crowd | damage | freeze chance (**frozen mobs take ×2 damage**) · **+X armor** (was Toughness's) · **+X% area** | shockwave: every few seconds, pushes mobs away **and hits each one for X per mob caught** (capped at ~10 mobs) |
 
 - Crits have a **1% base chance**, so a crit is never impossible.
@@ -200,7 +215,9 @@ Toughness** as the intimidate aura (a big chonk scares mobs): every school keeps
 - Removed in the redesign: +% damage to Brutes, Chargers and the boss (boring); crits knock back;
   lifesteal as a normal perk; the dash perk (now only the Virus's, section 4); Greed's "more
   currency" special. Removed in the reshuffle: leftover damage jumping to the nearest mob, the
-  dodge's copy of you, the crit multiplier as its own perk, luck.
+  dodge's copy of you, luck. Removed in the perk rework (2026-11-09): the first-hit crit (the
+  Developer's duck is the only forced crit) and gem pop's pull range; the crit multiplier is its
+  own perk again.
 - Healing outside Bulk: crit healing (Precision), gem healing (Greed), and the Bulk Shrine.
   Every hero can reach at least two sources of healing. Vampire Fangs (section 5) replaces all of
   them with its own.
@@ -267,12 +284,12 @@ Signature perks are gone too; the hero perk replaces them.
 
 | hero | home | bans | joke line | hero perk |
 |---|---|---|---|---|
-| **Dibeblos** | Firepower | Precision | "Doesn't aim." | shoots three at a time (+2 projectiles, cards 52 and 53b; was: faster while standing still) |
+| **Dibeblos** | Firepower | Precision | "Doesn't aim." | **+X projectiles**: +1 / +1 / +2 / +2 / +3 by hero level (2026-11-09; was a flat +2) |
 | **Druid** | Control | Firepower | "Hates violence." | every ~6 s a random mob on screen turns into a sheep for ~3 s (longer with area, up to ~12 s): it can't hurt, blocks other mobs and takes ×2 damage. Never the boss. |
 | **Welder** | Bulk | Swift | "Doesn't do cardio." | a shield that blocks one hit and pops like a shockwave, pushing and hurting the mobs around for the Welder's max HP (card 57b); it comes back after ~8 s without being hit |
 | **Virus** | Swift | Bulk | "Doesn't bulk." | dash on Space (~3 units, 4 s recharge); small hitbox |
 | **Developer** | Precision | Greed | "Contributes to OSS." | a rubber duck sits on a random mob in range until it dies or leaves the screen, then hops to another; hits on that mob always crit. Never on the boss. |
-| **Politician** | Greed | Control | "No self-control." | the first mob that touches the Politician switches sides for ~5 s (one switched mob at a time): that touch doesn't hurt, and the mob chases and hurts other mobs |
+| **Politician** | Greed | Control | "No self-control." | the first mob that touches the Politician switches sides for ~5 s (one switched mob at a time): that touch doesn't hurt, and the mob chases and hurts other mobs. Nothing the Politician deals hurts it (2026-11-09) |
 
 - Every school is home to one hero and banned by one. The bans form two loops: Firepower →
   Precision → Greed → Control → Firepower (Dibeblos, Developer, Politician, Druid), and
@@ -358,30 +375,30 @@ goes, rerolls included.
 - **No refunds.** A level bought stays.
 - **Where:** a level-up button next to each hero in the picker and each weapon and item in the
   loadout, with the level shown and what the next one gives. No separate shop panel.
-- Each level changes the thing's own number, never adds a perk. **Weapons also gain +10% damage
-  per level** (+40% at level 5) on top of their trait (card 56): weapon levels carry most of the
-  between-run power, and a trait alone (the Laser behind its first mob) can feel like nothing.
-  Starting values (level 1 → level 5, evenly in between unless noted); the rebalance sets the
-  final ones:
+- Each level changes the thing's own number. **Weapons also gain +10% damage per level** (+40% at
+  level 5) on top of their trait (card 56), and **+1 projectile at levels 3 and 5** (2026-11-09).
+  **Hero levels from 2 up also add a home-school stat** (2026-11-09; until then a level never
+  added a stat). Values from `calibration.json` (level 1 → level 5, evenly in between unless
+  noted); the rebalance sets the final ones:
 
 | | thing | level 1 → level 5 |
 |---|---|---|
-| hero | Dibeblos | the shots fan 20° → 14° apart (cards 52, 53b) |
-| | Druid | a sheep every 6 s → 3 s |
-| | Welder | the shield comes back after 8 s → 4 s |
-| | Virus | dash recharge 4 s → 2 s |
-| | Developer | the duck's mob takes +0% → +50% damage, on top of the crit |
-| | Politician | switched for 5 s → 9 s (card 57) |
-| weapon | every weapon | damage +0% → +40% (card 56) |
+| hero | Dibeblos | +1 / +1 / +2 / +2 / +3 projectiles; +5% damage per level |
+| | Druid | a sheep every 6 s → 3 s; +10% area per level |
+| | Welder | the shield comes back after 8 s → 4 s; +0.5 max HP per level |
+| | Virus | dash recharge 4 s → 2 s; +3% dodge per level |
+| | Developer | the duck's mob takes +0% → +40% damage, on top of the crit; +3% crit chance per level |
+| | Politician | switched for 5 s → 8 s (card 57); +3% double gems per level |
+| weapon | every weapon | damage +0% → +40% (card 56); 1 / 1 / 2 / 2 / 3 projectiles |
 | | Beam | crit chance +0% → +10% (card 56; was hit damage +40%) |
-| | Laser | each mob behind loses half as much of the hit per pierce at level 5 |
-| | Plasma Grenade | cooldown 2 s → 1.6 s (card 56; was blast radius +40%, now area's job) |
-| | Dog Launcher | second hit +0% → +60% |
+| | Laser | pierce factor 0.2 → 0.45 |
+| | Plasma Grenade | cooldown 1.35 s → 1.15 s (card 56; was blast radius +40%, now area's job) |
+| | Dog Launcher | second hit 50% → 70% of the first |
 | item | Magic Mirror | the mirrored shots hit at 50% → 100% |
 | | Plot Armor | 1 save → 2 from level 3, 3 at level 5 |
 | | Feather | no hit takes more than ⅓ → ⅕ of max HP (card 57) |
 | | Greedy Wig | hot gems last 4 s → 8 s |
-| | Vampire Fangs | heals 3% → 6% of the damage dealt |
+| | Vampire Fangs | heals 2% → 5% of the damage dealt |
 | | Pet Rock | 1 rock → 2 from level 3, 3 at level 5 |
 
 - Rejected in this redesign: head start, choosing the second school (barely matters), two shrines

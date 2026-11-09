@@ -9,8 +9,8 @@ The user's notes after playing the 0.9 build. Everything here ships in one relea
 - **Two design sessions**, each a prompt for an interactive session with the user:
   - `stats-panel-discussion.md`: the TAB stats panel, iterated as a mockup;
   - `balance-discussion.md`: the perk rework. It covers the whole perk list, schools, heroes,
-    levels, weapons and items, and ends in a rebalance. It writes `perk-rework.md`, and its cards
-    are written from that afterwards.
+    levels, weapons and items, and ends in a rebalance. It wrote `perk-rework.md` (2026-11-09),
+    and the perk-rework cards are written from it.
 
 ## Order
 
@@ -18,13 +18,17 @@ The user's notes after playing the 0.9 build. Everything here ships in one relea
 |---|---|---|
 | fixes | No joke on shrines · Mob crowd movement · Snappier shockwave · Druid head · Welder speed | now, in parallel |
 | TAB | Run history redesign · the TAB panel card from `stats-panel-discussion.md` | history now (mockup first); the panel after its session |
-| perk rework | written from `perk-rework.md` | after the session |
+| perk rework | Perks and limits · More projectiles · Hero levels and the Politician · Currency cap | now, in parallel |
+| | Area icon | after Perks and limits (the card texts change there first) |
+| | Teach the calculator | after the four above are merged (it reads their calibration) |
 
 Snappier shockwave and Mob crowd movement both touch how mobs get pushed. Whichever is built second
-starts from the other's merged code.
+starts from the other's merged code. More projectiles and Hero levels and the Politician both touch
+`HeroLevels.cs`; the same rule applies.
 
-The perk rework's final rebalance comes last, after everything else is merged, so its numbers are
-tuned against the finished game.
+The perk rework's final rebalance comes last, after everything else is merged and the calculator
+is taught, so its numbers are tuned against the finished game. It is a session, not a card; its
+starting points are the "Left to the rebalance run" section of `perk-rework.md`.
 
 ## Conventions
 
