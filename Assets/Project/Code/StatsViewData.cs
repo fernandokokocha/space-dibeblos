@@ -7,11 +7,13 @@ public sealed class StatsViewRow
 {
     public string Label { get; }
     public string Value { get; }
+    public bool ShowsAreaIcon { get; }
 
-    public StatsViewRow(string label, string value)
+    public StatsViewRow(string label, string value, bool showsAreaIcon = false)
     {
         Label = label;
         Value = value;
+        ShowsAreaIcon = showsAreaIcon;
     }
 }
 
@@ -22,9 +24,9 @@ public sealed class StatsViewSection
 
     public StatsViewSection(string heading) => Heading = heading;
 
-    public StatsViewSection Add(string label, string value)
+    public StatsViewSection Add(string label, string value, bool showsAreaIcon = false)
     {
-        Rows.Add(new StatsViewRow(label, value));
+        Rows.Add(new StatsViewRow(label, value, showsAreaIcon));
         return this;
     }
 }
@@ -70,7 +72,8 @@ public sealed class StatsViewData
             result.Sections.Add(currentSchools);
         }
         result.Sections.Add(new StatsViewSection("Hero: " + Display(hero, "Pick a hero"))
-            .Add("Hero perk", string.IsNullOrWhiteSpace(hero) ? "-" : HeroLevels.NextDescription(hero, heroLevel))
+            .Add("Hero perk", string.IsNullOrWhiteSpace(hero) ? "-" : HeroLevels.NextDescription(hero, heroLevel),
+                AreaScaling.UsesHero(hero))
             .Add("Hit points", Number(maxHp))
             .Add("Move speed", Number(stats.movementSpeed))
             .Add("HP regen", Number(stats.hpRegenPerMinute) + " / min")
@@ -80,7 +83,7 @@ public sealed class StatsViewData
             .Add("Hitbox", Percent(hitbox)));
         result.Sections.Add(new StatsViewSection("Weapon: " + Display(weapon, "Pick a weapon"))
             .Add("Level perk", string.IsNullOrWhiteSpace(weapon) ? "-" :
-                WeaponLevels.NextDescription(weapon, weaponLevel))
+                WeaponLevels.NextDescription(weapon, weaponLevel), AreaScaling.UsesLoadout(weapon))
             .Add("Damage", Number(weaponDamage))
             .Add("Cooldown", Number(stats.cooldown) + " s")
             .Add("Range", Number(stats.range))
@@ -95,7 +98,8 @@ public sealed class StatsViewData
         StatsViewSection items = new StatsViewSection("Items");
         string[] equipped = { setup.passiveItem, setup.passiveItemSlot3 };
         foreach (string item in equipped.Where(value => !string.IsNullOrWhiteSpace(value)).Distinct())
-            items.Add(item, "Level " + setup.LevelOf(ItemLevels.Kind, item));
+            items.Add(item, "Level " + setup.LevelOf(ItemLevels.Kind, item),
+                AreaScaling.UsesLoadout(item));
         if (items.Rows.Count == 0) items.Add("None", "No suspicious trinkets");
         result.Sections.Add(items);
         return result;

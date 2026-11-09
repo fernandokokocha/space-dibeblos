@@ -7,7 +7,8 @@ public static class ShieldPopEffects
     public const string DamageSource = "Shield pop";
 
     public static float Radius(float area) =>
-        Calibration.Current.perks.shieldPopRadius * ControlEffects.AreaMultiplier(area);
+        Calibration.Current.perks.shieldPopRadius *
+        ControlEffects.AreaMultiplier(AreaEffect.WelderShieldPop, area);
 
     public static float Damage(float maxHp) =>
         Mathf.Max(0f, maxHp) * Calibration.Current.perks.shieldPopMaxHpMultiplier;

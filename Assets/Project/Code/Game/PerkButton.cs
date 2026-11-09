@@ -59,6 +59,7 @@ public class PerkButton : MonoBehaviour
     {
         TMP_Text description = transform.Find("Desc").GetComponent<TMP_Text>();
         description.text = perk.GetNameWithRarity();
+        AreaIconText.Apply(description, AreaScaling.UsesArea(perk));
         description.color = PerkSchoolVisuals.Ink;
         description.fontSize = 17;
         description.margin = Vector4.zero;

@@ -22,7 +22,7 @@ public class PlasmaGrenade : MonoBehaviour
     private bool isBigShot;
 
     public static float BlastRadiusForLevel(int weaponLevel, float area = 0f) =>
-        BlastRadius * ControlEffects.AreaMultiplier(area);
+        BlastRadius * ControlEffects.AreaMultiplier(AreaEffect.PlasmaGrenadeBlast, area);
 
     public static Vector2 LandingPoint(Vector2 origin, Vector2 requestedPoint, float range)
     {

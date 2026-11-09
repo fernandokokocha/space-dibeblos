@@ -88,7 +88,7 @@ public sealed class PetRockRuntime : MonoBehaviour
 
     public static float OrbitRadius(Stats stats) =>
         Calibration.Current.passives.petRockOrbitRadius *
-        ControlEffects.AreaMultiplier(stats ? stats.area : 0f);
+        ControlEffects.AreaMultiplier(AreaEffect.PetRockOrbit, stats ? stats.area : 0f);
 
     private void HitOverlaps(float now)
     {

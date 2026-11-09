@@ -35,7 +35,8 @@ public class DruidPolymorphRuntime : MonoBehaviour
     public static float SheepDuration(HeroCalibration hero, float area)
     {
         return hero == null ? 0f : Mathf.Min(hero.polymorphMaxDuration,
-            Mathf.Max(0f, hero.polymorphDuration) * ControlEffects.AreaMultiplier(area));
+            Mathf.Max(0f, hero.polymorphDuration) *
+            ControlEffects.AreaMultiplier(AreaEffect.DruidSheepDuration, area));
     }
 
     public static bool CanPolymorph(Mob mob)

@@ -6,7 +6,7 @@ public static class DogFetch
     public static float KnockbackDistance => Calibration.Current.Weapon(Loadout.DogLauncher).knockback;
 
     public static float FetchRadiusForArea(float area) =>
-        FetchRadius * ControlEffects.AreaMultiplier(area);
+        FetchRadius * ControlEffects.AreaMultiplier(AreaEffect.DogLauncherFetch, area);
 
     public static Transform FindNextMob(Vector2 origin, Transform bittenMob, float maxDistance = -1f)
     {

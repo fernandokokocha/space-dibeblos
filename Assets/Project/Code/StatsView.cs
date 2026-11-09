@@ -144,6 +144,7 @@ public sealed class StatsView : MonoBehaviour
         valueRect.anchorMax = Vector2.one;
         valueRect.offsetMin = new Vector2(8, 1);
         valueRect.offsetMax = new Vector2(-16, -1);
+        AreaIconText.Apply(value, row.ShowsAreaIcon);
     }
 
     private void Close()

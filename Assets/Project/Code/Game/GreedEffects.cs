@@ -52,7 +52,7 @@ public static class GreedEffects
             ? Calibration.Current.perks.doubleGemPopMultiplier
             : 1f);
         float radius = Calibration.Current.perks.gemPopRadius *
-            ControlEffects.AreaMultiplier(stats.area);
+            ControlEffects.AreaMultiplier(AreaEffect.GemPop, stats.area);
         Collider2D[] colliders = Physics2D.OverlapCircleAll(stats.transform.position, radius);
         var hitMobs = new HashSet<Transform>();
         int hitCount = 0;

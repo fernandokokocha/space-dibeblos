@@ -6,13 +6,17 @@ public static class ControlEffects
 {
     public const string ShockwaveDamageSource = "Shockwave";
 
-    public static float AreaMultiplier(float area) => 1f + Mathf.Max(0f, area);
+    public static float AreaMultiplier(AreaEffect effect, float area)
+    {
+        AreaScaling.Info(effect);
+        return 1f + Mathf.Max(0f, area);
+    }
 
     public static float AuraRadius(float area) =>
-        Calibration.Current.perks.slowAuraRadius * AreaMultiplier(area);
+        Calibration.Current.perks.slowAuraRadius * AreaMultiplier(AreaEffect.IntimidateAura, area);
 
     public static float ShockwaveRadius(float area) =>
-        Calibration.Current.perks.shockwaveRadius * AreaMultiplier(area);
+        Calibration.Current.perks.shockwaveRadius * AreaMultiplier(AreaEffect.Shockwave, area);
 
     public static float ShockwaveDamagePerMob(int caughtMobCount, float strengthMultiplier)
     {

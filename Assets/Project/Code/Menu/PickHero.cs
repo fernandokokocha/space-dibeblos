@@ -504,7 +504,10 @@ public class PickHero : MonoBehaviour
             heroNameTexts[i].text = Concealed(heroName.ToUpperInvariant(), unlocked);
             SetIntrinsicWidth(heroNameTexts[i], 32f);
             if (heroDescriptionTexts[i])
+            {
                 heroDescriptionTexts[i].text = unlocked ? HeroCardDescription(heroes[i]) : string.Empty;
+                AreaIconText.Apply(heroDescriptionTexts[i], unlocked && AreaScaling.UsesHero(heroName));
+            }
             heroSchoolRows[i].SetActive(unlocked);
             heroJokeTexts[i].gameObject.SetActive(unlocked);
             heroHomeTexts[i].text = heroes[i].homeSchool.ToUpperInvariant();
@@ -527,6 +530,8 @@ public class PickHero : MonoBehaviour
             int level = upgradesPanel.gameSetup.LevelOf(WeaponLevels.Kind, items[i]);
             weaponNameTexts[i].text = Concealed(items[i].ToUpperInvariant(), unlocked);
             weaponDescriptionTexts[i].text = unlocked ? WeaponCardDescription(items[i]) : string.Empty;
+            AreaIconText.Apply(weaponDescriptionTexts[i],
+                unlocked && AreaScaling.UsesLoadout(items[i]));
             weaponFactTexts[i].gameObject.SetActive(unlocked);
             weaponFactTexts[i].text = unlocked ? WeaponFacts(items[i]) : string.Empty;
             SetModelState(weaponPreviews[i], weaponQuestions[i], unlocked);
@@ -551,6 +556,8 @@ public class PickHero : MonoBehaviour
             SetModelState(passiveIcons[i], passiveQuestions[i], unlocked);
             passiveDescriptions[i].gameObject.SetActive(unlocked);
             passiveDescriptions[i].text = ItemCardDescription(passive);
+            AreaIconText.Apply(passiveDescriptions[i],
+                unlocked && AreaScaling.UsesLoadout(passive));
             passiveLockLabels[i].SetActive(!unlocked);
             RefreshLevelStrip(passiveLevelButtons[i], passiveLevelButtonTexts[i], passiveUpgradeTexts[i],
                 level, unlocked && levelledItem, upgradesPanel.gameSetup.upgrades,
