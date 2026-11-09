@@ -24,7 +24,7 @@ public static class ControlEffects
 
     public static void ApplyShockwaveHit(Stats stats, Mob mob, float damage)
     {
-        if (!mob || damage <= 0f) return;
+        if (!mob || damage <= 0f || PoliticianSwitchRuntime.Protects(mob)) return;
         Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
         if (!health) return;
 
@@ -69,7 +69,8 @@ public static class ControlEffects
         var targets = new List<Mob>();
         foreach (Mob mob in mobs)
         {
-            if (!mob || !mob.enabled || !BurstContains(origin, mob.transform.position, radius))
+            if (!mob || !mob.enabled || PoliticianSwitchRuntime.Protects(mob) ||
+                !BurstContains(origin, mob.transform.position, radius))
                 continue;
             Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
             if (health && health.currentHP > 0f) targets.Add(mob);

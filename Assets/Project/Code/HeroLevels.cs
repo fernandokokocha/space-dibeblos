@@ -43,19 +43,65 @@ public static class HeroLevels
         return Mathf.Lerp(start, end, t);
     }
 
+    public static float HomeStatBonus(string hero, int level)
+    {
+        int gainedLevels = Mathf.Max(0, Mathf.Clamp(level,
+            Calibration.Current.levels.minimum, Calibration.Current.levels.maximum) - 1);
+        switch (hero)
+        {
+            case "Dibeblos": return gainedLevels * .05f;
+            case "Druid": return gainedLevels * .10f;
+            case "Welder": return gainedLevels * .5f;
+            case "Virus":
+            case "Developer":
+            case "Politician": return gainedLevels * .03f;
+            default: return 0f;
+        }
+    }
+
+    public static void ApplyHomeStat(Stats stats, string hero, int level)
+    {
+        if (!stats) return;
+        float bonus = HomeStatBonus(hero, level);
+        switch (hero)
+        {
+            case "Dibeblos": stats.damage += stats.baseDamage * bonus; break;
+            case "Druid": stats.area += bonus; break;
+            case "Welder": stats.baseHP += bonus; break;
+            case "Virus": stats.dodge += bonus; break;
+            case "Developer": stats.critChance += bonus; break;
+            case "Politician": stats.doubleGemChance += bonus; break;
+        }
+    }
+
     public static string NextDescription(string hero, int nextLevel)
     {
         float value = PerkValue(hero, nextLevel);
         string number = value.ToString("0.##", CultureInfo.InvariantCulture);
+        string stat = nextLevel <= Calibration.Current.levels.minimum ? "no stat bonus" : StatPerLevelDescription(hero);
         switch (hero)
         {
-            case "Dibeblos": return $"Level {nextLevel}: up to {number}× fire rate while standing still";
-            case "Druid": return $"Level {nextLevel}: a sheep every {number} s";
-            case "Welder": return $"Level {nextLevel}: shield returns after {number} s";
-            case "Virus": return $"Level {nextLevel}: dash recharges in {number} s";
-            case "Developer": return $"Level {nextLevel}: duck's mob takes +{value * 100f:0}% damage";
-            case "Politician": return $"Level {nextLevel}: switched for {number} s";
+            case "Dibeblos": return $"Level {nextLevel}: {stat} · up to {number}× fire rate while standing still";
+            case "Druid": return $"Level {nextLevel}: {stat} · a sheep every {number} s";
+            case "Welder": return $"Level {nextLevel}: {stat} · shield returns after {number} s";
+            case "Virus": return $"Level {nextLevel}: {stat} · dash recharges in {number} s";
+            case "Developer": return $"Level {nextLevel}: {stat} · duck's mob takes +{value * 100f:0}% damage";
+            case "Politician": return $"Level {nextLevel}: {stat} · switched for {number} s";
             default: return $"Level {nextLevel}";
+        }
+    }
+
+    private static string StatPerLevelDescription(string hero)
+    {
+        switch (hero)
+        {
+            case "Dibeblos": return "+5% damage";
+            case "Druid": return "+10% area";
+            case "Welder": return "+0.5 max HP";
+            case "Virus": return "+3% dodge";
+            case "Developer": return "+3% crit chance";
+            case "Politician": return "+3% double gems";
+            default: return string.Empty;
         }
     }
 }

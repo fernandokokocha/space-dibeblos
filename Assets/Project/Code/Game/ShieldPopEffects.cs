@@ -16,7 +16,7 @@ public static class ShieldPopEffects
 
     public static void ApplyHit(Stats stats, Mob mob, float damage)
     {
-        if (!mob || damage <= 0f) return;
+        if (!mob || damage <= 0f || PoliticianSwitchRuntime.Protects(mob)) return;
         Health target = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
         if (!target || target.currentHP <= 0f) return;
 
@@ -45,7 +45,7 @@ public static class ShieldPopEffects
         int hitCount = 0;
         foreach (Mob mob in mobs)
         {
-            if (!mob || !mob.enabled ||
+            if (!mob || !mob.enabled || PoliticianSwitchRuntime.Protects(mob) ||
                 !ControlEffects.BurstContains(origin, mob.transform.position, radius))
                 continue;
             Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();

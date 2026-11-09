@@ -55,6 +55,63 @@ public class MetaUpgradeTests
         Assert.That(HeroLevels.PerkValue(hero, level), Is.EqualTo(expected).Within(.001f));
     }
 
+    [TestCase("Dibeblos", 1, 1f)] [TestCase("Dibeblos", 2, 1.05f)]
+    [TestCase("Dibeblos", 3, 1.10f)] [TestCase("Dibeblos", 4, 1.15f)]
+    [TestCase("Dibeblos", 5, 1.20f)]
+    [TestCase("Druid", 1, 0f)] [TestCase("Druid", 2, .10f)]
+    [TestCase("Druid", 3, .20f)] [TestCase("Druid", 4, .30f)]
+    [TestCase("Druid", 5, .40f)]
+    [TestCase("Welder", 1, 3f)] [TestCase("Welder", 2, 3.5f)]
+    [TestCase("Welder", 3, 4f)] [TestCase("Welder", 4, 4.5f)]
+    [TestCase("Welder", 5, 5f)]
+    [TestCase("Virus", 1, 0f)] [TestCase("Virus", 2, .03f)]
+    [TestCase("Virus", 3, .06f)] [TestCase("Virus", 4, .09f)]
+    [TestCase("Virus", 5, .12f)]
+    [TestCase("Developer", 1, 0f)] [TestCase("Developer", 2, .03f)]
+    [TestCase("Developer", 3, .06f)] [TestCase("Developer", 4, .09f)]
+    [TestCase("Developer", 5, .12f)]
+    [TestCase("Politician", 1, 0f)] [TestCase("Politician", 2, .03f)]
+    [TestCase("Politician", 3, .06f)] [TestCase("Politician", 4, .09f)]
+    [TestCase("Politician", 5, .12f)]
+    public void EveryHeroLevelAppliesItsHomeSchoolStat(string hero, int level, float expected)
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject(hero);
+        try
+        {
+            setup.klass = hero;
+            setup.SetLevels(new[] { new ThingLevel { kind = HeroLevels.Kind, name = hero, level = level } });
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+
+            float actual;
+            switch (hero)
+            {
+                case "Dibeblos": actual = stats.damage; break;
+                case "Druid": actual = stats.area; break;
+                case "Welder": actual = stats.baseHP; break;
+                case "Virus": actual = stats.dodge; break;
+                case "Developer": actual = stats.critChance; break;
+                default: actual = stats.doubleGemChance; break;
+            }
+            Assert.That(actual, Is.EqualTo(expected).Within(.001f));
+        }
+        finally { Object.DestroyImmediate(player); Object.DestroyImmediate(setup); }
+    }
+
+    [TestCase("Dibeblos", "5% damage", "fire rate")]
+    [TestCase("Druid", "10% area", "sheep")]
+    [TestCase("Welder", "+0.5 max HP", "shield")]
+    [TestCase("Virus", "3% dodge", "dash")]
+    [TestCase("Developer", "3% crit chance", "duck")]
+    [TestCase("Politician", "3% double gems", "switched")]
+    public void HeroLevelDescriptionNamesStatAndPerkChange(string hero, string stat, string perk)
+    {
+        string description = HeroLevels.NextDescription(hero, 5);
+        Assert.That(description, Does.Contain(stat));
+        Assert.That(description, Does.Contain(perk));
+    }
+
     [Test]
     public void EveryHeroStartsWithOneProjectile()
     {
@@ -178,9 +235,9 @@ public class MetaUpgradeTests
             Assert.That(ItemLevels.NextDescription(Loadout.Feather, 2),
                 Is.EqualTo("Level 2: no hit over 30% of max HP"));
             Assert.That(HeroLevels.NextDescription("Developer", 5),
-                Is.EqualTo("Level 5: duck's mob takes +40% damage"));
+                Is.EqualTo("Level 5: +3% crit chance · duck's mob takes +40% damage"));
             Assert.That(HeroLevels.NextDescription("Politician", 5),
-                Is.EqualTo("Level 5: switched for 8 s"));
+                Is.EqualTo("Level 5: +3% double gems · switched for 8 s"));
         }
         finally { Object.DestroyImmediate(setup); }
     }

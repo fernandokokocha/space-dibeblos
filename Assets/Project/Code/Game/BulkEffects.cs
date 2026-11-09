@@ -36,6 +36,7 @@ public sealed class BulkEffects : MonoBehaviour
                     ? collider.transform.parent.GetComponentInChildren<Health>()
                     : null))
             .Where(health => health && health.currentHP > 0f && seen.Add(health) &&
+                !PoliticianSwitchRuntime.Protects(health.GetComponentInParent<Mob>()) &&
                 Vector2.SqrMagnitude((Vector2)health.transform.position - center) <= radius * radius)
             .ToList();
 

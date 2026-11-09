@@ -125,6 +125,8 @@ public class Health : MonoBehaviour
         }
 
         Mob targetMob = GetComponentInParent<Mob>();
+        if (diff < 0f && PoliticianSwitchRuntime.Protects(targetMob) && !source)
+            return false;
         if (diff < 0f && targetMob)
             diff *= targetMob.DamageTakenMultiplier;
 

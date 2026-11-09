@@ -44,7 +44,8 @@ public static class CloseCallEffects
 
     private static bool AvailableMob(Health health) =>
         health && health.currentHP > 0f && health.gameObject.activeInHierarchy &&
-        health.GetComponentInParent<Mob>();
+        health.GetComponentInParent<Mob>() &&
+        !PoliticianSwitchRuntime.Protects(health.GetComponentInParent<Mob>());
 
     private static void CreateZap(Vector2 start, Vector2 end)
     {

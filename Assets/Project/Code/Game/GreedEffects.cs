@@ -61,6 +61,7 @@ public static class GreedEffects
             if (!collider.CompareTag("MobsToPlayer")) continue;
             Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
             if (!hitMobs.Add(mob)) continue;
+            if (PoliticianSwitchRuntime.Protects(mob.GetComponent<Mob>())) continue;
             Health health = mob.GetComponentInChildren<Health>();
             if (!health || health.currentHP <= 0f) continue;
             health.DealDamage(-Mathf.Min(damage, health.currentHP), null, GemPopDamageSource);

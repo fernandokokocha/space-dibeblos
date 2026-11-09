@@ -14,4 +14,6 @@ public sealed class PoliticianSwitchRuntime : MonoBehaviour
         runtime.SwitchDuration = HeroLevels.PerkValue("Politician", level);
         return runtime;
     }
+
+    public static bool Protects(Mob mob) => mob && mob.IsSwitched;
 }

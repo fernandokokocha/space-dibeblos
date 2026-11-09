@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -792,6 +793,44 @@ public class LoadoutTests
                 Is.EqualTo((Color)new Color32(239, 191, 209, 255)));
             Assert.That(strip.Find("Level up Dibeblos").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("MAX"));
+        }
+        finally
+        {
+            setup.SetLevels(originalLevels);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+
+    [Test]
+    public void LoadoutPicker_LongestHeroLevelDescriptionsFitTheirButtons()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalLevels = setup.SavedLevels();
+        try
+        {
+            setup.UnlockEverything();
+            setup.SetLevels(Calibration.Current.heroes.Select(hero =>
+                new ThingLevel { kind = HeroLevels.Kind, name = hero.name, level = 4 }));
+            instance.GetComponent<PickHero>().Setup(null);
+            Canvas.ForceUpdateCanvases();
+
+            Transform cards = instance.transform.Find("Panel Class/Viewport/Cards");
+            int descriptionsChecked = 0;
+            foreach (TMP_Text text in cards.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (!text.text.StartsWith("Next: 5 ·")) continue;
+                descriptionsChecked++;
+                text.ForceMeshUpdate(true, true);
+                Assert.That(text.enableAutoSizing, Is.False, text.text);
+                Assert.That(text.overflowMode, Is.EqualTo(TextOverflowModes.Overflow), text.text);
+                Assert.That(text.isTextOverflowing, Is.False, text.text);
+                Assert.That(text.isTextTruncated, Is.False, text.text);
+            }
+            Assert.That(descriptionsChecked, Is.EqualTo(Calibration.Current.heroes.Length));
         }
         finally
         {

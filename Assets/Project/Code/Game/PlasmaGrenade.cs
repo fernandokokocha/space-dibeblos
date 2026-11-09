@@ -80,6 +80,7 @@ public class PlasmaGrenade : MonoBehaviour
             if (!collider.CompareTag("MobsToPlayer")) continue;
             Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
             if (!hitMobs.Add(mob)) continue;
+            if (PoliticianSwitchRuntime.Protects(mob.GetComponent<Mob>())) continue;
 
             Health mobHealth = mob.GetComponentInChildren<Health>();
             if (!mobHealth) continue;

@@ -55,6 +55,7 @@ public static class PrecisionEffects
             if (!collider.CompareTag("MobsToPlayer")) continue;
             Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
             if (mob == killedMob || !hitMobs.Add(mob)) continue;
+            if (PoliticianSwitchRuntime.Protects(mob.GetComponent<Mob>())) continue;
 
             Health health = mob.GetComponentInChildren<Health>();
             if (!health || health.currentHP <= 0f) continue;

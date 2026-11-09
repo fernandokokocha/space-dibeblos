@@ -115,7 +115,7 @@ public sealed class PetRockRuntime : MonoBehaviour
     public static bool Hit(Stats stats, Mob mob, Transform player,
         MessageManager messageManager, bool? naturalCrit = null)
     {
-        if (!stats || !mob || !player) return false;
+        if (!stats || !mob || !player || PoliticianSwitchRuntime.Protects(mob)) return false;
         Health mobHealth = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
         if (!mobHealth || mobHealth.currentHP <= 0f) return false;
 

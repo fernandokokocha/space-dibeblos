@@ -68,6 +68,31 @@ public class PoliticianSwitchTests
         }
     }
 
+    [TestCase(Loadout.Beam)]
+    [TestCase(Loadout.DogLauncher)]
+    [TestCase(Loadout.Laser)]
+    [TestCase(Loadout.PlasmaGrenade)]
+    [TestCase(ControlEffects.ShockwaveDamageSource)]
+    [TestCase(ShieldPopEffects.DamageSource)]
+    [TestCase(PrecisionEffects.PopDamageSource)]
+    [TestCase(GreedEffects.GemPopDamageSource)]
+    [TestCase(BulkEffects.DamageSource)]
+    [TestCase(CloseCallEffects.DamageSource)]
+    [TestCase(Loadout.PetRock)]
+    public void SwitchedMob_IgnoresEveryPoliticianDamageSource(string damageSource)
+    {
+        Mob turncoat = CreateMob("Turncoat", Vector2.zero, 3f);
+        try
+        {
+            turncoat.SetSwitchedStateForTests(true, 5f);
+            Health health = turncoat.GetComponentInChildren<Health>();
+
+            Assert.That(health.DealDamage(-1f, null, damageSource), Is.False, damageSource);
+            Assert.That(health.currentHP, Is.EqualTo(3f), damageSource);
+        }
+        finally { Object.DestroyImmediate(turncoat.gameObject); }
+    }
+
     [Test]
     public void SwitchedMob_HurtsMobsNotPlayer_AndReturnsToNormalAfterDuration()
     {

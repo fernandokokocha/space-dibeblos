@@ -66,6 +66,9 @@ public class Bullet : MonoBehaviour
             if (bittenMobs.Contains(mob) || (biteIndex > 0 && mob != fetchTarget))
                 return;
 
+            if (PoliticianSwitchRuntime.Protects(mob.GetComponent<Mob>()))
+                return;
+
             piercingsLeft--;
 
             Health mobHealth = mob.GetComponentInChildren<Health>();

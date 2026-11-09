@@ -43,6 +43,7 @@ public static class LaserShot
 
             Transform mob = collider.transform.parent ? collider.transform.parent : collider.transform;
             if (!seenMobs.Add(mob)) continue;
+            if (PoliticianSwitchRuntime.Protects(mob.GetComponent<Mob>())) continue;
 
             hits.Add(new LaserHit(collider, castHit.distance,
                 Mathf.Pow(PiercingFactor(weaponLevel), hits.Count)));
