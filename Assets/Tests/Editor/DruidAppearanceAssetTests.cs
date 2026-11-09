@@ -57,17 +57,24 @@ public class DruidAppearanceAssetTests
                         RectInt before = ContentBounds(original, frame * 96, 0);
                         RectInt after = ContentBounds(sheet, frame * 96, row * 96);
 
-                        Assert.That(Math.Abs(after.width - before.width), Is.LessThanOrEqualTo(5),
+                        int boundsTolerance = directions[row] == "side" ? 8 : 5;
+                        Assert.That(Math.Abs(after.width - before.width),
+                            Is.LessThanOrEqualTo(boundsTolerance),
                             $"{directions[row]} frame {frame}: width changed too much");
-                        Assert.That(Math.Abs(after.height - before.height), Is.LessThanOrEqualTo(5),
+                        Assert.That(Math.Abs(after.height - before.height),
+                            Is.LessThanOrEqualTo(boundsTolerance),
                             $"{directions[row]} frame {frame}: height changed too much");
                         Assert.That(after.yMax, Is.EqualTo(before.yMax),
                             $"{directions[row]} frame {frame}: foot baseline moved");
 
                         RectInt head = ContentBounds(sheet, frame * 96, row * 96,
                             headCutoffs[row]);
-                        Assert.That(head.height, Is.InRange(26, 29),
-                            $"{directions[row]} frame {frame}: head is out of scale with the other animations");
+                        if (directions[row] == "side")
+                            Assert.That(head.height, Is.InRange(23, 25),
+                                $"side frame {frame}: profile and hair still read too large");
+                        else
+                            Assert.That(head.height, Is.InRange(26, 29),
+                                $"{directions[row]} frame {frame}: head is out of scale with the other animations");
 
                         for (int y = headCutoffs[row]; y < 96; y++)
                         for (int x = 0; x < 96; x++)

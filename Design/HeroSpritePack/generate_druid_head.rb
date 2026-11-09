@@ -32,6 +32,9 @@ VARIANTS = {
   'narrower' => [0.82, 1.0, 0]
 }.freeze
 PICK = 'smaller'
+# The side source's swept hair and profile read much larger than their pixel box. It needs a
+# stronger reduction than the other views to look like the same head in motion.
+APPLIED_OVERRIDES = { 'side' => [0.72, 0.72, 0] }.freeze
 
 Image = Struct.new(:width, :height, :pixels) do
   def pixel(x, y) = pixels.byteslice((y * width + x) * 4, 4).bytes
@@ -233,8 +236,12 @@ DIRECTIONS.each do |direction, cutoff|
     frames = originals.map { |frame| transform_head(frame, cutoff, scale_x, scale_y, shift_y) }
     output = columns == 1 ? frames.first : row_from(frames)
     write_png(File.join(WORK, variant, "druid-#{direction}.png"), output) if direction == 'idle'
-    write_png(File.join(CANDIDATES, "druid-#{direction}-candidate.png"), output) if variant == PICK
   end
+
+  scale_x, scale_y, shift_y = APPLIED_OVERRIDES.fetch(direction, VARIANTS.fetch(PICK))
+  frames = originals.map { |frame| transform_head(frame, cutoff, scale_x, scale_y, shift_y) }
+  output = columns == 1 ? frames.first : row_from(frames)
+  write_png(File.join(CANDIDATES, "druid-#{direction}-candidate.png"), output)
 end
 
 VARIANTS.each_key do |variant|
@@ -245,4 +252,4 @@ VARIANTS.each_key do |variant|
   end
 end
 
-puts "Druid head variants regenerated; applied '#{PICK}' to the candidate rows."
+puts "Druid head variants regenerated; applied calibrated per-direction scales to the candidate rows."
