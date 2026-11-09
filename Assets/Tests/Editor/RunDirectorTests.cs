@@ -89,7 +89,28 @@ public class RunDirectorTests
     {
         CalibrationData data = Calibration.LoadRequired();
 
-        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 3, 120f, data.currency), Is.False);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f,
+            data.currency.perRunCap, 600f, data.currency), Is.False);
+    }
+
+    [Test]
+    public void CurrencyDropDecision_FirstCanDropBeforeSecondDropTime()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 0,
+            data.currency.secondDropAfter - .1f, data.currency), Is.True);
+    }
+
+    [Test]
+    public void CurrencyDropDecision_SecondCannotDropBeforeItsTime()
+    {
+        CalibrationData data = Calibration.LoadRequired();
+
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 1,
+            data.currency.secondDropAfter - .1f, data.currency), Is.False);
+        Assert.That(CurrencyDrops.ShouldDrop(data.Mob("Charger"), 0f, 1,
+            data.currency.secondDropAfter, data.currency), Is.True);
     }
 
     [Test]

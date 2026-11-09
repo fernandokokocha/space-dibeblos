@@ -146,7 +146,7 @@ public sealed class BossCalibration
     public int bulkShieldBlocks, swiftDashCharges;
 }
 [Serializable] public sealed class ChestCalibration { public float readyAfter, readyGrowth; public string[] droppedBy; }
-[Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter; }
+[Serializable] public sealed class CurrencyCalibration { public int perRunCap, bossDrops; public float guaranteeAfter, secondDropAfter; }
 [Serializable]
 public sealed class LevelCalibration
 {

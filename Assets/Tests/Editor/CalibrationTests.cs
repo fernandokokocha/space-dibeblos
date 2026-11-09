@@ -71,8 +71,9 @@ public class CalibrationTests
         Assert.That(data.chests.readyGrowth, Is.EqualTo(.000171f));
         CollectionAssert.AreEqual(new[] { "Brute", "Charger" }, data.chests.droppedBy);
         Assert.That(data.currency, Is.Not.Null);
-        Assert.That(data.currency.perRunCap, Is.EqualTo(3));
+        Assert.That(data.currency.perRunCap, Is.EqualTo(2));
         Assert.That(data.currency.guaranteeAfter, Is.EqualTo(240f));
+        Assert.That(data.currency.secondDropAfter, Is.EqualTo(300f));
         Assert.That(data.currency.bossDrops, Is.EqualTo(2));
         Assert.That(data.balanceTargets, Is.Not.Null);
         Assert.That(data.balanceTargets.levelAtTenMinutes, Has.Length.EqualTo(2));

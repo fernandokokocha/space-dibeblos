@@ -7,6 +7,8 @@ public static class CurrencyDrops
             return false;
         if (droppedSoFar >= currency.perRunCap)
             return false;
+        if (droppedSoFar > 0 && runTime < currency.secondDropAfter)
+            return false;
         if (droppedSoFar == 0 && runTime >= currency.guaranteeAfter)
             return true;
         return roll < mob.upgradeGemChance;

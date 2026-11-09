@@ -427,9 +427,9 @@ public class RunSummaryTests
     {
         var telemetry = new RunTelemetry
         {
-            upgradeGemsDropped = 5,
+            upgradeGemsDropped = 4,
             bossUpgradeGemsDropped = 2,
-            currencyPerRunCap = 3
+            currencyPerRunCap = 2
         };
         Run run = new Run(new DateTime(2026, 10, 24), "Druid", new[] { Loadout.Beam }, 2, 70,
             4, true, "Nobody", null, telemetry);
