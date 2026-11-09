@@ -155,10 +155,11 @@ public class FirepowerPerkTests
         try
         {
             mobObject.transform.position = new Vector2(2f, 0f);
-            mobObject.AddComponent<Mob>();
+            Mob mob = mobObject.AddComponent<Mob>();
 
             Assert.That(BigShot.ApplyKnockback(mobObject.transform, Vector2.zero, true), Is.True);
-            Assert.That(mobObject.transform.position.x,
+            Assert.That(mobObject.transform.position.x, Is.EqualTo(2f).Within(.001f));
+            Assert.That(mob.PushSlideTarget.x,
                 Is.EqualTo(2f + Calibration.Current.perks.bigShotKnockback).Within(.001f));
         }
         finally

@@ -115,8 +115,9 @@ public class ControlPerkTests
             Is.EqualTo(Vector2.right * 5f));
         Assert.That(ControlEffects.RingHasReached(2.01f, 2f), Is.False);
         Assert.That(ControlEffects.RingHasReached(2f, 2f), Is.True);
-        Vector2 halfway = ControlEffects.AnimatedPushPosition(Vector2.right * 2f,
-            Vector2.zero, 3f, .5f);
+        var slide = new MobPushSlide();
+        slide.Begin(Vector2.right * 2f, Vector2.right * 5f, 1f);
+        Vector2 halfway = slide.Step(.5f);
         Assert.That(halfway.x, Is.EqualTo(3.5f).Within(.001f));
         Assert.That(Calibration.Current.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(Calibration.Current.perks.shockwavePush, Is.EqualTo(3f));

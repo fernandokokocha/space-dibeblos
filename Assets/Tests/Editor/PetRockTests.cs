@@ -33,7 +33,9 @@ public class PetRockTests
 
         Assert.That(hit, Is.True);
         Assert.That(mobHealth.currentHP, Is.EqualTo(7f));
-        Assert.That(mobHealth.transform.parent.position.x, Is.EqualTo(3f).Within(.001f));
+        Assert.That(mobHealth.transform.parent.position.x, Is.EqualTo(1f).Within(.001f));
+        Assert.That(mobHealth.GetComponentInParent<Mob>().PushSlideTarget.x,
+            Is.EqualTo(3f).Within(.001f));
         Assert.That(playerHealth.currentHP, Is.EqualTo(5.75f));
         Assert.That(recorder.Finish().damageDealt.Single(value => value.source == Loadout.PetRock).value,
             Is.EqualTo(3f));

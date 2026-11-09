@@ -54,13 +54,7 @@ public static class DogFetch
     {
         if (distance < 0f) distance = KnockbackDistance;
         Mob mobComponent = mob.GetComponent<Mob>();
-        if (mobComponent && mobComponent.isBoss)
-            return false;
-
         Vector2 target = KnockbackTarget(mob.position, playerPosition, distance);
-        Rigidbody2D body = mob.GetComponent<Rigidbody2D>();
-        if (body) body.position = target;
-        mob.position = target;
-        return true;
+        return ControlEffects.BeginPushSlideTo(mobComponent, target);
     }
 }

@@ -2,6 +2,36 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public sealed class MobPushSlide
+{
+    private Vector2 start;
+    private Vector2 target;
+    private float duration;
+    private float elapsed;
+
+    public bool IsActive { get; private set; }
+    public Vector2 Target => target;
+
+    public void Begin(Vector2 from, Vector2 to, float seconds)
+    {
+        start = from;
+        target = to;
+        duration = Mathf.Max(.01f, seconds);
+        elapsed = 0f;
+        IsActive = Vector2.Distance(from, to) > .0001f;
+    }
+
+    public Vector2 Step(float deltaTime)
+    {
+        if (!IsActive) return target;
+        elapsed = Mathf.Min(duration, elapsed + Mathf.Max(0f, deltaTime));
+        float progress = Mathf.Clamp01(elapsed / duration);
+        Vector2 position = Vector2.Lerp(start, target, Mathf.SmoothStep(0f, 1f, progress));
+        if (elapsed >= duration - .00001f) IsActive = false;
+        return position;
+    }
+}
+
 public class Mob : MonoBehaviour
 {
     private const float BlobScale = 1.5f;
@@ -49,6 +79,7 @@ public class Mob : MonoBehaviour
     private float nextWanderTurn;
     private Vector2 sheepWanderDirection;
     private readonly List<ColliderGeometry> normalColliders = new List<ColliderGeometry>();
+    private readonly MobPushSlide pushSlide = new MobPushSlide();
 
     public bool IsSheep { get; private set; }
     public bool IsSwitched { get; private set; }
@@ -56,6 +87,8 @@ public class Mob : MonoBehaviour
     public bool IsFrozen => ShrineEffectRuntime.IsFrozen || Time.time < perkFrozenUntil;
     public float DamageTakenMultiplier => (IsSheep ? 2f : 1f) *
         (IsFrozen ? Calibration.Current.perks.frozenDamageMultiplier : 1f);
+    public bool IsPushSliding => pushSlide.IsActive;
+    public Vector2 PushSlideTarget => pushSlide.Target;
 
     void Awake()
     {
@@ -64,7 +97,7 @@ public class Mob : MonoBehaviour
         charger = GetComponent<ChargerController>();
         spitter = GetComponent<SpitterController>();
         visualFeedback = GetComponent<MobVisualFeedback>();
-        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        ConfigureCrowdBody(rb, transform.lossyScale);
 
         myHealth = transform.GetChild(0).GetComponent<Health>();
         if (definition)
@@ -90,6 +123,13 @@ public class Mob : MonoBehaviour
     void FixedUpdate()
     {
         TickSwitchedState(Time.time);
+
+        if (pushSlide.IsActive)
+        {
+            rb.velocity = Vector2.zero;
+            rb.MovePosition(pushSlide.Step(Time.fixedDeltaTime));
+            return;
+        }
 
         if (IsSheep)
         {
@@ -420,12 +460,26 @@ public class Mob : MonoBehaviour
     }
     public void PushAway(Vector2 origin, float distance)
     {
-        SetWorldPosition(ControlEffects.PushDestination(transform.position, origin, distance));
+        ControlEffects.BeginPushSlide(this, origin, distance);
     }
-    public void SetWorldPosition(Vector2 position)
+    public bool BeginPushSlide(Vector2 target, float duration)
     {
-        if (rb) rb.position = position;
-        transform.position = position;
+        if (isBoss || isShrineGuard) return false;
+        Vector2 start = rb ? rb.position : (Vector2)transform.position;
+        pushSlide.Begin(start, target, duration);
+        if (rb) rb.velocity = Vector2.zero;
+        return pushSlide.IsActive;
+    }
+    public static float CrowdMassForScale(Vector2 scale)
+    {
+        float footprint = Mathf.Max(1f, Mathf.Abs(scale.x * scale.y));
+        return .0001f * footprint * footprint;
+    }
+    public static void ConfigureCrowdBody(Rigidbody2D body, Vector2 scale)
+    {
+        if (!body) return;
+        body.constraints = RigidbodyConstraints2D.FreezeRotation;
+        body.mass = CrowdMassForScale(scale);
     }
     private float MovementMultiplier()
     {

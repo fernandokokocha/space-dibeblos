@@ -55,7 +55,6 @@ public static class ShieldPopEffects
     {
         public Mob mob;
         public Health health;
-        public Vector2 start;
         public float hitAt;
         public bool hit;
     }
@@ -74,7 +73,6 @@ public static class ShieldPopEffects
             {
                 mob = mob,
                 health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>(),
-                start = mob.transform.position,
                 hitAt = duration * Mathf.Clamp01((Vector2.Distance(origin, mob.transform.position) -
                     bubbleRadius) / Mathf.Max(.01f, radius - bubbleRadius))
             });
@@ -117,13 +115,9 @@ public static class ShieldPopEffects
                 {
                     target.hit = true;
                     ApplyHit(stats, target.mob, damage);
-                }
-                if (target.hit && target.health && target.health.currentHP > 0f &&
-                    ShouldPush(target.mob))
-                {
-                    float pushedFor = (elapsed - target.hitAt) / Mathf.Max(.01f, pushDuration);
-                    target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
-                        origin, Calibration.Current.perks.shieldPopPush, pushedFor));
+                    if (target.health && target.health.currentHP > 0f && ShouldPush(target.mob))
+                        ControlEffects.BeginPushSlide(target.mob, origin,
+                            Calibration.Current.perks.shieldPopPush);
                 }
             }
             yield return null;

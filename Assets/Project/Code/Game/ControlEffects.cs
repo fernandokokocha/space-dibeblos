@@ -60,15 +60,20 @@ public static class ControlEffects
         return mobPosition + direction.normalized * Mathf.Max(0f, distance);
     }
 
-    public static Vector2 AnimatedPushPosition(Vector2 start, Vector2 origin, float distance,
-        float progress)
-    {
-        return Vector2.Lerp(start, PushDestination(start, origin, distance),
-            Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress)));
-    }
-
     public static bool RingHasReached(float mobDistance, float ringRadius) =>
         Mathf.Max(0f, mobDistance) <= Mathf.Max(0f, ringRadius);
+
+    public static bool BeginPushSlide(Mob mob, Vector2 origin, float distance)
+    {
+        if (!mob) return false;
+        return BeginPushSlideTo(mob, PushDestination(mob.transform.position, origin, distance));
+    }
+
+    public static bool BeginPushSlideTo(Mob mob, Vector2 target)
+    {
+        return mob && mob.BeginPushSlide(target,
+            Calibration.Current.perks.shockwavePushDuration);
+    }
 }
 
 public sealed class ShockwaveClock
@@ -171,7 +176,6 @@ public sealed class ShockwaveRuntime : MonoBehaviour
     private sealed class PushedMob
     {
         public Mob mob;
-        public Vector2 start;
         public Vector2 origin;
         public float startedAt;
         public bool struck;
@@ -210,7 +214,6 @@ public sealed class ShockwaveRuntime : MonoBehaviour
             pushed.Add(new PushedMob
             {
                 mob = mob,
-                start = mob.transform.position,
                 origin = origin,
                 startedAt = Calibration.Current.perks.shockwaveVisualDuration *
                     distance / Mathf.Max(.01f, radius)
@@ -266,20 +269,21 @@ public sealed class ShockwaveRuntime : MonoBehaviour
                 {
                     target.struck = true;
                     ControlEffects.ApplyShockwaveHit(stats, target.mob, damagePerMob);
+                    ControlEffects.BeginPushSlide(target.mob, target.origin,
+                        Calibration.Current.perks.shockwavePush * strengthMultiplier);
                 }
-                if (target.mob && target.struck)
-                    target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
-                        target.origin, Calibration.Current.perks.shockwavePush * strengthMultiplier,
-                        (elapsed - target.startedAt) / Mathf.Max(.01f, pushDuration)));
             }
             yield return null;
         }
 
         foreach (PushedMob target in pushed)
         {
-            if (target.mob)
-                target.mob.SetWorldPosition(ControlEffects.AnimatedPushPosition(target.start,
-                    target.origin, Calibration.Current.perks.shockwavePush * strengthMultiplier, 1f));
+            if (target.mob && !target.struck)
+            {
+                ControlEffects.ApplyShockwaveHit(stats, target.mob, damagePerMob);
+                ControlEffects.BeginPushSlide(target.mob, target.origin,
+                    Calibration.Current.perks.shockwavePush * strengthMultiplier);
+            }
         }
 
         Material material = ring.sharedMaterial;
