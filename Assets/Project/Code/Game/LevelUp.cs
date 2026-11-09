@@ -160,7 +160,7 @@ public class LevelUp : MonoBehaviour
 
         ApplyScreen(screen);
         subtitle.text = activeShrine.HasValue
-            ? ShrineSettings.LevelUpSubtitle(activeShrine.Value, hero)
+            ? ShrineSettings.LevelUpSubtitle(activeShrine.Value)
             : screen == LevelUpScreen.Special
                 ? "A special perk from one of your committed schools."
                 : "Choose one perk.";

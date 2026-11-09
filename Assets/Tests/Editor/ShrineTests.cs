@@ -101,8 +101,20 @@ public class ShrineTests
     [Test]
     public void ShrineLevelUpSubtitle_SaysThePerkIsFreeAndDoesNotLockTheSchool()
     {
-        Assert.That(ShrineSettings.LevelUpSubtitle(ShrineType.Swift, null),
+        Assert.That(ShrineSettings.LevelUpSubtitle(ShrineType.Swift),
             Is.EqualTo("Free Swift perk. Doesn't lock the school."));
+    }
+
+    [Test]
+    public void ShrineLevelUpSubtitle_ContainsNoHeroJoke_ForEveryHeroAndShrineType()
+    {
+        foreach (ShrineType shrineType in System.Enum.GetValues(typeof(ShrineType)))
+        {
+            string subtitle = ShrineSettings.LevelUpSubtitle(shrineType);
+            foreach (HeroCalibration hero in Calibration.Current.heroes)
+                Assert.That(subtitle, Does.Not.Contain(hero.jokeLine),
+                    $"{shrineType} shrine subtitle included {hero.name}'s joke line.");
+        }
     }
 
     [Test]
@@ -165,8 +177,8 @@ public class ShrineTests
 
             Assert.That(stats.damage, Is.Not.EqualTo(damageBefore));
             CollectionAssert.AreEqual(new[] { hero.HomeSchool }, commitments.Schools);
-            Assert.That(ShrineSettings.LevelUpSubtitle(ShrineType.Firepower, hero),
-                Does.Contain("Hates violence."));
+            Assert.That(ShrineSettings.LevelUpSubtitle(ShrineType.Firepower),
+                Is.EqualTo("Free Firepower perk. Doesn't lock the school."));
         }
         finally
         {
