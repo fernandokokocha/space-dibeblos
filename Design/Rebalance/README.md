@@ -228,7 +228,7 @@ different from a normal one:
 - it works even outside your three schools: it does not count as one of your schools and does
   not take a reserved card.
 - a banned-school shrine is the one loophole: its instant effect still fires, its three cards are
-  that forbidden school's perks, and the shrine level-up shows the hero's joke line. Taking one
+  that forbidden school's perks, with no joke line (the joke belongs to the hero picker). Taking one
   still does not add the school to the hero's schools.
 
 Four shrines are a **taste of a hero perk** (section 4): the effect once, without the hero's

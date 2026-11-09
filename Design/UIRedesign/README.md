@@ -17,10 +17,9 @@ them. The catalog comes after the screens, so it fits the new layout.
 
 ## The look
 
-Four rules, for UI and art alike:
+Three rules, for UI and art alike:
 
 - sharp edges: no rounded corners;
-- no transparency: panels are solid;
 - pastel colors;
 - high contrast: text is always easy to read against what's behind it.
 
