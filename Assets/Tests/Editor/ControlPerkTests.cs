@@ -113,8 +113,6 @@ public class ControlPerkTests
         Assert.That(clock.Tick(22f), Is.True);
         Assert.That(ControlEffects.PushDestination(Vector2.right * 2f, Vector2.zero, 3f),
             Is.EqualTo(Vector2.right * 5f));
-        Assert.That(ControlEffects.RingHasReached(2.01f, 2f), Is.False);
-        Assert.That(ControlEffects.RingHasReached(2f, 2f), Is.True);
         var slide = new MobPushSlide();
         slide.Begin(Vector2.right * 2f, Vector2.right * 5f, 1f);
         Vector2 halfway = slide.Step(.5f);
@@ -122,35 +120,51 @@ public class ControlPerkTests
         Assert.That(Calibration.Current.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(Calibration.Current.perks.shockwavePush, Is.EqualTo(3f));
         Assert.That(Calibration.Current.perks.shockwaveVisualDuration,
-            Is.EqualTo(.25f));
+            Is.EqualTo(.18f));
         Assert.That(Calibration.Current.perks.shockwavePushDuration,
-            Is.EqualTo(.12f));
+            Is.EqualTo(.08f));
         Assert.That(ControlEffects.ShockwaveRadius(.3f), Is.EqualTo(5.2f).Within(.0001f));
     }
 
     [Test]
-    public void Shockwave_HitsExactlyWhenDrawnRingReachesMob()
+    public void Shockwave_InstantlyHitsAndPushesInsideCurrentCentreOnly()
     {
-        const float duration = .25f;
-        const float fullRadius = 4f;
-        const float mobDistance = 2f;
-        float radiusJustBefore = ControlEffects.ExpandingRingRadius(
-            0f, fullRadius, duration * .5f - .001f, duration);
-        float radiusAtMob = ControlEffects.ExpandingRingRadius(
-            0f, fullRadius, duration * .5f, duration);
+        var insideObject = new GameObject("Inside current burst");
+        var outsideObject = new GameObject("Outside current burst");
+        try
+        {
+            insideObject.transform.position = new Vector2(8.99f, 0f);
+            outsideObject.transform.position = new Vector2(.5f, 0f);
+            Health insideHealth = new GameObject("Health").AddComponent<Health>();
+            insideHealth.transform.SetParent(insideObject.transform, false);
+            insideHealth.SetMaxHP(10f);
+            Health outsideHealth = new GameObject("Health").AddComponent<Health>();
+            outsideHealth.transform.SetParent(outsideObject.transform, false);
+            outsideHealth.SetMaxHP(10f);
+            insideObject.AddComponent<Rigidbody2D>();
+            outsideObject.AddComponent<Rigidbody2D>();
+            Mob inside = insideObject.AddComponent<Mob>();
+            Mob outside = outsideObject.AddComponent<Mob>();
+            inside.myHealth = insideHealth;
+            outside.myHealth = outsideHealth;
 
-        Assert.That(ControlEffects.RingHasReached(mobDistance, radiusJustBefore), Is.False);
-        Assert.That(radiusAtMob, Is.EqualTo(mobDistance).Within(.0001f));
-        Assert.That(ControlEffects.RingHasReached(mobDistance, radiusAtMob), Is.True);
-    }
+            int hitCount = ControlEffects.ApplyShockwaveBurst(null,
+                new Vector2(5f, 0f), 4f, 1f, new[] { inside, outside });
 
-    [Test]
-    public void Shockwave_DoesNotHitMobJustOutsideDrawnRadius()
-    {
-        float drawnRadius = ControlEffects.ExpandingRingRadius(0f, 4f, .25f, .25f);
-
-        Assert.That(drawnRadius, Is.EqualTo(4f));
-        Assert.That(ControlEffects.RingHasReached(4.001f, drawnRadius), Is.False);
+            Assert.That(hitCount, Is.EqualTo(1));
+            Assert.That(insideHealth.currentHP, Is.EqualTo(9.5f));
+            Assert.That(inside.IsPushSliding, Is.True);
+            Assert.That(inside.PushSlideTarget.x, Is.EqualTo(11.99f).Within(.001f));
+            Assert.That(outsideHealth.currentHP, Is.EqualTo(10f));
+            Assert.That(outside.IsPushSliding, Is.False);
+            Assert.That(ControlEffects.BurstContains(new Vector2(5f, 0f),
+                new Vector2(9.001f, 0f), 4f), Is.False);
+        }
+        finally
+        {
+            Object.DestroyImmediate(insideObject);
+            Object.DestroyImmediate(outsideObject);
+        }
     }
 
     [TestCase(1, .5f)]

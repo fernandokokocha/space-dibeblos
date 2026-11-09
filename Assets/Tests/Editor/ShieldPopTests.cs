@@ -20,14 +20,18 @@ public class ShieldPopTests
     public void BlockedHit_DamagesMobsInsideRadiusButNotOutside()
     {
         Health player = CreatePlayer(3f, true);
-        Health inside = CreateMob("Inside", new Vector2(2.9f, 0f), 10f).myHealth;
-        Health outside = CreateMob("Outside", new Vector2(3.1f, 0f), 10f).myHealth;
+        Mob insideMob = CreateMob("Inside", new Vector2(2.9f, 0f), 10f);
+        Mob outsideMob = CreateMob("Outside", new Vector2(3.1f, 0f), 10f);
+        Health inside = insideMob.myHealth;
+        Health outside = outsideMob.myHealth;
         var recorder = RunTelemetryRecorder.Begin(() => 1f, null);
 
         Assert.That(player.DealDamage(-1f), Is.False);
 
         Assert.That(inside.currentHP, Is.EqualTo(7f));
+        Assert.That(insideMob.IsPushSliding, Is.True);
         Assert.That(outside.currentHP, Is.EqualTo(10f));
+        Assert.That(outsideMob.IsPushSliding, Is.False);
         Assert.That(recorder.Finish().damageDealt.Single(value =>
             value.source == ShieldPopEffects.DamageSource).value, Is.EqualTo(3f));
     }
@@ -56,16 +60,19 @@ public class ShieldPopTests
     }
 
     [Test]
-    public void ShieldPop_UsesSameDrawnRingTimingAsItsHit()
+    public void ShieldPop_UsesPlayersCurrentPositionAsInstantCentre()
     {
-        const float bubbleRadius = 1.25f;
-        const float fullRadius = 3f;
-        float drawnRadius = ControlEffects.ExpandingRingRadius(
-            bubbleRadius, fullRadius, .125f, .25f);
+        Health player = CreatePlayer(3f, true);
+        player.transform.root.position = new Vector2(5f, 0f);
+        Mob currentInside = CreateMob("At current position", new Vector2(7.99f, 0f), 10f);
+        Mob oldInside = CreateMob("At old position", new Vector2(.5f, 0f), 10f);
 
-        Assert.That(drawnRadius, Is.EqualTo(2.125f).Within(.0001f));
-        Assert.That(ControlEffects.RingHasReached(2.126f, drawnRadius), Is.False);
-        Assert.That(ControlEffects.RingHasReached(2.125f, drawnRadius), Is.True);
+        player.DealDamage(-1f);
+
+        Assert.That(currentInside.myHealth.currentHP, Is.EqualTo(7f));
+        Assert.That(currentInside.IsPushSliding, Is.True);
+        Assert.That(oldInside.myHealth.currentHP, Is.EqualTo(10f));
+        Assert.That(oldInside.IsPushSliding, Is.False);
     }
 
     [Test]

@@ -60,14 +60,29 @@ public static class ControlEffects
         return mobPosition + direction.normalized * Mathf.Max(0f, distance);
     }
 
-    public static bool RingHasReached(float mobDistance, float ringRadius) =>
-        Mathf.Max(0f, mobDistance) <= Mathf.Max(0f, ringRadius);
+    public static bool BurstContains(Vector2 origin, Vector2 position, float radius) =>
+        Vector2.Distance(origin, position) <= Mathf.Max(0f, radius);
 
-    public static float ExpandingRingRadius(float startRadius, float endRadius,
-        float elapsed, float duration)
+    public static int ApplyShockwaveBurst(Stats stats, Vector2 origin, float radius,
+        float strengthMultiplier, IEnumerable<Mob> mobs)
     {
-        float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-        return Mathf.Lerp(startRadius, endRadius, Mathf.SmoothStep(0f, 1f, progress));
+        var targets = new List<Mob>();
+        foreach (Mob mob in mobs)
+        {
+            if (!mob || !mob.enabled || !BurstContains(origin, mob.transform.position, radius))
+                continue;
+            Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
+            if (health && health.currentHP > 0f) targets.Add(mob);
+        }
+
+        float damage = ShockwaveDamagePerMob(targets.Count, strengthMultiplier);
+        foreach (Mob mob in targets)
+        {
+            ApplyShockwaveHit(stats, mob, damage);
+            BeginPushSlide(mob, origin,
+                Calibration.Current.perks.shockwavePush * Mathf.Max(1f, strengthMultiplier));
+        }
+        return targets.Count;
     }
 
     public static bool BeginPushSlide(Mob mob, Vector2 origin, float distance)
@@ -180,12 +195,6 @@ public sealed class SlowAuraRuntime : MonoBehaviour
 [DisallowMultipleComponent]
 public sealed class ShockwaveRuntime : MonoBehaviour
 {
-    private sealed class PushedMob
-    {
-        public Mob mob;
-        public bool struck;
-    }
-
     private ShockwaveClock clock;
     private float strengthMultiplier = 1f;
 
@@ -200,29 +209,24 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         if (clock == null) Initialize();
         if (!clock.Tick(Time.time)) return;
 
-        StartCoroutine(AnimateShockwave());
+        FireShockwave();
     }
 
-    private IEnumerator AnimateShockwave()
+    private void FireShockwave()
     {
         Vector2 origin = transform.position;
         Stats stats = GetComponent<Stats>();
         float radius = ControlEffects.ShockwaveRadius(stats ? stats.area : 0f);
-        var pushed = new List<PushedMob>();
-        foreach (Mob mob in FindObjectsOfType<Mob>())
-        {
-            if (!mob || !mob.enabled) continue;
-            Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
-            if (!health || health.currentHP <= 0f) continue;
-            float distance = Vector2.Distance(origin, mob.transform.position);
-            if (!ControlEffects.RingHasReached(distance, radius)) continue;
-            pushed.Add(new PushedMob { mob = mob });
-        }
-        float damagePerMob = ControlEffects.ShockwaveDamagePerMob(pushed.Count,
-            strengthMultiplier);
+        ControlEffects.ApplyShockwaveBurst(stats, origin, radius, strengthMultiplier,
+            FindObjectsOfType<Mob>());
 
         RunTelemetryRecorder.Active?.RecordShockwave();
         PlaySound(origin);
+        StartCoroutine(FadeFlash(origin, radius));
+    }
+
+    private static IEnumerator FadeFlash(Vector2 origin, float radius)
+    {
         GameObject ringObject = new GameObject("Control Shockwave");
         ringObject.transform.position = origin;
         LineRenderer ring = ringObject.AddComponent<LineRenderer>();
@@ -234,44 +238,20 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         ring.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         ring.startColor = ring.endColor = new Color(0.2f, 0.86f, 1f, 0.9f);
         DrawOrder.Put(ring, DrawOrder.Effects);
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = i * Mathf.PI * 2f / segments;
+            ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+        }
 
         float duration = Calibration.Current.perks.shockwaveVisualDuration;
-        float pushDuration = Calibration.Current.perks.shockwavePushDuration;
         float elapsed = 0f;
-        while (elapsed < duration + pushDuration)
+        while (elapsed < duration)
         {
-            float previousElapsed = elapsed;
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-            float ringRadius = ControlEffects.ExpandingRingRadius(0f, radius, elapsed, duration);
-            origin = transform.position;
-            ringObject.transform.position = origin;
-
-            if (previousElapsed < duration)
-            {
-                for (int i = 0; i <= segments; i++)
-                {
-                    float angle = i * Mathf.PI * 2f / segments;
-                    ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
-                }
-
-                Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress * .7f));
-                ring.startColor = ring.endColor = ringColor;
-                foreach (PushedMob target in pushed)
-                {
-                    if (!target.mob || target.struck ||
-                        !ControlEffects.RingHasReached(
-                            Vector2.Distance(origin, target.mob.transform.position), ringRadius))
-                        continue;
-
-                    target.struck = true;
-                    ControlEffects.ApplyShockwaveHit(stats, target.mob, damagePerMob);
-                    ControlEffects.BeginPushSlide(target.mob, origin,
-                        Calibration.Current.perks.shockwavePush * strengthMultiplier);
-                }
-            }
-            else
-                ring.enabled = false;
+            Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress));
+            ring.startColor = ring.endColor = ringColor;
             yield return null;
         }
 

@@ -33,48 +33,36 @@ public static class ShieldPopEffects
         Vector2 origin = playerHealth.transform.position;
         float radius = Radius(stats ? stats.area : 0f);
         float damage = Damage(playerHealth.maxHP);
-        var targets = new List<Mob>();
-        foreach (Mob mob in Object.FindObjectsOfType<Mob>())
-        {
-            if (!mob || !mob.enabled) continue;
-            Health target = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
-            if (!target || target.currentHP <= 0f ||
-                Vector2.Distance(origin, mob.transform.position) > radius)
-                continue;
-            targets.Add(mob);
-        }
+        ApplyBurst(stats, origin, radius, damage, Object.FindObjectsOfType<Mob>());
 
         if (Application.isPlaying)
-            host.StartCoroutine(Animate(origin, stats, targets, radius, damage));
-        else
-            foreach (Mob mob in targets)
-                ApplyHit(stats, mob, damage);
+            host.StartCoroutine(FadeFlash(origin, radius));
     }
 
-    private sealed class Target
+    public static int ApplyBurst(Stats stats, Vector2 origin, float radius, float damage,
+        IEnumerable<Mob> mobs)
     {
-        public Mob mob;
-        public Health health;
-        public bool hit;
-    }
-
-    private static IEnumerator Animate(Vector2 origin, Stats stats, List<Mob> mobs,
-        float radius, float damage)
-    {
-        float duration = Calibration.Current.perks.shockwaveVisualDuration;
-        float pushDuration = Calibration.Current.perks.shockwavePushDuration;
-        float bubbleRadius = Calibration.Current.Hero("Welder").shieldVisualRadius;
-        var targets = new List<Target>();
+        int hitCount = 0;
         foreach (Mob mob in mobs)
         {
-            if (!mob) continue;
-            targets.Add(new Target
-            {
-                mob = mob,
-                health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>()
-            });
-        }
+            if (!mob || !mob.enabled ||
+                !ControlEffects.BurstContains(origin, mob.transform.position, radius))
+                continue;
+            Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
+            if (!health || health.currentHP <= 0f) continue;
 
+            hitCount++;
+            ApplyHit(stats, mob, damage);
+            if (health.currentHP > 0f && ShouldPush(mob))
+                ControlEffects.BeginPushSlide(mob, origin,
+                    Calibration.Current.perks.shieldPopPush);
+        }
+        return hitCount;
+    }
+
+    private static IEnumerator FadeFlash(Vector2 origin, float radius)
+    {
+        float duration = Calibration.Current.perks.shockwaveVisualDuration;
         GameObject ringObject = new GameObject("Shield Pop");
         ringObject.transform.position = origin;
         LineRenderer ring = ringObject.AddComponent<LineRenderer>();
@@ -85,44 +73,22 @@ public static class ShieldPopEffects
         ring.startWidth = ring.endWidth = 0.14f;
         ring.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
         DrawOrder.Put(ring, DrawOrder.Effects);
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = i * Mathf.PI * 2f / segments;
+            ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+        }
 
         float elapsed = 0f;
-        while (elapsed < duration + pushDuration)
+        while (elapsed < duration)
         {
-            float previousElapsed = elapsed;
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-            float ringRadius = ControlEffects.ExpandingRingRadius(
-                bubbleRadius, radius, elapsed, duration);
-            if (previousElapsed < duration)
-            {
-                for (int i = 0; i <= segments; i++)
-                {
-                    float angle = i * Mathf.PI * 2f / segments;
-                    ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
-                }
-                Color cyan = new Color32(90, 225, 255, 230);
-                Color violet = new Color32(130, 115, 255, 230);
-                Color color = Color.Lerp(cyan, violet, progress);
-                color.a *= 1f - progress * .7f;
-                ring.startColor = ring.endColor = color;
-
-                foreach (Target target in targets)
-                {
-                    if (!target.mob || target.hit ||
-                        !ControlEffects.RingHasReached(
-                            Vector2.Distance(origin, target.mob.transform.position), ringRadius))
-                        continue;
-
-                    target.hit = true;
-                    ApplyHit(stats, target.mob, damage);
-                    if (target.health && target.health.currentHP > 0f && ShouldPush(target.mob))
-                        ControlEffects.BeginPushSlide(target.mob, origin,
-                            Calibration.Current.perks.shieldPopPush);
-                }
-            }
-            else
-                ring.enabled = false;
+            Color cyan = new Color32(90, 225, 255, 230);
+            Color violet = new Color32(130, 115, 255, 230);
+            Color color = Color.Lerp(cyan, violet, progress);
+            color.a *= 1f - progress;
+            ring.startColor = ring.endColor = color;
             yield return null;
         }
 
