@@ -56,6 +56,19 @@ public class ShieldPopTests
     }
 
     [Test]
+    public void ShieldPop_UsesSameDrawnRingTimingAsItsHit()
+    {
+        const float bubbleRadius = 1.25f;
+        const float fullRadius = 3f;
+        float drawnRadius = ControlEffects.ExpandingRingRadius(
+            bubbleRadius, fullRadius, .125f, .25f);
+
+        Assert.That(drawnRadius, Is.EqualTo(2.125f).Within(.0001f));
+        Assert.That(ControlEffects.RingHasReached(2.126f, drawnRadius), Is.False);
+        Assert.That(ControlEffects.RingHasReached(2.125f, drawnRadius), Is.True);
+    }
+
+    [Test]
     public void BulkShrineShieldPopsForHeroWithoutWelderShield()
     {
         Health player = CreatePlayer(3f, false);

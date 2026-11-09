@@ -122,10 +122,35 @@ public class ControlPerkTests
         Assert.That(Calibration.Current.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(Calibration.Current.perks.shockwavePush, Is.EqualTo(3f));
         Assert.That(Calibration.Current.perks.shockwaveVisualDuration,
-            Is.InRange(.5f, 1f));
+            Is.EqualTo(.25f));
         Assert.That(Calibration.Current.perks.shockwavePushDuration,
-            Is.GreaterThan(0f).And.LessThan(Calibration.Current.perks.shockwaveVisualDuration));
+            Is.EqualTo(.12f));
         Assert.That(ControlEffects.ShockwaveRadius(.3f), Is.EqualTo(5.2f).Within(.0001f));
+    }
+
+    [Test]
+    public void Shockwave_HitsExactlyWhenDrawnRingReachesMob()
+    {
+        const float duration = .25f;
+        const float fullRadius = 4f;
+        const float mobDistance = 2f;
+        float radiusJustBefore = ControlEffects.ExpandingRingRadius(
+            0f, fullRadius, duration * .5f - .001f, duration);
+        float radiusAtMob = ControlEffects.ExpandingRingRadius(
+            0f, fullRadius, duration * .5f, duration);
+
+        Assert.That(ControlEffects.RingHasReached(mobDistance, radiusJustBefore), Is.False);
+        Assert.That(radiusAtMob, Is.EqualTo(mobDistance).Within(.0001f));
+        Assert.That(ControlEffects.RingHasReached(mobDistance, radiusAtMob), Is.True);
+    }
+
+    [Test]
+    public void Shockwave_DoesNotHitMobJustOutsideDrawnRadius()
+    {
+        float drawnRadius = ControlEffects.ExpandingRingRadius(0f, 4f, .25f, .25f);
+
+        Assert.That(drawnRadius, Is.EqualTo(4f));
+        Assert.That(ControlEffects.RingHasReached(4.001f, drawnRadius), Is.False);
     }
 
     [TestCase(1, .5f)]

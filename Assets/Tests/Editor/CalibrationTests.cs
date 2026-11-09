@@ -176,8 +176,8 @@ public class CalibrationTests
         Assert.That(data.perks.shockwaveInterval, Is.EqualTo(6f));
         Assert.That(data.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(data.perks.shockwavePush, Is.EqualTo(3f));
-        Assert.That(data.perks.shockwaveVisualDuration, Is.EqualTo(.65f));
-        Assert.That(data.perks.shockwavePushDuration, Is.EqualTo(.18f));
+        Assert.That(data.perks.shockwaveVisualDuration, Is.EqualTo(.25f));
+        Assert.That(data.perks.shockwavePushDuration, Is.EqualTo(.12f));
         Assert.That(data.perks.shockwaveDamagePerMob, Is.EqualTo(.5f));
         Assert.That(data.perks.shockwaveDamageMobCap, Is.EqualTo(10));
         Assert.That(data.perks.closeCallMovementSpeedBaseMultiplier, Is.EqualTo(.5f));

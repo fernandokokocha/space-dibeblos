@@ -55,7 +55,6 @@ public static class ShieldPopEffects
     {
         public Mob mob;
         public Health health;
-        public float hitAt;
         public bool hit;
     }
 
@@ -72,9 +71,7 @@ public static class ShieldPopEffects
             targets.Add(new Target
             {
                 mob = mob,
-                health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>(),
-                hitAt = duration * Mathf.Clamp01((Vector2.Distance(origin, mob.transform.position) -
-                    bubbleRadius) / Mathf.Max(.01f, radius - bubbleRadius))
+                health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>()
             });
         }
 
@@ -92,27 +89,31 @@ public static class ShieldPopEffects
         float elapsed = 0f;
         while (elapsed < duration + pushDuration)
         {
+            float previousElapsed = elapsed;
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-            float ringRadius = Mathf.Lerp(bubbleRadius, radius,
-                Mathf.SmoothStep(0f, 1f, progress));
-            for (int i = 0; i <= segments; i++)
+            float ringRadius = ControlEffects.ExpandingRingRadius(
+                bubbleRadius, radius, elapsed, duration);
+            if (previousElapsed < duration)
             {
-                float angle = i * Mathf.PI * 2f / segments;
-                ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
-            }
-            Color cyan = new Color32(90, 225, 255, 230);
-            Color violet = new Color32(130, 115, 255, 230);
-            Color color = Color.Lerp(cyan, violet, progress);
-            color.a *= 1f - progress * .7f;
-            ring.startColor = ring.endColor = color;
-            if (elapsed >= duration) ring.enabled = false;
-
-            foreach (Target target in targets)
-            {
-                if (!target.mob) continue;
-                if (!target.hit && elapsed >= target.hitAt)
+                for (int i = 0; i <= segments; i++)
                 {
+                    float angle = i * Mathf.PI * 2f / segments;
+                    ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * ringRadius);
+                }
+                Color cyan = new Color32(90, 225, 255, 230);
+                Color violet = new Color32(130, 115, 255, 230);
+                Color color = Color.Lerp(cyan, violet, progress);
+                color.a *= 1f - progress * .7f;
+                ring.startColor = ring.endColor = color;
+
+                foreach (Target target in targets)
+                {
+                    if (!target.mob || target.hit ||
+                        !ControlEffects.RingHasReached(
+                            Vector2.Distance(origin, target.mob.transform.position), ringRadius))
+                        continue;
+
                     target.hit = true;
                     ApplyHit(stats, target.mob, damage);
                     if (target.health && target.health.currentHP > 0f && ShouldPush(target.mob))
@@ -120,6 +121,8 @@ public static class ShieldPopEffects
                             Calibration.Current.perks.shieldPopPush);
                 }
             }
+            else
+                ring.enabled = false;
             yield return null;
         }
 

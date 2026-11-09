@@ -63,6 +63,13 @@ public static class ControlEffects
     public static bool RingHasReached(float mobDistance, float ringRadius) =>
         Mathf.Max(0f, mobDistance) <= Mathf.Max(0f, ringRadius);
 
+    public static float ExpandingRingRadius(float startRadius, float endRadius,
+        float elapsed, float duration)
+    {
+        float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
+        return Mathf.Lerp(startRadius, endRadius, Mathf.SmoothStep(0f, 1f, progress));
+    }
+
     public static bool BeginPushSlide(Mob mob, Vector2 origin, float distance)
     {
         if (!mob) return false;
@@ -176,8 +183,6 @@ public sealed class ShockwaveRuntime : MonoBehaviour
     private sealed class PushedMob
     {
         public Mob mob;
-        public Vector2 origin;
-        public float startedAt;
         public bool struck;
     }
 
@@ -211,13 +216,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
             if (!health || health.currentHP <= 0f) continue;
             float distance = Vector2.Distance(origin, mob.transform.position);
             if (!ControlEffects.RingHasReached(distance, radius)) continue;
-            pushed.Add(new PushedMob
-            {
-                mob = mob,
-                origin = origin,
-                startedAt = Calibration.Current.perks.shockwaveVisualDuration *
-                    distance / Mathf.Max(.01f, radius)
-            });
+            pushed.Add(new PushedMob { mob = mob });
         }
         float damagePerMob = ControlEffects.ShockwaveDamagePerMob(pushed.Count,
             strengthMultiplier);
@@ -244,8 +243,7 @@ public sealed class ShockwaveRuntime : MonoBehaviour
             float previousElapsed = elapsed;
             elapsed += Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-            float eased = Mathf.SmoothStep(0f, 1f, progress);
-            float ringRadius = radius * eased;
+            float ringRadius = ControlEffects.ExpandingRingRadius(0f, radius, elapsed, duration);
             origin = transform.position;
             ringObject.transform.position = origin;
 
@@ -259,31 +257,22 @@ public sealed class ShockwaveRuntime : MonoBehaviour
 
                 Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress * .7f));
                 ring.startColor = ring.endColor = ringColor;
-            }
-            else
-                ring.enabled = false;
-
-            foreach (PushedMob target in pushed)
-            {
-                if (target.mob && !target.struck && elapsed >= target.startedAt)
+                foreach (PushedMob target in pushed)
                 {
+                    if (!target.mob || target.struck ||
+                        !ControlEffects.RingHasReached(
+                            Vector2.Distance(origin, target.mob.transform.position), ringRadius))
+                        continue;
+
                     target.struck = true;
                     ControlEffects.ApplyShockwaveHit(stats, target.mob, damagePerMob);
-                    ControlEffects.BeginPushSlide(target.mob, target.origin,
+                    ControlEffects.BeginPushSlide(target.mob, origin,
                         Calibration.Current.perks.shockwavePush * strengthMultiplier);
                 }
             }
+            else
+                ring.enabled = false;
             yield return null;
-        }
-
-        foreach (PushedMob target in pushed)
-        {
-            if (target.mob && !target.struck)
-            {
-                ControlEffects.ApplyShockwaveHit(stats, target.mob, damagePerMob);
-                ControlEffects.BeginPushSlide(target.mob, target.origin,
-                    Calibration.Current.perks.shockwavePush * strengthMultiplier);
-            }
         }
 
         Material material = ring.sharedMaterial;
