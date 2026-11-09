@@ -35,7 +35,8 @@ public static class WeaponLevels
     }
 
     public static float CritChance(string weapon, int level, float runCritChance) =>
-        runCritChance + (weapon == Loadout.Beam ? TraitValue(weapon, level) : 0f);
+        Mathf.Min(Calibration.Current.perks.maxCritChance,
+            runCritChance + (weapon == Loadout.Beam ? TraitValue(weapon, level) : 0f));
 
     public static float Cooldown(string weapon, int level)
     {

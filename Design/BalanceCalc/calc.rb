@@ -5,7 +5,7 @@ require_relative 'game_data'
 module Calc
   RUN_SECONDS = 600
   PERK_COUNT = 16
-  OFFENSIVE_PERKS = %i[dmg firepower_range big as crit first gem_pop double_gem].freeze
+  OFFENSIVE_PERKS = %i[dmg big as crit gem_pop double_gem].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -147,7 +147,7 @@ module Calc
     end
 
     def projectile_hit_factor(st, situation)
-      return st[:projectiles] unless @hero == 'Dibeblos'
+      return st[:projectiles] unless @hero == 'Dibeblos' && st[:projectiles] > 1
       1 + (st[:projectiles] - 1) * dibeblos_side_hit_share(situation)
     end
 
@@ -174,7 +174,8 @@ module Calc
     end
 
     def standing_still_attack_multiplier(st)
-      share = data[:perks]['firepowerStandingStillModelFraction'].to_f
+      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
+      share = hero.fetch('standingStillModelFraction', 0).to_f
       1 + (st[:standing_still_max] - 1) * share
     end
 
@@ -282,7 +283,14 @@ module Calc
         crit_mult: pl[:crit_mult], first_hits: 0.0,
         max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
         gem_pop_damage: 0.0, double_gem_chance: 0.0, area: 0.0,
-        standing_still_max: 1.0 }
+        standing_still_max: hero_standing_still_max(hero) }
+    end
+
+    def hero_standing_still_max(hero)
+      return 1.0 unless @hero == 'Dibeblos'
+      start = hero.fetch('standingStillMaxAttackSpeedMultiplier', 1).to_f
+      finish = hero.fetch('standingStillMaxAttackSpeedMultiplierAtLevel5', start).to_f
+      start + (finish - start) * (@hero_level - 1) / 4.0
     end
 
     def big_shot_average(st)
@@ -292,20 +300,15 @@ module Calc
     def apply(st, perk, amount)
       case perk
       when :dmg then st[:damage] += st[:base_damage] * data[:perks]['damage'] * amount
-      when :firepower_range
-        st[:damage] += st[:base_damage] * data[:perks]['firepowerRangeDamage'] * amount * firepower_strength
-        st[:range] += weapon_range_bonus(st, amount)
-        st[:aim_wander] += data[:perks]['firepowerRangeAimWander'] * amount / mean_rarity
       when :firepower_special
-        st[:damage] += st[:base_damage] * data[:perks]['firepowerStandingStillDamage'] * amount * firepower_strength
-        st[:standing_still_max] += data[:perks]['firepowerStandingStillAttackSpeed'] * amount * firepower_strength
-        st[:aim_wander] += data[:perks]['firepowerStandingStillAimWander'] * amount
+        st[:damage] += st[:base_damage] * data[:perks]['firepowerRangeDamage'] * amount * firepower_strength
+        st[:range] = [data[:perks]['maxRange'].to_f, st[:range] + weapon_range_bonus(st, amount)].min
+        st[:aim_wander] += data[:perks]['firepowerRangeAimWander'] * amount
       when :big then st[:big_shot] += data[:perks]['bigShotDamageBonus'] * amount
       when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
       when :crit
         st[:crit] += data[:perks]['critChance'] * amount
         st[:crit_mult] += data[:perks]['critMultiplier'] * amount
-      when :first then st[:first_hits] += data[:perks]['firstHitCrits'] * amount
       when :gem_pop
         st[:gem_pop_damage] += data[:perks]['gemPopDamagePerPick'] * amount * greed_strength
       when :double_gem
@@ -470,9 +473,8 @@ if $PROGRAM_NAME == __FILE__
       (hero_values.fetch('duckDamageBonusAtLevel5', 0).to_f - hero_values.fetch('duckDamageBonus', 0).to_f) * level_t
     puts "Hero model: level #{options[:hero_level]} Developer's duck forces crits on #{(hero_values.fetch('duckModelShotShare', 0).to_f * 100).round}% of crowd hits and makes them take +#{(duck_bonus * 100).round}% damage; never on the boss."
   elsif options[:hero] == 'Dibeblos'
-    crowd = model.dibeblos_side_hit_share(:crowd) * 100
-    boss_hit = model.dibeblos_side_hit_share(:boss) * 100
-    puts "Hero model: level #{options[:hero_level]} Dibeblos's two side shots each hit #{crowd.round}% in crowds and #{boss_hit.round}% on the boss."
+    maximum = model.send(:hero_standing_still_max, hero_values)
+    puts "Hero model: level #{options[:hero_level]} Dibeblos reaches #{maximum.round(2)}× fire rate while standing still."
   else
     puts "Hero model: level #{options[:hero_level]} #{options[:hero]} has one projectile."
   end

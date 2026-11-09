@@ -625,7 +625,7 @@ public class PickHero : MonoBehaviour
     {
         switch (values.name)
         {
-            case "Dibeblos": return "Shoots three at a time, in a fan.";
+            case "Dibeblos": return "Stand still to fire faster. Hold it and glow like a tiny sun.";
             case "Druid": return "Turns a random mob into a sheep. Sheep take double damage.";
             case "Welder": return "A shield blocks one hit and pops, pushing mobs away.";
             case "Virus": return "Dashes on Space. Half the hitbox.";

@@ -17,7 +17,7 @@ public class SchoolsReshuffleTests
     }
 
     [TestCase("Virus", PerkSchool.Swift, typeof(AttackSpeedPerk))]
-    [TestCase("Dibeblos", PerkSchool.Firepower, typeof(FirepowerRangePerk))]
+    [TestCase("Dibeblos", PerkSchool.Firepower, typeof(KnockbackPerk))]
     [TestCase("Druid", PerkSchool.Control, typeof(ArmorPerk))]
     [TestCase("Welder", PerkSchool.Bulk, typeof(SlowAuraPerk))]
     public void MovedPerk_ReceivesItsNewHomeHeroBonus(string heroName,
@@ -45,7 +45,7 @@ public class SchoolsReshuffleTests
         Stats stats = CreateStats("N/A");
         var list = new PerkList(stats);
 
-        AssertTypes(list, PerkSchool.Firepower, typeof(DamagePerk), typeof(FirepowerRangePerk),
+        AssertTypes(list, PerkSchool.Firepower, typeof(DamagePerk), typeof(KnockbackPerk),
             typeof(BigShotPerk));
         AssertTypes(list, PerkSchool.Swift, typeof(AttackSpeedPerk), typeof(DodgePerk),
             typeof(MovementSpeedPerk));
@@ -72,7 +72,8 @@ public class SchoolsReshuffleTests
     [Test]
     public void IntimidateAuraUsesTheNewCardText()
     {
-        var perk = new SlowAuraPerk(1f);
+        Stats stats = CreateStats("N/A");
+        var perk = new SlowAuraPerk(1f, stats);
         perk.ApplyRarity(Rarity.Common);
 
         Assert.That(perk.GetNameWithRarity(),

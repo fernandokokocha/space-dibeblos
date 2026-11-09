@@ -20,7 +20,7 @@ public class GreedPerkTests
     public void DoubleGemPerk_StacksRarityAndHomeBonusAndCapsAtOneHundredPercent()
     {
         Stats stats = CreateObject("Politician").AddComponent<Stats>();
-        var perk = new DoubleGemPerk(1f) { strengthMultiplier = 1.5f };
+        var perk = new DoubleGemPerk(1f, stats) { strengthMultiplier = 1.5f };
         perk.ApplyRarity(Rarity.Rare);
 
         perk.callback(stats, perk);
@@ -169,19 +169,18 @@ public class GreedPerkTests
     }
 
     [Test]
-    public void GemPopPerk_AddsDamageAndPullRangeWithRarity()
+    public void GemPopPerk_AddsDamageButLeavesPullRangeAlone()
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         var perk = new GemPopPerk(1f, stats);
         perk.ApplyRarity(Rarity.Rare);
 
         Assert.That(perk.GetNameWithRarity(),
-            Is.EqualTo("Gems pop when picked up: 1.05 damage to nearby mobs, +3 gem pull range"));
+            Is.EqualTo("Gems pop when picked up: 1.05 damage to nearby mobs"));
         perk.callback(stats, perk);
 
         Assert.That(stats.gemPopDamage, Is.EqualTo(1.05f).Within(.0001f));
-        Assert.That(stats.pullGemsRange,
-            Is.EqualTo(stats.basePullGemsRange + 3f));
+        Assert.That(stats.pullGemsRange, Is.EqualTo(stats.basePullGemsRange));
     }
 
     [Test]

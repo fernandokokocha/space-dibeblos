@@ -57,14 +57,16 @@ public class BulletTests
         GameObject playerObject = new GameObject("Player");
         GameObject statsObject = new GameObject("Stats");
         GameObject bulletObject = CreateProjectile("Secondary piercing bullet");
+        Random.State randomState = Random.state;
 
         try
         {
             playerObject.tag = "Player";
             Stats stats = statsObject.AddComponent<Stats>();
             stats.range = 8f;
-            stats.critChance = 1f;
+            stats.critChance = Calibration.Current.perks.maxCritChance;
             stats.lifesteal = .25f;
+            Random.InitState(1);
 
             Bullet bullet = bulletObject.AddComponent<Bullet>();
             bullet.Setup(stats, 10f, false, true, null);
@@ -76,6 +78,7 @@ public class BulletTests
         }
         finally
         {
+            Random.state = randomState;
             Object.DestroyImmediate(bulletObject);
             Object.DestroyImmediate(statsObject);
             Object.DestroyImmediate(playerObject);

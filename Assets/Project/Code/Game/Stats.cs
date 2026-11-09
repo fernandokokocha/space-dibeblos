@@ -21,7 +21,7 @@ public class Stats : MonoBehaviour
     [System.NonSerialized] public int projectiles = 1;
     [System.NonSerialized] public float projectileFanDegrees = 20f;
     [System.NonSerialized] public float aimWander;
-    [System.NonSerialized] public float firepowerStandingStillMaxMultiplier = 1f;
+    [System.NonSerialized] public float knockback;
 
     [System.NonSerialized] public float baseLifesteal = 0.0f;
     [System.NonSerialized] public float lifesteal = 0.0f;
@@ -34,12 +34,12 @@ public class Stats : MonoBehaviour
 
     [System.NonSerialized] public float critChance = 0f;
     [System.NonSerialized] public float baseCritChance = 0f;
+    [System.NonSerialized] public float weaponCritChanceBonus;
 
     [System.NonSerialized] public float critMultiplier = 2f;
     [System.NonSerialized] public float baseCritMultiplier = 2f;
 
     [System.NonSerialized] public float critKillPopDamageShare;
-    [System.NonSerialized] public int guaranteedFirstCritHits;
     [System.NonSerialized] public int critHealingRanks;
 
     [System.NonSerialized] public float dodge = 0f;
@@ -106,7 +106,7 @@ public class Stats : MonoBehaviour
         baseDamage = damage = values.damage;
         baseProjectiles = projectiles = values.projectiles;
         aimWander = 0f;
-        firepowerStandingStillMaxMultiplier = 1f;
+        knockback = 0f;
         baseRange = range = values.range;
         baseMovementSpeed = movementSpeed = values.movementSpeed;
         baseCritChance = critChance = values.critChance;
@@ -122,10 +122,12 @@ public class Stats : MonoBehaviour
 
         HeroCalibration hero = Calibration.Current.heroes.FirstOrDefault(value => value.name == klass);
         int heroLevel = gameSetup.LevelOf(HeroLevels.Kind, klass);
-        projectiles = baseProjectiles + (hero == null ? 0 : hero.extraProjectiles);
-        projectileFanDegrees = hero != null && hero.projectileFanDegrees > 0f
-            ? HeroLevels.PerkValue(klass, heroLevel)
-            : 20f;
+        projectiles = baseProjectiles;
+        projectileFanDegrees = 20f;
+        weaponCritChanceBonus = gameSetup.weapon == Loadout.Beam
+            ? WeaponLevels.TraitValue(gameSetup.weapon,
+                gameSetup.LevelOf(WeaponLevels.Kind, gameSetup.weapon))
+            : 0f;
 
         movementSpeed = baseMovementSpeed;
         hpRegenPerMinute = baseHpRegenPerMinute;

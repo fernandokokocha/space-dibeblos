@@ -2,10 +2,10 @@ using NUnit.Framework;
 
 public class WeaponSpreadTests
 {
-    [TestCase(1, 20f)]
-    [TestCase(3, 17f)]
-    [TestCase(5, 14f)]
-    public void DibeblosFanNarrowsWithHeroLevel(int level, float expected)
+    [TestCase(1, 2f)]
+    [TestCase(3, 2.5f)]
+    [TestCase(5, 3f)]
+    public void DibeblosStandingStillSpeedGrowsWithHeroLevel(int level, float expected)
     {
         Assert.That(HeroLevels.PerkValue("Dibeblos", level), Is.EqualTo(expected));
     }

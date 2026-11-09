@@ -64,7 +64,6 @@ public class RunSummaryView : MonoBehaviour
             $"Dashes used while hiccup-stuck\n{run.HiccupDashesUsedText()}\n\n" +
             $"Hits blocked by shield\n{run.ShieldHitsBlockedText()}" + feather + "\n\n" +
             $"Rubber duck crits\n{run.DuckCritsText()}\n\n" +
-            $"First-hit crits\n{run.FirstHitCritsText()}\n\n" +
             $"Dodges\n{run.DodgesText()}\n\n" +
             $"Perk freezes\n{run.PerkFreezesText()}\n\n" +
             $"Area\n{run.AreaText()}\n\n" +

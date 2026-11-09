@@ -18,10 +18,11 @@ public class CalibrationTests
         Assert.That(data.Hero("Dibeblos").homeSchoolBonus, Is.EqualTo(.5f));
         Assert.That(data.Hero("Dibeblos").jokeLine, Is.EqualTo("Doesn't aim."));
         Assert.That(data.Hero("Dibeblos").heroPerkText,
-            Is.EqualTo("Shoots three at a time"));
-        Assert.That(data.Hero("Dibeblos").extraProjectiles, Is.EqualTo(2));
-        Assert.That(data.Hero("Dibeblos").projectileFanDegrees, Is.EqualTo(20f));
-        Assert.That(data.Hero("Dibeblos").projectileFanDegreesAtLevel5, Is.EqualTo(14f));
+            Is.EqualTo("Stand still to fire up to 2× faster"));
+        Assert.That(data.Hero("Dibeblos").standingStillRampSeconds, Is.EqualTo(1.5f));
+        Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplier, Is.EqualTo(2f));
+        Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplierAtLevel5,
+            Is.EqualTo(3f));
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
         Assert.That(data.Hero("Druid").polymorphInterval, Is.EqualTo(6f));
@@ -158,7 +159,7 @@ public class CalibrationTests
         Assert.That(data.xp.perLevel, Is.EqualTo(2));
         Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
         Assert.That(data.perks.movementSpeed, Is.EqualTo(.05f));
-        Assert.That(data.perks.pullRange, Is.EqualTo(1f));
+        Assert.That(data.player.pullRange, Is.EqualTo(6f));
         Assert.That(data.perks.rerollsPerPick, Is.EqualTo(1f));
         Assert.That(data.perks.gemPopDamagePerPick, Is.EqualTo(.35f));
         Assert.That(data.perks.gemPopRadius, Is.EqualTo(1.5f));
@@ -196,7 +197,14 @@ public class CalibrationTests
         Assert.That(data.perks.bulkBurnDuration, Is.EqualTo(2f));
         Assert.That(data.perks.bigShotInterval, Is.EqualTo(5));
         Assert.That(data.perks.bigShotDamageBonus, Is.EqualTo(.5f));
-        Assert.That(data.perks.bigShotKnockback, Is.EqualTo(1.5f));
+        Assert.That(data.perks.knockback, Is.EqualTo(.25f));
+        Assert.That(data.perks.maxKnockback, Is.EqualTo(3f));
+        Assert.That(data.perks.maxCritChance, Is.EqualTo(.9f));
+        Assert.That(data.perks.maxFreezeChance, Is.EqualTo(.9f));
+        Assert.That(data.perks.maxSlowAura, Is.EqualTo(.9f));
+        Assert.That(data.perks.maxDoubleGemChance, Is.EqualTo(1f));
+        Assert.That(data.perks.maxMovementSpeedBonus, Is.EqualTo(1.5f));
+        Assert.That(data.perks.maxRange, Is.EqualTo(12f));
         Assert.That(data.perks.bigShotVisualScale, Is.EqualTo(1.6f));
         Assert.That(data.rarity.rareAbove, Is.EqualTo(80f));
         Assert.That(data.rarity.epicAbove, Is.EqualTo(95f));

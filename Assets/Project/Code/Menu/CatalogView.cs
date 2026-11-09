@@ -32,11 +32,11 @@ public static class CatalogData
     public static readonly CatalogPerkEntry[] Perks =
     {
         new CatalogPerkEntry(typeof(DamagePerk), PerkSchool.Firepower, "+20% damage"),
-        new CatalogPerkEntry(typeof(FirepowerRangePerk), PerkSchool.Firepower, "Damage, range, wander"),
+        new CatalogPerkEntry(typeof(KnockbackPerk), PerkSchool.Firepower, "Hits push mobs away"),
         new CatalogPerkEntry(typeof(BigShotPerk), PerkSchool.Firepower, "Every 5th shot is big"),
-        new CatalogPerkEntry(typeof(FirepowerStandingStillPerk), PerkSchool.Firepower, "Stand-still barrage", true),
-        new CatalogPerkEntry(typeof(CritStatsPerk), PerkSchool.Precision, "Crit chance and damage"),
-        new CatalogPerkEntry(typeof(FirstHitCritPerk), PerkSchool.Precision, "First hits always crit"),
+        new CatalogPerkEntry(typeof(FirepowerRangePerk), PerkSchool.Firepower, "Damage, range, wander", true),
+        new CatalogPerkEntry(typeof(CritChancePerk), PerkSchool.Precision, "Crit chance"),
+        new CatalogPerkEntry(typeof(CritMultiplierPerk), PerkSchool.Precision, "Crit multiplier"),
         new CatalogPerkEntry(typeof(CritKillPopPerk), PerkSchool.Precision, "Crit kills pop"),
         new CatalogPerkEntry(typeof(CritHealingPerk), PerkSchool.Precision, "Crits heal", true),
         new CatalogPerkEntry(typeof(HPRegenPerk), PerkSchool.Bulk, "HP regeneration"),

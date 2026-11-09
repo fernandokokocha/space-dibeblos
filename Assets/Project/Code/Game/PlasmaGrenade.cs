@@ -87,7 +87,7 @@ public class PlasmaGrenade : MonoBehaviour
             bool naturalCrit = Random.Range(0f, 1f) < stats.critChance;
             CritResult crit = CritResolver.Resolve(mob, naturalCrit,
                 stats.damage * damageMultiplier * BigShot.DamageMultiplier(stats, isBigShot),
-                stats.critMultiplier, stats.guaranteedFirstCritHits);
+                stats.critMultiplier);
             float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             if (hpBeforeHit <= 0f) continue;
@@ -97,7 +97,7 @@ public class PlasmaGrenade : MonoBehaviour
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
-            BigShot.ApplyKnockback(mob, player ? player.position : center, isBigShot);
+            BigShot.ApplyKnockback(stats, mob, player ? player.position : center, isBigShot);
             if (playerHealth)
                 playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);
             if (crit.isCrit && messageManager) messageManager.SpawnCritMessage(collider.transform.position);

@@ -32,7 +32,7 @@ public static class PerkSchoolVisuals
 
     private static int Variant(IPerk perk)
     {
-        if (perk is DamagePerk || perk is FirstHitCritPerk || perk is ArmorPerk) return 1;
+        if (perk is DamagePerk || perk is CritMultiplierPerk || perk is ArmorPerk) return 1;
         if (perk is HPRegenPerk) return 2;
         return 0;
     }

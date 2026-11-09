@@ -122,7 +122,7 @@ public sealed class PetRockRuntime : MonoBehaviour
         bool rolledCrit = naturalCrit ?? (Random.value < stats.critChance);
         float baseDamage = stats.damage * Calibration.Current.passives.petRockDamageMultiplier;
         CritResult crit = CritResolver.Resolve(mob.transform, rolledCrit, baseDamage,
-            stats.critMultiplier, stats.guaranteedFirstCritHits);
+            stats.critMultiplier);
         float hpBeforeHit = mobHealth.currentHP;
         mobHealth.DealDamage(-Mathf.Min(crit.damage, hpBeforeHit), null, Loadout.PetRock);
         float damageDealt = hpBeforeHit - mobHealth.currentHP;
@@ -141,6 +141,7 @@ public sealed class PetRockRuntime : MonoBehaviour
 
         DogFetch.ApplyKnockback(mob.transform, player.position,
             Calibration.Current.passives.petRockKnockback);
+        BigShot.ApplyKnockback(stats, mob.transform, player.position, false);
         return true;
     }
 }

@@ -87,7 +87,7 @@ public class ControlPerkTests
         try
         {
             Stats stats = player.AddComponent<Stats>();
-            var perk = new SlowAuraPerk(1f);
+            var perk = new SlowAuraPerk(1f, stats);
             perk.ApplyRarity(Rarity.Common);
 
             SlowAuraPerk.Apply(stats, perk);

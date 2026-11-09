@@ -16,9 +16,11 @@ public class PerkRarityTests
     [Test]
     public void NewStatPerks_BelongToTheirDesignedSchools()
     {
-        Assert.That(new MovementSpeedPerk(1).school, Is.EqualTo(PerkSchool.Swift));
+        var stats = new GameObject("Stats").AddComponent<Stats>();
+        Assert.That(new MovementSpeedPerk(1, stats).school, Is.EqualTo(PerkSchool.Swift));
         Assert.That(new RerollPerk(1).school, Is.EqualTo(PerkSchool.Greed));
-        Assert.That(new DoubleGemPerk(1).school, Is.EqualTo(PerkSchool.Greed));
+        Assert.That(new DoubleGemPerk(1, stats).school, Is.EqualTo(PerkSchool.Greed));
+        UnityEngine.Object.DestroyImmediate(stats.gameObject);
     }
 
     [TestCase(Rarity.Common, 1)]
@@ -37,11 +39,12 @@ public class PerkRarityTests
                 float before = testCase.appliedBonus(stats);
 
                 perk.ApplyRarity(rarity);
+                string cardText = perk.GetNameWithRarity();
                 perk.callback(stats, perk);
 
                 Assert.That(perk.rarity, Is.EqualTo(rarity), testCase.label);
                 Assert.That(perk.GetRarityMultiplier(), Is.EqualTo(multiplier), testCase.label);
-                Assert.That(perk.GetNameWithRarity(),
+                Assert.That(cardText,
                     Is.EqualTo(ExpectedName(perk, multiplier)), testCase.label);
                 Assert.That(testCase.appliedBonus(stats) - before,
                     Is.EqualTo(testCase.baseBonus() * multiplier).Within(0.0001f), testCase.label);
@@ -65,9 +68,9 @@ public class PerkRarityTests
             () => Mathf.RoundToInt(Calibration.Current.perks.hpRegen));
         yield return Case("dodge", stats => new DodgePerk(1, stats), stats => stats.dodge,
             () => Calibration.Current.perks.dodge);
-        yield return Case("movement speed", stats => new MovementSpeedPerk(1), stats => stats.movementSpeed,
+        yield return Case("movement speed", stats => new MovementSpeedPerk(1, stats), stats => stats.movementSpeed,
             () => Calibration.Current.player.movementSpeed * Calibration.Current.perks.movementSpeed);
-        yield return Case("double gems", stats => new DoubleGemPerk(1),
+        yield return Case("double gems", stats => new DoubleGemPerk(1, stats),
             stats => stats.doubleGemChance,
             () => Calibration.Current.perks.doubleGemChancePerPick);
     }

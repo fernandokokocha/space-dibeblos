@@ -5,14 +5,17 @@ using UnityEngine;
 public class MovementTests
 {
     [Test]
-    public void StandingStill_NoLongerChangesDibeblosAttackSpeed()
+    public void DibeblosStandingStill_RampsToEachHeroLevelsValue()
     {
         HeroCalibration values = Calibration.Current.Hero("Dibeblos");
-        var perk = new StandingStillAttackSpeed(false, values);
-
-        perk.Advance(30f, false);
-        Assert.That(perk.AttackSpeedMultiplier, Is.EqualTo(1f));
-        Assert.That(perk.AtFullSpeed, Is.False);
+        for (int level = 1; level <= 5; level++)
+        {
+            var perk = new StandingStillAttackSpeed(true, values, level);
+            perk.Advance(values.standingStillRampSeconds, false);
+            Assert.That(perk.AttackSpeedMultiplier,
+                Is.EqualTo(HeroLevels.PerkValue("Dibeblos", level)).Within(.001f));
+            Assert.That(perk.AtFullSpeed, Is.True);
+        }
     }
 
     [TestCase("Druid")]
@@ -29,23 +32,22 @@ public class MovementTests
     }
 
     [Test]
-    public void FirepowerSpecial_RampsOverConfiguredTimeAndDropsImmediatelyOnMovement()
+    public void DibeblosStandingStill_DoesNotChangeDamageOrWanderAndDropsOnMovement()
     {
         var player = new GameObject("Stats");
         try
         {
             Stats stats = player.AddComponent<Stats>();
-            var standingStill = new StandingStillAttackSpeed(stats);
-
-            standingStill.Advance(30f, false);
-            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1f));
-
-            stats.firepowerStandingStillMaxMultiplier = 1.5f;
-            standingStill.Advance(Calibration.Current.perks.firepowerStandingStillRampSeconds * .5f, false);
-            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1.25f).Within(.001f));
-            standingStill.Advance(Calibration.Current.perks.firepowerStandingStillRampSeconds * .5f, false);
-            Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1.5f).Within(.001f));
+            float damage = stats.damage;
+            float wander = stats.aimWander;
+            HeroCalibration values = Calibration.Current.Hero("Dibeblos");
+            var standingStill = new StandingStillAttackSpeed(true, values, 1);
+            standingStill.Advance(values.standingStillRampSeconds, false);
+            Assert.That(standingStill.AttackSpeedMultiplier,
+                Is.EqualTo(values.standingStillMaxAttackSpeedMultiplier).Within(.001f));
             Assert.That(standingStill.AtFullSpeed, Is.True);
+            Assert.That(stats.damage, Is.EqualTo(damage));
+            Assert.That(stats.aimWander, Is.EqualTo(wander));
 
             standingStill.Advance(.01f, true);
             Assert.That(standingStill.AttackSpeedMultiplier, Is.EqualTo(1f));

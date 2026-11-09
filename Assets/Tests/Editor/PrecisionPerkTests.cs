@@ -26,7 +26,7 @@ public class PrecisionPerkTests
             new[] { PerkSchool.Precision, PerkSchool.Firepower, PerkSchool.Bulk },
             new System.Random(3));
         Assert.That(normals.Single(perk => perk.school == PerkSchool.Precision).GetType(),
-            Is.EqualTo(typeof(CritStatsPerk)).Or.EqualTo(typeof(FirstHitCritPerk))
+            Is.EqualTo(typeof(CritChancePerk)).Or.EqualTo(typeof(CritMultiplierPerk))
                 .Or.EqualTo(typeof(CritKillPopPerk)));
 
         var perk = new CritKillPopPerk(1f, stats);
@@ -51,62 +51,27 @@ public class PrecisionPerkTests
     [TestCase(Rarity.Common, 1f)]
     [TestCase(Rarity.Rare, 3f)]
     [TestCase(Rarity.Epic, 6f)]
-    public void CombinedCritPerk_AddsChanceAndMultiplier(Rarity rarity, float strength)
+    public void CritChanceAndMultiplier_AreSeparateCardsAndStats(Rarity rarity, float strength)
     {
         Stats stats = CreateObject("Stats").AddComponent<Stats>();
         stats.InitializeFromCalibration();
-        var perk = new CritStatsPerk(1f);
-        perk.ApplyRarity(rarity);
+        var chance = new CritChancePerk(1f, stats);
+        var multiplier = new CritMultiplierPerk(1f);
+        chance.ApplyRarity(rarity);
+        multiplier.ApplyRarity(rarity);
+        string chanceCard = chance.GetNameWithRarity();
 
-        perk.callback(stats, perk);
+        chance.callback(stats, chance);
 
         Assert.That(stats.critChance, Is.EqualTo(.01f + .08f * strength).Within(.0001f));
+        Assert.That(stats.critMultiplier, Is.EqualTo(2f));
+        Assert.That(chanceCard, Does.Contain($"+{8 * strength:0}% crit chance"));
+
+        multiplier.callback(stats, multiplier);
+        Assert.That(stats.critChance, Is.EqualTo(.01f + .08f * strength).Within(.0001f));
         Assert.That(stats.critMultiplier, Is.EqualTo(2f + .3f * strength).Within(.0001f));
-        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{8 * strength:0}% crit chance"));
-        Assert.That(perk.GetNameWithRarity(), Does.Contain($"+{30 * strength:0}% crit multiplier"));
-    }
-
-    [Test]
-    public void FirstHitCrits_AreCountedSeparatelyForEachMob()
-    {
-        Transform first = CreateObject("First mob").transform;
-        Transform second = CreateObject("Second mob").transform;
-
-        Assert.That(CritResolver.Resolve(first, false, 1f, 2f, 2).forcedByFirstHits, Is.True);
-        Assert.That(CritResolver.Resolve(first, false, 1f, 2f, 2).forcedByFirstHits, Is.True);
-        Assert.That(CritResolver.Resolve(first, false, 1f, 2f, 2).isCrit, Is.False);
-        Assert.That(CritResolver.Resolve(first, true, 1f, 2f, 2).isCrit, Is.True,
-            "the hit after the guarantee still uses its natural crit roll");
-        Assert.That(CritResolver.Resolve(second, false, 1f, 2f, 2).forcedByFirstHits, Is.True);
-    }
-
-    [Test]
-    public void FirstHitCrits_AreRecordedInTelemetry()
-    {
-        Transform mob = CreateObject("Mob").transform;
-        var recorder = RunTelemetryRecorder.Begin(() => 0f, null);
-        CritResult result = CritResolver.Resolve(mob, false, 2f, 2f, 1);
-
-        CritResolver.RecordForcedCritBonus(result, 10f, null);
-
-        RunTelemetry telemetry = recorder.Finish();
-        Assert.That(telemetry.version, Is.EqualTo(RunTelemetry.CurrentVersion));
-        Assert.That(telemetry.forcedCrits.Single().source, Is.EqualTo(CritResolver.FirstHitsSource));
-        Assert.That(telemetry.forcedCrits.Single().count, Is.EqualTo(1));
-        Assert.That(telemetry.forcedCritBonusDamage.Single().value, Is.EqualTo(2f));
-    }
-
-    [Test]
-    public void FirstHitCritPerk_AppliesRarityAndRoundsHomeBonusDown()
-    {
-        Stats stats = CreateObject("Stats").AddComponent<Stats>();
-        var perk = new FirstHitCritPerk(1f, stats) { strengthMultiplier = 1.5f };
-        perk.ApplyRarity(Rarity.Rare);
-
-        perk.callback(stats, perk);
-
-        Assert.That(stats.guaranteedFirstCritHits, Is.EqualTo(4));
-        Assert.That(perk.GetNameWithRarity(), Is.EqualTo("The first 8 hits on each mob always crit"));
+        Assert.That(multiplier.GetNameWithRarity(),
+            Does.Contain($"+{30 * strength:0}% crit multiplier"));
     }
 
     [Test]

@@ -37,7 +37,7 @@ public class CatalogTests
         {
             new DamagePerk(1f),
             new HPRegenPerk(1f),
-            new FreezeChancePerk(1f)
+            new FreezeChancePerk(1f, new GameObject("Stats").AddComponent<Stats>())
         };
 
         Assert.That(CatalogDiscovery.OfferPerks(setup, offered), Is.True);

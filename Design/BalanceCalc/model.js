@@ -6,7 +6,7 @@
   "use strict";
   const RUN_SECONDS = 600;
   const PERK_COUNT = 16;
-  const OFFENSIVE = ["dmg", "firepower_range", "big", "as", "crit", "first", "gem_pop", "double_gem"];
+  const OFFENSIVE = ["dmg", "big", "as", "crit", "gem_pop", "double_gem"];
   const SITUATIONS = ["worst", "typical", "best"];
   const deepCopy = value => JSON.parse(JSON.stringify(value));
 
@@ -117,7 +117,7 @@
     effectiveProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?2:1); }
     damagingProjectiles(st,situation) { return this.projectileHitFactor(st,situation)*(this.passive==="Magic Mirror"?1+this.mirrorDamageMultiplier():1); }
     projectileHitFactor(st,situation) {
-      if(this.hero!=="Dibeblos")return st.projectiles;
+      if(this.hero!=="Dibeblos"||st.projectiles<=1)return st.projectiles;
       return 1+(st.projectiles-1)*this.dibeblosSideHitShare(situation);
     }
     dibeblosSideHitShare(situation) {
@@ -134,7 +134,10 @@
       const direct=Math.min(1,Math.sqrt((situation==="boss"?15:5)/st.aimWander));
       return situation==="boss"?direct:.6+.4*direct;
     }
-    standingStillAttackMultiplier(st) { return 1+(st.standingStillMax-1)*this.raw.perks.firepowerStandingStillModelFraction; }
+    standingStillAttackMultiplier(st) {
+      const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
+      return 1+(st.standingStillMax-1)*(+hero.standingStillModelFraction||0);
+    }
     firepowerStrength() {
       const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
       return hero.homeSchool==="Firepower"?1+(+hero.homeSchoolBonus||0):1;
@@ -197,29 +200,26 @@
     startStats(w) {
       const p=this.raw.player, damage=p.damage;
       const hero=this.raw.heroes.find(h=>h.name===this.hero)||{};
-      return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles+(+hero.extraProjectiles||0),
+      const standingStart=+hero.standingStillMaxAttackSpeedMultiplier||1;
+      const standingEnd=+hero.standingStillMaxAttackSpeedMultiplierAtLevel5||standingStart;
+      const standingStillMax=this.hero==="Dibeblos"?standingStart+(standingEnd-standingStart)*(this.heroLevel-1)/4:1;
+      return {damage,baseDamage:damage,attackSpeed:1/w.cd,baseAs:1/w.cd,projectiles:+p.projectiles,
         bigShot:0,crit:+p.critChance,weaponCrit:w.critBonus,critMult:+p.critMultiplier,
-        firstHits:0,maxHp:+p.hp,range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax:1,
+        firstHits:0,maxHp:+p.hp,range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax,
         gemPopDamage:0,doubleGemChance:0,area:0};
     }
     bigShotAverage(st) { return 1+st.bigShot/+this.raw.perks.bigShotInterval; }
     apply(st,perk,amount) {
       const p=this.raw.perks;
       if(perk==="dmg") st.damage+=st.baseDamage*p.damage*amount;
-      if(perk==="firepower_range") {
-        st.damage+=st.baseDamage*p.firepowerRangeDamage*amount*this.firepowerStrength();
-        st.range+=st.baseRange*p.range*amount*this.firepowerStrength();
-        st.aimWander+=p.firepowerRangeAimWander*amount/this.meanRarity();
-      }
       if(perk==="firepower_special") {
-        st.damage+=st.baseDamage*p.firepowerStandingStillDamage*amount*this.firepowerStrength();
-        st.standingStillMax+=p.firepowerStandingStillAttackSpeed*amount*this.firepowerStrength();
-        st.aimWander+=p.firepowerStandingStillAimWander*amount;
+        st.damage+=st.baseDamage*p.firepowerRangeDamage*amount*this.firepowerStrength();
+        st.range=Math.min(+p.maxRange,st.range+st.baseRange*p.range*amount*this.firepowerStrength());
+        st.aimWander+=p.firepowerRangeAimWander*amount;
       }
       if(perk==="big") st.bigShot+=p.bigShotDamageBonus*amount;
       if(perk==="as") st.attackSpeed+=st.baseAs*p.attackSpeed*amount;
       if(perk==="crit") { st.crit+=p.critChance*amount; st.critMult+=p.critMultiplier*amount; }
-      if(perk==="first") st.firstHits+=p.firstHitCrits*amount;
       if(perk==="gem_pop") st.gemPopDamage+=p.gemPopDamagePerPick*amount*this.greedStrength();
       if(perk==="double_gem") st.doubleGemChance=Math.min(1,st.doubleGemChance+p.doubleGemChancePerPick*amount*this.greedStrength());
       if(perk==="area") st.area+=p.area*amount*this.controlStrength();

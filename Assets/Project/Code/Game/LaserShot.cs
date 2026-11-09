@@ -85,8 +85,7 @@ public static class LaserShot
                 mobHealth.transform.parent : mobHealth.transform;
             CritResult crit = CritResolver.Resolve(mobTransform, naturalCrit,
                 DamageForHit(stats.damage, i, damageMultiplier, weaponLevel) *
-                    BigShot.DamageMultiplier(stats, isBigShot), stats.critMultiplier,
-                    stats.guaranteedFirstCritHits);
+                    BigShot.DamageMultiplier(stats, isBigShot), stats.critMultiplier);
             float damage = crit.damage;
 
             Mob mob = mobHealth.GetComponentInParent<Mob>();
@@ -100,7 +99,7 @@ public static class LaserShot
                 crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob);
-            BigShot.ApplyKnockback(mobTransform, player.position, isBigShot);
+            BigShot.ApplyKnockback(stats, mobTransform, player.position, isBigShot);
             playerHealth.Heal(damageDealt * stats.lifesteal, Loadout.VampireFangs);
             if (crit.isCrit) messageManager.SpawnCritMessage(hits[i].collider.transform.position);
         }

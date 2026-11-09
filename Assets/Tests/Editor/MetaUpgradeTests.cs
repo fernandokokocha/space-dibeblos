@@ -44,7 +44,7 @@ public class MetaUpgradeTests
         finally { Object.DestroyImmediate(setup); }
     }
 
-    [TestCase("Dibeblos", 1, 20f)] [TestCase("Dibeblos", 3, 17f)] [TestCase("Dibeblos", 5, 14f)]
+    [TestCase("Dibeblos", 1, 2f)] [TestCase("Dibeblos", 3, 2.5f)] [TestCase("Dibeblos", 5, 3f)]
     [TestCase("Druid", 1, 6f)] [TestCase("Druid", 3, 4.5f)] [TestCase("Druid", 5, 3f)]
     [TestCase("Welder", 1, 8f)] [TestCase("Welder", 3, 6f)] [TestCase("Welder", 5, 4f)]
     [TestCase("Virus", 1, 4f)] [TestCase("Virus", 3, 3f)] [TestCase("Virus", 5, 2f)]
@@ -56,7 +56,7 @@ public class MetaUpgradeTests
     }
 
     [Test]
-    public void DibeblosStartsWithThreeProjectilesAndOtherHeroesStartWithOne()
+    public void EveryHeroStartsWithOneProjectile()
     {
         foreach (string hero in Calibration.Current.heroes.Select(value => value.name))
         {
@@ -67,7 +67,7 @@ public class MetaUpgradeTests
                 setup.klass = hero;
                 Stats stats = player.AddComponent<Stats>();
                 stats.Setup(setup);
-                Assert.That(stats.projectiles, Is.EqualTo(hero == "Dibeblos" ? 3 : 1), hero);
+                Assert.That(stats.projectiles, Is.EqualTo(1), hero);
             }
             finally { Object.DestroyImmediate(player); Object.DestroyImmediate(setup); }
         }

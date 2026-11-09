@@ -200,7 +200,7 @@ public class PerkListTests
             new[] { PerkSchool.Firepower }, new System.Random(2));
 
         Assert.That(offer, Has.Count.EqualTo(1));
-        Assert.That(offer.Single(), Is.TypeOf<FirepowerStandingStillPerk>());
+        Assert.That(offer.Single(), Is.TypeOf<FirepowerRangePerk>());
     }
 
     [Test]
@@ -214,7 +214,7 @@ public class PerkListTests
         Assert.That(offer, Has.Count.EqualTo(3));
         Assert.That(offer.Any(perk => perk is CritHealingPerk), Is.True);
         Assert.That(offer.Any(perk => perk is BulkBurnPerk), Is.True);
-        Assert.That(offer.Any(perk => perk is FirepowerStandingStillPerk), Is.True);
+        Assert.That(offer.Any(perk => perk is FirepowerRangePerk), Is.True);
     }
 
     [Test]

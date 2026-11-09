@@ -15,19 +15,19 @@ public class PerkList
         float[] weight = Calibration.Current.perks.weights;
         perks = new List<IPerk> {
             new AttackSpeedPerk(weight[0]), new DamagePerk(weight[1]),
-            new FirepowerRangePerk(weight[2]),
+            new KnockbackPerk(weight[2], stats),
             new BigShotPerk(weight[1], stats),
-            new FirepowerStandingStillPerk(weight[1], stats),
-            new CritStatsPerk(weight[3]), new FirstHitCritPerk(weight[4], stats),
+            new FirepowerRangePerk(weight[1], stats),
+            new CritChancePerk(weight[3], stats), new CritMultiplierPerk(weight[4]),
             new ArmorPerk(weight[5]), new HPRegenPerk(weight[6]),
             new BulkBurnPerk(weight[5], stats),
             new DodgePerk(weight[8], stats),
             new MaxHpPerk(weight[7]),
-            new MovementSpeedPerk(weight[9]),
+            new MovementSpeedPerk(weight[9], stats),
             new RerollPerk(weight[10]),
-            new GemPopPerk(weight[11], stats), new DoubleGemPerk(weight[12]),
+            new GemPopPerk(weight[11], stats), new DoubleGemPerk(weight[12], stats),
             new GemHealingPerk(weight[10], stats),
-            new FreezeChancePerk(weight[2]), new AreaPerk(weight[2]), new SlowAuraPerk(weight[2]),
+            new FreezeChancePerk(weight[2], stats), new AreaPerk(weight[2]), new SlowAuraPerk(weight[2], stats),
             new ShockwavePerk(weight[2]), new CritKillPopPerk(weight[3], stats),
             new CloseCallPerk(weight[8], stats), new CritHealingPerk(weight[3], stats)
         };

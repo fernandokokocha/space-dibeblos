@@ -330,6 +330,7 @@ public class RunSummaryTests
             0, false, "Blob", null, telemetry);
 
         Assert.That(RunSummaryView.SummaryText(run), Does.Contain("Time at full speed\n0:13"));
+        Assert.That(RunSummaryView.SummaryText(run), Does.Not.Contain("First-hit crits"));
     }
 
     [Test]
