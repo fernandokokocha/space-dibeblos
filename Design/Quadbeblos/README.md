@@ -21,14 +21,15 @@ The user's notes after playing the 0.9 build. Everything here ships in one relea
 | perk rework | Perks and limits · More projectiles · Hero levels and the Politician · Currency cap | now, in parallel |
 | | Area icon | after Perks and limits (the card texts change there first) |
 | | Teach the calculator | after the four above are merged (it reads their calibration) |
+| | Calibration run | last, after everything else is merged and the calculator is taught |
 
 Snappier shockwave and Mob crowd movement both touch how mobs get pushed. Whichever is built second
 starts from the other's merged code. More projectiles, Hero levels and the Politician, and Perks and
 limits (Dibeblos's hero perk) all touch `HeroLevels.cs`; the same rule applies.
 
-The perk rework's final rebalance comes last, after everything else is merged and the calculator
-is taught, so its numbers are tuned against the finished game. It is a session, not a card; its
-starting points are the "Left to the rebalance run" section of `perk-rework.md`.
+The perk rework's final rebalance is the Calibration run card. It comes last, so its numbers are
+tuned against the finished game; its starting points are the "Left to the rebalance run" section
+of `perk-rework.md`.
 
 ## Conventions
 
