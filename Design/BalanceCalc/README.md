@@ -1,8 +1,8 @@
 # Balance calculator
 
 Open `index.html` directly in a browser. It is a local, interactive balance lab: no server, package
-install or build step. Every slider redraws all five charts for all four weapons and both random and
-focused perk picking. **Export calibration.json** downloads a file ready to replace
+install or build step. Every slider redraws all five charts for all four weapons, the random baseline,
+and all six focused three-school builds for the selected hero. **Export calibration.json** downloads a file ready to replace
 `Assets/Project/Resources/calibration.json`.
 
 The page starts from a generated copy of that game file (`calibration-data.js`). This avoids the
@@ -14,9 +14,10 @@ JSON without changing the project; export preserves every field and the editable
 
 - Level and seconds-between-levels model every second, including excess XP carried through one or
   several level-ups.
-- Crowd DPS uses each weapon's real cooldown, piercing/fetch/blast behaviour, overkill cap, secondary
-  projectiles, crits, Firepower aim wander and the selected passive. Bomb shrine bursts appear on
-  the DPS curve.
+- Crowd DPS uses each weapon's real cooldown, piercing/fetch/blast behaviour, overkill cap, weapon-level
+  projectiles and their fan, crits, Firepower aim wander and the selected passive. It also includes
+  crit-kill pops, freeze's doubled damage, shockwaves, Bulk burn, dodge zaps and the Druid's sheep.
+  Precision-shrine bomb bursts appear on the DPS curve.
 - Damage ÷ spawned HP/s compares the build with each phase's weighted wave supply. Above 1× clears
   new spawns; below 1× grows the crowd.
 - Boss time is the 100 HP Solbebid at 10:00 under focused fire.
@@ -35,10 +36,14 @@ JSON without changing the project; export preserves every field and the editable
   survival value needs incoming-hit and lethal-hit data the current telemetry does not record.
 - The scheduled chest's cumulative readiness chance is reported. A chest unlocks a random locked
   item (or grants meta currency after all unlocks), so the model does not invent an equipped reward.
-- Every shrine is assumed claimed on appearance. Because its five types are shuffled without
-  replacement, each appearance contributes one fifth of Free Level, Frenzy and Bomb in the
-  expectation. Magnet adds nothing because the upper-bound model already collects every gem; Freeze
-  affects danger, not outgoing damage.
+- Every shrine in `spawnTimes` is assumed claimed on appearance. `typeWeights` supplies the expected
+  share of each of the six school shrines: its free Common school perk, Firepower Frenzy, Precision
+  bomb and Control's doubled frozen-mob damage are modeled. Greed's magnet adds nothing because the
+  upper-bound model already collects every gem; Bulk and Swift shrine rewards are survival tools.
+- A focused run commits the hero's home school plus one of the six pairs from its four allowed
+  schools. Each normal offer reserves one random card from each committed school, then the model
+  chooses the card with the largest typical-crowd gain. Every fifth level similarly chooses among
+  the available specials from those three schools. The banned school never enters either offer.
 
 All remaining calibration values are in **Whole calibration**, grouped by their top-level game area.
 This is deliberately complete, including defensive and presentation-adjacent values that do not move
@@ -67,7 +72,7 @@ Measured elasticity scores on today's calibration (higher moves the modeled curv
 | secondary projectile base damage | .0235 | editable below |
 | attack-speed perk | .0124 | yes |
 | damage perk | .0090 | yes |
-| shrine cadence | .0076 | yes — the main shrine timing control |
+| shrine timing | .0076 | yes — first shrine time is the clearest schedule control |
 | chest readiness growth | 0 on offensive curves | yes — it directly moves the chest forecast card |
 
 The report comes from the checked-in script rather than hand-tuned intuition, and it exposes zeroes:
@@ -91,13 +96,15 @@ shrine burst and chest forecast, and also verifies the page's embedded starting 
 
     ruby check_parity.rb
 
-Today's result is 52,800 matching values with maximum floating-point error below `2.9e-14`.
+Today's result is 184,800 matching values with maximum floating-point error below `2.2e-14`.
 
 ## Model boundary
 
 The prediction is an optimistic upper bound: every XP gem is collected and kills are limited only by
 modeled damage versus HP supply. It does not guess player movement, knockback, crowd population
-history, incoming damage, or whether a player reaches a shrine guard. Firepower wander is the one
+history, or whether a player reaches a shrine guard. Bulk burn and dodge zap are normalized to one
+max-HP bar of incoming damage over the ten-minute run; this gives their outgoing damage a common
+comparison without pretending to predict survival, healing or actual hit history. Firepower wander is the one
 explicit accuracy model: a 5° lone mob or 15° boss is hit with `min(1, sqrt(width / wander))`, while 60% of
 crowd misses find another mob. Its standing-still special uses the calibrated 50% stationary share.
 Weapon reach remains
@@ -112,13 +119,36 @@ The Developer model treats `duckModelShotShare` (25% initially) of crowd hits as
 without double-counting hits that already rolled a crit. The duck never marks the boss, so it does
 not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` to select it.
 
-The Dibeblos model includes its two fixed side shots. At hero level 1 each side shot lands 60% of
-the time in a crowd and 30% on the boss; as the fan narrows, those shares rise to 69% and 48% at
-level 5. Other heroes model one projectile.
+All heroes use the weapon's calibrated projectile count: one shot at weapon levels 1–2, two at
+3–4 and three at 5. Multi-shot volleys use `projectileFanDegrees` and
+`projectileMaxFanDegrees`; wider shots get a lower crowd and boss hit share. Dibeblos gets its
+calibrated standing-still fire-rate curve instead of extra projectiles.
 
 The Dog Launcher boss forecast includes both the launch hit and the returning fetch hit. Crowd
 reach and boss damage therefore use the same two-hit promise instead of silently dropping the dog
 on its way home.
+
+## 2026-11-09 school-aware perk rework model
+
+Focused picking now mirrors three-school offers, home bonuses, hero bans, school-only specials and
+all six school-pair builds. The model also moved to the current shrine schedule and weights, reads
+hero-level stat steps from `heroLevelStats`, and includes the rework's missing outgoing effects.
+These are deliberately untuned results for hero level 1 and weapon level 1. “Before” is the old
+all-schools focused picker across its four weapons; “after” spans all four weapons and all six legal
+school builds. The ranges are 10:00 typical crowd damage divided by spawned HP/s, followed by boss
+time:
+
+| hero | before | after |
+|---|---:|---:|
+| Dibeblos | 0.675–0.821× · 89–127 s | 0.773–3.860× · 43–142 s |
+| Druid | 0.272–0.715× · 261–375 s | 1.733–12.044× · 178–608 s |
+| Welder | 0.347–0.425× · 184–281 s | 1.292–4.749× · 138–645 s |
+| Virus | 0.347–0.425× · 184–281 s | 0.784–4.832× · 80–506 s |
+| Developer | 0.406–0.507× · 143–214 s | 3.010–24.109× · 59–190 s |
+| Politician | 0.511–0.632× · 167–238 s | 0.657–3.154× · 123–716 s |
+
+The broad spread is the useful finding, not a tuning recommendation: Control shockwaves and
+Precision crit pops now reveal the school-build outliers that the former generic damage picker hid.
 
 ## 2026-10-31 area for the Druid's crowd weapons
 

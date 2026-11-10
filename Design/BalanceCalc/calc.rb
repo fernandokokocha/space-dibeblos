@@ -4,8 +4,21 @@ require_relative 'game_data'
 
 module Calc
   RUN_SECONDS = 600
-  PERK_COUNT = 16
-  OFFENSIVE_PERKS = %i[dmg big as crit gem_pop double_gem].freeze
+  SCHOOLS = %w[Firepower Precision Bulk Swift Greed Control].freeze
+  NORMAL_PERKS = {
+    'Firepower' => %i[dmg knockback big],
+    'Precision' => %i[crit_chance crit_mult crit_pop],
+    'Bulk' => %i[max_hp hp_regen slow],
+    'Swift' => %i[as movement dodge],
+    'Greed' => %i[reroll gem_pop double_gem],
+    'Control' => %i[freeze armor area]
+  }.freeze
+  SPECIAL_PERKS = {
+    'Firepower' => :firepower_special, 'Precision' => :crit_heal,
+    'Bulk' => :bulk_burn, 'Swift' => :dodge_zap,
+    'Greed' => :gem_heal, 'Control' => :shockwave
+  }.freeze
+  SHRINE_SCHOOLS = %w[Firepower Precision Control Greed Bulk Swift].freeze
   SITUATIONS = %i[worst typical best].freeze
 
   class Model
@@ -19,6 +32,16 @@ module Calc
       @hero_level = hero_level.clamp(1, 5)
       @weapon_level = weapon_level.clamp(1, 5)
       @item_level = item_level.clamp(1, 5)
+    end
+
+    def hero_data = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
+    def home_school = hero_data['homeSchool']
+    def banned_school = hero_data['bannedSchool']
+    def school_strength(school) = school == home_school ? 1 + hero_data.fetch('homeSchoolBonus', 0).to_f : 1.0
+
+    def school_builds
+      allowed = SCHOOLS - [home_school, banned_school]
+      allowed.combination(2).map { |pair| [home_school, *pair] }
     end
 
     def mean_rarity
@@ -79,23 +102,85 @@ module Calc
       result
     end
 
-    def crowd_dps(weapon, st, phase, situation, frenzy = 1.0)
+    def crowd_dps(weapon, st, phase, situation, frenzy = 1.0, shrine_damage = 1.0)
       projectiles = damaging_projectiles(st, situation)
       base = projectiles * shot_damage(weapon, st[:damage], phase, situation, st)
       crit_bonus = projectiles * shot_crit_bonus(weapon, st, phase, situation)
+      rate = st[:attack_speed] * frenzy * standing_still_attack_multiplier(st)
       weapon_dps = (base + crit_bonus) * aim_hit_share(st, :crowd) * big_shot_average(st) *
         st[:attack_speed] * frenzy * standing_still_attack_multiplier(st)
+      weapon_dps *= freeze_damage_multiplier(st, rate * projectiles * hits(weapon, st, situation))
+      weapon_dps += druid_sheep_dps(weapon_dps, st, phase)
+      weapon_dps += crit_pop_dps(weapon_dps, st, phase, situation)
       direct_dps = weapon_dps + pet_rock_crowd_dps(st, phase, situation)
-      direct_dps + gem_pop_dps(st, phase, situation, direct_dps)
+      (direct_dps + gem_pop_dps(st, phase, situation, direct_dps) +
+        shockwave_dps(st, phase, situation) + bulk_burn_dps(st, phase, situation) + dodge_zap_dps(st, phase)) * shrine_damage
     end
 
-    def single_dps(weapon, st, frenzy = 1.0)
+    def single_dps(weapon, st, frenzy = 1.0, shrine_damage = 1.0)
       crit = single_crit_chance(st) * (st[:crit_mult] - 1)
       projectiles = damaging_projectiles(st, :boss)
       direct_factor = weapon[:kind] == 'dog' ? weapon[:factors].sum : weapon[:factors].first
+      rate = st[:attack_speed] * frenzy * standing_still_attack_multiplier(st)
       weapon_dps = projectiles * st[:damage] * direct_factor * (1 + crit) * big_shot_average(st) *
         st[:attack_speed] * frenzy * standing_still_attack_multiplier(st) * aim_hit_share(st, :boss)
-      weapon_dps + pet_rock_single_dps(st)
+      weapon_dps *= freeze_damage_multiplier(st, rate * projectiles)
+      (weapon_dps + pet_rock_single_dps(st)) * shrine_damage
+    end
+
+    def freeze_damage_multiplier(st, hit_rate)
+      uptime = 1 - Math.exp(-hit_rate * st[:freeze] * data[:perks]['freezeDuration'])
+      1 + uptime * (data[:perks]['frozenDamageMultiplier'] - 1)
+    end
+
+    def druid_sheep_dps(dps, st, phase)
+      return 0.0 unless @hero == 'Druid'
+      interval = hero_lerp('polymorphInterval', 'polymorphIntervalAtLevel5')
+      duration = [hero_data.fetch('polymorphDuration').to_f * (1 + st[:area]),
+                  hero_data.fetch('polymorphMaxDuration').to_f].min
+      dps * [duration / interval, 1.0].min / [phase[:population], 1].max
+    end
+
+    def crit_pop_dps(dps, st, phase, situation)
+      return 0.0 if st[:crit_pop] <= 0
+      average_hp = mix(phase).sum { |mob, n| mob[:hp] * n } / mix(phase).sum { |_, n| n }
+      kills = [dps / average_hp, supply(phase)[:mobs]].min
+      reach = area_reach(data[:perks]['critPopRadius'], st, situation)
+      kills * natural_crit_chance(st) * st[:damage] * st[:crit_mult] * st[:crit_pop] * reach
+    end
+
+    def area_reach(radius, st, situation)
+      base = data[:perks]['gemPopMobsInRadius'][SITUATIONS.index(situation)].to_f
+      base * (radius.to_f * (1 + st[:area]) / data[:perks]['gemPopRadius'].to_f)**2
+    end
+
+    def shockwave_dps(st, phase, situation)
+      return 0.0 if st[:shockwave] <= 0
+      caught = [area_reach(data[:perks]['shockwaveRadius'], st, situation),
+                data[:perks]['shockwaveDamageMobCap'].to_f, phase[:population].to_f].min
+      per_mob = data[:perks]['shockwaveDamagePerMob'] * caught * st[:shockwave_strength]
+      st[:shockwave] * caught * per_mob / data[:perks]['shockwaveInterval']
+    end
+
+    def bulk_burn_dps(st, phase, situation)
+      return 0.0 if st[:bulk_burn] <= 0
+      reach = [area_reach(data[:perks]['bulkBurnRadius'], st, situation), phase[:population].to_f].min
+      st[:bulk_burn] * incoming_hit_rate(st, phase) * st[:max_hp] * data[:perks]['bulkBurnMaxHpMultiplier'] *
+        st[:bulk_burn_strength] * reach
+    end
+
+    def dodge_zap_dps(st, phase)
+      return 0.0 if st[:dodge_zap_ranks] <= 0
+      multiplier = data[:perks]['closeCallMovementSpeedBaseMultiplier'] +
+        (st[:dodge_zap_ranks] - 1) * data[:perks]['closeCallMovementSpeedMultiplierPerPick']
+      attempts = incoming_hit_rate(st, phase) / [1 - st[:dodge], 0.0001].max
+      attempts * st[:dodge] * st[:movement_speed] * multiplier * st[:dodge_zap_strength]
+    end
+
+    def incoming_hit_rate(st, phase)
+      shares = mix(phase)
+      average_damage = shares.sum { |mob, count| mob[:damage] * count } / shares.sum { |_, count| count }
+      st[:max_hp] / [average_damage * RUN_SECONDS, 0.0001].max
     end
 
     def crit_healing_hps(weapon, st, phase, situation, ranks, frenzy = 1.0)
@@ -185,8 +270,7 @@ module Calc
     end
 
     def firepower_strength
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
-      hero['homeSchool'] == 'Firepower' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
+      school_strength('Firepower')
     end
 
     def firepower_available?
@@ -195,13 +279,11 @@ module Calc
     end
 
     def greed_strength
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
-      hero['homeSchool'] == 'Greed' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
+      school_strength('Greed')
     end
 
     def control_strength
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
-      hero['homeSchool'] == 'Control' ? 1 + hero.fetch('homeSchoolBonus', 0).to_f : 1.0
+      school_strength('Control')
     end
 
     def gem_pop_dps(st, phase, situation, direct_dps)
@@ -281,14 +363,31 @@ module Calc
     def start_stats(weapon)
       pl = data[:player]
       damage = pl[:damage]
-      hero = raw.fetch('heroes').find { |entry| entry['name'] == @hero } || {}
-      { damage: damage, base_damage: damage, attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
+      hero = hero_data
+      home_stat = raw.fetch('heroLevelStats').fetch(@hero).to_f * (@hero_level - 1)
+      damage *= 1 + home_stat if @hero == 'Dibeblos'
+      area = @hero == 'Druid' ? home_stat : 0.0
+      max_hp = pl[:hp].to_f + (@hero == 'Welder' ? home_stat : 0.0)
+      dodge = @hero == 'Virus' ? home_stat : 0.0
+      crit = pl[:crit] + (@hero == 'Developer' ? home_stat : 0.0)
+      double_gem = @hero == 'Politician' ? home_stat : 0.0
+      { damage: damage, base_damage: pl[:damage], attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
         projectiles: pl[:projectiles] + (@weapon_level >= 3 ? 1 : 0) + (@weapon_level >= 5 ? 1 : 0),
-        big_shot: 0.0, crit: pl[:crit], weapon_crit: weapon[:crit_bonus],
+        big_shot: 0.0, crit: crit, weapon_crit: weapon[:crit_bonus], crit_pop: 0.0,
         crit_mult: pl[:crit_mult], first_hits: 0.0,
-        max_hp: pl[:hp].to_f, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
-        gem_pop_damage: 0.0, double_gem_chance: 0.0, area: 0.0,
+        max_hp: max_hp, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,
+        movement_speed: pl[:ms], dodge: dodge, freeze: 0.0,
+        knockback: 0.0, slow: 0.0,
+        gem_pop_damage: 0.0, double_gem_chance: double_gem, area: area,
+        shockwave: 0.0, shockwave_strength: 1.0, bulk_burn: 0.0, bulk_burn_strength: 1.0,
+        dodge_zap_ranks: 0.0, dodge_zap_strength: 1.0,
         standing_still_max: hero_standing_still_max(hero) }
+    end
+
+    def hero_lerp(start_key, finish_key)
+      start = hero_data.fetch(start_key).to_f
+      finish = hero_data.fetch(finish_key, start).to_f
+      start + (finish - start) * (@hero_level - 1) / 4.0
     end
 
     def hero_standing_still_max(hero)
@@ -303,84 +402,181 @@ module Calc
     end
 
     def apply(st, perk, amount)
+      school = NORMAL_PERKS.find { |_, perks| perks.include?(perk) }&.first ||
+        SPECIAL_PERKS.find { |_, special| special == perk }&.first
+      strength = school_strength(school)
+      amount *= strength
       case perk
       when :dmg then st[:damage] += st[:base_damage] * data[:perks]['damage'] * amount
       when :firepower_special
-        st[:damage] += st[:base_damage] * data[:perks]['firepowerRangeDamage'] * amount * firepower_strength
+        st[:damage] += st[:base_damage] * data[:perks]['firepowerRangeDamage'] * amount
         st[:range] = [data[:perks]['maxRange'].to_f, st[:range] + weapon_range_bonus(st, amount)].min
         st[:aim_wander] += data[:perks]['firepowerRangeAimWander'] * amount
       when :big then st[:big_shot] += data[:perks]['bigShotDamageBonus'] * amount
       when :as then st[:attack_speed] += st[:base_as] * data[:perks]['attackSpeed'] * amount
-      when :crit
-        st[:crit] += data[:perks]['critChance'] * amount
-        st[:crit_mult] += data[:perks]['critMultiplier'] * amount
+      when :crit_chance
+        limit = [data[:perks]['maxCritChance'] - st[:weapon_crit], 0].max
+        st[:crit] = [limit, st[:crit] + data[:perks]['critChance'] * amount].min
+      when :crit_mult then st[:crit_mult] += data[:perks]['critMultiplier'] * amount
+      when :crit_pop then st[:crit_pop] += data[:perks]['critPopDamageFraction'] * amount
       when :gem_pop
-        st[:gem_pop_damage] += data[:perks]['gemPopDamagePerPick'] * amount * greed_strength
+        st[:gem_pop_damage] += data[:perks]['gemPopDamagePerPick'] * amount
       when :double_gem
-        st[:double_gem_chance] = [1.0, st[:double_gem_chance] +
-          data[:perks]['doubleGemChancePerPick'] * amount * greed_strength].min
-      when :area
-        st[:area] += data[:perks]['area'] * amount * control_strength
+        st[:double_gem_chance] = [data[:perks]['maxDoubleGemChance'].to_f,
+          st[:double_gem_chance] + data[:perks]['doubleGemChancePerPick'] * amount].min
+      when :area then st[:area] += data[:perks]['area'] * amount
+      when :max_hp then st[:max_hp] += data[:perks]['maxHp'] * amount
+      when :movement
+        st[:movement_speed] = [[st[:movement_speed] + data[:player][:ms] * data[:perks]['movementSpeed'] * amount,
+          data[:player][:ms] * (1 + data[:perks]['maxMovementSpeedBonus'])].min, data[:player][:ms]].max
+      when :dodge
+        st[:dodge] = [data[:perks]['maxDodge'].to_f, st[:dodge] + data[:perks]['dodge'] * amount].min
+      when :freeze
+        st[:freeze] = [data[:perks]['maxFreezeChance'].to_f, st[:freeze] + data[:perks]['freezeChance'] * amount].min
+      when :knockback
+        st[:knockback] = [data[:perks]['maxKnockback'].to_f, st[:knockback] + data[:perks]['knockback'] * amount].min
+      when :slow
+        st[:slow] = [data[:perks]['maxSlowAura'].to_f, st[:slow] + data[:perks]['slowAuraPerPick'] * amount].min
+      when :shockwave
+        st[:shockwave] = [1.0, st[:shockwave] + amount / strength].min
+        st[:shockwave_strength] = strength
+      when :bulk_burn
+        st[:bulk_burn] = [1.0, st[:bulk_burn] + amount / strength].min
+        st[:bulk_burn_strength] = strength
+      when :dodge_zap
+        st[:dodge_zap_ranks] += amount / strength
+        st[:dodge_zap_strength] = strength
       end
-    end
-
-    def offensive_perks(weapon)
-      perks = OFFENSIVE_PERKS
-      perks += [:area] if @hero == 'Druid' && %w[dog grenade].include?(weapon[:kind].to_s)
-      perks
     end
 
     def weapon_range_bonus(st, amount)
-      st[:base_range] * data[:perks]['range'] * amount * firepower_strength
+      st[:base_range] * data[:perks]['range'] * amount
     end
 
-    def apply_special(st, picker)
-      return unless firepower_available?
-      share = picker == :focused ? 1.0 : 1.0 / 3.0
-      apply(st, :firepower_special, share)
+    def special_available?(st, perk)
+      return st[:bulk_burn] < 1 if perk == :bulk_burn
+      return st[:shockwave] < 1 if perk == :shockwave
+      true
     end
 
-    def level_up(st, weapon, picker, phase, quantity = 1.0)
+    def apply_special(st, weapon, picker, phase, build)
+      schools = build || (SCHOOLS - [banned_school])
+      perks = schools.map { |school| SPECIAL_PERKS.fetch(school) }.select { |perk| special_available?(st, perk) }
+      return if perks.empty?
       if picker == :random
-        offensive_perks(weapon).each { |perk| apply(st, perk, mean_rarity / PERK_COUNT * quantity) }
-        return
+        perks.each { |perk| apply(st, perk, 1.0 / perks.length) }
+      else
+        now = crowd_dps(weapon, st, phase, :typical)
+        perk = perks.max_by do |candidate|
+          trial = st.dup
+          apply(trial, candidate, 1.0)
+          crowd_dps(weapon, trial, phase, :typical) - now
+        end
+        apply(st, perk, 1.0)
       end
+    end
+
+    def normal_available?(st, perk)
+      return st[:crit] + st[:weapon_crit] < data[:perks]['maxCritChance'] if perk == :crit_chance
+      return st[:movement_speed] < data[:player][:ms] * (1 + data[:perks]['maxMovementSpeedBonus']) if perk == :movement
+      return st[:dodge] < data[:perks]['maxDodge'] if perk == :dodge
+      return st[:freeze] < data[:perks]['maxFreezeChance'] if perk == :freeze
+      return st[:double_gem_chance] < data[:perks]['maxDoubleGemChance'] if perk == :double_gem
+      return st[:knockback] < data[:perks]['maxKnockback'] if perk == :knockback
+      return st[:slow] < data[:perks]['maxSlowAura'] if perk == :slow
+      true
+    end
+
+    def weighted_perks(school, st)
+      perks = NORMAL_PERKS.fetch(school).select { |perk| normal_available?(st, perk) }
+      weights = perks.map do |perk|
+        index = { as: 0, dmg: 1, knockback: 2, big: 1, crit_chance: 3, crit_mult: 4,
+                  armor: 5, hp_regen: 6, max_hp: 7, dodge: 8, movement: 9,
+                  reroll: 10, gem_pop: 11, double_gem: 12, freeze: 2, area: 2, slow: 2,
+                  crit_pop: 3 }.fetch(perk)
+        data[:perks]['weights'][index].to_f
+      end
+      total = weights.sum
+      perks.zip(weights.map { |weight| weight / total })
+    end
+
+    def random_level_up(st, quantity)
+      schools = SCHOOLS - [banned_school]
+      choices = schools.flat_map { |school| weighted_perks(school, st) }
+      total = choices.sum(&:last)
+      choices.each { |perk, probability| apply(st, perk, mean_rarity * probability / total * quantity) }
+    end
+
+    def focused_level_up(st, weapon, phase, build, quantity)
       now = crowd_dps(weapon, st, phase, :typical)
-      available = offensive_perks(weapon)
-      gains = available.map do |perk|
-        trial = st.dup
-        apply(trial, perk, mean_rarity)
-        [perk, crowd_dps(weapon, trial, phase, :typical) - now]
+      outcomes = Hash.new(0.0)
+      weighted = build.map { |school| weighted_perks(school, st) }
+      weighted[0].product(*weighted.drop(1)).each do |cards|
+        probability = cards.reduce(1.0) { |memo, (_, chance)| memo * chance }
+        offered = cards.map(&:first)
+        winner = offered.max_by do |perk|
+          trial = st.dup
+          apply(trial, perk, mean_rarity)
+          crowd_dps(weapon, trial, phase, :typical) - now
+        end
+        outcomes[winner] += probability
       end
-      ranked = gains.sort_by { |perk, gain| [-gain.round(10), available.index(perk)] }
-                    .map(&:first) + Array.new(PERK_COUNT - available.size)
-      offers = PERK_COUNT * (PERK_COUNT - 1) * (PERK_COUNT - 2) / 6.0
-      ranked.each_with_index do |perk, index|
-        rest = PERK_COUNT - 1 - index
-        chance = rest * (rest - 1) / 2.0 / offers
-        apply(st, perk, chance * mean_rarity * quantity) if perk
-      end
+      outcomes.each { |perk, probability| apply(st, perk, probability * mean_rarity * quantity) }
+    end
+
+    def level_up(st, weapon, picker, phase, quantity = 1.0, build = nil)
+      picker == :random ? random_level_up(st, quantity) :
+        focused_level_up(st, weapon, phase, build, quantity)
     end
 
     def shrine_times
       s = data[:shrines]
-      Array.new(s['spawnCount'].to_i) { |i| (s['firstSpawnTime'] + i * s['spawnInterval']).round }
-           .select { |t| t < RUN_SECONDS }
+      s.fetch('spawnTimes').map(&:round).select { |t| t < RUN_SECONDS }
+    end
+
+    def shrine_weight(school)
+      weights = data[:shrines].fetch('typeWeights').map(&:to_f)
+      weights[SHRINE_SCHOOLS.index(school)] / weights.sum
     end
 
     def frenzy_at(t)
       s = data[:shrines]
       active = shrine_times.any? { |at| t >= at && t < at + s['frenzyDuration'] }
-      active ? 1 + (s['frenzyAttackSpeedMultiplier'] - 1) / 5.0 : 1.0
+      active ? 1 + (s['frenzyAttackSpeedMultiplier'] - 1) * shrine_weight('Firepower') : 1.0
+    end
+
+
+    def shrine_damage_at(t)
+      s = data[:shrines]
+      active = shrine_times.any? { |at| t >= at && t < at + s['freezeDuration'] }
+      active ? 1 + (data[:perks]['frozenDamageMultiplier'] - 1) * shrine_weight('Control') : 1.0
     end
 
     def shrine_bomb_xp(phase)
       average = mix(phase)
       count = average.sum { |_, n| n }
-      phase[:population] * average.sum { |mob, n| n * xp_per_kill(mob) } / count / 5.0
+      phase[:population] * average.sum { |mob, n| n * xp_per_kill(mob) } / count * shrine_weight('Precision')
     end
 
-    def run(weapon, picker)
+
+    def apply_shrine_perk(st, weapon, picker, phase)
+      SHRINE_SCHOOLS.each do |school|
+        weighted = weighted_perks(school, st)
+        if picker == :random
+          weighted.each { |perk, chance| apply(st, perk, shrine_weight(school) * chance) }
+        else
+          now = crowd_dps(weapon, st, phase, :typical)
+          perk = weighted.map(&:first).max_by do |candidate|
+            trial = st.dup
+            apply(trial, candidate, 1.0)
+            crowd_dps(weapon, trial, phase, :typical) - now
+          end
+          apply(st, perk, shrine_weight(school))
+        end
+      end
+    end
+
+    def run(weapon, picker, build = nil)
       weapon = weapon.merge(kind: weapon[:kind].to_s)
       st = start_stats(weapon)
       level = 1.0
@@ -394,16 +590,15 @@ module Calc
         phase = phase_at(t)
         sup = supply(phase)
         frenzy = frenzy_at(t)
-        dps = crowd_dps(weapon, st, phase, :typical, frenzy)
+        shrine_damage = shrine_damage_at(t)
+        dps = crowd_dps(weapon, st, phase, :typical, frenzy, shrine_damage)
         kill_share = [dps / sup[:hp], 1.0].min
         xp += sup[:xp] * kill_share * xp_multiplier * (1 + st[:double_gem_chance])
         mix_now = mix(phase)
         ready_seconds = [t + 1 - data[:chests]['readyAfter'], 0].max.floor
         chest_ready = 1 - Math.exp(-data[:chests]['readyGrowth'] * ready_seconds * (ready_seconds + 1) / 2.0)
         if times.include?(t)
-          quantity = data[:shrines]['freeLevels'] / 5.0
-          level += quantity
-          level_up(st, weapon, picker, phase, quantity)
+          apply_shrine_perk(st, weapon, picker, phase)
           xp += shrine_bomb_xp(phase) * xp_multiplier * (1 + st[:double_gem_chance])
         end
         leveled = false
@@ -412,19 +607,19 @@ module Calc
           need += data[:xp][:step]
           level += 1
           if level.to_i % data[:perks]['specialLevelInterval'] == 0
-            apply_special(st, picker)
+            apply_special(st, weapon, picker, phase, build)
           else
-            level_up(st, weapon, picker, phase)
+            level_up(st, weapon, picker, phase, 1.0, build)
           end
           leveled = true
         end
         gap = leveled ? elapsed_since_level + 1 : nil
         elapsed_since_level = leveled ? 0 : elapsed_since_level + 1
         average_hp = mix_now.sum { |mob, n| mob[:hp] * n } / mix_now.sum { |_, n| n }
-        bomb = times.include?(t) ? phase[:population] * average_hp / 5.0 : 0
-        points << { second: t + 1, level: level, level_gap: gap, supply: sup[:hp],
-                    crowd: SITUATIONS.to_h { |sit| [sit, crowd_dps(weapon, st, phase, sit, frenzy)] },
-                    single: single_dps(weapon, st, frenzy),
+        bomb = times.include?(t) ? phase[:population] * average_hp * shrine_weight('Precision') : 0
+        points << { second: t + 1, level: level, level_gap: gap, supply: sup[:hp], schools: build,
+                    crowd: SITUATIONS.to_h { |sit| [sit, crowd_dps(weapon, st, phase, sit, frenzy, shrine_damage)] },
+                    single: single_dps(weapon, st, frenzy, shrine_damage),
                     crit_healing: (1..3).map { |ranks| crit_healing_hps(weapon, st, phase, :typical, ranks, frenzy) },
                     bomb: bomb, chests: chest_ready }
       end
@@ -432,7 +627,10 @@ module Calc
     end
 
     def all_runs
-      data[:weapons].to_h { |name, weapon| [name, %i[random focused].to_h { |picker| [picker, run(weapon, picker)] }] }
+      data[:weapons].to_h do |name, weapon|
+        focused = school_builds.to_h { |build| ["focused #{build.join('+')}", run(weapon, :focused, build)] }
+        [name, { random: run(weapon, :random) }.merge(focused)]
+      end
     end
 
     def contact_seconds(weapon)
@@ -466,7 +664,10 @@ if $PROGRAM_NAME == __FILE__
                model.data[:weapons]
              end
   if options[:json]
-    puts JSON.generate(selected.to_h { |name, weapon| [name, %i[random focused].to_h { |picker| [picker, model.run(weapon, picker)] }] })
+    puts JSON.generate(selected.to_h do |name, weapon|
+      focused = model.school_builds.to_h { |build| ["focused #{build.join('+')}", model.run(weapon, :focused, build)] }
+      [name, { random: model.run(weapon, :random) }.merge(focused)]
+    end)
     exit
   end
   boss = model.data[:events].find { |event| event[:boss] }[:mob][:hp]
@@ -491,9 +692,12 @@ if $PROGRAM_NAME == __FILE__
   selected.each do |name, weapon|
     mob, seconds = model.contact_seconds(weapon)
     puts "## #{name}   (a #{mob} crosses its range in #{seconds.round(1)} s)"
-    %i[random focused].each do |picker|
-      rows = model.run(weapon, picker)
-      puts "  #{picker} perks"
+    runs = { 'random' => model.run(weapon, :random) }
+    model.school_builds.each do |build|
+      runs["focused · #{build.join(' + ')}"] = model.run(weapon, :focused, build)
+    end
+    runs.each do |label, rows|
+      puts "  #{label} perks"
       puts '    min  lvl  crowd dmg/s (w/t/b)    vs supply (t)  single dmg/s'
       [1, 3, 5, 8, 10].each do |minute|
         row = rows[minute * 60 - 1]

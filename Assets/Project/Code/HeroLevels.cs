@@ -47,14 +47,15 @@ public static class HeroLevels
     {
         int gainedLevels = Mathf.Max(0, Mathf.Clamp(level,
             Calibration.Current.levels.minimum, Calibration.Current.levels.maximum) - 1);
+        HeroLevelStatCalibration values = Calibration.Current.heroLevelStats;
         switch (hero)
         {
-            case "Dibeblos": return gainedLevels * .05f;
-            case "Druid": return gainedLevels * .10f;
-            case "Welder": return gainedLevels * .5f;
-            case "Virus":
-            case "Developer":
-            case "Politician": return gainedLevels * .03f;
+            case "Dibeblos": return gainedLevels * values.Dibeblos;
+            case "Druid": return gainedLevels * values.Druid;
+            case "Welder": return gainedLevels * values.Welder;
+            case "Virus": return gainedLevels * values.Virus;
+            case "Developer": return gainedLevels * values.Developer;
+            case "Politician": return gainedLevels * values.Politician;
             default: return 0f;
         }
     }

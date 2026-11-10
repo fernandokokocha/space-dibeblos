@@ -7,6 +7,7 @@ public sealed class CalibrationData
 {
     public PlayerCalibration player;
     public HeroCalibration[] heroes;
+    public HeroLevelStatCalibration heroLevelStats;
     public HostageHeroCalibration hostageHeroes;
     public XpCalibration xp;
     public RarityCalibration rarity;
@@ -40,6 +41,7 @@ public sealed class CalibrationData
 }
 
 [Serializable] public sealed class PlayerCalibration { public int hp; public float movementSpeed, damage, range, critChance, critMultiplier, pullRange, invulnerability, projectileFanDegrees, projectileMaxFanDegrees; public int projectiles; }
+[Serializable] public sealed class HeroLevelStatCalibration { public float Dibeblos, Druid, Welder, Virus, Developer, Politician; }
 [Serializable]
 public sealed class HeroCalibration
 {

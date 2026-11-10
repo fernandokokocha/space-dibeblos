@@ -8,6 +8,7 @@
     { "name": "Developer", "homeSchool": "Precision", "bannedSchool": "Greed", "homeSchoolBonus": 0.5, "jokeLine": "Contributes to OSS.", "heroPerkText": "A rubber duck marks a mob: hits on it always crit", "hitboxScale": 1.0, "duckModelShotShare": 0.25, "duckDamageBonus": 0.0, "duckDamageBonusAtLevel5": 0.4, "duckSpriteScale": 0.35, "duckOffsetY": 0.8, "duckHopDuration": 0.25, "duckHopHeight": 0.75 },
     { "name": "Politician", "homeSchool": "Greed", "bannedSchool": "Control", "homeSchoolBonus": 0.5, "jokeLine": "No self-control.", "heroPerkText": "The first mob that touches you switches sides for a few seconds", "hitboxScale": 1.0, "switchChance": 1.0, "switchDuration": 5.0, "switchDurationAtLevel5": 8.0, "switchedTintRed": 110, "switchedTintGreen": 255, "switchedTintBlue": 160, "switchedTintStrength": 0.55, "switchedMarkerOffsetY": 1.1, "switchedMarkerScale": 0.45 }
   ],
+  "heroLevelStats": { "Dibeblos": 0.05, "Druid": 0.10, "Welder": 0.5, "Virus": 0.03, "Developer": 0.03, "Politician": 0.03 },
   "hostageHeroes": { "triggerRadius":1.1, "heroScale":0.75, "hopDuration":0.7, "hopHeight":1.2, "bannerDuration":2.5, "cageWidth":1.5, "cageHeight":2, "bars":5, "barWidth":0.08 },
   "xp": { "firstLevel": 2, "perLevel": 2 },
   "rarity": { "rareAbove": 80, "epicAbove": 95, "rareMultiplier": 3, "epicMultiplier": 6 },

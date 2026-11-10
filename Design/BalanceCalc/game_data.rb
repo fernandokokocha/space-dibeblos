@@ -17,7 +17,7 @@ module GameData
         chests: source.fetch('chests'), targets: source['balanceTargets'] || {} }
     end
   end
-  def mob(m) = { name: m['name'], hp: m['hp'].to_f, speed: m['speed'].to_f,
+  def mob(m) = { name: m['name'], hp: m['hp'].to_f, speed: m['speed'].to_f, damage: m['damage'].to_f,
                  xp: m['gemChance'].to_f, gems: m['gemsPerDrop'].to_i, up: m['upgradeGemChance'].to_f,
                  replace: !!m['upgradeReplacesGems'] }
   def phase(p, mobs)
