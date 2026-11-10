@@ -153,7 +153,7 @@ public sealed class BossCalibration
 public sealed class LevelCalibration
 {
     public int minimum, maximum, rerollsPerRun;
-    public int[] costs;
+    public int[] costs, weaponProjectileLevels;
     public float weaponDamageMultiplierAtLevel1, weaponDamageMultiplierAtLevel5,
         featherMaxHitMaxHpFractionAtLevel5;
 }
@@ -181,7 +181,7 @@ public static class Calibration
                 data.passives == null || data.mobs == null || data.mobs.Length == 0 ||
                 data.weapons == null || data.weapons.Length == 0 || data.phases == null || data.phases.Length == 0 ||
                 data.events == null || data.boss == null || data.shrines == null || data.chests == null || data.currency == null ||
-                data.levels == null || data.levels.costs == null || data.charger == null || data.spitter == null || data.balanceTargets == null)
+                data.levels == null || data.levels.costs == null || data.levels.weaponProjectileLevels == null || data.charger == null || data.spitter == null || data.balanceTargets == null)
                 throw new InvalidOperationException("required sections are missing");
             return data;
         }

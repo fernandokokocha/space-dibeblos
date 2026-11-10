@@ -1,135 +1,114 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>58 — Rebalance every number</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration run — final report</title>
 <style>
-  :root { color-scheme: dark; --ink:#f6f3e8; --muted:#b9b5a8; --panel:#242733; --line:#454a5d; --hot:#ffcf5c; --good:#86e3a2; --blue:#8fd3ff; }
-  * { box-sizing:border-box } body { margin:0; background:#151720; color:var(--ink); font:16px/1.55 system-ui,sans-serif }
-  main { width:min(1120px,calc(100% - 32px)); margin:40px auto 80px }
-  h1 { font-size:clamp(2rem,6vw,4.5rem); line-height:.95; margin:0 0 18px; color:var(--hot) }
-  h2 { margin-top:44px; border-bottom:1px solid var(--line); padding-bottom:8px } h3 { color:var(--blue); margin-top:28px }
-  p,li { max-width:82ch } .lede { font-size:1.2rem; color:var(--muted) }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:24px 0 }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px }
-  .card strong { display:block; font-size:1.55rem; color:var(--good) }
-  table { width:100%; border-collapse:collapse; margin:16px 0; font-size:.94rem }
-  th,td { padding:9px 10px; border:1px solid var(--line); text-align:left; vertical-align:top }
-  th { background:#2c3040; color:var(--hot) } code { color:#ffd98a }
-  .changed { color:var(--good) } .kept { color:var(--muted) }
-  .note { border-left:4px solid var(--hot); background:#252633; padding:12px 16px; margin:20px 0 }
-  a { color:var(--blue) }
-</style>
-</head>
-<body><main>
-<h1>Rebalance every number</h1>
-<p class="lede">Final calibration pass for the longer fresh run, a maxed favourite kit that reaches Solbebid, and a broad late save that turns the boss into a victory lap. The model remains an optimistic damage-and-XP upper bound; survival claims below are structural and must be felt in play.</p>
-
+:root{color-scheme:dark;--bg:#12151d;--panel:#202633;--ink:#f4f0e6;--muted:#b8b5aa;--line:#465064;--hot:#ffd05c;--good:#8ce0a4;--blue:#91d7ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{width:min(1160px,calc(100% - 32px));margin:40px auto 80px}h1{margin:0 0 16px;color:var(--hot);font-size:clamp(2.2rem,7vw,5rem);line-height:.95}h2{margin-top:44px;padding-bottom:8px;border-bottom:1px solid var(--line)}h3{color:var(--blue);margin-top:28px}p,li{max-width:90ch}.lede{color:var(--muted);font-size:1.18rem}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:24px 0}.card,.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.card strong{display:block;color:var(--good);font-size:1.55rem}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem}th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}th{background:#293142;color:var(--hot)}code{color:#ffdc88}a{color:var(--blue)}.changed{color:var(--good)}.kept{color:var(--muted)}@media(max-width:700px){table{display:block;overflow-x:auto;white-space:nowrap}}
+</style></head><body><main>
+<h1>Calibration run</h1>
+<p class="lede">The perk rework now has final numbers. The fresh game gives six levels in its first minute, falls behind the 2:00 wave, and reaches the intended 4:00–6:00 danger window. A 30-currency kit is about six times stronger than the fresh offensive baseline; the unlocked second passive turns the late save into the requested victory lap.</p>
 <div class="cards">
-  <div class="card"><strong>4:00–6:00</strong>fresh-save death target</div>
-  <div class="card"><strong>27</strong>focused level at 10:00 (Beam, max kit)</div>
-  <div class="card"><strong>1.29×</strong>max crowd spread across weapons</div>
-  <div class="card"><strong>1.48×</strong>max boss-time spread across weapons</div>
-  <div class="card"><strong>700 HP</strong>Solbebid, up from 400</div>
+<div class="card"><strong>1 HP</strong>Blob: every weapon's first level-1 hit kills</div>
+<div class="card"><strong>3 &amp; 5</strong>extra projectile levels</div>
+<div class="card"><strong>+35% / level</strong>weapon damage, ending at 2.4×</div>
+<div class="card"><strong>1.26× / 1.48×</strong>aggregate weapon spread, crowd / boss</div>
+<div class="card"><strong>1,200 HP</strong>Solbebid</div>
 </div>
 
-<h2>Decision</h2>
-<p>The XP requirement now climbs by 2 each level instead of 1. Mobs are tougher, but each phase breathes 0.05 seconds more between spawn rolls. This keeps the first two minutes generous, makes the 2:00 wave change the first real warning, and turns 4:00–6:00 into the fresh-save wall. Run-12 kits average about one level per 22 seconds and remain ahead of supply through the middle game.</p>
-<p>Precision starts from the requested +8% crit chance and +30% crit multiplier. Its pop falls from 25% to 20% of the killing hit so Precision can catch Firepower on a boss without also becoming the best crowd school. Crit healing falls from 0.75% to 0.5% max HP per rank because the larger crit chance otherwise triples both damage and sustain.</p>
+<h2>Decision and power gap</h2>
+<p>The stage names move with the currency: the old run-12 target is now <strong>run ~20 (≈30 currency)</strong>, and run ~30 is now <strong>run ~45 (≈75 currency)</strong>. Currency itself remains about 1.6 per run.</p>
+<p>The calculator's neutral Virus sample moves from an average 0.21× late-wave supply at meta level 1 to 1.29× at meta level 5: roughly a sixfold crowd-power gap once damage, volleys, hero stats and weapon traits combine. The chosen table closes that gap mostly through levels, not runaway perks. This makes defensive school triples viable at max level without turning their normal cards into disguised damage cards.</p>
+<div class="note"><strong>Model boundary:</strong> every gem and shrine is collected, aim and movement error are absent, and survival is not modeled. Boss times are focused-fire upper bounds. The report does not scale them by pre-rework telemetry.</div>
 
-<h2>Before / after curves</h2>
-<p>These are the checked-in calculator's Beam curves for a level-1 Dibeblos with no item. They are deliberately an upper bound: every gem and shrine is collected. “Random” is the useful fresh-save proxy; “focused” is an intentionally greedy offensive ceiling, not a legal promise that every offered card belongs to one perfect school.</p>
-<table>
-<thead><tr><th>Minute</th><th>Before random<br>level / damage ÷ supply</th><th>After random<br>level / damage ÷ supply</th><th>After focused<br>level / damage ÷ supply</th></tr></thead>
-<tbody>
-<tr><td>1:00</td><td>8 / 2.72×</td><td>6 / 2.49×</td><td>6 / 3.62×</td></tr>
-<tr><td>3:00</td><td>15 / 2.19×</td><td>11 / 1.61×</td><td>11 / 2.87×</td></tr>
-<tr><td>5:00</td><td>21 / 2.54×</td><td>15 / 1.77×</td><td>15 / 3.59×</td></tr>
-<tr><td>8:00</td><td>30 / 2.10×</td><td>21 / 1.17×</td><td>22 / 3.04×</td></tr>
-<tr><td>10:00</td><td>38 / 1.94×</td><td>25 / 0.84×</td><td>27 / 2.91×</td></tr>
+<h2>Level tables compared</h2>
+<table><thead><tr><th>Table</th><th>Damage by level</th><th>Shots by level</th><th>Virus focused result</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Cautious</td><td>1.00 / 1.15 / 1.30 / 1.45 / 1.60×</td><td>1 / 1 / 2 / 2 / 3</td><td>L5 avg 1.03× supply; boss 69–226 s</td><td>Rejected: the weakest legal triples still fail to clear late supply.</td></tr>
+<tr><td class="changed">Chosen</td><td class="changed">1.00 / 1.35 / 1.70 / 2.05 / 2.40×</td><td class="changed">1 / 1 / 2 / 2 / 3</td><td class="changed">L3 avg .65×; L5 avg 1.29×; boss 44–152 s</td><td class="changed">Best landing: every purchase matters, projectiles remain visible L3/L5 milestones, and max levels carry weak school triples.</td></tr>
+<tr><td>Early volley</td><td>1.00 / 1.25 / 1.50 / 1.75 / 2.00×</td><td>1 / 2 / 2 / 3 / 3</td><td>L5 avg 1.18× supply; boss 57–181 s</td><td>Rejected: L2 and L4 receive the exciting jumps while L3/L5 feel flatter; it front-loads power before the 30-currency kit.</td></tr>
 </tbody></table>
-<p>A neutral level-1 Beam/random proxy is at 1.20× supply at 1:00, 1.33× at 2:00, 0.68× at 3:00, 0.75× at 4:00 and 0.67× at 5:00. That is the intended run-1 shape: the crowd starts accumulating after 2:00 and becomes lethal through play, not by an arbitrary timer.</p>
+<p>Costs remain 1 / 2 / 3 / 4 and the maximum remains five. A six- or seven-level table could smooth the large +35% steps, but the shop, saves and item/hero interpolation all assume five; changing that belongs to a shop card, not calibration.</p>
 
-<h3>Weapon check — max kit, focused upper bound, no passive</h3>
-<table><thead><tr><th>Weapon</th><th>Typical crowd DPS</th><th>Boss time</th><th>Role</th></tr></thead><tbody>
-<tr><td>Beam</td><td>16.06</td><td>31 s</td><td>Best clean single-target baseline.</td></tr>
-<tr><td>Dog Launcher</td><td>19.71</td><td>31 s</td><td>Both the launch and fetch hit now count in the boss model.</td></tr>
-<tr><td>Laser</td><td>20.80</td><td>46 s</td><td>Slowest trigger, longest reach, crowd leader by 1.29×.</td></tr>
-<tr><td>Plasma Grenade</td><td>19.01</td><td>40 s</td><td>Smaller blast, faster trigger; area restores its crowd identity.</td></tr>
+<h2>Before / after — all six heroes</h2>
+<p>Ranges cover all four weapons and all six legal focused school triples for each hero at 10:00. Ratio is typical crowd damage ÷ spawned HP/s. “L1” means hero and weapon meta level 1; “L5” means both at 5, with no offensive passive.</p>
+<table><thead><tr><th>Hero</th><th>Before L1</th><th>After L1</th><th>Before L5</th><th>After L5</th></tr></thead><tbody>
+<tr><td>Dibeblos</td><td>.77–3.86× · boss 43–142 s</td><td>.34–.59× · boss 199–443 s</td><td>3.01–10.72× · boss 12–32 s</td><td>1.74–3.64× · boss 24–59 s</td></tr>
+<tr><td>Druid</td><td>1.73–12.04× · 178–608 s</td><td>.20–.53× · 470–1,114 s</td><td>2.70–19.29× · 67–237 s</td><td>.94–2.21× · 55–245 s</td></tr>
+<tr><td>Welder</td><td>1.29–4.75× · 138–645 s</td><td>.50–1.46× · 344–1,160 s</td><td>2.40–7.91× · 53–257 s</td><td>1.35–2.64× · 74–274 s</td></tr>
+<tr><td>Virus</td><td>.78–4.83× · 80–506 s</td><td>.15–.29× · 325–864 s</td><td>2.36–7.68× · 30–177 s</td><td>.76–1.96× · 44–152 s</td></tr>
+<tr><td>Developer</td><td>3.01–24.11× · 59–190 s</td><td>.23–.41× · 183–491 s</td><td>8.61–40.39× · 23–75 s</td><td>1.27–2.28× · 20–55 s</td></tr>
+<tr><td>Politician</td><td>.66–3.15× · 123–716 s</td><td>.15–.34× · 486–1,189 s</td><td>2.45–7.00× · 61–274 s</td><td>.88–1.74× · 74–277 s</td></tr>
 </tbody></table>
-<p>The 31–46 second boss times above are the calculator's impossible “take whichever offensive card wins right now” ceiling. A legal three-school build spends many picks on survival and utility; the playtest target remains roughly 2–3 minutes for a maxed favourite kit. The 700 HP boss leaves room for that difference and for missed shots, event downtime and crowd pressure.</p>
+<p>The enormous pre-calibration Control/Precision outliers are gone. Fresh heroes are deliberately below late-wave supply; Bulk/Control Welder is the defensive exception, peaking at 1.46× without making one weapon or damage school mandatory. At L5, the lowest triples lean on survival while damage-school triples clear quickly.</p>
 
-<h2>Schools, heroes and 36 builds</h2>
+<h2>Fairness checks</h2>
+<h3>Weapons</h3>
+<table><thead><tr><th>Weapon</th><th>Average L5 ratio across all heroes/builds</th><th>Average boss time</th><th>Calibration</th></tr></thead><tbody>
+<tr><td>Beam</td><td>1.47×</td><td>82 s</td><td>Anchor.</td></tr>
+<tr><td>Dog Launcher</td><td>1.78×</td><td>84 s</td><td>Fetch remains the crowd joke; second bite unchanged.</td></tr>
+<tr><td>Laser</td><td>1.79×</td><td>121 s</td><td>Cooldown 1.35 → 1.30 s; crowd reach pays for the slower boss.</td></tr>
+<tr><td>Plasma Grenade</td><td>1.85×</td><td>93 s</td><td>Radius 1.00 → .88; cooldown 1.35 → 1.10 s (L5 .95) trades excess area synergy for reliable single-target fire.</td></tr>
+</tbody></table>
+<p>The aggregate crowd spread is 1.26× and boss spread 1.48×, inside the 1.3× / 1.5× checks. Individual Control triples can spread farther because area intentionally favors Grenade and Dog while Laser keeps its pierce; no weapon wins every school triple.</p>
+
+<h3>Schools and 36 builds</h3>
 <ul>
-<li><strong>Firepower / Precision:</strong> the requested crit starting point is in place. Firepower retains big-shot, wander and turret values; Precision loses only one fifth of pop damage and one third of crit-heal-per-rank. The user-supplied 20-pick benchmark becomes approximately 5.3× / 3.8× for Firepower and about 6.8× / 4.5× for Precision on Brute / boss after the pop trim: within 1.3× on crowds and boss.</li>
-<li><strong>Other schools:</strong> Greed pop falls to 0.35 and double-gem chance to 4% per common pick. Bulk, Swift and Control keep reactive damage, but none receives a direct weapon multiplier. They remain clearly below the two damage schools.</li>
-<li><strong>All 36 school triples:</strong> each hero starts with a home school and chooses two of four legal schools. Firepower is the only school without survival; therefore every possible triple contains at least two schools with healing, HP/regen, dodge/movement, armor/freeze or crowd control. This proves access, not survival magnitude; incoming hit frequency is not modeled.</li>
-<li><strong>Hero perks:</strong> Dibeblos still leads crowd damage with three shots and stays at about 2.42× the neutral Beam ceiling. Developer's level-5 marked-target bonus is +40% rather than +50%; Politician's switch ends at 8 s rather than 9 s. Sheep, shield and dash timing stay because they are strong defensive identities without multiplying all weapon damage.</li>
-<li><strong>Boss slam:</strong> 4 damage still kills an unprotected 3 HP hero. Dibeblos, Virus, Developer and Politician survive it through any max-HP pick, Feather, Plot Armor, a carried shrine shield/dash, dodge, or avoiding the telegraph. Welder has its own shield. The hit remains a build-or-skill check.</li>
+<li><strong>Firepower:</strong> common damage 5% → 4%, big shot 50% → 40%, sloppy damage 10% → 5%, knockback .25 → .15. It remains a damage school but no longer compounds into the only correct answer.</li>
+<li><strong>Precision:</strong> chance 8% → 4%, multiplier 30% → 60%, pop 20% → 2%. More power sits on a big target and much less loops through kill-pop-area chains. On neutral Virus with Greed held constant, Firepower and Precision focused triples average 1.34× and roughly 1.0×–1.2× depending on weapon; their boss bands overlap. Firepower leads crowds, Precision catches single targets.</li>
+<li><strong>Control:</strong> freeze 5% → 3%, area 15% → 5%, shockwave coefficient .50 → .02. The shockwave still pushes a crowd; it no longer squares a ten-mob catch into a damage-school nuke.</li>
+<li><strong>Greed:</strong> gem-pop damage .35 → .08. Rerolls and double gems keep their value; Greed no longer becomes the strongest damage school under perfect collection.</li>
+<li><strong>Bulk / Swift:</strong> direct values stay. Their burn/zap normalization is already below damage-school output and survival remains outside the calculator.</li>
+<li><strong>Limits:</strong> freeze needs about 13 average home-school picks to approach 90%, knockback about nine to approach 3 units, slow about 12 to approach 90%, and crit chance about ten before weapon/hero bonuses.</li>
+<li><strong>Developer:</strong> the duck's modeled crowd share falls 25% → 15%. The actual rule remains “one marked mob always crits”; 15% better represents one target inside a late crowd and removes the former 40× outlier.</li>
 </ul>
-
-<h2>Items and slot recommendation</h2>
-<p>At level 5 on the same focused Beam ceiling, no item is 16.06 crowd DPS / 31 s boss; Magic Mirror is 28.10 / 16 s; Pet Rock is 29.19 / 23 s; Greedy Wig reaches level 33 and 25.50 / 21 s before accounting for vanished hot gems. Defensive items do not move offensive curves. A second offensive item therefore adds roughly 59–82% crowd damage or 35–50% boss damage; defensive pairings add less damage but much more forgiveness.</p>
-<div class="note"><strong>Recommendation:</strong> keep one passive as the balance baseline. Keep the second passive opening when all eight items are unlocked (roughly run 11). A future third passive should open only after both hostages are free—two boss wins—so it is a post-victory toy, not something needed for the first win.</div>
-<ul>
-<li>Magic Mirror keeps full copies at level 5; it is the boss/crowd multiplier.</li>
-<li>Pet Rock falls to 0.75× shot damage so three rocks do not erase the Mirror's choice.</li>
-<li>Greedy Wig gems are worth 1.5× XP, not 2×. The expiry remains its real cost.</li>
-<li>Vampire Fangs become 2% → 5% of dealt damage because final damage is higher and the item disables every other heal.</li>
-<li>Feather and Plot Armor are deliberately unchanged: both answer the boss slam in a different way.</li>
-</ul>
-
-<h2>Currency, chest and meta curve</h2>
-<p>The 4:00 currency guarantee stays. A run past 5:00 has already crossed it, so the next Rogue, Leakwalker, Brute or Charger guarantees at least one level-up's worth of currency even if every random roll failed. The cap remains 3. Chest readiness still begins at 6:00: 25% around 7:00, 50% around 7:30, 70% around 8:00 and 95% around 9:00. This makes currency the guaranteed reward for a decent fresh run and the chest the reward for breaking into the late run.</p>
-<p>Costs remain 1 / 2 / 3 / 4: a hero, weapon and item cost exactly 30 currency to max (12 purchases). The level values remain +40% weapon damage plus each thing's own trait. About 75 currency can max a favourite kit, fill alternative answers and prepare the second passive; it does not need a larger raw multiplier.</p>
 
 <h2>Every calibration group</h2>
-<table><thead><tr><th>Group</th><th class="changed">Changed</th><th class="kept">Deliberately left</th></tr></thead><tbody>
-<tr><td>Player</td><td>None.</td><td>3 HP, speed 6, damage 1, range 8, 1% base crit, 2× crit, pull 6, 0.45 s invulnerability and one projectile remain the readable baseline.</td></tr>
-<tr><td>Heroes</td><td>Developer +40% marked damage at L5; Politician 8 s switch at L5.</td><td>Homes/bans/+50%, Dib fan, sheep, shield and dash curves, hitboxes and presentation stay; they already create distinct play without generic stats.</td></tr>
-<tr><td>Hostages</td><td>None.</td><td>Cage, hop and banner values are presentation and do not move either balance curve.</td></tr>
-<tr><td>XP</td><td>Per-level growth 1 → 2.</td><td>First requirement 2 preserves the immediate first level.</td></tr>
-<tr><td>Rarity</td><td>None.</td><td>80/95 thresholds and 1×/3×/6× keep rare cards exciting; reducing frequency would hide the new systems rather than fix pace.</td></tr>
-<tr><td>Perks</td><td>Crit 5%/10% → 8%/30%; crit pop .25 → .20; crit heal .0075 → .005; gem pop .5 → .35; double gems 5% → 4%.</td><td>All Firepower, Bulk, Swift and Control numbers, first-hit crits, healing thresholds, weights and presentation values stay. Their identities and special cadence already read correctly; equal weights avoid a hidden dominant offer.</td></tr>
-<tr><td>Dash</td><td>None.</td><td>3 units / 4 s and the telegraph remain fair answers to a 1.5 s slam warning.</td></tr>
-<tr><td>Passives</td><td>Fangs 3–6% → 2–5%; Wig XP 2× → 1.5×; Rock damage 1× → .75×.</td><td>Mirror, Feather, Plot Armor, lifetimes, rock count/orbit and visual/audio values stay; level identity is more valuable than flattening every item into DPS.</td></tr>
-<tr><td>Mobs</td><td>HP: 1.1 / .9 / 2.5 / 5 / 28 / 18 / 700. Brute hit 2.5; Charger hit 1.5.</td><td>Speeds, contact cooldowns, XP drops and currency chances stay. They define silhouettes and reward expectations; durability supplies the requested strength.</td></tr>
-<tr><td>Weapons</td><td>Dog L5 fetch factor 1.4; Laser cooldown 1.35 and pierce .20→.45; Grenade cooldown 1.35→1.15 and radius 1.0.</td><td>Beam, projectile speeds/ranges, knockback and area threshold stay. Beam is the anchor; geometry remains each weapon's joke and feel.</td></tr>
-<tr><td>Phases</td><td>Intervals 1.05 / .95 / .85 / .75 / .65.</td><td>2-minute boundaries, population caps, mob mixes, groups and names stay. The old composition taught the run clearly; the new HP curve supplies pressure.</td></tr>
-<tr><td>Events</td><td>None.</td><td>Chargers at 2/4/6/8 and boss at 10 remain the run's readable punctuation.</td></tr>
-<tr><td>Boss</td><td>700 HP; ring 18/5 s → 16/4.5 s.</td><td>2 damage bullets, 4 damage slam, thresholds, four events, last gasp, warnings and victory lap stay. Slightly smaller/faster rings preserve density while reading less like a wall.</td></tr>
-<tr><td>Shrines</td><td>Guard HP rises automatically with the changed mob HP.</td><td>2:30 / 4:30 / 6:00 / 7:30, guards, instant effects and projectile numbers stay. The first run now sees the first two without moving the schedule.</td></tr>
-<tr><td>Chest</td><td>None.</td><td>6:00 start, .000171 growth and Brute/Charger carriers already fit the longer first run: guaranteed currency first, aspirational chest second.</td></tr>
-<tr><td>Currency</td><td>None.</td><td>Cap 3, 4:00 guarantee, boss +2 and mob chances stay; stronger eligible mobs delay drops naturally without violating the guarantee.</td></tr>
-<tr><td>Levels</td><td>None.</td><td>1–5, costs 1/2/3/4, 3 rerolls, +40% weapon damage and item endpoints keep the exact 30-currency favourite-kit milestone.</td></tr>
-<tr><td>Charger / Spitter</td><td>None.</td><td>State-machine distances, warnings and projectile values stay. Their mob hit damage/HP changed; changing both behavior and stats would make playtest diagnosis muddy.</td></tr>
-<tr><td>Targets</td><td>Level 24–32; gaps 20–30 s; damage/supply .65–1.4; boss 60–180 s.</td><td>None; these bands now encode the 2026-11-01 targets.</td></tr>
+<table><thead><tr><th>Group</th><th class="changed">Changed</th><th class="kept">Deliberately left, and why</th></tr></thead><tbody>
+<tr><td>Player</td><td>None.</td><td>3 HP, speed 6, damage 1, range 8, pull 6, 1% base crit, 2× crit and one projectile are the readable L1 anchor; damage 1 is the one-hit Blob yardstick.</td></tr>
+<tr><td>Heroes</td><td>Dibeblos standing curve corrected from 2×/3× to the designed 1.5×/2×; Developer model share .25→.15.</td><td>Homes, bans, +50% home bonus, hero stat steps, sheep/shield/dash/switch/duck level endpoints and hitboxes retain each hero's odd identity.</td></tr>
+<tr><td>Hostages</td><td>None.</td><td>Cage and banner values are presentation only.</td></tr>
+<tr><td>XP / rarity</td><td>None.</td><td>2 first XP and +2 per level produce 6 levels at 1:00 and 26–31 by 10:00 for max builds; 80/95 rarity keeps the jackpot without moving limits into normal runs.</td></tr>
+<tr><td>Perks</td><td>Damage, sloppy damage, knockback, big shot, crit chance/multiplier/pop, gem pop, freeze, area, slow and shockwave as listed above.</td><td>Attack speed, range/wander, armor, HP/regen, dodge/movement, rerolls, double gems, healing, burn/zap, radii, caps, cadence, equal weights and visual values already support their roles.</td></tr>
+<tr><td>Dash</td><td>None.</td><td>3 units / 4 s remains a skill answer to boss events.</td></tr>
+<tr><td>Passives</td><td>None.</td><td>The card asked level power to close the gap. Mirror, Rock and Wig already create offensive choices; Feather, Fangs and Plot Armor cannot be judged by this survival-free model.</td></tr>
+<tr><td>Mobs</td><td>HP: Blob 1.1→1, Rogue 2.5→3, Leakwalker 5→6, Brute 28→32, Charger 18→20, Solbebid 700→1,200.</td><td>Speeds, contact damage/cooldowns, XP drops and currency chances preserve learned silhouettes and reward timing. Blob is exactly the fixed one-hit case.</td></tr>
+<tr><td>Weapons</td><td>Laser cooldown 1.35→1.30; Grenade cooldown 1.35→1.10 (.95 at L5) and radius 1→.88.</td><td>Ranges, speeds, pierce/fetch traits, Dog knockback and Beam crit trait keep each weapon's character.</td></tr>
+<tr><td>Phases / events</td><td>None.</td><td>Mob HP supplies the pressure change. Keeping intervals, mixes, populations, Charger punctuation and 2-minute boundaries makes the playtest diagnose durability rather than two variables at once.</td></tr>
+<tr><td>Boss behavior</td><td>HP only, through the mob table.</td><td>Bullets, slam, tantrum, rush, hiccups, thresholds, warnings and victory lap already test movement fairly.</td></tr>
+<tr><td>Shrines</td><td>Guard HP rises automatically with Blob/Charger/Brute HP.</td><td>1:30 / 3:00 / 5:00 / 7:30, equal school weights, effects and guard shooting stay. The fresh run sees two and may discover the third.</td></tr>
+<tr><td>Chest / currency</td><td>None.</td><td>Chest starts at 6:00; first currency is guaranteed after 4:00, second starts at 5:00, cap 2, boss +2. This yields ≈1.6 per run.</td></tr>
+<tr><td>Levels</td><td>Damage endpoint 1.4→2.4; projectile milestones now live in calibration JSON as [3,5].</td><td>Five levels, costs 1/2/3/4, three rerolls and all item endpoints preserve saves and the exact 30-currency favourite-kit milestone.</td></tr>
+<tr><td>Charger / Spitter behavior</td><td>None.</td><td>Warnings, state timing, ranges and projectile values remain readable; their HP already changed.</td></tr>
+<tr><td>Target bands</td><td>None.</td><td>24–32 levels, 20–30 s gaps, .65–1.4× supply and 60–180 s boss remain useful chart guides rather than hard claims for every defensive/offensive extreme.</td></tr>
 </tbody></table>
 
-<h2>Telemetry audit</h2>
-<p>All current fields still make sense: per-minute damage/XP, level timestamps and offers, damage by source, kills, healing/blocked healing, dodges, currency drop times and cap, chest ready/drop/open/reward, shrine guard HP and claim, schools, levels, boss HP/events/duration, hero-perk counts, area, wander and turret uptime all remain actionable. No schema shape changed, so version 33 stays valid.</p>
-<p><code>Design/Telemetry/runs/</code> is empty in this worktree. There are therefore no checked-in runs to disagree with the model; the README's four old Laser/Dibeblos feature runs are unavailable here. The playtest cannot objectively judge incoming hit rate, crowd population/backlog, time spent aiming at the boss, slam avoid/block/dodge outcome, sheep uptime, switched-mob uptime/damage efficiency, shield recharge availability, or item-slot marginal value because those are not sampled directly. Damage sources and hero counters give partial evidence, but the report must not pretend they are a survival model.</p>
+<h2>Minute-by-minute playtest</h2>
+<h3>Run 1 — fresh save</h3><ol>
+<li><strong>0:00–1:00:</strong> every first hit kills a Blob; expect about six levels. It should feel generous and slightly silly.</li>
+<li><strong>1:00–2:00:</strong> reach roughly level 9. The first shrine is claimable; the 2:00 Charger announces that free farming is over.</li>
+<li><strong>2:00–3:00:</strong> modeled damage falls to about .66× supply. A visible backlog should form, but kiting still buys gems.</li>
+<li><strong>3:00–4:00:</strong> second shrine; levels stretch to roughly 30–35 s. Contact mistakes start deciding the run.</li>
+<li><strong>4:00–5:00:</strong> currency guarantee is live; modeled ratio is about .54×. This is the common death window.</li>
+<li><strong>5:00–6:00:</strong> a good fresh run can claim the third shrine and must leave with currency. Chest readiness starts only at 6:00.</li></ol>
+<h3>Run ~20 — ≈30 currency, favourite hero/weapon/item maxed</h3><ol>
+<li><strong>0:00–2:00:</strong> obviously stronger, around level 8, but still moving rather than idling.</li>
+<li><strong>2:00–4:00:</strong> hold 1.6–1.9× supply in the representative focused build. Choose a survivable three-school shape.</li>
+<li><strong>4:00–7:00:</strong> the requested power window: 1.8–2.1× supply and levels near 25–33 s.</li>
+<li><strong>7:00–10:00:</strong> waves close the gap; representative ratios settle around 1.0–1.4× and finish near level 26.</li>
+<li><strong>Boss:</strong> the representative no-offense-item upper bound is 44 s; missed shots, events, the crowd and a defensive passive should stretch this into a fight that needs good play.</li></ol>
+<h3>Run ~45 — ≈75 currency, broad save and second passive</h3><ol>
+<li><strong>0:00–4:00:</strong> with Mirror beside a favourite survival item, the representative build sits around 3.3–5.8× supply. This should feel earned and rude.</li>
+<li><strong>4:00–7:00:</strong> Brutes and Chargers should be targets, not furniture; collect rather than flee.</li>
+<li><strong>7:00–10:00:</strong> remain above 2× supply even in the last phase. If the crowd feels threatening, the second item is not delivering the stage target.</li>
+<li><strong>Boss:</strong> Mirror proxy is 21 s focused fire before real play error. The second passive should make Solbebid feel like a victory lap without removing its hiccups and telegraphs.</li></ol>
 
-<h2>What to feel for</h2>
-<h3>Run 1 — fresh save</h3>
-<ol>
-<li><strong>0:00–2:00:</strong> six to eight levels, room to experiment, no need for perfect picks. The first Charger is a warning, not a run end.</li>
-<li><strong>2:00–3:00:</strong> the first shrine appears at 2:30. The crowd begins to persist; careless contact starts costing HP.</li>
-<li><strong>3:00–4:00:</strong> damage should no longer erase every new spawn. Kiting begins, but gems and level-ups still arrive.</li>
-<li><strong>4:00–5:00:</strong> the currency guarantee is live. A second shrine and tougher phase should make this the common death window.</li>
-<li><strong>5:00–6:00:</strong> a strong fresh run can stretch here and must leave with at least one currency. Reaching 6:00 is the first chest attempt, not an expectation.</li>
-</ol>
-<h3>Run ~12 — favourite hero, weapon and one item at level 5</h3>
-<ol>
-<li><strong>0:00–2:00:</strong> clearly stronger than run 1, but not idle. Roughly level 8 by 2:00.</li>
-<li><strong>2:00–4:00:</strong> stay ahead of new supply; choose the three-school shape. Levels average 20–30 seconds.</li>
-<li><strong>4:00–7:00:</strong> the power window. Brutes and Chargers should die deliberately rather than become permanent furniture.</li>
-<li><strong>7:00–10:00:</strong> waves catch up enough to demand movement and survival picks; finish around level 24–28.</li>
-<li><strong>Boss:</strong> reach it almost every decent run. A legal build should need roughly 2–3 minutes and see all events; the 4-damage slam must be dodged or answered by the build.</li>
-</ol>
-
+<h2>Assumptions</h2><ul>
+<li>Run ~20 is balanced around one equipped passive even if the second slot has already unlocked; run ~45 uses the second slot as the extra active power that distinguishes it from the same maxed favourite kit.</li>
+<li>“No dominant loadout” means no weapon or school triple wins across the aggregate; intentional synergies such as Control + Grenade may exceed the aggregate spread inside one build.</li>
+<li>A focused boss time below 60 s can still be a good-play kill because the calculator assumes uninterrupted hits and ignores boss-event downtime and the surviving crowd.</li>
+<li>The funniest fair Blob is the exact-HP Blob: 1 damage into 1 HP, with no hidden safety margin.</li>
+</ul>
 <h2>Checks</h2>
-<p>Ruby parity: <strong class="changed">PASS</strong>, 52,800 matching values, maximum error 1.42e-14. EditMode: <strong class="changed">PASS</strong>, 587 / 587.</p>
-<p>Interactive curves: <a href="../BalanceCalc/index.html">open the balance calculator</a>.</p>
+<p>Ruby parity: <strong class="changed">PASS</strong> — 184,800 timeline values plus every hero's level-1/5 probes, maximum error 7.11e-15. EditMode: <strong class="changed">PASS</strong> — 756 / 756.</p>
+<p><a href="../BalanceCalc/index.html">Open the interactive calculator</a>.</p>
 </main></body></html>

@@ -19,8 +19,8 @@ public class PlasmaGrenadeTests
     {
         Transform player = CreatePlayer(5f);
         Health first = CreateMob("Inside A", new Vector2(0.4f, 0f), 5f);
-        Health second = CreateMob("Inside B", new Vector2(-1.09f, 0f), 5f);
-        Health outside = CreateMob("Outside", new Vector2(1.31f, 0f), 5f);
+        Health second = CreateMob("Inside B", new Vector2(-.97f, 0f), 5f);
+        Health outside = CreateMob("Outside", new Vector2(1.19f, 0f), 5f);
         Stats stats = player.GetComponent<Stats>();
         stats.damage = 1f;
         Physics2D.SyncTransforms();

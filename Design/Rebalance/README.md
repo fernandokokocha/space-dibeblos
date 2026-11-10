@@ -74,8 +74,8 @@ level-up pace was within ~10% of the model's.
 | stage | what a run should feel like |
 |---|---|
 | **Run 1** (all level 1, nothing unlocked) | fast levels for two minutes, then the waves outgrow you; death between 4:00 and 6:00; a run past 5:00 always leaves with currency or the chest |
-| **Run ~12** (about 30 currency: a favourite hero, weapon and item at level 5; decent build) | a level every 20–30 s all run; a window 4:00–7:00 where a decent build pulls ahead; almost always reaches the boss, but the kill takes good play |
-| **Run ~30** (≈ 75 currency: several kits maxed) | comfortably ahead; the boss dies almost by accident |
+| **Run ~20** (about 30 currency: a favourite hero, weapon and item at level 5; decent build) | a level every 20–30 s all run; a window 4:00–7:00 where a decent build pulls ahead; almost always reaches the boss, but the kill takes good play |
+| **Run ~45** (≈ 75 currency: several kits maxed) | comfortably ahead; the boss dies almost by accident |
 
 "Decent build" = the calculator's focused perk picking. Balance checks: weapons within 1.3× of each
 other on crowd damage and 1.5× on boss time (the boss is one target, so splash may be slower);
@@ -84,8 +84,8 @@ every hero (all six) can finish a run; each of every hero's 6 school builds (hom
 may take) is survivable; no single loadout dominates.
 
 Since the perk rework, currency comes slower (about 1.6 per run), so 30 currency arrives around
-run 20 and 75 around run 45. Whether the stages move or the levels get stronger is the rebalance
-run's call (`perk-rework.md`, "Left to the rebalance run").
+run 20 and 75 around run 45. The calibration run moved the stage labels to those real arrival
+points and put the required power gap into the five existing levels.
 
 ## 1. Currency and unlocks
 

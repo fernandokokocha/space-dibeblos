@@ -372,7 +372,8 @@ module Calc
       crit = pl[:crit] + (@hero == 'Developer' ? home_stat : 0.0)
       double_gem = @hero == 'Politician' ? home_stat : 0.0
       { damage: damage, base_damage: pl[:damage], attack_speed: 1.0 / weapon[:cd], base_as: 1.0 / weapon[:cd],
-        projectiles: pl[:projectiles] + (@weapon_level >= 3 ? 1 : 0) + (@weapon_level >= 5 ? 1 : 0),
+        projectiles: pl[:projectiles] + raw.fetch('levels').fetch('weaponProjectileLevels')
+          .count { |level| @weapon_level >= level },
         big_shot: 0.0, crit: crit, weapon_crit: weapon[:crit_bonus], crit_pop: 0.0,
         crit_mult: pl[:crit_mult], first_hits: 0.0,
         max_hp: max_hp, range: weapon[:range], base_range: weapon[:range], aim_wander: 0.0,

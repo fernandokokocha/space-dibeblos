@@ -65,7 +65,7 @@ public class ControlPerkTests
     {
         Assert.That(ControlEffects.ShouldFreeze(.049f, .05f), Is.True);
         Assert.That(ControlEffects.ShouldFreeze(.05f, .05f), Is.False);
-        Assert.That(Calibration.Current.perks.freezeChance, Is.EqualTo(.05f));
+        Assert.That(Calibration.Current.perks.freezeChance, Is.EqualTo(.03f));
         Assert.That(Calibration.Current.perks.freezeDuration, Is.EqualTo(1.5f));
     }
 
@@ -92,7 +92,7 @@ public class ControlPerkTests
 
             SlowAuraPerk.Apply(stats, perk);
 
-            Assert.That(stats.nearbyMobSlow, Is.EqualTo(.1f).Within(.0001f));
+            Assert.That(stats.nearbyMobSlow, Is.EqualTo(.05f).Within(.0001f));
             Assert.That(player.GetComponent<SlowAuraRuntime>(), Is.Not.Null);
             Assert.That(player.GetComponent<SlowAuraRuntime>().WorldRadius, Is.EqualTo(4.5f));
         }
@@ -152,7 +152,7 @@ public class ControlPerkTests
                 new Vector2(5f, 0f), 4f, 1f, new[] { inside, outside });
 
             Assert.That(hitCount, Is.EqualTo(1));
-            Assert.That(insideHealth.currentHP, Is.EqualTo(9.5f));
+            Assert.That(insideHealth.currentHP, Is.EqualTo(9.98f).Within(.0001f));
             Assert.That(inside.IsPushSliding, Is.True);
             Assert.That(inside.PushSlideTarget.x, Is.EqualTo(11.99f).Within(.001f));
             Assert.That(outsideHealth.currentHP, Is.EqualTo(10f));
@@ -167,16 +167,16 @@ public class ControlPerkTests
         }
     }
 
-    [TestCase(1, .5f)]
-    [TestCase(5, 2.5f)]
-    [TestCase(10, 5f)]
-    [TestCase(20, 5f)]
+    [TestCase(1, .02f)]
+    [TestCase(5, .1f)]
+    [TestCase(10, .2f)]
+    [TestCase(20, .2f)]
     public void Shockwave_DamagePerMobGrowsWithCaughtCrowdAndCapsAtTen(int caught,
         float expectedDamage)
     {
         Assert.That(ControlEffects.ShockwaveDamagePerMob(caught, 1f),
-            Is.EqualTo(expectedDamage));
-        Assert.That(Calibration.Current.perks.shockwaveDamagePerMob, Is.EqualTo(.5f));
+            Is.EqualTo(expectedDamage).Within(.0001f));
+        Assert.That(Calibration.Current.perks.shockwaveDamagePerMob, Is.EqualTo(.02f));
         Assert.That(Calibration.Current.perks.shockwaveDamageMobCap, Is.EqualTo(10));
     }
 
@@ -195,7 +195,7 @@ public class ControlPerkTests
 
             Assert.That(stats.shockwaveStrengthMultiplier, Is.EqualTo(1.5f));
             Assert.That(ControlEffects.ShockwaveDamagePerMob(5,
-                stats.shockwaveStrengthMultiplier), Is.EqualTo(3.75f));
+                stats.shockwaveStrengthMultiplier), Is.EqualTo(.15f).Within(.0001f));
         }
         finally
         {
@@ -253,7 +253,7 @@ public class ControlPerkTests
             perk.callback(stats, perk);
             perk.callback(stats, perk);
 
-            Assert.That(stats.area, Is.EqualTo(.15f * 1.5f * 3f * 2f).Within(.0001f));
+            Assert.That(stats.area, Is.EqualTo(.05f * 1.5f * 3f * 2f).Within(.0001f));
             Assert.That(perk.GetNameWithRarity(), Does.Contain("area"));
         }
         finally

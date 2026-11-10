@@ -63,15 +63,15 @@ public class PrecisionPerkTests
 
         chance.callback(stats, chance);
 
-        Assert.That(stats.critChance, Is.EqualTo(.01f + .08f * strength).Within(.0001f));
+        Assert.That(stats.critChance, Is.EqualTo(.01f + .04f * strength).Within(.0001f));
         Assert.That(stats.critMultiplier, Is.EqualTo(2f));
-        Assert.That(chanceCard, Does.Contain($"+{8 * strength:0}% crit chance"));
+        Assert.That(chanceCard, Does.Contain($"+{4 * strength:0}% crit chance"));
 
         multiplier.callback(stats, multiplier);
-        Assert.That(stats.critChance, Is.EqualTo(.01f + .08f * strength).Within(.0001f));
-        Assert.That(stats.critMultiplier, Is.EqualTo(2f + .3f * strength).Within(.0001f));
+        Assert.That(stats.critChance, Is.EqualTo(.01f + .04f * strength).Within(.0001f));
+        Assert.That(stats.critMultiplier, Is.EqualTo(2f + .6f * strength).Within(.0001f));
         Assert.That(multiplier.GetNameWithRarity(),
-            Does.Contain($"+{30 * strength:0}% crit multiplier"));
+            Does.Contain($"+{60 * strength:0}% crit multiplier"));
     }
 
     [Test]
@@ -181,18 +181,18 @@ public class PrecisionPerkTests
         Assert.That(inside.currentHP, Is.EqualTo(10f));
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(9.2f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(9.92f).Within(.001f));
         Assert.That(outside.currentHP, Is.EqualTo(10f));
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(8.4f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(9.84f).Within(.001f));
 
         stats.critKillPopDamageShare += Calibration.Current.perks.critPopDamageFraction;
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
-        Assert.That(inside.currentHP, Is.EqualTo(6.8f).Within(.001f));
+        Assert.That(inside.currentHP, Is.EqualTo(9.68f).Within(.001f));
         Assert.That(outside.currentHP, Is.EqualTo(10f), "a second pick must not widen the pop");
         Assert.That(Calibration.Current.perks.critPopRadius, Is.EqualTo(1.2f));
-        Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.2f));
+        Assert.That(Calibration.Current.perks.critPopDamageFraction, Is.EqualTo(.02f));
     }
 
     [Test]
@@ -207,7 +207,7 @@ public class PrecisionPerkTests
 
         PrecisionEffects.AfterHit(stats, killed.transform, true, true, 4f);
 
-        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(9.2f).Within(.001f));
+        Assert.That(insideAreaOnly.currentHP, Is.EqualTo(9.92f).Within(.001f));
     }
 
     [Test]
@@ -224,7 +224,7 @@ public class PrecisionPerkTests
 
         Assert.That(recorder.Finish().damageDealt.Any(entry =>
             entry.source == PrecisionEffects.PopDamageSource &&
-            Mathf.Abs(entry.value - .8f) < .001f), Is.True);
+            Mathf.Abs(entry.value - .08f) < .001f), Is.True);
     }
 
     private GameObject CreateObject(string name)

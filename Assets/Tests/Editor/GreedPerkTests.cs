@@ -176,10 +176,10 @@ public class GreedPerkTests
         perk.ApplyRarity(Rarity.Rare);
 
         Assert.That(perk.GetNameWithRarity(),
-            Is.EqualTo("Gems pop when picked up: 1.05 damage to nearby mobs"));
+            Is.EqualTo("Gems pop when picked up: 0.24 damage to nearby mobs"));
         perk.callback(stats, perk);
 
-        Assert.That(stats.gemPopDamage, Is.EqualTo(1.05f).Within(.0001f));
+        Assert.That(stats.gemPopDamage, Is.EqualTo(.24f).Within(.0001f));
         Assert.That(stats.pullGemsRange, Is.EqualTo(stats.basePullGemsRange));
     }
 

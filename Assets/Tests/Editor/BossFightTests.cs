@@ -64,7 +64,7 @@ public class BossFightTests
     {
         CalibrationData data = Calibration.LoadRequired();
 
-        Assert.That(data.Mob("Solbebid").hp, Is.EqualTo(700f));
+        Assert.That(data.Mob("Solbebid").hp, Is.EqualTo(1200f));
         Assert.That(data.boss.projectileSpeed, Is.EqualTo(8f));
         Assert.That(data.boss.slamDamage, Is.EqualTo(4f));
         Assert.That(data.boss.slamRadius, Is.EqualTo(3f));

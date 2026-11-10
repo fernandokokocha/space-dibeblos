@@ -240,7 +240,7 @@
       const standingEnd=+hero.standingStillMaxAttackSpeedMultiplierAtLevel5||standingStart;
       const standingStillMax=this.hero==="Dibeblos"?standingStart+(standingEnd-standingStart)*(this.heroLevel-1)/4:1;
       return {damage,baseDamage:+p.damage,attackSpeed:1/w.cd,baseAs:1/w.cd,
-        projectiles:+p.projectiles+(this.weaponLevel>=3?1:0)+(this.weaponLevel>=5?1:0),
+        projectiles:+p.projectiles+this.raw.levels.weaponProjectileLevels.filter(level=>this.weaponLevel>=level).length,
         bigShot:0,crit:+p.critChance+(this.hero==="Developer"?homeStat:0),weaponCrit:w.critBonus,critMult:+p.critMultiplier,critPop:0,
         firstHits:0,maxHp:+p.hp+(this.hero==="Welder"?homeStat:0),range:+w.range,baseRange:+w.range,aimWander:0,standingStillMax,
         movementSpeed:+p.movementSpeed,dodge:this.hero==="Virus"?homeStat:0,freeze:0,

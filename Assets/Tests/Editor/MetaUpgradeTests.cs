@@ -44,7 +44,7 @@ public class MetaUpgradeTests
         finally { Object.DestroyImmediate(setup); }
     }
 
-    [TestCase("Dibeblos", 1, 2f)] [TestCase("Dibeblos", 3, 2.5f)] [TestCase("Dibeblos", 5, 3f)]
+    [TestCase("Dibeblos", 1, 1.5f)] [TestCase("Dibeblos", 3, 1.75f)] [TestCase("Dibeblos", 5, 2f)]
     [TestCase("Druid", 1, 6f)] [TestCase("Druid", 3, 4.5f)] [TestCase("Druid", 5, 3f)]
     [TestCase("Welder", 1, 8f)] [TestCase("Welder", 3, 6f)] [TestCase("Welder", 5, 4f)]
     [TestCase("Virus", 1, 4f)] [TestCase("Virus", 3, 3f)] [TestCase("Virus", 5, 2f)]

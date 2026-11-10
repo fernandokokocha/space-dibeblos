@@ -3,6 +3,19 @@ using UnityEngine;
 
 public class CalibrationTests
 {
+    [TestCase(Loadout.Beam)]
+    [TestCase(Loadout.Laser)]
+    [TestCase(Loadout.DogLauncher)]
+    [TestCase(Loadout.PlasmaGrenade)]
+    public void EveryWeapon_FirstLevelOneHit_KillsABlob(string weapon)
+    {
+        CalibrationData data = Calibration.LoadRequired();
+        float firstHitDamage = data.player.damage * WeaponLevels.DamageMultiplier(weapon, 1);
+
+        Assert.That(firstHitDamage, Is.GreaterThanOrEqualTo(data.Mob("Blob").hp),
+            $"{weapon}'s first hit deals {firstHitDamage} to a Blob with {data.Mob("Blob").hp} HP");
+    }
+
     [Test]
     public void Calibration_LoadsEveryRequiredBalanceSection()
     {
@@ -20,9 +33,9 @@ public class CalibrationTests
         Assert.That(data.Hero("Dibeblos").heroPerkText,
             Is.EqualTo("Stand still to fire up to 2× faster"));
         Assert.That(data.Hero("Dibeblos").standingStillRampSeconds, Is.EqualTo(1.5f));
-        Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplier, Is.EqualTo(2f));
+        Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplier, Is.EqualTo(1.5f));
         Assert.That(data.Hero("Dibeblos").standingStillMaxAttackSpeedMultiplierAtLevel5,
-            Is.EqualTo(3f));
+            Is.EqualTo(2f));
         Assert.That(PickHero.HeroKitText(data.Hero("Druid")),
             Does.Contain("<b>BANNED</b>  Firepower — Hates violence."));
         Assert.That(data.Hero("Druid").polymorphInterval, Is.EqualTo(6f));
@@ -46,7 +59,7 @@ public class CalibrationTests
         Assert.That(data.Hero("Developer").heroPerkText,
             Is.EqualTo("A rubber duck marks a mob: hits on it always crit"));
         Assert.That(data.Hero("Developer").hitboxScale, Is.EqualTo(1f));
-        Assert.That(data.Hero("Developer").duckModelShotShare, Is.EqualTo(.25f));
+        Assert.That(data.Hero("Developer").duckModelShotShare, Is.EqualTo(.15f));
         Assert.That(data.Hero("Developer").duckDamageBonus, Is.Zero);
         Assert.That(data.Hero("Developer").duckDamageBonusAtLevel5, Is.EqualTo(.4f));
         Assert.That(data.Hero("Developer").duckHopDuration, Is.EqualTo(.25f));
@@ -79,14 +92,14 @@ public class CalibrationTests
         Assert.That(data.balanceTargets.levelAtTenMinutes, Has.Length.EqualTo(2));
     }
 
-    [TestCase("Blob", 1.1f, 2f, 1f, .6f, 1, 0f)]
+    [TestCase("Blob", 1f, 2f, 1f, .6f, 1, 0f)]
     [TestCase("Swarmer", .9f, 4.6f, .35f, .25f, 1, 0f)]
-    [TestCase("Rogue", 2.5f, 4f, 1f, .8f, 1, .04f)]
-    [TestCase("Leakwalker", 5f, 2.2f, .4f, .55f, 1, .08f)]
-    [TestCase("Brute", 28f, 1.2f, 2.5f, 1f, 3, .2f)]
-    [TestCase("Charger", 18f, 2.4f, 1.5f, 1f, 1, .6f)]
-    [TestCase("Solbebid", 700f, 1f, 2f, 0f, 1, 0f)]
-    public void Mobs_MatchPreMigrationValues(string name, float hp, float speed, float damage,
+    [TestCase("Rogue", 3f, 4f, 1f, .8f, 1, .04f)]
+    [TestCase("Leakwalker", 6f, 2.2f, .4f, .55f, 1, .08f)]
+    [TestCase("Brute", 32f, 1.2f, 2.5f, 1f, 3, .2f)]
+    [TestCase("Charger", 20f, 2.4f, 1.5f, 1f, 1, .6f)]
+    [TestCase("Solbebid", 1200f, 1f, 2f, 0f, 1, 0f)]
+    public void Mobs_MatchCalibratedValues(string name, float hp, float speed, float damage,
         float gemChance, int gems, float upgradeChance)
     {
         MobCalibration mob = Calibration.LoadRequired().Mob(name);
@@ -100,9 +113,9 @@ public class CalibrationTests
 
     [TestCase(Loadout.Beam, 50f, 8f, 1f, false)]
     [TestCase(Loadout.DogLauncher, 10f, 6f, 1.5f, false)]
-    [TestCase(Loadout.Laser, 50f, 14f, 1.35f, true)]
-    [TestCase(Loadout.PlasmaGrenade, 16f, 8f, 1.35f, false)]
-    public void Weapons_MatchPreMigrationValues(string name, float speed, float range, float cooldown, bool piercing)
+    [TestCase(Loadout.Laser, 50f, 14f, 1.3f, true)]
+    [TestCase(Loadout.PlasmaGrenade, 16f, 8f, 1.1f, false)]
+    public void Weapons_MatchCalibratedValues(string name, float speed, float range, float cooldown, bool piercing)
     {
         WeaponCalibration weapon = Calibration.LoadRequired().Weapon(name);
         Assert.That(weapon.speed, Is.EqualTo(speed));
@@ -132,8 +145,8 @@ public class CalibrationTests
         Assert.That(laser.piercingFactorAtLevel5, Is.EqualTo(.45f));
         Assert.That(data.Weapon(Loadout.DogLauncher).secondaryHitDamageMultiplierAtLevel5,
             Is.EqualTo(1.4f));
-        Assert.That(grenade.blastRadius, Is.EqualTo(1f));
-        Assert.That(grenade.cooldownAtLevel5, Is.EqualTo(1.15f));
+        Assert.That(grenade.blastRadius, Is.EqualTo(.88f));
+        Assert.That(grenade.cooldownAtLevel5, Is.EqualTo(.95f));
     }
 
     [Test]
@@ -159,37 +172,38 @@ public class CalibrationTests
         Assert.That(data.xp.firstLevel, Is.EqualTo(2));
         Assert.That(data.xp.perLevel, Is.EqualTo(2));
         Assert.That(data.perks.attackSpeed, Is.EqualTo(.04f));
+        Assert.That(data.perks.damage, Is.EqualTo(.04f));
         Assert.That(data.perks.movementSpeed, Is.EqualTo(.05f));
         Assert.That(data.player.pullRange, Is.EqualTo(6f));
         Assert.That(data.perks.rerollsPerPick, Is.EqualTo(1f));
-        Assert.That(data.perks.gemPopDamagePerPick, Is.EqualTo(.35f));
+        Assert.That(data.perks.gemPopDamagePerPick, Is.EqualTo(.08f));
         Assert.That(data.perks.gemPopRadius, Is.EqualTo(1.5f));
         Assert.That(data.perks.doubleGemPopMultiplier, Is.EqualTo(2f));
         Assert.That(data.perks.doubleGemChancePerPick, Is.EqualTo(.04f));
         Assert.That(data.perks.doubleGemVisualScale, Is.EqualTo(1.5f));
         Assert.That(data.perks.gemHealingMaxHpShare, Is.EqualTo(.33f));
-        Assert.That(data.perks.freezeChance, Is.EqualTo(.05f));
+        Assert.That(data.perks.freezeChance, Is.EqualTo(.03f));
         Assert.That(data.perks.freezeDuration, Is.EqualTo(1.5f));
         Assert.That(data.perks.frozenDamageMultiplier, Is.EqualTo(2f));
-        Assert.That(data.perks.area, Is.EqualTo(.15f));
+        Assert.That(data.perks.area, Is.EqualTo(.05f));
         Assert.That(data.perks.slowAuraRadius, Is.EqualTo(4.5f));
-        Assert.That(data.perks.slowAuraPerPick, Is.EqualTo(.1f));
+        Assert.That(data.perks.slowAuraPerPick, Is.EqualTo(.05f));
         Assert.That(data.perks.slowAuraVisualAlpha, Is.EqualTo(.16f));
         Assert.That(data.perks.shockwaveInterval, Is.EqualTo(6f));
         Assert.That(data.perks.shockwaveRadius, Is.EqualTo(4f));
         Assert.That(data.perks.shockwavePush, Is.EqualTo(3f));
         Assert.That(data.perks.shockwaveVisualDuration, Is.EqualTo(.18f));
         Assert.That(data.perks.shockwavePushDuration, Is.EqualTo(.08f));
-        Assert.That(data.perks.shockwaveDamagePerMob, Is.EqualTo(.5f));
+        Assert.That(data.perks.shockwaveDamagePerMob, Is.EqualTo(.02f));
         Assert.That(data.perks.shockwaveDamageMobCap, Is.EqualTo(10));
         Assert.That(data.perks.closeCallMovementSpeedBaseMultiplier, Is.EqualTo(.5f));
         Assert.That(data.perks.closeCallMovementSpeedMultiplierPerPick, Is.EqualTo(.25f));
         Assert.That(data.perks.closeCallVisualDuration, Is.EqualTo(.2f));
         Assert.That(data.perks.closeCallZapStartWidth, Is.EqualTo(.16f));
         Assert.That(data.perks.closeCallZapEndWidth, Is.EqualTo(.05f));
-        Assert.That(data.perks.critChance, Is.EqualTo(.08f));
-        Assert.That(data.perks.critMultiplier, Is.EqualTo(.3f));
-        Assert.That(data.perks.critPopDamageFraction, Is.EqualTo(.2f));
+        Assert.That(data.perks.critChance, Is.EqualTo(.04f));
+        Assert.That(data.perks.critMultiplier, Is.EqualTo(.6f));
+        Assert.That(data.perks.critPopDamageFraction, Is.EqualTo(.02f));
         Assert.That(data.perks.critHealMaxHpSharePerLevel, Is.EqualTo(.005f));
         Assert.That(data.perks.critHealPopupInterval, Is.EqualTo(1f));
         Assert.That(data.perks.critHealPopupMinimum, Is.EqualTo(.1f));
@@ -197,8 +211,8 @@ public class CalibrationTests
         Assert.That(data.perks.bulkBurnMaxHpMultiplier, Is.EqualTo(1f));
         Assert.That(data.perks.bulkBurnDuration, Is.EqualTo(2f));
         Assert.That(data.perks.bigShotInterval, Is.EqualTo(5));
-        Assert.That(data.perks.bigShotDamageBonus, Is.EqualTo(.5f));
-        Assert.That(data.perks.knockback, Is.EqualTo(.25f));
+        Assert.That(data.perks.bigShotDamageBonus, Is.EqualTo(.4f));
+        Assert.That(data.perks.knockback, Is.EqualTo(.15f));
         Assert.That(data.perks.maxKnockback, Is.EqualTo(3f));
         Assert.That(data.perks.maxCritChance, Is.EqualTo(.9f));
         Assert.That(data.perks.maxFreezeChance, Is.EqualTo(.9f));

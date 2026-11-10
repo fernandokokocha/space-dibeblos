@@ -28,8 +28,8 @@ public class EnemyDefinitionTests
         Assert.That(mob.xpGemsPerDrop, Is.EqualTo(3));
         Assert.That(mob.pGemUpgrade, Is.EqualTo(0.2f));
         Assert.That(mob.upgradeReplacesXp, Is.False);
-        Assert.That(health.maxHP, Is.EqualTo(28f));
-        Assert.That(health.currentHP, Is.EqualTo(28f));
+        Assert.That(health.maxHP, Is.EqualTo(32f));
+        Assert.That(health.currentHP, Is.EqualTo(32f));
         Assert.That(contact.damage, Is.EqualTo(2.5f));
         Assert.That(contact.damageCooldown, Is.EqualTo(0.75f));
 

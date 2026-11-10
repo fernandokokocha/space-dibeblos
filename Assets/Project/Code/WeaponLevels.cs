@@ -15,8 +15,10 @@ public static class WeaponLevels
     {
         int clamped = Mathf.Clamp(level, Calibration.Current.levels.minimum,
             Calibration.Current.levels.maximum);
-        return Calibration.Current.player.projectiles + (clamped >= 3 ? 1 : 0) +
-            (clamped >= 5 ? 1 : 0);
+        int count = Calibration.Current.player.projectiles;
+        foreach (int projectileLevel in Calibration.Current.levels.weaponProjectileLevels)
+            if (clamped >= projectileLevel) count++;
+        return count;
     }
 
     public static float TraitValue(string weapon, int level)
@@ -57,7 +59,9 @@ public static class WeaponLevels
         WeaponCalibration values = Calibration.Current.Weapon(weapon);
         float damage = (DamageMultiplier(weapon, nextLevel) - 1f) * 100f;
         float value = TraitValue(weapon, nextLevel);
-        string projectile = nextLevel == 3 || nextLevel == 5 ? "+1 projectile, " : string.Empty;
+        string projectile = System.Array.IndexOf(
+            Calibration.Current.levels.weaponProjectileLevels, nextLevel) >= 0
+            ? "+1 projectile, " : string.Empty;
         string prefix = $"Level {nextLevel}: {projectile}+{Mathf.RoundToInt(damage)}% damage, ";
         switch (weapon)
         {

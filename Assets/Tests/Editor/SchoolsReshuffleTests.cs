@@ -77,7 +77,7 @@ public class SchoolsReshuffleTests
         perk.ApplyRarity(Rarity.Common);
 
         Assert.That(perk.GetNameWithRarity(),
-            Is.EqualTo("Mobs near you are intimidated: 10% slower"));
+            Is.EqualTo("Mobs near you are intimidated: 5% slower"));
     }
 
     private HashSet<Type> NormalTypesOfferedTo(string heroName)

@@ -59,7 +59,7 @@ public class FirepowerPerkTests
             Assert.That(stats.aimWander,
                 Is.EqualTo(Calibration.Current.perks.firepowerRangeAimWander * rarityMultiplier)
                     .Within(.001f));
-            Assert.That(Calibration.Current.perks.firepowerRangeDamage, Is.EqualTo(.1f));
+            Assert.That(Calibration.Current.perks.firepowerRangeDamage, Is.EqualTo(.05f));
             Assert.That(Calibration.Current.perks.firepowerRangeAimWander, Is.EqualTo(1f));
         }
         finally

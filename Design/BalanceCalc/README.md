@@ -20,7 +20,7 @@ JSON without changing the project; export preserves every field and the editable
   Precision-shrine bomb bursts appear on the DPS curve.
 - Damage ÷ spawned HP/s compares the build with each phase's weighted wave supply. Above 1× clears
   new spawns; below 1× grows the crowd.
-- Boss time is the 100 HP Solbebid at 10:00 under focused fire.
+- Boss time uses Solbebid's calibrated HP at 10:00 under focused fire.
 - Crit healing reports expected HP restored per second at ranks 1–3 from the current crit chance,
   attack speed, projectile count and typical weapon reach. It assumes the base 3 max HP and enough
   missing health to accept every heal, so it is an upper bound rather than actual healing received.
@@ -119,14 +119,22 @@ The Developer model treats `duckModelShotShare` (25% initially) of crowd hits as
 without double-counting hits that already rolled a crit. The duck never marks the boss, so it does
 not change the single-target boss forecast. Use `ruby calc.rb --hero Developer` to select it.
 
-All heroes use the weapon's calibrated projectile count: one shot at weapon levels 1–2, two at
-3–4 and three at 5. Multi-shot volleys use `projectileFanDegrees` and
+All heroes use `levels.weaponProjectileLevels` for the weapon's calibrated projectile count:
+currently one shot at weapon levels 1–2, two at 3–4 and three at 5. Multi-shot volleys use `projectileFanDegrees` and
 `projectileMaxFanDegrees`; wider shots get a lower crowd and boss hit share. Dibeblos gets its
 calibrated standing-still fire-rate curve instead of extra projectiles.
 
 The Dog Launcher boss forecast includes both the launch hit and the returning fetch hit. Crowd
 reach and boss damage therefore use the same two-hit promise instead of silently dropping the dog
 on its way home.
+
+## 2026-11-10 calibration run
+
+The final five-level table is 1 / 1.35 / 1.70 / 2.05 / 2.40× weapon damage, with extra
+projectiles at levels 3 and 5. A neutral Virus focused sample moves from an average 0.21× late-wave
+HP supply at meta level 1 to 1.29× at level 5. Across every level-5 hero and legal school build,
+the four weapons average 1.47–1.85× supply (1.26× spread) and 82–121 seconds on the boss (1.48×
+spread). The full before/after tables and all deliberate keeps are in `Design/Rebalance/58-report.html`.
 
 ## 2026-11-09 school-aware perk rework model
 
