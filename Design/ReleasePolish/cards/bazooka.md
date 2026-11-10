@@ -16,7 +16,7 @@ a weapon built around it: slow, heavy shots that hit hard and throw mobs back.
   Beam, the Laser and the Plasma Grenade.
 - The sound is the user's: `SoundEffect.BazookaShot`, already delivered at
   `Assets/Project/Resources/Sounds/Approved/BazookaShot/` (raised by `raise_delivered_sounds.rb`).
-  Add the enum value; the folder is already named after it.
+  The enum value exists already; play it.
 - The name and art are open. The user said "like a bazooka or something". Make it goofy and this
   game's own, not a stock military bazooka. Pick the funniest option and list it as an assumption.
 - Knockback never moves the boss or a shrine guard (like every other push).

@@ -65,6 +65,8 @@ public class SoundEffectPlayerTests
         [SoundEffect.ChestPickup] = new[] { "chest_pickup" },
         [SoundEffect.HeroUnlock] = new[] { "hero_unlock" },
         [SoundEffect.PlayerDeath] = new[] { "player_death" },
+        [SoundEffect.BazookaShot] = new[] { "bazooka_shot" },
+        [SoundEffect.ShrineBomb] = new[] { "shrine_bomb" },
         [SoundEffect.BlobDeath] = new[] { "jelly_bloop_a", "jelly_bloop_b", "jelly_bloop_c" },
         [SoundEffect.RogueDeath] = new[] { "spaceman_ugh_a", "spaceman_ugh_b", "spaceman_ugh_c" },
         [SoundEffect.SwarmerDeath] = new[] { "bug_scatter_a", "bug_scatter_b", "bug_scatter_c" },

@@ -29,7 +29,7 @@ looks like nothing else in the game.
 - The timers in the corner (Frenzy, Freeze) use the same names and look, like small banners.
 - **The Precision Shrine's bomb plays a sound:** `SoundEffect.ShrineBomb`, already delivered at
   `Assets/Project/Resources/Sounds/Approved/ShrineBomb/` (the user's `bomb.wav`, raised by
-  `raise_delivered_sounds.rb`). Add the enum value; the folder is already named after it.
+  `raise_delivered_sounds.rb`). The enum value exists already; play it.
 - The shrine level-up screen keeps naming the shrine ("Firepower Shrine"): that is where the free
   perk comes from. It is an assumption; list it in the report.
 - The text is never cropped (see `AGENTS.md`).

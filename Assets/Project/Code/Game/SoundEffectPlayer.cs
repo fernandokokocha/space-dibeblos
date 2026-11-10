@@ -36,7 +36,9 @@ public enum SoundEffect
     ShrineAppears,
     ChestPickup,
     HeroUnlock,
-    PlayerDeath
+    PlayerDeath,
+    BazookaShot,
+    ShrineBomb
 }
 
 public static class SoundEffectPlayer
