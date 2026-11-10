@@ -69,39 +69,34 @@ public class DogFetchTests
     }
 
     [Test]
-    public void KnockbackTarget_IsTwoUnitsAwayFromPlayer()
-    {
-        Vector2 mob = new Vector2(3f, 4f);
-
-        Vector2 target = DogFetch.KnockbackTarget(mob, Vector2.zero);
-
-        Assert.That(Vector2.Distance(mob, target), Is.EqualTo(2f).Within(0.0001f));
-        Assert.That(Vector2.Dot((target - mob).normalized, mob.normalized), Is.EqualTo(1f).Within(0.0001f));
-    }
-
-    [Test]
-    public void ApplyKnockback_DoesNotMoveBoss()
-    {
-        Transform boss = CreateMob("Boss", new Vector2(3f, 4f));
-        boss.GetComponent<Mob>().isBoss = true;
-
-        bool moved = DogFetch.ApplyKnockback(boss, Vector2.zero);
-
-        Assert.That(moved, Is.False);
-        Assert.That((Vector2)boss.position, Is.EqualTo(new Vector2(3f, 4f)));
-    }
-
-    [Test]
-    public void ApplyKnockback_StartsASlideToTheSameFinalDistance()
+    public void DogBite_WithoutKnockbackPerk_DoesNotMoveMob()
     {
         Transform mob = CreateMob("Mob", new Vector2(3f, 4f));
+        Stats stats = new GameObject("Stats").AddComponent<Stats>();
+        objects.Add(stats.gameObject);
 
-        DogFetch.ApplyKnockback(mob, Vector2.zero);
+        bool moved = BigShot.ApplyKnockback(stats, mob, Vector2.zero, false);
 
-        Vector2 expected = DogFetch.KnockbackTarget(new Vector2(3f, 4f), Vector2.zero);
+        Assert.That(moved, Is.False);
         Assert.That((Vector2)mob.position, Is.EqualTo(new Vector2(3f, 4f)));
-        Assert.That(Vector2.Distance(mob.GetComponent<Mob>().PushSlideTarget, expected),
-            Is.LessThan(.0001f));
+        Assert.That(mob.GetComponent<Mob>().IsPushSliding, Is.False);
+    }
+
+    [Test]
+    public void DogBite_WithKnockbackPerk_PushesByPerkAmount()
+    {
+        Vector2 start = new Vector2(3f, 4f);
+        Transform mob = CreateMob("Mob", start);
+        Stats stats = new GameObject("Stats").AddComponent<Stats>();
+        objects.Add(stats.gameObject);
+        stats.knockback = .75f;
+
+        bool moved = BigShot.ApplyKnockback(stats, mob, Vector2.zero, false);
+
+        Assert.That(moved, Is.True);
+        Assert.That((Vector2)mob.position, Is.EqualTo(start));
+        Assert.That(Vector2.Distance(start, mob.GetComponent<Mob>().PushSlideTarget),
+            Is.EqualTo(stats.knockback).Within(.0001f));
     }
 
     private Transform CreateMob(string name, Vector2 position)

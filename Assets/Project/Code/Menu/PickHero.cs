@@ -647,7 +647,7 @@ public class PickHero : MonoBehaviour
         switch (item)
         {
             case Loadout.Beam: return "Fast straight shot.";
-            case Loadout.DogLauncher: return "Bonks a mob, then fetches a second one.";
+            case Loadout.DogLauncher: return "Bites a mob, then fetches a second one.";
             case Loadout.Laser: return "Pierces two mobs, weaker on each.";
             case Loadout.PlasmaGrenade: return "Explodes on hit, hurting every mob nearby.";
             default: return string.Empty;

@@ -35,10 +35,10 @@ public class MobCrowdMovementTests
     }
 
     [Test]
-    public void PushSlide_ReachesTheOldKnockbackTargetOverSeveralPhysicsSteps()
+    public void PushSlide_ReachesItsTargetOverSeveralPhysicsSteps()
     {
         Vector2 start = new Vector2(3f, 4f);
-        Vector2 target = DogFetch.KnockbackTarget(start, Vector2.zero);
+        Vector2 target = ControlEffects.PushDestination(start, Vector2.zero, 2f);
         var slide = new MobPushSlide();
         slide.Begin(start, target, .12f);
 
@@ -52,7 +52,7 @@ public class MobCrowdMovementTests
             position = slide.Step(.02f);
 
         Assert.That(Vector2.Distance(position, target), Is.LessThan(.0001f));
-        Assert.That(Vector2.Distance(start, position), Is.EqualTo(DogFetch.KnockbackDistance)
+        Assert.That(Vector2.Distance(start, position), Is.EqualTo(2f)
             .Within(.0001f));
         Assert.That(slide.IsActive, Is.False);
     }
@@ -63,13 +63,13 @@ public class MobCrowdMovementTests
         Mob mob = CreateMob(new Vector2(3f, 4f));
         Vector2 start = mob.transform.position;
 
-        bool pushed = DogFetch.ApplyKnockback(mob.transform, Vector2.zero);
+        bool pushed = ControlEffects.BeginPushSlide(mob, Vector2.zero, 2f);
 
         Assert.That(pushed, Is.True);
         Assert.That((Vector2)mob.transform.position, Is.EqualTo(start));
         Assert.That(mob.IsPushSliding, Is.True);
         Assert.That(Vector2.Distance(mob.PushSlideTarget,
-            DogFetch.KnockbackTarget(start, Vector2.zero)), Is.LessThan(.0001f));
+            ControlEffects.PushDestination(start, Vector2.zero, 2f)), Is.LessThan(.0001f));
     }
 
     [Test]

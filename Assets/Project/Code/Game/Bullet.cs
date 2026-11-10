@@ -98,7 +98,6 @@ public class Bullet : MonoBehaviour
 
             if (isDog)
             {
-                DogFetch.ApplyKnockback(mob, player.position);
                 if (biteIndex == 0)
                 {
                     float fetchRadius = DogFetch.FetchRadiusForArea(stats ? stats.area : 0f);

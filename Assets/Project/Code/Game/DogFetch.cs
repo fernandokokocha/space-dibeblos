@@ -3,7 +3,6 @@ using UnityEngine;
 public static class DogFetch
 {
     public static float FetchRadius => Calibration.Current.Weapon(Loadout.DogLauncher).fetchRadius;
-    public static float KnockbackDistance => Calibration.Current.Weapon(Loadout.DogLauncher).knockback;
 
     public static float FetchRadiusForArea(float area) =>
         FetchRadius * ControlEffects.AreaMultiplier(AreaEffect.DogLauncherFetch, area);
@@ -36,25 +35,5 @@ public static class DogFetch
     {
         return baseDamage * (biteIndex == 0 ? 1f :
             WeaponLevels.TraitValue(Loadout.DogLauncher, weaponLevel));
-    }
-
-    public static Vector2 KnockbackTarget(Vector2 mobPosition, Vector2 playerPosition,
-        float distance = -1f)
-    {
-        if (distance < 0f) distance = KnockbackDistance;
-        Vector2 awayFromPlayer = mobPosition - playerPosition;
-        if (awayFromPlayer.sqrMagnitude <= Mathf.Epsilon)
-            return mobPosition;
-
-        return mobPosition + awayFromPlayer.normalized * distance;
-    }
-
-    public static bool ApplyKnockback(Transform mob, Vector2 playerPosition,
-        float distance = -1f)
-    {
-        if (distance < 0f) distance = KnockbackDistance;
-        Mob mobComponent = mob.GetComponent<Mob>();
-        Vector2 target = KnockbackTarget(mob.position, playerPosition, distance);
-        return ControlEffects.BeginPushSlideTo(mobComponent, target);
     }
 }

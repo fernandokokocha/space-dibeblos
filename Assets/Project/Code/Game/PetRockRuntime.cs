@@ -139,7 +139,7 @@ public sealed class PetRockRuntime : MonoBehaviour
         if (crit.isCrit && messageManager)
             messageManager.SpawnCritMessage(mob.transform.position);
 
-        DogFetch.ApplyKnockback(mob.transform, player.position,
+        ControlEffects.BeginPushSlide(mob, player.position,
             Calibration.Current.passives.petRockKnockback);
         BigShot.ApplyKnockback(stats, mob.transform, player.position, false);
         return true;

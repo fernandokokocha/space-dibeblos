@@ -107,7 +107,7 @@ public sealed class PassiveCalibration
 public sealed class WeaponCalibration
 {
     public string name;
-    public float speed, range, cooldown, piercingFactor, secondaryHitDamage, knockback,
+    public float speed, range, cooldown, piercingFactor, secondaryHitDamage,
         fetchRadius, blastRadius, blastDuration, critChanceBonusAtLevel1,
         critChanceBonusAtLevel5, piercingFactorAtLevel1, piercingFactorAtLevel5,
         cooldownAtLevel1, cooldownAtLevel5,

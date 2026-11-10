@@ -26,7 +26,7 @@
   ],
   "weapons": [
     { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9, "critChanceBonusAtLevel1":0.0, "critChanceBonusAtLevel5":0.1 },
-    { "name":"Dog Launcher", "speed":10, "range":6, "cooldown":1.5, "piercing":false, "pierce":0, "secondaryHitDamage":0.5, "secondaryHitDamageMultiplierAtLevel1":1.0, "secondaryHitDamageMultiplierAtLevel5":1.4, "knockback":2.0, "fetchRadius":4, "fetchTypicalMobs":2, "fetchTypicalMobsWithArea":3, "fetchAreaThreshold":0.5 },
+    { "name":"Dog Launcher", "speed":10, "range":6, "cooldown":1.5, "piercing":false, "pierce":0, "secondaryHitDamage":0.5, "secondaryHitDamageMultiplierAtLevel1":1.0, "secondaryHitDamageMultiplierAtLevel5":1.4, "fetchRadius":4, "fetchTypicalMobs":2, "fetchTypicalMobsWithArea":3, "fetchAreaThreshold":0.5 },
     { "name":"Laser", "speed":50, "range":14, "cooldown":1.3, "piercing":true, "pierce":2, "piercingFactor":0.2, "piercingFactorAtLevel1":0.2, "piercingFactorAtLevel5":0.45 },
     { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":1.1, "cooldownAtLevel1":1.1, "cooldownAtLevel5":0.95, "piercing":false, "pierce":0, "blastRadius":0.88, "blastDuration":0.22 }
   ],

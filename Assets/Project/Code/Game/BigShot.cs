@@ -17,7 +17,7 @@ public static class BigShot
     public static bool ApplyKnockback(Stats stats, Transform mob, Vector2 origin, bool isBig)
     {
         return stats && stats.knockback > 0f && mob &&
-            DogFetch.ApplyKnockback(mob, origin, stats.knockback);
+            ControlEffects.BeginPushSlide(mob.GetComponent<Mob>(), origin, stats.knockback);
     }
 
     public static float VisualScale(bool isBig) =>
