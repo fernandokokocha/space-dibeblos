@@ -11,7 +11,9 @@ SOUNDS = {
   "shrine-appears/shrine.wav" => "ShrineAppears/shrine_appears.wav",
   "chest-pickup/chest.wav" => "ChestPickup/chest_pickup.wav",
   "hero-unlock/hero.wav" => "HeroUnlock/hero_unlock.wav",
-  "player-death/player_death.wav" => "PlayerDeath/player_death.wav"
+  "player-death/player_death.wav" => "PlayerDeath/player_death.wav",
+  "bazooka/bazooka.wav" => "BazookaShot/bazooka_shot.wav",
+  "shrine-bomb/bomb.wav" => "ShrineBomb/shrine_bomb.wav"
 }.freeze
 
 def read_mono(path)
