@@ -121,23 +121,8 @@ public class CatalogTests
         AssertTextFits(mobs.transform, "mobs");
         AssertTextInsideWindow(mobs.transform.Find("Catalog screen/Catalog panel"), "mobs");
 
-        CatalogView weapons = null;
-        setup.SetUnlockedItems(Loadout.UnlockableItems);
-        Assert.DoesNotThrow(() => weapons = CreateCatalog(), "Creating the weapons catalog failed.");
-        Assert.DoesNotThrow(weapons.Toggle, "Opening the weapons catalog failed.");
-        Assert.DoesNotThrow(weapons.ShowWeapons, "Populating the weapons catalog failed.");
-        TMP_Text[] weaponText = weapons.GetComponentsInChildren<TMP_Text>(true);
-        Assert.That(weaponText.Any(text => text.text == Loadout.Bazooka), Is.True,
-            "Bazooka title was not added to the weapons catalog.");
-        Assert.That(weaponText.Any(text => text.text.Contains("heavy rocket")), Is.True,
-            "Bazooka description was not added to the weapons catalog.");
-        Transform bazooka = weapons.transform.Find(
-            "Catalog screen/Catalog panel/Body/Scroll area/Viewport/Rows/Weapons page/Bazooka");
-        Assert.That(bazooka, Is.Not.Null);
-        Assert.That(bazooka.GetComponentsInChildren<Image>().Any(image => image.sprite), Is.True,
-            "Bazooka catalog entry has no projectile picture.");
-        AssertTextFits(weapons.transform, "weapons");
-        AssertTextInsideWindow(weapons.transform.Find("Catalog screen/Catalog panel"), "weapons");
+        Assert.That(mobs.GetComponentsInChildren<TMP_Text>(true).Select(text => text.text),
+            Has.None.EqualTo("Weapons"), "The catalog has no weapons tab.");
     }
 
     private static void AssertHorizontallyContained(Transform page)

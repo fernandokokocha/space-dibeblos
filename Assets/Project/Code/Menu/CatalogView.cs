@@ -144,7 +144,6 @@ public sealed class CatalogView : MonoBehaviour
     private ScrollRect scroll;
     private Button schoolsTab;
     private Button mobsTab;
-    private Button weaponsTab;
 
     public static CatalogView Create(Transform parent, GameSetup setup)
     {
@@ -174,7 +173,7 @@ public sealed class CatalogView : MonoBehaviour
     public void ShowSchools()
     {
         Transform page = NewPage("Schools page");
-        UiBlocks.Pick(schoolsTab, mobsTab, weaponsTab);
+        UiBlocks.Pick(schoolsTab, mobsTab);
         Dictionary<string, (string description, Color color)> looks = CatalogData.PerkLooks();
         foreach (PerkSchool school in CatalogData.Schools)
             BuildSchool(page, school, looks);
@@ -183,19 +182,10 @@ public sealed class CatalogView : MonoBehaviour
     public void ShowMobs()
     {
         Transform page = NewPage("Mobs page");
-        UiBlocks.Pick(mobsTab, schoolsTab, weaponsTab);
+        UiBlocks.Pick(mobsTab, schoolsTab);
         MobPortraits portraits = MobPortraits.Load();
         foreach (MobCalibration mob in Calibration.Current.mobs)
             BuildMob(page, mob, portraits.For(mob.name));
-    }
-
-    public void ShowWeapons()
-    {
-        Transform page = NewPage("Weapons page");
-        UiBlocks.Pick(weaponsTab, schoolsTab, mobsTab);
-        WeaponPictures pictures = WeaponPictures.Load();
-        foreach (WeaponCalibration weapon in Calibration.Current.weapons)
-            BuildWeapon(page, weapon, pictures.For(weapon.name));
     }
 
     private void Build()
@@ -205,36 +195,14 @@ public sealed class CatalogView : MonoBehaviour
         MenuWindowFrame.Apply(window, MenuWindowFrame.CatalogSize);
         UiBlocks.Header(window, "Catalog", Close);
         RectTransform body = UiBlocks.Body(window);
-        Button[] tabs = UiBlocks.Tabs(body, "Schools and perks", "Mobs", "Weapons");
+        Button[] tabs = UiBlocks.Tabs(body, "Schools and perks", "Mobs");
         schoolsTab = tabs[0];
         mobsTab = tabs[1];
-        weaponsTab = tabs[2];
         schoolsTab.onClick.AddListener(ShowSchools);
         mobsTab.onClick.AddListener(ShowMobs);
-        weaponsTab.onClick.AddListener(ShowWeapons);
         content = UiBlocks.List(body, "Scroll area");
         scroll = content.GetComponentInParent<ScrollRect>();
         screen.SetActive(false);
-    }
-
-    private void BuildWeapon(Transform page, WeaponCalibration weapon,
-        WeaponPictures.Picture picture)
-    {
-        bool unlocked = setup && setup.IsItemUnlocked(weapon.name);
-        RectTransform cell = UiBlocks.Cell(page, unlocked ? weapon.name : "Unknown",
-            unlocked ? UiPalette.Card : UiPalette.Unknown);
-        if (unlocked && picture != null)
-            UiBlocks.Picture(cell, picture.sprite, picture.tint, MobPictureSize);
-        RectTransform about = UiBlocks.Column(cell, "About");
-        UiBlocks.Title(about, unlocked ? weapon.name : "???");
-        if (!unlocked)
-        {
-            UiBlocks.Row(about, "Found in a chest");
-            return;
-        }
-        UiBlocks.Row(about, CatalogData.WeaponDescription(weapon.name));
-        UiBlocks.Row(about, "Range", weapon.range.ToString("0.##"));
-        UiBlocks.Row(about, "Fires every", $"{WeaponLevels.Cooldown(weapon.name, 1):0.##} s");
     }
 
     private Transform NewPage(string name)
