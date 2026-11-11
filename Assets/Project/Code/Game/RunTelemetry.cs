@@ -472,7 +472,7 @@ public class RunTelemetryRecorder
     private static PerkOffer Offer(IPerk perk) => new PerkOffer
     {
         name = perk.name,
-        rarity = perk.rarity.ToString(),
+        rarity = perk.isSpecial ? "Special" : perk.rarity.ToString(),
         school = perk.school.ToString()
     };
 }

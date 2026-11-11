@@ -152,6 +152,18 @@ public class RunTelemetryTests
     }
 
     [Test]
+    public void Recorder_IdentifiesSpecialOffersAsSpecial()
+    {
+        var recorder = new RunTelemetryRecorder(() => 10f);
+        var special = new ShockwavePerk(1f);
+
+        recorder.BeginLevelUp(new IPerk[] { special });
+
+        Assert.That(recorder.Finish().levelUps.Single().offers.Single().rarity,
+            Is.EqualTo("Special"));
+    }
+
+    [Test]
     public void Recorder_MarksShrineLevelUpGuardHpAndPickedPerkWithoutCommittingSchool()
     {
         var recorder = new RunTelemetryRecorder(() => 150f);

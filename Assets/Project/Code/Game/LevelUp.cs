@@ -22,10 +22,16 @@ public static class LevelUpPresentation
 
     public static Vector2 CardPosition(int index) => new Vector2((index - 1) * 220f, CardRowY);
 
-    public static LevelUpScreen ScreenFor(int level, int specialLevelInterval, bool isShrine) =>
-        !isShrine && level > 0 && specialLevelInterval > 0 && level % specialLevelInterval == 0
-            ? LevelUpScreen.Special
-            : LevelUpScreen.Normal;
+    public static LevelUpScreen ScreenFor(IEnumerable<IPerk> offers, bool isShrine)
+    {
+        if (isShrine || offers == null) return LevelUpScreen.Normal;
+        foreach (IPerk perk in offers)
+            if (perk != null && perk.isSpecial) return LevelUpScreen.Special;
+        return LevelUpScreen.Normal;
+    }
+
+    public static bool CanReroll(LevelUpScreen screen, bool isShrine, int rerollsLeft) =>
+        screen == LevelUpScreen.Normal && !isShrine && rerollsLeft > 0;
 
     public static string Title(int level, ShrineType? shrine, LevelUpScreen screen)
     {
@@ -147,12 +153,11 @@ public class LevelUp : MonoBehaviour
 
     public void PreparePerks(bool isReroll = false)
     {
-        LevelUpScreen screen = LevelUpPresentation.ScreenFor(choiceQueue.CurrentLevel,
-            Calibration.Current.perks.specialLevelInterval, activeShrine.HasValue);
         IPerk[] perksRolled = activeShrine.HasValue
             ? perkList.RollShrinePerks(ShrineSettings.School(activeShrine.Value)).ToArray()
             : perkList.RollPerks(3, choiceQueue.CurrentLevel,
                 committedSchools.Schools, null).ToArray();
+        LevelUpScreen screen = LevelUpPresentation.ScreenFor(perksRolled, activeShrine.HasValue);
         if (CatalogDiscovery.OfferPerks(gameManager.gameSetup, perksRolled))
             ProgressPersistence.SaveProgression(gameManager.gameSetup);
         if (isReroll)
@@ -179,7 +184,7 @@ public class LevelUp : MonoBehaviour
         subtitle.text = LevelUpPresentation.Subtitle(shrine, screen);
         UiBlocks.Paint(header.gameObject, LevelUpPresentation.HeaderFill(shrine, screen));
         rerollCount.text = $"{stats.rerollsLeft} left";
-        bool canReroll = screen == LevelUpScreen.Normal && !shrine.HasValue && stats.rerollsLeft > 0;
+        bool canReroll = LevelUpPresentation.CanReroll(screen, shrine.HasValue, stats.rerollsLeft);
         rerollButton.transform.parent.gameObject.SetActive(canReroll);
     }
 

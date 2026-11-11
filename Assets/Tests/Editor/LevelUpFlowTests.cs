@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,14 +54,76 @@ public class LevelUpFlowTests
             Is.EqualTo(UiPalette.School(ShrineSettings.School(ShrineType.Bulk))));
     }
 
-    [TestCase(40, false, ExpectedResult = LevelUpScreen.Special)]
-    [TestCase(39, false, ExpectedResult = LevelUpScreen.Normal)]
-    [TestCase(41, false, ExpectedResult = LevelUpScreen.Normal)]
-    [TestCase(LevelUpChoiceQueue.ExtraChoiceLevel, true, ExpectedResult = LevelUpScreen.Normal)]
-    public LevelUpScreen SpecialLevel_UsesItsOwnScreen_AndEveryOtherChoiceUsesNormal(
-        int level, bool isShrine)
+    [Test]
+    public void EligibleSpecials_UseTheSpecialScreenWithoutReroll()
     {
-        return LevelUpPresentation.ScreenFor(level, 10, isShrine);
+        IPerk[] offer = RollSpecial("Druid", PerkSchool.Control);
+
+        Assert.That(offer, Is.Not.Empty);
+        Assert.That(offer.All(perk => perk.isSpecial), Is.True);
+        LevelUpScreen screen = LevelUpPresentation.ScreenFor(offer, false);
+        Assert.That(screen, Is.EqualTo(LevelUpScreen.Special));
+        Assert.That(LevelUpPresentation.CanReroll(screen, false, 1), Is.False);
+    }
+
+    [TestCase("Druid", PerkSchool.Control, typeof(ShockwavePerk))]
+    [TestCase("Welder", PerkSchool.Bulk, typeof(BulkBurnPerk))]
+    public void ExhaustedOnlySpecial_FallsBackToNormalScreenWithReroll(
+        string heroName, PerkSchool heldSchool, System.Type specialType)
+    {
+        GameObject player = new GameObject(heroName);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = heroName;
+            var list = new PerkList(stats);
+            IPerk taken = list.RollPerks(3, 5, new[] { heldSchool },
+                new System.Random(1)).Single(perk => perk.GetType() == specialType);
+            taken.callback(stats, taken);
+            taken.DisableIfNeeded(stats);
+
+            IPerk[] fallback = list.RollPerks(3, 10, new[] { heldSchool },
+                new System.Random(2)).ToArray();
+
+            Assert.That(fallback, Has.Length.EqualTo(3));
+            Assert.That(fallback.All(perk => !perk.isSpecial), Is.True);
+            LevelUpScreen screen = LevelUpPresentation.ScreenFor(fallback, false);
+            Assert.That(screen, Is.EqualTo(LevelUpScreen.Normal));
+            Assert.That(LevelUpPresentation.Title(10, null, screen), Is.EqualTo("Level 10"));
+            Assert.That(LevelUpPresentation.HeaderFill(null, screen), Is.EqualTo(UiPalette.Yellow));
+            Assert.That(LevelUpPresentation.CanReroll(screen, false, 1), Is.True);
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
+    }
+
+    [Test]
+    public void ShrineOffer_NeverUsesTheSpecialScreenOrReroll()
+    {
+        IPerk[] offer = RollSpecial("Druid", PerkSchool.Control);
+
+        LevelUpScreen screen = LevelUpPresentation.ScreenFor(offer, true);
+
+        Assert.That(screen, Is.EqualTo(LevelUpScreen.Normal));
+        Assert.That(LevelUpPresentation.CanReroll(screen, true, 1), Is.False);
+    }
+
+    private static IPerk[] RollSpecial(string heroName, PerkSchool heldSchool)
+    {
+        GameObject player = new GameObject(heroName);
+        try
+        {
+            Stats stats = player.AddComponent<Stats>();
+            stats.klass = heroName;
+            return new PerkList(stats).RollPerks(3, 5, new[] { heldSchool },
+                new System.Random(1)).ToArray();
+        }
+        finally
+        {
+            Object.DestroyImmediate(player);
+        }
     }
 
     [Test]
