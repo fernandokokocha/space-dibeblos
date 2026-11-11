@@ -179,6 +179,10 @@ public class LoadoutTests
     [TestCase("Druid", Loadout.PlasmaGrenade, true)]
     [TestCase("Welder", Loadout.PlasmaGrenade, true)]
     [TestCase("Virus", Loadout.PlasmaGrenade, true)]
+    [TestCase("Dibeblos", Loadout.Binzooka, true)]
+    [TestCase("Druid", Loadout.Binzooka, true)]
+    [TestCase("Welder", Loadout.Binzooka, true)]
+    [TestCase("Virus", Loadout.Binzooka, true)]
     public void WeaponAvailability_AllowsEveryHeroToUseEveryWeapon(string hero, string weapon, bool expected)
     {
         Assert.That(Loadout.CanEquip(hero, weapon), Is.EqualTo(expected));
@@ -200,6 +204,26 @@ public class LoadoutTests
 
             foreach (string hero in heroes)
                 Assert.That(Loadout.CanEquip(hero, Loadout.Laser, setup), Is.True, hero);
+        }
+        finally
+        {
+            Object.DestroyImmediate(setup);
+        }
+    }
+
+    [Test]
+    public void Binzooka_IsAChestUnlockAndThenEquippable()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        try
+        {
+            setup.LockAllItems();
+            Assert.That(Loadout.UnlockableItems, Does.Contain(Loadout.Binzooka));
+            Assert.That(ChestRewards.LockedItems(setup), Does.Contain(Loadout.Binzooka));
+            Assert.That(Loadout.CanEquip("Dibeblos", Loadout.Binzooka, setup), Is.False);
+
+            Assert.That(setup.UnlockItem(Loadout.Binzooka), Is.True);
+            Assert.That(Loadout.CanEquip("Dibeblos", Loadout.Binzooka, setup), Is.True);
         }
         finally
         {
@@ -247,6 +271,7 @@ public class LoadoutTests
     [TestCase("Assets/Project/Prefabs/Weapon Druid.prefab", Loadout.DogLauncher, 6f, 10f, false, SoundEffect.DruidAttack)]
     [TestCase("Assets/Project/Prefabs/Weapon Dibeblos.prefab", Loadout.Laser, 14f, 50f, true, SoundEffect.DibeblosAttack)]
     [TestCase("Assets/Project/Prefabs/Weapon Plasma Grenade.prefab", Loadout.PlasmaGrenade, 8f, 16f, false, SoundEffect.PlasmaGrenadeBlast)]
+    [TestCase("Assets/Project/Prefabs/Weapon Binzooka.prefab", Loadout.Binzooka, 10f, 7f, true, SoundEffect.BazookaShot)]
     public void WeaponPrefab_OwnsItsProjectileAndCombatProfile(string path, string item,
         float range, float speed, bool piercing, SoundEffect sound)
     {
@@ -272,6 +297,7 @@ public class LoadoutTests
         Assert.That(picker.dogProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         Assert.That(picker.laserProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
         Assert.That(picker.plasmaGrenadeProjectilePrefab.GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+        Assert.That(BinzookaArt.Sprite, Is.Not.Null);
     }
 
     [Test]
@@ -285,6 +311,7 @@ public class LoadoutTests
         Assert.That(picker.dogWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.DogLauncher));
         Assert.That(picker.laserWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.Laser));
         Assert.That(picker.plasmaGrenadeWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.PlasmaGrenade));
+        Assert.That(picker.binzookaWeaponPrefab.GetComponent<Weapon>().itemName, Is.EqualTo(Loadout.Binzooka));
     }
 
     [Test]
@@ -326,6 +353,7 @@ public class LoadoutTests
     [TestCase(Loadout.DogLauncher, SoundEffect.DruidAttack)]
     [TestCase(Loadout.Laser, SoundEffect.DibeblosAttack)]
     [TestCase(Loadout.PlasmaGrenade, SoundEffect.PlasmaGrenadeBlast)]
+    [TestCase(Loadout.Binzooka, SoundEffect.BazookaShot)]
     public void LoadoutPicker_PreviewsSelectedWeaponSound(string weapon, SoundEffect expected)
     {
         Assert.That(PickHero.SoundForWeapon(weapon), Is.EqualTo(expected));
@@ -357,7 +385,8 @@ public class LoadoutTests
                 Loadout.Beam,
                 Loadout.DogLauncher,
                 Loadout.Laser,
-                Loadout.PlasmaGrenade
+                Loadout.PlasmaGrenade,
+                Loadout.Binzooka
             }, labels);
             Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
             Assert.That(laser.Find("About text/Name").GetComponent<TMP_Text>().text, Is.EqualTo("Laser"));

@@ -81,12 +81,18 @@ public class Bullet : MonoBehaviour
             float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
-            mobHealth.DealDamage(-damageDealt, null, damageSource);
+            bool isBinzooka = damageSource == Loadout.Binzooka;
+            if (isBinzooka)
+                BinzookaShot.ApplyImpact(stats, mob.GetComponent<Mob>(), mobHealth,
+                    damageDealt, player.position, weaponLevel);
+            else
+                mobHealth.DealDamage(-damageDealt, null, damageSource);
             CritResolver.RecordForcedCritBonus(crit, hpBeforeHit, mob.GetComponent<Mob>());
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
-            BigShot.ApplyKnockback(stats, mob, player.position, isBigShot);
+            if (!isBinzooka)
+                BigShot.ApplyKnockback(stats, mob, player.position, isBigShot);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();
             playerHealth.Heal(damageDealt * lifesteal, Loadout.VampireFangs);

@@ -16,7 +16,8 @@ public class WeaponPicturesTests
     {
         var expected = WeaponPictures.FromPrefabs()
             .Select(value => (value.weapon, value.sprite, value.tint));
-        var actual = WeaponPictures.Load().pictures
+        WeaponPictures pictures = WeaponPictures.Load();
+        var actual = pictures.pictures.Select(value => pictures.For(value.weapon))
             .Select(value => (value.weapon, value.sprite, value.tint));
 
         CollectionAssert.AreEqual(expected, actual,

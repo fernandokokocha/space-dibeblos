@@ -14,6 +14,8 @@ public static class ProjectileVisuals
         bool isBigShot = false)
     {
         SpriteRenderer source = projectile.GetComponent<SpriteRenderer>();
+        if (source && weaponName == Loadout.Binzooka && !source.sprite)
+            source.sprite = BinzookaArt.Sprite;
         Color color = weaponName == Loadout.DogLauncher ? DogColor :
             weaponName == Loadout.Beam ? BeamColor : source ? source.color : Color.white;
         CreateVisualBody(projectile, isPrimary, BigShot.Brighter(color, isBigShot), isBigShot);

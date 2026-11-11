@@ -7,6 +7,7 @@ public class CalibrationTests
     [TestCase(Loadout.Laser)]
     [TestCase(Loadout.DogLauncher)]
     [TestCase(Loadout.PlasmaGrenade)]
+    [TestCase(Loadout.Binzooka)]
     public void EveryWeapon_FirstLevelOneHit_KillsABlob(string weapon)
     {
         CalibrationData data = Calibration.LoadRequired();
@@ -44,7 +45,7 @@ public class CalibrationTests
         Assert.That(data.Hero("Druid").polymorphMaxDuration, Is.EqualTo(12f));
         Assert.That(data.Hero("Druid").polymorphVisualDuration, Is.EqualTo(.4f));
         Assert.That(data.mobs, Has.Length.EqualTo(7));
-        Assert.That(data.weapons, Has.Length.EqualTo(4));
+        Assert.That(data.weapons, Has.Length.EqualTo(5));
         Assert.That(data.phases, Has.Length.EqualTo(5));
         Assert.That(data.events, Has.Length.EqualTo(5));
         Assert.That(data.perks.weights, Has.Length.EqualTo(13));
@@ -115,6 +116,7 @@ public class CalibrationTests
     [TestCase(Loadout.DogLauncher, 10f, 6f, 1.5f, false)]
     [TestCase(Loadout.Laser, 50f, 14f, 1.3f, true)]
     [TestCase(Loadout.PlasmaGrenade, 16f, 8f, 1.1f, false)]
+    [TestCase(Loadout.Binzooka, 7f, 10f, 1.8f, true)]
     public void Weapons_MatchCalibratedValues(string name, float speed, float range, float cooldown, bool piercing)
     {
         WeaponCalibration weapon = Calibration.LoadRequired().Weapon(name);

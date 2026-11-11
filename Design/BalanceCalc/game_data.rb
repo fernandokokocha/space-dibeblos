@@ -48,6 +48,7 @@ module GameData
       kind = case w['name']
              when 'Dog Launcher' then 'dog'
              when 'Plasma Grenade' then 'grenade'
+             when 'Binzooka' then 'bazooka'
              else w['piercing'] ? 'pierce' : 'bullet'
              end
       factors = if kind == 'dog'
@@ -57,6 +58,11 @@ module GameData
                    w.fetch('secondaryHitDamage').to_f * second_multiplier * damage_multiplier]
                 elsif kind == 'grenade'
                   [damage_multiplier]
+                elsif kind == 'bazooka'
+                  (0..w.fetch('pierce').to_i).map do |i|
+                    w.fetch('piercingFactor').to_f**i * damage_multiplier *
+                      w.fetch('damageMultiplier').to_f
+                  end
                 else
                   factor = lerp(w.fetch('piercingFactorAtLevel1'),
                                 w.fetch('piercingFactorAtLevel5'), level_t) if kind == 'pierce'
@@ -68,6 +74,7 @@ module GameData
               when 'grenade'
                 radius_scale = (w.fetch('blastRadius').to_f / 1.2)**2
                 [1, 2 * radius_scale, 4 * radius_scale]
+              when 'bazooka' then [1, 2, 2]
               end
       cooldown = kind == 'grenade' ?
         lerp(w.fetch('cooldownAtLevel1'), w.fetch('cooldownAtLevel5'), level_t) :

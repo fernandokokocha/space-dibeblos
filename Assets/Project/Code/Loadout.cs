@@ -6,6 +6,7 @@ public static class Loadout
     public const string DogLauncher = "Dog Launcher";
     public const string Laser = "Laser";
     public const string PlasmaGrenade = "Plasma Grenade";
+    public const string Binzooka = "Binzooka";
 
     public const string Feather = "Feather";
     public const string VampireFangs = "Vampire Fangs";
@@ -23,7 +24,7 @@ public static class Loadout
 
     public static readonly string[] UnlockableItems =
     {
-        Laser, PlasmaGrenade, Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, PetRock
+        Laser, PlasmaGrenade, Binzooka, Feather, VampireFangs, MagicMirror, PlotArmor, GreedyWig, PetRock
     };
 
     public static string PassiveDescription(string item)
@@ -56,7 +57,8 @@ public static class Loadout
 
     public static bool CanEquip(string hero, string item)
     {
-        return item == Beam || item == DogLauncher || item == Laser || item == PlasmaGrenade;
+        return item == Beam || item == DogLauncher || item == Laser || item == PlasmaGrenade ||
+            item == Binzooka;
     }
 
     public static bool CanEquip(string hero, string item, GameSetup gameSetup)

@@ -28,7 +28,8 @@
     { "name":"Beam", "speed":50, "range":8, "cooldown":1, "piercing":false, "pierce":0, "piercingFactor":0.9, "critChanceBonusAtLevel1":0.0, "critChanceBonusAtLevel5":0.1 },
     { "name":"Dog Launcher", "speed":10, "range":6, "cooldown":1.5, "piercing":false, "pierce":0, "secondaryHitDamage":0.5, "secondaryHitDamageMultiplierAtLevel1":1.0, "secondaryHitDamageMultiplierAtLevel5":1.4, "fetchRadius":4, "fetchTypicalMobs":2, "fetchTypicalMobsWithArea":3, "fetchAreaThreshold":0.5 },
     { "name":"Laser", "speed":50, "range":14, "cooldown":1.3, "piercing":true, "pierce":2, "piercingFactor":0.2, "piercingFactorAtLevel1":0.2, "piercingFactorAtLevel5":0.45 },
-    { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":1.1, "cooldownAtLevel1":1.1, "cooldownAtLevel5":0.95, "piercing":false, "pierce":0, "blastRadius":0.88, "blastDuration":0.22 }
+    { "name":"Plasma Grenade", "speed":16, "range":8, "cooldown":1.1, "cooldownAtLevel1":1.1, "cooldownAtLevel5":0.95, "piercing":false, "pierce":0, "blastRadius":0.88, "blastDuration":0.22 },
+    { "name":"Binzooka", "speed":7, "range":10, "cooldown":1.8, "damageMultiplier":1.42, "piercing":true, "pierce":1, "piercingFactor":0.8, "knockbackAtLevel1":3, "knockbackAtLevel5":4.5 }
   ],
   "phases": [
     { "title":"Dock Rats", "start":0, "end":120, "spawnInterval":1.05, "populationTarget":14, "enemies":[{"mob":"Blob","weight":9,"groupSize":1,"groupSpread":0},{"mob":"Swarmer","weight":1,"groupSize":3,"groupSpread":1.1}] },

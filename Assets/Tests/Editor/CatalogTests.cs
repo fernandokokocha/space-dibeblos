@@ -120,6 +120,21 @@ public class CatalogTests
         Assert.DoesNotThrow(mobs.ShowMobs, "Populating the mobs catalog failed.");
         AssertTextFits(mobs.transform, "mobs");
         AssertTextInsideWindow(mobs.transform.Find("Catalog screen/Catalog panel"), "mobs");
+
+        CatalogView weapons = null;
+        setup.SetUnlockedItems(Loadout.UnlockableItems);
+        Assert.DoesNotThrow(() => weapons = CreateCatalog(), "Creating the weapons catalog failed.");
+        Assert.DoesNotThrow(weapons.Toggle, "Opening the weapons catalog failed.");
+        Assert.DoesNotThrow(weapons.ShowWeapons, "Populating the weapons catalog failed.");
+        TMP_Text[] weaponText = weapons.GetComponentsInChildren<TMP_Text>(true);
+        Assert.That(weaponText.Any(text => text.text == Loadout.Binzooka), Is.True);
+        Assert.That(weaponText.Any(text => text.text.Contains("rocket-powered wheelie bin")), Is.True);
+        Transform binzooka = weapons.transform.Find(
+            "Catalog screen/Catalog panel/Body/Scroll area/Viewport/Rows/Weapons page/Binzooka");
+        Assert.That(binzooka, Is.Not.Null);
+        Assert.That(binzooka.GetComponentsInChildren<Image>().Any(image => image.sprite), Is.True);
+        AssertTextFits(weapons.transform, "weapons");
+        AssertTextInsideWindow(weapons.transform.Find("Catalog screen/Catalog panel"), "weapons");
     }
 
     private static void AssertHorizontallyContained(Transform page)

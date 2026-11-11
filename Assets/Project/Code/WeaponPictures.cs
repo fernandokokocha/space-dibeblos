@@ -21,7 +21,13 @@ public sealed class WeaponPictures : ScriptableObject
 
     public static WeaponPictures Load() => Resources.Load<WeaponPictures>(ResourcePath);
 
-    public Picture For(string weapon) => pictures.FirstOrDefault(value => value.weapon == weapon);
+    public Picture For(string weapon)
+    {
+        Picture picture = pictures.FirstOrDefault(value => value.weapon == weapon);
+        if (picture != null && weapon == Loadout.Binzooka && !picture.sprite)
+            return new Picture { weapon = picture.weapon, sprite = BinzookaArt.Sprite, tint = picture.tint };
+        return picture;
+    }
 
 #if UNITY_EDITOR
     public static Picture[] FromPrefabs() => AssetDatabase
@@ -31,7 +37,9 @@ public sealed class WeaponPictures : ScriptableObject
         .Select(prefab => new Picture
         {
             weapon = prefab.GetComponent<Weapon>().itemName,
-            sprite = prefab.GetComponent<Weapon>().bulletPrefab.GetComponent<SpriteRenderer>().sprite,
+            sprite = prefab.GetComponent<Weapon>().itemName == Loadout.Binzooka
+                ? BinzookaArt.Sprite
+                : prefab.GetComponent<Weapon>().bulletPrefab.GetComponent<SpriteRenderer>().sprite,
             tint = prefab.GetComponent<Weapon>().bulletPrefab.GetComponent<SpriteRenderer>().color
         })
         .OrderBy(picture => picture.weapon)

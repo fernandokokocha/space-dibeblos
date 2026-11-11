@@ -112,7 +112,7 @@ public sealed class WeaponCalibration
         critChanceBonusAtLevel5, piercingFactorAtLevel1, piercingFactorAtLevel5,
         cooldownAtLevel1, cooldownAtLevel5,
         secondaryHitDamageMultiplierAtLevel1, secondaryHitDamageMultiplierAtLevel5,
-        fetchAreaThreshold;
+        fetchAreaThreshold, damageMultiplier, knockbackAtLevel1, knockbackAtLevel5;
     public int pierce, fetchTypicalMobs, fetchTypicalMobsWithArea;
     public bool piercing;
 }

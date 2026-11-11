@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binzooka — card report</title>
+<style>
+:root{--paper:#f5f5f5;--card:#fff;--ink:#323232;--yellow:#ffe887;--pink:#f0a6c3;--cyan:#7ee0d0;--line:#323232}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{width:min(1000px,calc(100% - 32px));margin:32px auto 72px}header,.card{border:1px solid var(--line);background:var(--card)}header{display:grid;grid-template-columns:1fr minmax(220px,340px);gap:24px;padding:28px;background:var(--yellow)}h1{margin:0;font-size:clamp(42px,9vw,88px);line-height:.9;font-weight:500}h2{margin:36px 0 10px;font-weight:500}.lede{max-width:62ch;font-size:19px}.art{display:grid;place-items:center;min-height:210px;border:1px solid var(--line);background:#fff}.art img{width:95%;image-rendering:pixelated}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:16px}.card strong{display:block;font-size:26px;font-weight:500}.pink{background:var(--pink)}.cyan{background:var(--cyan)}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px 11px;border:1px solid var(--line);text-align:left}th{background:var(--yellow);font-weight:500}.new{background:#e8fff9}ol{padding-left:24px}code{background:#fff;padding:2px 5px;border:1px solid #aaa}@media(max-width:700px){header{grid-template-columns:1fr}table{font-size:13px}}
+</style>
+<main>
+<header>
+  <div><h1>Binzooka</h1><p class="lede">A rocket-powered wheelie bin with pink fins, a banana peel passenger and absolutely no roadworthiness certificate.</p></div>
+  <div class="art"><img src="../../Assets/Project/Art/Binzooka/binzooka.png" alt="Pastel rocket-powered wheelie bin projectile"></div>
+</header>
+
+<h2>What shipped</h2>
+<div class="grid">
+  <div class="card pink"><strong>1.8 s</strong>Slowest firing weapon.</div>
+  <div class="card cyan"><strong>1.42×</strong>Hardest level-1 hit; a Blob dies immediately.</div>
+  <div class="card"><strong>3 → 4.5</strong>Built-in knockback from weapon level 1 to 5, plus the knockback perk.</div>
+  <div class="card"><strong>2 mobs</strong>The bin ploughs through one extra mob at 80% damage, separating its heavy projectile from the instant Laser and Plasma Grenade blast.</div>
+</div>
+<p>The weapon is chest-unlocked, available to every hero, has five weapon levels, uses the approved <code>BazookaShot</code> sound, records damage under <code>Binzooka</code>, and appears in the hero wizard, chest window and Catalog.</p>
+
+<h2>Calculator — before and after</h2>
+<p>Both snapshots come from <code>ruby Design/BalanceCalc/calc.rb</code>, at weapon level 1 with random perks. Existing rows are unchanged; the after run adds Binzooka. Values are the ten-minute typical crowd DPS and modeled boss time.</p>
+<table>
+<thead><tr><th>Weapon</th><th>Before crowd DPS</th><th>After crowd DPS</th><th>Before boss</th><th>After boss</th></tr></thead>
+<tbody>
+<tr><td>Beam</td><td>2.30</td><td>2.30</td><td>600 s</td><td>600 s</td></tr>
+<tr><td>Dog Launcher</td><td>2.51</td><td>2.51</td><td>602 s</td><td>602 s</td></tr>
+<tr><td>Laser</td><td>2.27</td><td>2.27</td><td>795 s</td><td>795 s</td></tr>
+<tr><td>Plasma Grenade</td><td>2.49</td><td>2.49</td><td>649 s</td><td>649 s</td></tr>
+<tr class="new"><td>Binzooka</td><td>—</td><td>2.94</td><td>—</td><td>753 s</td></tr>
+</tbody>
+</table>
+<p>At weapon level 5—the calibrated cross-weapon check—the Binzooka reaches 12.08 typical crowd DPS and a 165-second boss time, alongside the existing weapons’ 10–13 typical DPS and 112–163-second boss times. The browser/Ruby parity check covers 231,000 timeline values.</p>
+
+<h2>Why this look</h2>
+<p>“Bazooka” risked becoming stock military gear. “Binzooka” keeps the huge recoil joke but replaces the missile with municipal rubbish collection: a turquoise wheelie bin, tiny pink rocket fins, visible duct tape and a banana peel hanging on for dear life. The silhouette is blunt and readable, and the pastel palette belongs beside the game’s existing art.</p>
+
+<h2>Playtest</h2>
+<ol>
+  <li>Unlock Binzooka from a chest (or unlock it with the editor save tools), then pick it in the hero wizard. Its wheelie-bin art and “every 1.8 s” facts should fit without cropping.</li>
+  <li>In an early wave, fire through a pair of mobs. The first hit should kill a Blob; the bin may plough into a second mob, and both should be thrown far away.</li>
+  <li>Hit Solbebid and a shrine guard. They should take Binzooka damage without moving.</li>
+  <li>Take the knockback perk. Ordinary mobs should travel even farther on every hit.</li>
+  <li>Open Catalog → Weapons. Binzooka should show its icon, description, range and fire interval with no cropped text.</li>
+</ol>
+</main>
+</html>

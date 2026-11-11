@@ -39,6 +39,8 @@ public static class WeaponLevels
                 return values.secondaryHitDamage * Mathf.Lerp(
                     values.secondaryHitDamageMultiplierAtLevel1,
                     values.secondaryHitDamageMultiplierAtLevel5, t);
+            case Loadout.Binzooka:
+                return Mathf.Lerp(values.knockbackAtLevel1, values.knockbackAtLevel5, t);
             default:
                 return 0f;
         }
@@ -73,6 +75,8 @@ public static class WeaponLevels
                 return prefix + $"{value:0.#} s cooldown";
             case Loadout.DogLauncher:
                 return prefix + $"second hit +{Mathf.RoundToInt((value / values.secondaryHitDamage - 1f) * 100f)}%";
+            case Loadout.Binzooka:
+                return prefix + $"{value:0.#} knockback";
             default:
                 return $"Level {nextLevel}";
         }
@@ -82,4 +86,10 @@ public static class WeaponLevels
         Mathf.InverseLerp(Calibration.Current.levels.minimum,
             Calibration.Current.levels.maximum,
             Mathf.Clamp(level, Calibration.Current.levels.minimum, Calibration.Current.levels.maximum));
+
+    public static float BaseDamageMultiplier(string weapon)
+    {
+        float value = Calibration.Current.Weapon(weapon).damageMultiplier;
+        return value > 0f ? value : 1f;
+    }
 }

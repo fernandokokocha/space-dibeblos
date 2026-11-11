@@ -4508,10 +4508,12 @@ MonoBehaviour:
   dogProjectilePrefab: {fileID: 3666170258739564550, guid: 393666a97d0f4824e9f3f3788bfa99e7, type: 3}
   laserProjectilePrefab: {fileID: 3666170258739564550, guid: c344fbf44f6159443b8278b7db58fb5e, type: 3}
   plasmaGrenadeProjectilePrefab: {fileID: 3666170258739564550, guid: 7b3c4881df1f435fbc1b8ce96731dca7, type: 3}
+  binzookaProjectilePrefab: {fileID: 3666170258739564550, guid: c8120832d1284c6b8e7091686e16fd62, type: 3}
   beamWeaponPrefab: {fileID: 8738854372465796552, guid: fb48ad6491230e84293fa14c6814a177, type: 3}
   dogWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   laserWeaponPrefab: {fileID: 8738854372465796552, guid: 60f7a54b96e2be74997e66bcd89e4821, type: 3}
   plasmaGrenadeWeaponPrefab: {fileID: 8738854372465796552, guid: eec4adbbf6f041949f12abb48c56edcc, type: 3}
+  binzookaWeaponPrefab: {fileID: 8738854372465796552, guid: a12ad617f37446d493420b7f726aa617, type: 3}
   developerAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000001, type: 3}
   politicianAppearancePrefab: {fileID: 100000, guid: d37e5000000000000000000000000002, type: 3}
 --- !u!1 &5419563890384691638

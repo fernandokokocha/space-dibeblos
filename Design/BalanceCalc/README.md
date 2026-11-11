@@ -1,7 +1,7 @@
 # Balance calculator
 
 Open `index.html` directly in a browser. It is a local, interactive balance lab: no server, package
-install or build step. Every slider redraws all five charts for all four weapons, the random baseline,
+install or build step. Every slider redraws all five charts for all five weapons, the random baseline,
 and all six focused three-school builds for the selected hero. **Export calibration.json** downloads a file ready to replace
 `Assets/Project/Resources/calibration.json`.
 

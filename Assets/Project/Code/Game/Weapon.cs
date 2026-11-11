@@ -111,7 +111,8 @@ public class Weapon : MonoBehaviour
     private void FireProjectile(Vector3 direction, Vector3 targetPosition, bool isMainProjectile,
         float damageMultiplier, bool isBigShot)
     {
-        damageMultiplier *= WeaponLevels.DamageMultiplier(itemName, weaponLevel);
+        damageMultiplier *= WeaponLevels.DamageMultiplier(itemName, weaponLevel) *
+            WeaponLevels.BaseDamageMultiplier(itemName);
 
         if (itemName == Loadout.PlasmaGrenade)
         {
@@ -136,6 +137,8 @@ public class Weapon : MonoBehaviour
         bullet.Setup(stats, speed, isMainProjectile, hasPiercing, messageManager, itemName,
             damageMultiplier, weaponLevel, isBigShot);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        if (itemName == Loadout.Binzooka)
+            newBullet.transform.right = direction;
         rb.velocity = direction * speed;
     }
 
