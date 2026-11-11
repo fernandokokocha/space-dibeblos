@@ -330,7 +330,8 @@ public class RunTelemetryRecorder
     public void RecordHiccupHit() => result.hiccupHitsTaken++;
     public void RecordHiccupDash() => result.hiccupDashesUsed++;
     public void RecordPerkFreeze() => result.perkFreezes++;
-    public void RecordShockwave() => result.shockwavesFired++;
+    public void RecordBlast() => result.shockwavesFired++;
+    public void RecordShockwave() => RecordBlast();
     public void RecordBigShot() => result.bigShotsFired++;
     public void RecordMobTurnedIntoSheep() => result.mobsTurnedIntoSheep++;
     public void RecordMobSwitched() => result.mobsSwitched++;

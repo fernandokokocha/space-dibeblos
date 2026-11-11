@@ -2,69 +2,66 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class ShieldPopEffects
+public static class BlastEffects
 {
-    public const string DamageSource = "Shield pop";
+    public static float Radius(float area, AreaEffect areaEffect)
+        => Calibration.Current.perks.shockwaveRadius *
+            ControlEffects.AreaMultiplier(areaEffect, area);
 
-    public static float Radius(float area) =>
-        Calibration.Current.perks.shieldPopRadius *
-        ControlEffects.AreaMultiplier(AreaEffect.WelderShieldPop, area);
-
-    public static float Damage(float maxHp) =>
-        Mathf.Max(0f, maxHp) * Calibration.Current.perks.shieldPopMaxHpMultiplier;
+    public static bool Contains(Vector2 origin, Vector2 position, float radius) =>
+        Vector2.Distance(origin, position) <= Mathf.Max(0f, radius);
 
     public static bool ShouldPush(Mob mob) => mob && !mob.isBoss && !mob.isShrineGuard;
 
-    public static void ApplyHit(Stats stats, Mob mob, float damage)
+    public static bool ApplyHit(Stats stats, Mob mob, float damage, string damageSource)
     {
-        if (!mob || damage <= 0f || PoliticianSwitchRuntime.Protects(mob)) return;
-        Health target = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
-        if (!target || target.currentHP <= 0f) return;
+        if (!mob || damage <= 0f || PoliticianSwitchRuntime.Protects(mob)) return false;
+        Health health = HealthOf(mob);
+        if (!health || health.currentHP <= 0f) return false;
 
-        target.DealDamage(-damage, null, DamageSource);
-        if (target.currentHP > 0f)
-            ControlEffects.TryFreeze(stats, mob);
+        health.DealDamage(-damage, null, damageSource);
+        if (health.currentHP <= 0f) return false;
+        ControlEffects.TryFreeze(stats, mob);
+        return true;
     }
 
-    public static void Trigger(MonoBehaviour host, Health playerHealth)
+    public static int ApplyBurst(Stats stats, Vector2 origin, float radius,
+        System.Func<int, float> damageForMobCount, string damageSource, IEnumerable<Mob> mobs)
     {
-        if (!host || !playerHealth) return;
-
-        Stats stats = playerHealth.stats;
-        Vector2 origin = stats ? stats.transform.position : host.transform.position;
-        float radius = Radius(stats ? stats.area : 0f);
-        float damage = Damage(playerHealth.maxHP);
-        ApplyBurst(stats, origin, radius, damage, Object.FindObjectsOfType<Mob>());
-
-        if (Application.isPlaying)
-            host.StartCoroutine(FadeFlash(origin, radius));
-    }
-
-    public static int ApplyBurst(Stats stats, Vector2 origin, float radius, float damage,
-        IEnumerable<Mob> mobs)
-    {
-        int hitCount = 0;
+        var targets = new List<Mob>();
         foreach (Mob mob in mobs)
         {
             if (!mob || !mob.enabled || PoliticianSwitchRuntime.Protects(mob) ||
-                !ControlEffects.BurstContains(origin, mob.transform.position, radius))
+                !Contains(origin, mob.transform.position, radius))
                 continue;
-            Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
-            if (!health || health.currentHP <= 0f) continue;
-
-            hitCount++;
-            ApplyHit(stats, mob, damage);
-            if (health.currentHP > 0f && ShouldPush(mob))
-                ControlEffects.BeginPushSlide(mob, origin,
-                    Calibration.Current.perks.shieldPopPush);
+            Health health = HealthOf(mob);
+            if (health && health.currentHP > 0f) targets.Add(mob);
         }
-        return hitCount;
+
+        float damage = Mathf.Max(0f, damageForMobCount(targets.Count));
+        foreach (Mob mob in targets)
+        {
+            if (ApplyHit(stats, mob, damage, damageSource) && ShouldPush(mob))
+                ControlEffects.BeginPushSlide(mob, origin,
+                    Calibration.Current.perks.shockwavePush);
+        }
+        return targets.Count;
     }
 
-    private static IEnumerator FadeFlash(Vector2 origin, float radius)
+    public static void Play(MonoBehaviour host, Vector2 origin, float radius)
     {
-        float duration = Calibration.Current.perks.shockwaveVisualDuration;
-        GameObject ringObject = new GameObject("Shield Pop");
+        RunTelemetryRecorder.Active?.RecordBlast();
+        if (!host || !Application.isPlaying) return;
+        host.StartCoroutine(FadeRing(origin, radius));
+        PlaySound(origin);
+    }
+
+    private static Health HealthOf(Mob mob) =>
+        mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
+
+    private static IEnumerator FadeRing(Vector2 origin, float radius)
+    {
+        GameObject ringObject = new GameObject("Blast");
         ringObject.transform.position = origin;
         LineRenderer ring = ringObject.AddComponent<LineRenderer>();
         const int segments = 48;
@@ -80,6 +77,7 @@ public static class ShieldPopEffects
             ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
         }
 
+        float duration = Calibration.Current.perks.shockwaveVisualDuration;
         float elapsed = 0f;
         while (elapsed < duration)
         {
@@ -97,4 +95,46 @@ public static class ShieldPopEffects
         Object.Destroy(ringObject);
         Object.Destroy(material);
     }
+
+    private static void PlaySound(Vector2 position)
+    {
+        GameObject soundObject = new GameObject("Blast Sound");
+        soundObject.transform.position = position;
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        source.spatialBlend = 0f;
+        float duration = SoundEffectPlayer.PlayOneShot(source, SoundEffect.Shockwave);
+        Object.Destroy(soundObject, Mathf.Max(0.1f, duration + 0.05f));
+    }
+}
+
+public static class ShieldPopEffects
+{
+    public const string DamageSource = "Shield pop";
+
+    public static float Radius(float area) =>
+        BlastEffects.Radius(area, AreaEffect.WelderShieldPop);
+
+    public static float Damage(float maxHp) =>
+        Mathf.Max(0f, maxHp) * Calibration.Current.perks.shieldPopMaxHpMultiplier;
+
+    public static bool ShouldPush(Mob mob) => BlastEffects.ShouldPush(mob);
+
+    public static void ApplyHit(Stats stats, Mob mob, float damage)
+        => BlastEffects.ApplyHit(stats, mob, damage, DamageSource);
+
+    public static void Trigger(MonoBehaviour host, Health playerHealth)
+    {
+        if (!host || !playerHealth) return;
+
+        Stats stats = playerHealth.stats;
+        Vector2 origin = stats ? stats.transform.position : host.transform.position;
+        float radius = Radius(stats ? stats.area : 0f);
+        ApplyBurst(stats, origin, radius, Damage(playerHealth.maxHP),
+            Object.FindObjectsOfType<Mob>());
+        BlastEffects.Play(host, origin, radius);
+    }
+
+    public static int ApplyBurst(Stats stats, Vector2 origin, float radius, float damage,
+        IEnumerable<Mob> mobs) =>
+        BlastEffects.ApplyBurst(stats, origin, radius, ignored => damage, DamageSource, mobs);
 }

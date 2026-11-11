@@ -61,7 +61,7 @@ public class RunSummaryView : MonoBehaviour
             $"Projectiles\n{(run.telemetry == null ? 0 : run.telemetry.projectileCount)}\n\n" +
             $"Aim wander\n{run.AimWanderText()}\n\n" +
             $"Standing-still maximum\n{run.StandingStillMaximumText()}\n\n" +
-            $"Shockwaves fired\n{run.ShockwavesFiredText()}\n\n" +
+            $"Blasts fired\n{run.ShockwavesFiredText()}\n\n" +
             $"Big shots fired\n{run.BigShotsFiredText()}\n\n" +
             (run.CopiesMadeText() == null ? string.Empty :
                 $"Copies made\n{run.CopiesMadeText()}\n\n") +

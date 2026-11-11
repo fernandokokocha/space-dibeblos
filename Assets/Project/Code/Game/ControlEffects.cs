@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,7 +15,7 @@ public static class ControlEffects
         Calibration.Current.perks.slowAuraRadius * AreaMultiplier(AreaEffect.IntimidateAura, area);
 
     public static float ShockwaveRadius(float area) =>
-        Calibration.Current.perks.shockwaveRadius * AreaMultiplier(AreaEffect.Shockwave, area);
+        BlastEffects.Radius(area, AreaEffect.Shockwave);
 
     public static float ShockwaveDamagePerMob(int caughtMobCount, float strengthMultiplier)
     {
@@ -27,15 +26,7 @@ public static class ControlEffects
     }
 
     public static void ApplyShockwaveHit(Stats stats, Mob mob, float damage)
-    {
-        if (!mob || damage <= 0f || PoliticianSwitchRuntime.Protects(mob)) return;
-        Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
-        if (!health) return;
-
-        health.DealDamage(-damage, null, ShockwaveDamageSource);
-        if (health.currentHP > 0f)
-            TryFreeze(stats, mob);
-    }
+        => BlastEffects.ApplyHit(stats, mob, damage, ShockwaveDamageSource);
 
     public static bool ShouldFreeze(float roll, float chance) =>
         Mathf.Clamp01(roll) < Mathf.Clamp01(chance);
@@ -65,29 +56,14 @@ public static class ControlEffects
     }
 
     public static bool BurstContains(Vector2 origin, Vector2 position, float radius) =>
-        Vector2.Distance(origin, position) <= Mathf.Max(0f, radius);
+        BlastEffects.Contains(origin, position, radius);
 
     public static int ApplyShockwaveBurst(Stats stats, Vector2 origin, float radius,
         float strengthMultiplier, IEnumerable<Mob> mobs)
     {
-        var targets = new List<Mob>();
-        foreach (Mob mob in mobs)
-        {
-            if (!mob || !mob.enabled || PoliticianSwitchRuntime.Protects(mob) ||
-                !BurstContains(origin, mob.transform.position, radius))
-                continue;
-            Health health = mob.myHealth ? mob.myHealth : mob.GetComponentInChildren<Health>();
-            if (health && health.currentHP > 0f) targets.Add(mob);
-        }
-
-        float damage = ShockwaveDamagePerMob(targets.Count, strengthMultiplier);
-        foreach (Mob mob in targets)
-        {
-            ApplyShockwaveHit(stats, mob, damage);
-            BeginPushSlide(mob, origin,
-                Calibration.Current.perks.shockwavePush * Mathf.Max(1f, strengthMultiplier));
-        }
-        return targets.Count;
+        return BlastEffects.ApplyBurst(stats, origin, radius,
+            count => ShockwaveDamagePerMob(count, strengthMultiplier),
+            ShockwaveDamageSource, mobs);
     }
 
     public static bool BeginPushSlide(Mob mob, Vector2 origin, float distance)
@@ -224,54 +200,6 @@ public sealed class ShockwaveRuntime : MonoBehaviour
         float radius = ControlEffects.ShockwaveRadius(stats ? stats.area : 0f);
         ControlEffects.ApplyShockwaveBurst(stats, origin, radius, strengthMultiplier,
             FindObjectsOfType<Mob>());
-
-        RunTelemetryRecorder.Active?.RecordShockwave();
-        PlaySound(origin);
-        StartCoroutine(FadeFlash(origin, radius));
-    }
-
-    private static IEnumerator FadeFlash(Vector2 origin, float radius)
-    {
-        GameObject ringObject = new GameObject("Control Shockwave");
-        ringObject.transform.position = origin;
-        LineRenderer ring = ringObject.AddComponent<LineRenderer>();
-        const int segments = 48;
-        ring.positionCount = segments + 1;
-        ring.loop = true;
-        ring.useWorldSpace = false;
-        ring.startWidth = ring.endWidth = 0.14f;
-        ring.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
-        ring.startColor = ring.endColor = new Color(0.2f, 0.86f, 1f, 0.9f);
-        DrawOrder.Put(ring, DrawOrder.Effects);
-        for (int i = 0; i <= segments; i++)
-        {
-            float angle = i * Mathf.PI * 2f / segments;
-            ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
-        }
-
-        float duration = Calibration.Current.perks.shockwaveVisualDuration;
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(elapsed / Mathf.Max(.01f, duration));
-            Color ringColor = new Color(0.2f, 0.86f, 1f, 0.9f * (1f - progress));
-            ring.startColor = ring.endColor = ringColor;
-            yield return null;
-        }
-
-        Material material = ring.sharedMaterial;
-        Destroy(ringObject);
-        Destroy(material);
-    }
-
-    private static void PlaySound(Vector2 position)
-    {
-        GameObject soundObject = new GameObject("Shockwave Sound");
-        soundObject.transform.position = position;
-        AudioSource source = soundObject.AddComponent<AudioSource>();
-        source.spatialBlend = 0f;
-        float duration = SoundEffectPlayer.PlayOneShot(source, SoundEffect.Shockwave);
-        Destroy(soundObject, Mathf.Max(0.1f, duration + 0.05f));
+        BlastEffects.Play(this, origin, radius);
     }
 }

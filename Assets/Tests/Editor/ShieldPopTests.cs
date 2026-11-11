@@ -20,8 +20,8 @@ public class ShieldPopTests
     public void BlockedHit_DamagesMobsInsideRadiusButNotOutside()
     {
         Health player = CreatePlayer(3f, true);
-        Mob insideMob = CreateMob("Inside", new Vector2(2.9f, 0f), 10f);
-        Mob outsideMob = CreateMob("Outside", new Vector2(3.1f, 0f), 10f);
+        Mob insideMob = CreateMob("Inside", new Vector2(3.9f, 0f), 10f);
+        Mob outsideMob = CreateMob("Outside", new Vector2(4.1f, 0f), 10f);
         Health inside = insideMob.myHealth;
         Health outside = outsideMob.myHealth;
         var recorder = RunTelemetryRecorder.Begin(() => 1f, null);
@@ -55,7 +55,7 @@ public class ShieldPopTests
 
         player.DealDamage(-1f);
 
-        Assert.That(ShieldPopEffects.Radius(.5f), Is.EqualTo(4.5f));
+        Assert.That(ShieldPopEffects.Radius(.5f), Is.EqualTo(6f));
         Assert.That(mob.currentHP, Is.EqualTo(14f));
     }
 
@@ -80,8 +80,8 @@ public class ShieldPopTests
     {
         Health player = CreatePlayer(3f, true);
         player.transform.localPosition = new Vector2(0f, 1.23f);
-        Mob southInside = CreateMob("South inside", new Vector2(0f, -2.99f), 10f);
-        Mob northOutside = CreateMob("North outside", new Vector2(0f, 3.01f), 10f);
+        Mob southInside = CreateMob("South inside", new Vector2(0f, -3.99f), 10f);
+        Mob northOutside = CreateMob("North outside", new Vector2(0f, 4.01f), 10f);
 
         player.DealDamage(-1f);
 
@@ -109,11 +109,53 @@ public class ShieldPopTests
         Health player = CreatePlayer(3f, true);
         Health mob = CreateMob("Brute", Vector2.right, 20f).myHealth;
         ShrineEffects.GrantBulk(player);
+        var recorder = RunTelemetryRecorder.Begin(() => 1f, null);
 
         Assert.That(player.DealDamage(-1f), Is.False);
         Assert.That(player.DealDamage(-1f), Is.False);
 
         Assert.That(mob.currentHP, Is.EqualTo(14f));
+        Assert.That(recorder.Finish().shockwavesFired, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void ShockwaveAndPopOfSameRadiusCatchAndPushTheSameMobs()
+    {
+        Mob shockwaveInside = CreateMob("Shockwave inside", new Vector2(3.9f, 0f), 20f);
+        Mob shockwaveOutside = CreateMob("Shockwave outside", new Vector2(4.1f, 0f), 20f);
+        Mob popInside = CreateMob("Pop inside", new Vector2(3.9f, 2f), 20f);
+        Mob popOutside = CreateMob("Pop outside", new Vector2(4.1f, 2f), 20f);
+
+        int shockwaveHits = ControlEffects.ApplyShockwaveBurst(null, Vector2.zero, 4f, 1f,
+            new[] { shockwaveInside, shockwaveOutside });
+        int popHits = ShieldPopEffects.ApplyBurst(null, Vector2.up * 2f, 4f, 3f,
+            new[] { popInside, popOutside });
+
+        Assert.That(shockwaveHits, Is.EqualTo(1));
+        Assert.That(popHits, Is.EqualTo(1));
+        Assert.That(shockwaveInside.PushSlideTarget - (Vector2)shockwaveInside.transform.position,
+            Is.EqualTo(popInside.PushSlideTarget - (Vector2)popInside.transform.position));
+        Assert.That(shockwaveOutside.IsPushSliding, Is.False);
+        Assert.That(popOutside.IsPushSliding, Is.False);
+    }
+
+    [Test]
+    public void SharedBlastUsesOneRadiusAndOnlyDamageFormulaDiffers()
+    {
+        Mob shockwaveTarget = CreateMob("Shockwave target", Vector2.right, 20f);
+        Mob popTarget = CreateMob("Pop target", Vector2.left, 20f);
+
+        ControlEffects.ApplyShockwaveBurst(null, Vector2.zero,
+            ControlEffects.ShockwaveRadius(.5f), 1f, new[] { shockwaveTarget });
+        ShieldPopEffects.ApplyBurst(null, Vector2.zero,
+            ShieldPopEffects.Radius(.5f), ShieldPopEffects.Damage(3f), new[] { popTarget });
+
+        Assert.That(ShieldPopEffects.Radius(.5f),
+            Is.EqualTo(ControlEffects.ShockwaveRadius(.5f)));
+        Assert.That(shockwaveTarget.myHealth.currentHP, Is.EqualTo(19.98f).Within(.0001f));
+        Assert.That(popTarget.myHealth.currentHP, Is.EqualTo(17f));
+        Assert.That(shockwaveTarget.PushSlideTarget.x, Is.EqualTo(4f).Within(.001f));
+        Assert.That(popTarget.PushSlideTarget.x, Is.EqualTo(-4f).Within(.001f));
     }
 
     [Test]
@@ -140,10 +182,13 @@ public class ShieldPopTests
 
         Assert.That(ShieldPopEffects.ShouldPush(boss), Is.False);
         Assert.That(ShieldPopEffects.ShouldPush(guard), Is.False);
-        ShieldPopEffects.ApplyHit(null, boss, 3f);
-        ShieldPopEffects.ApplyHit(null, guard, 3f);
-        Assert.That(boss.myHealth.currentHP, Is.EqualTo(17f));
-        Assert.That(guard.myHealth.currentHP, Is.EqualTo(17f));
+        ShieldPopEffects.ApplyBurst(null, Vector2.zero, 4f, 3f, new[] { boss, guard });
+        ControlEffects.ApplyShockwaveBurst(null, Vector2.zero, 4f, 1f,
+            new[] { boss, guard });
+        Assert.That(boss.myHealth.currentHP, Is.EqualTo(16.96f).Within(.0001f));
+        Assert.That(guard.myHealth.currentHP, Is.EqualTo(16.96f).Within(.0001f));
+        Assert.That(boss.IsPushSliding, Is.False);
+        Assert.That(guard.IsPushSliding, Is.False);
     }
 
     [Test]

@@ -8,7 +8,6 @@ public sealed class PlayerShield : MonoBehaviour
     private float timeSinceHit;
     private LineRenderer bubble;
     private WorldBar indicator;
-    private AudioSource breakAudio;
     private HeroBarLayout heroBars;
     private int oneShotBlocks;
 
@@ -57,8 +56,6 @@ public sealed class PlayerShield : MonoBehaviour
         {
             oneShotBlocks--;
             timeSinceHit = 0f;
-            if (!IsCharged && oneShotBlocks == 0)
-                SoundEffectPlayer.PlayOneShot(breakAudio, SoundEffect.ShieldBreak);
             RefreshVisual();
             ShieldPopEffects.Trigger(this, health);
             return true;
@@ -66,7 +63,6 @@ public sealed class PlayerShield : MonoBehaviour
         if (!IsCharged) return false;
         IsCharged = false;
         timeSinceHit = 0f;
-        SoundEffectPlayer.PlayOneShot(breakAudio, SoundEffect.ShieldBreak);
         RefreshVisual();
         ShieldPopEffects.Trigger(this, health);
         return true;
@@ -105,9 +101,6 @@ public sealed class PlayerShield : MonoBehaviour
                 values.shieldVisualRadius);
         }
 
-        breakAudio = gameObject.AddComponent<AudioSource>();
-        breakAudio.playOnAwake = false;
-        breakAudio.spatialBlend = 0f;
         if (rechargeSeconds > 0f)
             CreateRechargeIndicator();
     }

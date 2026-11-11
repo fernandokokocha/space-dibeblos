@@ -378,7 +378,7 @@ public class RunSummaryTests
         string summary = RunSummaryView.SummaryText(run);
 
         Assert.That(summary, Does.Contain("Perk freezes\n9"));
-        Assert.That(summary, Does.Contain("Shockwaves fired\n4"));
+        Assert.That(summary, Does.Contain("Blasts fired\n4"));
     }
 
     [Test]
