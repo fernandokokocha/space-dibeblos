@@ -85,6 +85,28 @@ public static class CatalogData
         }
     }
 
+    public static string ItemDescription(string item)
+    {
+        switch (item)
+        {
+            case Loadout.Feather: return "Caps how hard one hit can hurt. Dash goes twice as far.";
+            case Loadout.VampireFangs: return "Hits heal you. No other healing works.";
+            case Loadout.MagicMirror: return "Doubles your projectiles; mirrored shots hit softer.";
+            case Loadout.PlotArmor: return "Survive a lethal hit at 1 HP.";
+            case Loadout.GreedyWig: return "Gems are worth more XP, but vanish if ignored.";
+            case Loadout.PetRock: return "Rocks circle you, bonking mobs away.";
+            default: return string.Empty;
+        }
+    }
+
+    public static bool IsWeapon(string item) =>
+        Calibration.Current.weapons.Any(weapon => weapon.name == item);
+
+    public static string UnlockKind(string item) => IsWeapon(item) ? "Weapon" : "Item";
+
+    public static string UnlockDescription(string item) =>
+        IsWeapon(item) ? WeaponDescription(item) : ItemDescription(item);
+
     public static Dictionary<string, (string description, Color color)> PerkLooks()
     {
         GameObject preview = new GameObject("Catalog perk descriptions");

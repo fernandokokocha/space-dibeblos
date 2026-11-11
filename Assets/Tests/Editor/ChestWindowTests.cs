@@ -16,6 +16,31 @@ public class ChestWindowTests
             LongestItem + " unlocked!");
     }
 
+    [Test]
+    public void ItemUnlockShowsItsKindAndHeroPickerDescription()
+    {
+        AssertUnlockDetails(Loadout.GreedyWig, "Item", CatalogData.ItemDescription(Loadout.GreedyWig));
+    }
+
+    [Test]
+    public void WeaponUnlockShowsItsKindAndCatalogDescription()
+    {
+        AssertUnlockDetails(Loadout.PlasmaGrenade, "Weapon",
+            CatalogData.WeaponDescription(Loadout.PlasmaGrenade));
+    }
+
+    [Test]
+    public void EveryUnlockableFitsWithItsRealNameAndDescription()
+    {
+        foreach (string item in Loadout.UnlockableItems)
+        {
+            string description = CatalogData.UnlockDescription(item);
+            Assert.That(description, Is.Not.Empty, item);
+            AssertUnlockDetails(item, CatalogData.UnlockKind(item), description);
+            AssertFits(parent => ChestRewards.Unlocked(parent, item, () => { }), item + " unlocked!");
+        }
+    }
+
     [TestCase(Loadout.Laser)]
     [TestCase(Loadout.PlotArmor)]
     public void UnlockShowsThePictureOfWhatWasUnlocked(string item)
@@ -24,7 +49,7 @@ public class ChestWindowTests
         try
         {
             RectTransform window = ChestRewards.Unlocked(canvas.transform, item, () => { });
-            Image picture = window.Find($"Body/Picture row/Model box/{item}").GetComponent<Image>();
+            Image picture = window.Find($"Body/Unlock/Model box/{item}").GetComponent<Image>();
             WeaponPictures.Picture weapon = WeaponPictures.Load().For(item);
             Sprite expected = weapon != null ? weapon.sprite : Resources.Load<Sprite>(Loadout.PassiveIcon(item));
             Assert.That(expected, Is.Not.Null);
@@ -56,6 +81,23 @@ public class ChestWindowTests
         AssertFits(parent => ChestRewards.Shrug(parent, () => { }), "+1 currency");
     }
 
+    private static void AssertUnlockDetails(string item, string kind, string description)
+    {
+        GameObject canvas = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
+        try
+        {
+            RectTransform window = ChestRewards.Unlocked(canvas.transform, item, () => { });
+            Assert.That(window.Find("Body/Unlock/Details/Kind").GetComponent<TMP_Text>().text,
+                Is.EqualTo(kind));
+            Assert.That(window.Find("Body/Unlock/Details/Description").GetComponent<TMP_Text>().text,
+                Is.EqualTo(description));
+        }
+        finally
+        {
+            Object.DestroyImmediate(canvas);
+        }
+    }
+
     private static void AssertFits(System.Func<Transform, RectTransform> show, string message)
     {
         GameObject canvas = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
@@ -66,7 +108,8 @@ public class ChestWindowTests
             LayoutRebuilder.ForceRebuildLayoutImmediate(window);
             Canvas.ForceUpdateCanvases();
 
-            Assert.That(window.Find("Body/Message").GetComponent<TMP_Text>().text, Does.StartWith(message));
+            Assert.That(window.GetComponentsInChildren<TMP_Text>()
+                .Single(text => text.name == "Message").text, Does.StartWith(message));
             Assert.That(window.Find("Body/Buttons/Button OK, weird box"), Is.Not.Null);
             Rect inside = window.rect;
             foreach (TMP_Text text in window.GetComponentsInChildren<TMP_Text>())

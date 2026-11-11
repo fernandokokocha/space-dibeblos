@@ -749,31 +749,10 @@ public class PickHero : MonoBehaviour
     }
 
     private static string WeaponCardDescription(string item)
-    {
-        switch (item)
-        {
-            case Loadout.Beam: return "Fast straight shot.";
-            case Loadout.DogLauncher: return "Bites a mob, then fetches a second one.";
-            case Loadout.Laser: return "Pierces two mobs, weaker on each.";
-            case Loadout.PlasmaGrenade: return "Explodes on hit, hurting every mob nearby.";
-            case Loadout.Bazooka: return "A heavy rocket hits one mob hard and sends it flying.";
-            default: return string.Empty;
-        }
-    }
+        => CatalogData.WeaponDescription(item);
 
     private static string ItemCardDescription(string item)
-    {
-        switch (item)
-        {
-            case Loadout.Feather: return "Caps how hard one hit can hurt. Dash goes twice as far.";
-            case Loadout.VampireFangs: return "Hits heal you. No other healing works.";
-            case Loadout.MagicMirror: return "Doubles your projectiles; mirrored shots hit softer.";
-            case Loadout.PlotArmor: return "Survive a lethal hit at 1 HP.";
-            case Loadout.GreedyWig: return "Gems are worth more XP, but vanish if ignored.";
-            case Loadout.PetRock: return "Rocks circle you, bonking mobs away.";
-            default: return string.Empty;
-        }
-    }
+        => CatalogData.ItemDescription(item);
 
     private static string WeaponFacts(string item)
     {

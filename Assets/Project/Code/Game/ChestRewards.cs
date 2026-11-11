@@ -144,16 +144,40 @@ public class ChestRewards : MonoBehaviour
         window.sizeDelta = WindowSize;
         UiBlocks.Header(window, title);
         RectTransform body = UiBlocks.Body(window);
-        if (unlocked != null) AddPicture(Centered(body, "Picture row"), unlocked);
-
-        TMP_Text text = UiBlocks.Label(body, message, UiBlocks.TitleSize, TextAlignmentOptions.Center);
-        text.name = "Message";
-        text.enableWordWrapping = true;
-        text.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+        if (unlocked != null)
+            AddUnlock(body, unlocked, message);
+        else
+        {
+            TMP_Text text = UiBlocks.Label(body, message, UiBlocks.TitleSize, TextAlignmentOptions.Center);
+            text.name = "Message";
+            text.enableWordWrapping = true;
+            text.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+        }
 
         Button button = UiBlocks.Button(Centered(body, "Buttons"), "OK, weird box", UiPalette.Yellow, ButtonWidth);
         button.onClick.AddListener(ok);
         return window;
+    }
+
+    private static void AddUnlock(Transform body, string item, string message)
+    {
+        RectTransform unlock = UiBlocks.Cell(body, "Unlock", UiPalette.Card);
+        unlock.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+        AddPicture(unlock, item);
+
+        RectTransform details = UiBlocks.Column(unlock, "Details", UiBlocks.Gap / 2f);
+        details.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+
+        TMP_Text name = UiBlocks.Label(details, message, UiBlocks.TitleSize);
+        name.name = "Message";
+        name.enableWordWrapping = true;
+
+        TMP_Text kind = UiBlocks.Label(details, CatalogData.UnlockKind(item));
+        kind.name = "Kind";
+
+        TMP_Text description = UiBlocks.Label(details, CatalogData.UnlockDescription(item));
+        description.name = "Description";
+        description.enableWordWrapping = true;
     }
 
     private static Transform Centered(Transform body, string name)
