@@ -44,7 +44,7 @@ public static class GreedEffects
         return true;
     }
 
-    public static int PopGem(Stats stats, bool isDouble, Color gemColor)
+    public static int PopGem(Stats stats, bool isDouble)
     {
         if (!stats || stats.gemPopDamage <= 0f) return 0;
 
@@ -69,17 +69,18 @@ public static class GreedEffects
         }
 
         if (Application.isPlaying)
-            CreatePopVisual(stats.transform.position, radius, gemColor);
+            CreatePopVisual(stats.transform.position, radius);
         return hitCount;
     }
 
-    private static void CreatePopVisual(Vector2 center, float radius, Color color)
+    private static void CreatePopVisual(Vector2 center, float radius)
     {
         GameObject visual = new GameObject("Gem Pop");
         visual.transform.position = center;
         visual.transform.localScale = Vector3.one * radius * 2f;
         SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
         renderer.sprite = ShrineArt.CircleSprite;
+        Color color = PerkSchoolVisuals.SchoolColor(PerkSchool.Greed);
         color.a = .8f;
         renderer.color = color;
         DrawOrder.Put(renderer, DrawOrder.Effects);

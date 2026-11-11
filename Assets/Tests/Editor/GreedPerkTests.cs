@@ -191,15 +191,15 @@ public class GreedPerkTests
         Health outside = CreateMob("Outside", new Vector2(1.6f, 0f), 10f);
         Physics2D.SyncTransforms();
 
-        Assert.That(GreedEffects.PopGem(stats, false, Color.green), Is.Zero);
+        Assert.That(GreedEffects.PopGem(stats, false), Is.Zero);
         Assert.That(inside.currentHP, Is.EqualTo(10f));
 
         stats.gemPopDamage = .5f;
-        Assert.That(GreedEffects.PopGem(stats, false, Color.green), Is.EqualTo(1));
+        Assert.That(GreedEffects.PopGem(stats, false), Is.EqualTo(1));
         Assert.That(inside.currentHP, Is.EqualTo(9.5f));
         Assert.That(outside.currentHP, Is.EqualTo(10f));
 
-        Assert.That(GreedEffects.PopGem(stats, true, Color.green), Is.EqualTo(1));
+        Assert.That(GreedEffects.PopGem(stats, true), Is.EqualTo(1));
         Assert.That(inside.currentHP, Is.EqualTo(8.5f));
     }
 
@@ -212,7 +212,7 @@ public class GreedPerkTests
         Health mob = CreateMob("Area mob", new Vector2(1.7f, 0f), 10f);
         Physics2D.SyncTransforms();
 
-        Assert.That(GreedEffects.PopGem(stats, false, Color.cyan), Is.EqualTo(1));
+        Assert.That(GreedEffects.PopGem(stats, false), Is.EqualTo(1));
         Assert.That(mob.currentHP, Is.EqualTo(9.5f));
     }
 
