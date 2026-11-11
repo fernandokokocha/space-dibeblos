@@ -232,13 +232,45 @@ public sealed class WindowPreview : MonoBehaviour
 
     private static void ShowStats(Transform screen)
     {
-        GameSetup setup = Keep(ScriptableObject.CreateInstance<GameSetup>());
-        setup.klass = "Druid";
-        setup.weapon = Loadout.DogLauncher;
-        setup.passiveItem = Loadout.PetRock;
-        Stats stats = Keep(new GameObject("Preview player")).AddComponent<Stats>();
-        stats.Setup(setup);
-        StatsView.Create(screen).Render(StatsViewData.ForRun(stats, 99, null, setup));
+        StatsView.Create(screen).Render(LongestStats());
+    }
+
+    public static StatsViewData LongestStats()
+    {
+        GameSetup setup = ScriptableObject.CreateInstance<GameSetup>();
+        GameObject player = new GameObject("Longest stats preview player");
+        try
+        {
+            setup.klass = "Politician";
+            setup.weapon = Loadout.DogLauncher;
+            setup.passiveItem = Loadout.GreedyWig;
+            setup.passiveItemSlot3 = Loadout.PetRock;
+            setup.SetLevels(new[]
+            {
+                new ThingLevel { kind = HeroLevels.Kind, name = setup.klass, level = 5 },
+                new ThingLevel { kind = WeaponLevels.Kind, name = setup.weapon, level = 5 },
+                new ThingLevel { kind = ItemLevels.Kind, name = setup.passiveItem, level = 5 },
+                new ThingLevel { kind = ItemLevels.Kind, name = setup.passiveItemSlot3, level = 5 }
+            });
+            Stats stats = player.AddComponent<Stats>();
+            stats.Setup(setup);
+            stats.bigShotBonus = 9.99f;
+            stats.critKillPopDamageShare = 9.99f;
+            stats.critHealingRanks = 99;
+            stats.closeCallRanks = 99;
+            stats.gemPopDamage = 9999.99f;
+            stats.gemHealingRanks = 99;
+            stats.nearbyMobSlow = .99f;
+            stats.shockwaveUnlocked = true;
+            stats.bulkBurnUnlocked = true;
+            return StatsViewData.ForRun(stats, 999, null, setup,
+                new[] { PerkSchool.Firepower, PerkSchool.Precision, PerkSchool.Control });
+        }
+        finally
+        {
+            DestroyImmediate(player);
+            DestroyImmediate(setup);
+        }
     }
 
     private static void ShowHeroPick(Transform screen, Action<GameSetup> progress)

@@ -127,9 +127,9 @@ public class AreaIconTests
             stats.Setup(setup);
             StatsViewData data = StatsViewData.ForRun(stats, 99, null, setup);
 
-            Assert.That(Row(data, "Hero perk").ShowsAreaIcon, Is.True);
-            Assert.That(Row(data, "Level perk").ShowsAreaIcon, Is.True);
-            Assert.That(Row(data, Loadout.PetRock).ShowsAreaIcon, Is.True);
+            Assert.That(Row(data, "Hero · Druid").ShowsAreaIcon, Is.True);
+            Assert.That(Row(data, "Weapon · Dog Launcher").ShowsAreaIcon, Is.True);
+            Assert.That(Row(data, "Item · Pet Rock").ShowsAreaIcon, Is.True);
             Assert.That(Row(data, "Damage").ShowsAreaIcon, Is.False);
 
             StatsView view = StatsView.Create(canvasObject.transform);
