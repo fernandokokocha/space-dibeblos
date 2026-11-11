@@ -17,12 +17,12 @@
   function weapon(raw, levels, weaponLevel) {
     const t=(weaponLevel-1)/4,lerp=(a,b)=>+a+(+b-+a)*t;
     let kind = raw.name === "Dog Launcher" ? "dog" : raw.name === "Plasma Grenade" ? "grenade" :
-      raw.name === "Binzooka" ? "bazooka" : raw.piercing ? "pierce" : "bullet";
+      raw.name === "Bazooka" ? "bazooka" : raw.piercing ? "pierce" : "bullet";
     let factors = kind === "dog" ? [1, +raw.secondaryHitDamage] : kind === "grenade" ? [1] : raw.piercing ? Array.from({length: raw.pierce + 1}, (_, i) => Math.pow(raw.piercingFactor, i)) : [1];
     const damageMultiplier=lerp(levels.weaponDamageMultiplierAtLevel1,levels.weaponDamageMultiplierAtLevel5);
     if(kind==="dog")factors=[1,+raw.secondaryHitDamage*lerp(raw.secondaryHitDamageMultiplierAtLevel1,raw.secondaryHitDamageMultiplierAtLevel5)];
     if(kind==="pierce")factors=Array.from({length:raw.pierce+1},(_,i)=>Math.pow(lerp(raw.piercingFactorAtLevel1,raw.piercingFactorAtLevel5),i));
-    if(kind==="bazooka")factors=Array.from({length:raw.pierce+1},(_,i)=>+raw.damageMultiplier*Math.pow(+raw.piercingFactor,i));
+    if(kind==="bazooka")factors=[+raw.damageMultiplier];
     factors=factors.map(value=>value*damageMultiplier);
     const grenadeScale = kind === "grenade" ? Math.pow(+raw.blastRadius / 1.2, 2) : 1;
     let reach = kind === "dog" ? [1, +raw.fetchTypicalMobs, +raw.fetchTypicalMobs] : kind === "grenade" ? [1, 2 * grenadeScale, 4 * grenadeScale] : kind === "bazooka" ? [1,2,2] : null;

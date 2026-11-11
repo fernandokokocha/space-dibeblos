@@ -7,7 +7,7 @@ public class WeaponLevelTests
     [TestCase(Loadout.Laser)]
     [TestCase(Loadout.DogLauncher)]
     [TestCase(Loadout.PlasmaGrenade)]
-    [TestCase(Loadout.Binzooka)]
+    [TestCase(Loadout.Bazooka)]
     public void EveryWeapon_GainsProjectilesAtLevelsThreeAndFive(string weapon)
     {
         Assert.That(WeaponLevels.ProjectileCount(weapon, 1), Is.EqualTo(1));
@@ -34,7 +34,7 @@ public class WeaponLevelTests
 
     [TestCase(Loadout.DogLauncher)]
     [TestCase(Loadout.PlasmaGrenade)]
-    [TestCase(Loadout.Binzooka)]
+    [TestCase(Loadout.Bazooka)]
     public void EveryExtraDogAndGrenade_UsesTheFirstProjectilesFullDamage(string weapon)
     {
         int count = WeaponLevels.ProjectileCount(weapon, 5);
@@ -56,9 +56,9 @@ public class WeaponLevelTests
     [TestCase(Loadout.PlasmaGrenade, 1, 1f)]
     [TestCase(Loadout.PlasmaGrenade, 3, 1.7f)]
     [TestCase(Loadout.PlasmaGrenade, 5, 2.4f)]
-    [TestCase(Loadout.Binzooka, 1, 1f)]
-    [TestCase(Loadout.Binzooka, 3, 1.7f)]
-    [TestCase(Loadout.Binzooka, 5, 2.4f)]
+    [TestCase(Loadout.Bazooka, 1, 1f)]
+    [TestCase(Loadout.Bazooka, 3, 1.7f)]
+    [TestCase(Loadout.Bazooka, 5, 2.4f)]
     public void EveryWeapon_DamageChangesEvenlyAtLevelsOneThreeAndFive(
         string weapon, int level, float expected)
     {
@@ -74,8 +74,8 @@ public class WeaponLevelTests
     [TestCase(Loadout.PlasmaGrenade, 5, .95f)]
     [TestCase(Loadout.DogLauncher, 1, .5f)]
     [TestCase(Loadout.DogLauncher, 5, .7f)]
-    [TestCase(Loadout.Binzooka, 1, 3f)]
-    [TestCase(Loadout.Binzooka, 5, 4.5f)]
+    [TestCase(Loadout.Bazooka, 1, 3f)]
+    [TestCase(Loadout.Bazooka, 5, 4.5f)]
     public void WeaponTrait_HasExpectedLevelOneAndFiveValues(
         string weapon, int level, float expected)
     {
@@ -94,7 +94,7 @@ public class WeaponLevelTests
     [TestCase(Loadout.Laser, 3, "Level 3: +1 projectile, +70% damage, loses 68% per pierce")]
     [TestCase(Loadout.DogLauncher, 3, "Level 3: +1 projectile, +70% damage, second hit +20%")]
     [TestCase(Loadout.PlasmaGrenade, 3, "Level 3: +1 projectile, +70% damage, 1 s cooldown")]
-    [TestCase(Loadout.Binzooka, 3, "Level 3: +1 projectile, +70% damage, 3.8 knockback")]
+    [TestCase(Loadout.Bazooka, 3, "Level 3: +1 projectile, +70% damage, 3.8 knockback")]
     public void NextDescription_NamesDamageAndWeaponTrait(
         string weapon, int level, string expected)
     {

@@ -1,8 +1,8 @@
 using UnityEngine;
 
-public static class BinzookaArt
+public static class BazookaArt
 {
-    private const string ResourcePath = "Binzooka/binzooka";
+    private const string ResourcePath = "Bazooka/bazooka";
     private static Sprite sprite;
 
     public static Sprite Sprite
@@ -15,7 +15,7 @@ public static class BinzookaArt
             texture.filterMode = FilterMode.Point;
             sprite = UnityEngine.Sprite.Create(texture,
                 new Rect(0f, 0f, texture.width, texture.height), Vector2.one * .5f, 96f);
-            sprite.name = "Binzooka wheelie bin";
+            sprite.name = "Bazooka rocket";
             return sprite;
         }
     }

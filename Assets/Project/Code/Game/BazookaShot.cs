@@ -1,9 +1,9 @@
 using UnityEngine;
 
-public static class BinzookaShot
+public static class BazookaShot
 {
     public static float Knockback(int weaponLevel, float perkKnockback = 0f) =>
-        WeaponLevels.TraitValue(Loadout.Binzooka, weaponLevel) + Mathf.Max(0f, perkKnockback);
+        WeaponLevels.TraitValue(Loadout.Bazooka, weaponLevel) + Mathf.Max(0f, perkKnockback);
 
     public static bool ApplyKnockback(Stats stats, Transform mob, Vector2 playerPosition,
         int weaponLevel)
@@ -19,7 +19,7 @@ public static class BinzookaShot
     {
         if (!mob || !health || health.currentHP <= 0f) return 0f;
         float dealt = Mathf.Min(Mathf.Max(0f, damage), health.currentHP);
-        health.DealDamage(-dealt, null, Loadout.Binzooka);
+        health.DealDamage(-dealt, null, Loadout.Bazooka);
         ApplyKnockback(stats, mob.transform, playerPosition, weaponLevel);
         return dealt;
     }

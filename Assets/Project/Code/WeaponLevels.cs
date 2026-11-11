@@ -39,7 +39,7 @@ public static class WeaponLevels
                 return values.secondaryHitDamage * Mathf.Lerp(
                     values.secondaryHitDamageMultiplierAtLevel1,
                     values.secondaryHitDamageMultiplierAtLevel5, t);
-            case Loadout.Binzooka:
+            case Loadout.Bazooka:
                 return Mathf.Lerp(values.knockbackAtLevel1, values.knockbackAtLevel5, t);
             default:
                 return 0f;
@@ -75,7 +75,7 @@ public static class WeaponLevels
                 return prefix + $"{value:0.#} s cooldown";
             case Loadout.DogLauncher:
                 return prefix + $"second hit +{Mathf.RoundToInt((value / values.secondaryHitDamage - 1f) * 100f)}%";
-            case Loadout.Binzooka:
+            case Loadout.Bazooka:
                 return prefix + $"{value:0.#} knockback";
             default:
                 return $"Level {nextLevel}";

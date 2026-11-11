@@ -2,14 +2,14 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
-public class BinzookaTests
+public class BazookaTests
 {
     [Test]
     public void HitDealsHeavyDamageAndPushesMobAwayFromPlayer()
     {
         HitResult result = HitMob(false, false, 20f);
 
-        Assert.That(result.hp, Is.EqualTo(18.58f).Within(.001f));
+        Assert.That(result.hp, Is.EqualTo(17f).Within(.001f));
         Assert.That(result.pushed, Is.True);
         Assert.That(Vector2.Distance(result.pushTarget, Vector2.right * 4f), Is.LessThan(.001f));
     }
@@ -20,7 +20,7 @@ public class BinzookaTests
     {
         HitResult result = HitMob(boss, shrineGuard, 20f);
 
-        Assert.That(result.hp, Is.EqualTo(18.58f).Within(.001f));
+        Assert.That(result.hp, Is.EqualTo(17f).Within(.001f));
         Assert.That(result.pushed, Is.False);
         Assert.That(result.pushTarget, Is.EqualTo(Vector2.zero));
     }
@@ -29,8 +29,8 @@ public class BinzookaTests
     public void LevelOneFirstHitKillsABlob()
     {
         float damage = Calibration.Current.player.damage *
-            WeaponLevels.BaseDamageMultiplier(Loadout.Binzooka) *
-            WeaponLevels.DamageMultiplier(Loadout.Binzooka, 1);
+            WeaponLevels.BaseDamageMultiplier(Loadout.Bazooka) *
+            WeaponLevels.DamageMultiplier(Loadout.Bazooka, 1);
 
         Assert.That(damage, Is.GreaterThanOrEqualTo(Calibration.Current.Mob("Blob").hp));
     }
@@ -38,20 +38,21 @@ public class BinzookaTests
     [Test]
     public void KnockbackPerkAddsToTheBuiltInLaunch()
     {
-        Assert.That(BinzookaShot.Knockback(1, .75f),
-            Is.EqualTo(Calibration.Current.Weapon(Loadout.Binzooka).knockbackAtLevel1 + .75f));
+        Assert.That(BazookaShot.Knockback(1, .75f),
+            Is.EqualTo(Calibration.Current.Weapon(Loadout.Bazooka).knockbackAtLevel1 + .75f));
     }
 
     [Test]
     public void WeaponAndProjectilePrefabsUseTheApprovedProfileAndArt()
     {
         GameObject weaponObject = AssetDatabase.LoadAssetAtPath<GameObject>(
-            "Assets/Project/Prefabs/Weapon Binzooka.prefab");
+            "Assets/Project/Prefabs/Weapon Bazooka.prefab");
         Weapon weapon = weaponObject.GetComponent<Weapon>();
 
-        Assert.That(weapon.itemName, Is.EqualTo(Loadout.Binzooka));
+        Assert.That(weapon.itemName, Is.EqualTo(Loadout.Bazooka));
         Assert.That(weapon.attackSound, Is.EqualTo(SoundEffect.BazookaShot));
-        Assert.That(BinzookaArt.Sprite, Is.Not.Null);
+        Assert.That(weapon.hasPiercing, Is.False);
+        Assert.That(BazookaArt.Sprite, Is.Not.Null);
         Assert.That(weapon.bulletPrefab.GetComponent<BoxCollider2D>(), Is.Not.Null);
     }
 
@@ -75,8 +76,8 @@ public class BinzookaTests
             health.SetMaxHP(hp);
             mob.myHealth = health;
             float damage = Calibration.Current.player.damage *
-                WeaponLevels.BaseDamageMultiplier(Loadout.Binzooka);
-            BinzookaShot.ApplyImpact(stats, mob, health, damage, Vector2.zero, 1);
+                WeaponLevels.BaseDamageMultiplier(Loadout.Bazooka);
+            BazookaShot.ApplyImpact(stats, mob, health, damage, Vector2.zero, 1);
 
             return new HitResult
             {

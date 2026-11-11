@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 2978578372724271254}
   - component: {fileID: 6522182327989651114}
   m_Layer: 7
-  m_Name: Binzooka Projectile
+  m_Name: Bazooka Projectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

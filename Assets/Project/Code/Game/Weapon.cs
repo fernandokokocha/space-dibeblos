@@ -137,7 +137,7 @@ public class Weapon : MonoBehaviour
         bullet.Setup(stats, speed, isMainProjectile, hasPiercing, messageManager, itemName,
             damageMultiplier, weaponLevel, isBigShot);
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-        if (itemName == Loadout.Binzooka)
+        if (itemName == Loadout.Bazooka)
             newBullet.transform.right = direction;
         rb.velocity = direction * speed;
     }

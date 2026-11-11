@@ -2077,7 +2077,7 @@ MonoBehaviour:
   druidWeaponPrefab: {fileID: 8738854372465796552, guid: 06cb2bc0805183f4b85924bd921355aa, type: 3}
   dibeblosWeaponPrefab: {fileID: 8738854372465796552, guid: 60f7a54b96e2be74997e66bcd89e4821, type: 3}
   plasmaGrenadeWeaponPrefab: {fileID: 8738854372465796552, guid: eec4adbbf6f041949f12abb48c56edcc, type: 3}
-  binzookaWeaponPrefab: {fileID: 8738854372465796552, guid: a12ad617f37446d493420b7f726aa617, type: 3}
+  bazookaWeaponPrefab: {fileID: 8738854372465796552, guid: a12ad617f37446d493420b7f726aa617, type: 3}
   statsPanelPrefab: {fileID: 4719580974270667528, guid: a3da032228d998e4ba5f2ab209511342, type: 3}
 --- !u!50 &4179656292385905565
 Rigidbody2D:

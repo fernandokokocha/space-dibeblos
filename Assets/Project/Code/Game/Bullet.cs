@@ -81,9 +81,9 @@ public class Bullet : MonoBehaviour
             float hitDamage = crit.damage;
             float hpBeforeHit = mobHealth.currentHP;
             float damageDealt = Mathf.Min(hitDamage, hpBeforeHit);
-            bool isBinzooka = damageSource == Loadout.Binzooka;
-            if (isBinzooka)
-                BinzookaShot.ApplyImpact(stats, mob.GetComponent<Mob>(), mobHealth,
+            bool isBazooka = damageSource == Loadout.Bazooka;
+            if (isBazooka)
+                BazookaShot.ApplyImpact(stats, mob.GetComponent<Mob>(), mobHealth,
                     damageDealt, player.position, weaponLevel);
             else
                 mobHealth.DealDamage(-damageDealt, null, damageSource);
@@ -91,7 +91,7 @@ public class Bullet : MonoBehaviour
             PrecisionEffects.AfterHit(stats, mob, crit.isCrit, mobHealth.currentHP <= 0f, hitDamage);
             if (mobHealth.currentHP > 0f)
                 ControlEffects.TryFreeze(stats, mob.GetComponent<Mob>());
-            if (!isBinzooka)
+            if (!isBazooka)
                 BigShot.ApplyKnockback(stats, mob, player.position, isBigShot);
 
             Health playerHealth = player.transform.GetChild(0).GetComponent<Health>();

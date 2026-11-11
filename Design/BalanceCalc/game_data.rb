@@ -48,7 +48,7 @@ module GameData
       kind = case w['name']
              when 'Dog Launcher' then 'dog'
              when 'Plasma Grenade' then 'grenade'
-             when 'Binzooka' then 'bazooka'
+             when 'Bazooka' then 'bazooka'
              else w['piercing'] ? 'pierce' : 'bullet'
              end
       factors = if kind == 'dog'
@@ -66,7 +66,7 @@ module GameData
                 else
                   factor = lerp(w.fetch('piercingFactorAtLevel1'),
                                 w.fetch('piercingFactorAtLevel5'), level_t) if kind == 'pierce'
-                  base = w['piercing'] ? (0..w['pierce'].to_i).map { |i| factor**i } : [1.0]
+                  base = kind == 'bazooka' ? [1.0] : (w['piercing'] ? (0..w['pierce'].to_i).map { |i| factor**i } : [1.0])
                   base.map { |value| value * damage_multiplier }
                 end
       reach = case kind

@@ -80,7 +80,7 @@ public static class CatalogData
             case Loadout.DogLauncher: return "Bites a mob, then fetches a second one.";
             case Loadout.Laser: return "Pierces two mobs, weaker on each.";
             case Loadout.PlasmaGrenade: return "Explodes on hit, hurting every mob nearby.";
-            case Loadout.Binzooka: return "A rocket-powered wheelie bin. Ploughs through two mobs and throws them far away.";
+            case Loadout.Bazooka: return "A heavy rocket that hits one mob hard and throws it far away.";
             default: return string.Empty;
         }
     }

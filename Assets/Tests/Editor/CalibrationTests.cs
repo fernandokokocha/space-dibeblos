@@ -7,7 +7,7 @@ public class CalibrationTests
     [TestCase(Loadout.Laser)]
     [TestCase(Loadout.DogLauncher)]
     [TestCase(Loadout.PlasmaGrenade)]
-    [TestCase(Loadout.Binzooka)]
+    [TestCase(Loadout.Bazooka)]
     public void EveryWeapon_FirstLevelOneHit_KillsABlob(string weapon)
     {
         CalibrationData data = Calibration.LoadRequired();
@@ -116,7 +116,7 @@ public class CalibrationTests
     [TestCase(Loadout.DogLauncher, 10f, 6f, 1.5f, false)]
     [TestCase(Loadout.Laser, 50f, 14f, 1.3f, true)]
     [TestCase(Loadout.PlasmaGrenade, 16f, 8f, 1.1f, false)]
-    [TestCase(Loadout.Binzooka, 7f, 10f, 1.8f, true)]
+    [TestCase(Loadout.Bazooka, 7f, 10f, 2.8f, false)]
     public void Weapons_MatchCalibratedValues(string name, float speed, float range, float cooldown, bool piercing)
     {
         WeaponCalibration weapon = Calibration.LoadRequired().Weapon(name);

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bazooka — card report</title>
+<style>
+:root{--paper:#f5f5f5;--card:#fff;--ink:#323232;--yellow:#ffe887;--pink:#f0a6c3;--cyan:#7ee0d0;--line:#323232}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{width:min(1000px,calc(100% - 32px));margin:32px auto 72px}header,.card{border:1px solid var(--line);background:var(--card)}header{display:grid;grid-template-columns:1fr minmax(220px,340px);gap:24px;padding:28px;background:var(--yellow)}h1{margin:0;font-size:clamp(42px,9vw,88px);line-height:.9;font-weight:500}h2{margin:36px 0 10px;font-weight:500}.lede{max-width:62ch;font-size:19px}.art{display:grid;place-items:center;min-height:210px;border:1px solid var(--line);background:#fff}.art img{width:95%;image-rendering:pixelated}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:16px}.card strong{display:block;font-size:26px;font-weight:500}.pink{background:var(--pink)}.cyan{background:var(--cyan)}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px 11px;border:1px solid var(--line);text-align:left}th{background:var(--yellow);font-weight:500}.new{background:#e8fff9}ol{padding-left:24px}code{background:#fff;padding:2px 5px;border:1px solid #aaa}@media(max-width:700px){header{grid-template-columns:1fr}table{font-size:13px}}
+</style>
+<main>
+<header>
+  <div><h1>Bazooka</h1><p class="lede">A slow, heavy rocket that hits one mob hard and throws it far away.</p></div>
+  <div class="art"><img src="../../Assets/Project/Art/Bazooka/bazooka.png" alt="Olive-drab bazooka rocket projectile"></div>
+</header>
+
+<h2>What shipped</h2>
+<div class="grid">
+  <div class="card pink"><strong>2.8 s</strong>Slowest firing weapon.</div>
+  <div class="card cyan"><strong>3×</strong>Hardest level-1 hit; a Blob dies immediately.</div>
+  <div class="card"><strong>3 → 4.5</strong>Built-in knockback from weapon level 1 to 5, plus the knockback perk.</div>
+  <div class="card"><strong>1 mob</strong>Each rocket stops on its first hit: no piercing and no area explosion.</div>
+</div>
+<p>The weapon is chest-unlocked, available to every hero, has five weapon levels, uses the approved <code>BazookaShot</code> sound, records damage under <code>Bazooka</code>, and appears in the hero wizard, chest window and Catalog.</p>
+
+<h2>Assumption</h2>
+<p>Bazooka is unlocked from a chest, following Laser and Plasma Grenade.</p>
+
+<h2>Calculator — before and after</h2>
+<p>Both snapshots come from <code>ruby Design/BalanceCalc/calc.rb</code>, at weapon level 1 with random perks. Existing rows are unchanged; the after run adds Bazooka. Values are the ten-minute typical crowd DPS and modeled boss time.</p>
+<table>
+<thead><tr><th>Weapon</th><th>Before crowd DPS</th><th>After crowd DPS</th><th>Before boss</th><th>After boss</th></tr></thead>
+<tbody>
+<tr><td>Beam</td><td>2.30</td><td>2.30</td><td>600 s</td><td>600 s</td></tr>
+<tr><td>Dog Launcher</td><td>2.51</td><td>2.51</td><td>602 s</td><td>602 s</td></tr>
+<tr><td>Laser</td><td>2.27</td><td>2.27</td><td>795 s</td><td>795 s</td></tr>
+<tr><td>Plasma Grenade</td><td>2.49</td><td>2.49</td><td>649 s</td><td>649 s</td></tr>
+<tr class="new"><td>Bazooka</td><td>—</td><td>1.32</td><td>—</td><td>655 s</td></tr>
+</tbody>
+</table>
+<p>At weapon level 5, Bazooka reaches 4.50 typical crowd DPS and a 142-second boss time. Its boss output sits with the other weapons while its crowd output is deliberately lower: every slow rocket can damage only one mob. The browser/Ruby parity check covers 231,000 timeline values with maximum error below 7.2×10⁻¹⁵.</p>
+
+<h2>Verification</h2>
+<p>The full external Unity EditMode suite passes: 806 tests, 806 passed, 0 failed.</p>
+
+<h2>Name and look</h2>
+<p>The weapon is simply “Bazooka,” as requested. Its projectile is a conventional olive-drab rocket in side profile, with a dark nose cone, stabilizing fins and a warm exhaust flame. The strong outline and uncluttered silhouette keep it readable at game size.</p>
+
+<h2>Playtest</h2>
+<ol>
+  <li>Unlock Bazooka from a chest (or unlock it with the editor save tools), then pick it in the hero wizard. Its rocket art and “every 2.8 s” facts should fit without cropping.</li>
+  <li>In an early wave, line up two mobs and fire. The first hit should kill a Blob or throw a tougher mob far away; the rocket must stop without damaging the mob behind it.</li>
+  <li>Hit Solbebid and a shrine guard. They should take Bazooka damage without moving.</li>
+  <li>Take the knockback perk. Ordinary mobs should travel even farther on every hit.</li>
+  <li>Open Catalog → Weapons. Bazooka should show its icon, description, range and fire interval with no cropped text.</li>
+</ol>
+</main>
+</html>

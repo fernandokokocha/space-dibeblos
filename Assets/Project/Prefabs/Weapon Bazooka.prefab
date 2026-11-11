@@ -68,7 +68,7 @@ GameObject:
   - component: {fileID: 399082519739138253}
   - component: {fileID: 4447959442221756113}
   m_Layer: 0
-  m_Name: Weapon Binzooka
+  m_Name: Weapon Bazooka
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103,9 +103,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   bulletPrefab: {fileID: 3666170258739564550, guid: c8120832d1284c6b8e7091686e16fd62, type: 3}
-  itemName: Binzooka
+  itemName: Bazooka
   speed: 7
-  hasPiercing: 1
+  hasPiercing: 0
   range: 10
-  cooldown: 1.8
+  cooldown: 2.8
   attackSound: 34

@@ -22,7 +22,7 @@ public class ChestRewardTests
             Assert.That(locked, Has.Length.EqualTo(9));
             Assert.That(locked, Does.Contain(Loadout.Laser));
             Assert.That(locked, Does.Contain(Loadout.PlasmaGrenade));
-            Assert.That(locked, Does.Contain(Loadout.Binzooka));
+            Assert.That(locked, Does.Contain(Loadout.Bazooka));
             CollectionAssert.IsSubsetOf(Loadout.PassiveItems, locked);
             Assert.That(locked, Does.Not.Contain(Loadout.Beam));
             Assert.That(locked, Does.Not.Contain(Loadout.DogLauncher));

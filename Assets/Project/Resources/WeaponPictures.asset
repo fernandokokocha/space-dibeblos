@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: WeaponPictures
   m_EditorClassIdentifier: 
   pictures:
+  - weapon: Bazooka
+    sprite: {fileID: 0}
+    tint: {r: 1, g: 1, b: 1, a: 1}
   - weapon: Beam
     sprite: {fileID: -2413806693520163455, guid: ebe73ca9363db456bacf42c025bb4847, type: 3}
     tint: {r: 0.8884808, g: 1, b: 0, a: 1}
-  - weapon: Binzooka
-    sprite: {fileID: 21300000, guid: b109d0c5498d49ba80e3aa5a71f25ac0, type: 3}
-    tint: {r: 1, g: 1, b: 1, a: 1}
   - weapon: Dog Launcher
     sprite: {fileID: 21300000, guid: c167b563a9e16c14fb90f2eb934d5069, type: 3}
     tint: {r: 1, g: 1, b: 1, a: 1}

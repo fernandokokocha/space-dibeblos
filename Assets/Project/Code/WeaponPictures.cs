@@ -24,8 +24,8 @@ public sealed class WeaponPictures : ScriptableObject
     public Picture For(string weapon)
     {
         Picture picture = pictures.FirstOrDefault(value => value.weapon == weapon);
-        if (picture != null && weapon == Loadout.Binzooka && !picture.sprite)
-            return new Picture { weapon = picture.weapon, sprite = BinzookaArt.Sprite, tint = picture.tint };
+        if (picture != null && weapon == Loadout.Bazooka && !picture.sprite)
+            return new Picture { weapon = picture.weapon, sprite = BazookaArt.Sprite, tint = picture.tint };
         return picture;
     }
 
@@ -37,8 +37,8 @@ public sealed class WeaponPictures : ScriptableObject
         .Select(prefab => new Picture
         {
             weapon = prefab.GetComponent<Weapon>().itemName,
-            sprite = prefab.GetComponent<Weapon>().itemName == Loadout.Binzooka
-                ? BinzookaArt.Sprite
+            sprite = prefab.GetComponent<Weapon>().itemName == Loadout.Bazooka
+                ? BazookaArt.Sprite
                 : prefab.GetComponent<Weapon>().bulletPrefab.GetComponent<SpriteRenderer>().sprite,
             tint = prefab.GetComponent<Weapon>().bulletPrefab.GetComponent<SpriteRenderer>().color
         })

@@ -32,7 +32,7 @@ public class PlayerMovement : MonoBehaviour
     public GameObject druidWeaponPrefab;
     public GameObject dibeblosWeaponPrefab;
     public GameObject plasmaGrenadeWeaponPrefab;
-    public GameObject binzookaWeaponPrefab;
+    public GameObject bazookaWeaponPrefab;
 
     public GameObject statsPanelPrefab;
 
@@ -136,8 +136,8 @@ public class PlayerMovement : MonoBehaviour
         GameObject weaponPrefab;
         switch (gameSetup.weapon)
         {
-            case Loadout.Binzooka:
-                weaponPrefab = binzookaWeaponPrefab; break;
+            case Loadout.Bazooka:
+                weaponPrefab = bazookaWeaponPrefab; break;
             case Loadout.PlasmaGrenade:
                 weaponPrefab = plasmaGrenadeWeaponPrefab; break;
             case Loadout.Laser:

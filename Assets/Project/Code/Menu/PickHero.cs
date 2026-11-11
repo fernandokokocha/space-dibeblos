@@ -27,17 +27,17 @@ public class PickHero : MonoBehaviour
     public GameObject dogProjectilePrefab;
     public GameObject laserProjectilePrefab;
     public GameObject plasmaGrenadeProjectilePrefab;
-    public GameObject binzookaProjectilePrefab;
+    public GameObject bazookaProjectilePrefab;
     public GameObject beamWeaponPrefab;
     public GameObject dogWeaponPrefab;
     public GameObject laserWeaponPrefab;
     public GameObject plasmaGrenadeWeaponPrefab;
-    public GameObject binzookaWeaponPrefab;
+    public GameObject bazookaWeaponPrefab;
     public GameObject developerAppearancePrefab;
     public GameObject politicianAppearancePrefab;
 
     private static readonly string[] Weapons =
-        { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade, Loadout.Binzooka };
+        { Loadout.Beam, Loadout.DogLauncher, Loadout.Laser, Loadout.PlasmaGrenade, Loadout.Bazooka };
 
     private string hero;
     private string weapon;
@@ -215,7 +215,7 @@ public class PickHero : MonoBehaviour
         weaponClose = weaponPanel.transform.Find("Header/Button ×").gameObject;
         GameObject[] projectiles =
             { beamProjectilePrefab, dogProjectilePrefab, laserProjectilePrefab, plasmaGrenadeProjectilePrefab,
-                binzookaProjectilePrefab };
+                bazookaProjectilePrefab };
         weaponCards = new Card[Weapons.Length];
         for (int i = 0; i < Weapons.Length; i++)
         {
@@ -756,7 +756,7 @@ public class PickHero : MonoBehaviour
             case Loadout.DogLauncher: return "Bites a mob, then fetches a second one.";
             case Loadout.Laser: return "Pierces two mobs, weaker on each.";
             case Loadout.PlasmaGrenade: return "Explodes on hit, hurting every mob nearby.";
-            case Loadout.Binzooka: return "A wheelie bin ploughs through two mobs and sends them flying.";
+            case Loadout.Bazooka: return "A heavy rocket hits one mob hard and sends it flying.";
             default: return string.Empty;
         }
     }
@@ -892,7 +892,7 @@ public class PickHero : MonoBehaviour
             case Loadout.DogLauncher: return SoundEffect.DruidAttack;
             case Loadout.Laser: return SoundEffect.DibeblosAttack;
             case Loadout.PlasmaGrenade: return SoundEffect.PlasmaGrenadeBlast;
-            case Loadout.Binzooka: return SoundEffect.BazookaShot;
+            case Loadout.Bazooka: return SoundEffect.BazookaShot;
             default: return SoundEffect.NormalAttack;
         }
     }
@@ -903,7 +903,7 @@ public class PickHero : MonoBehaviour
     {
         SpriteRenderer renderer = prefab ? prefab.GetComponent<SpriteRenderer>() : null;
         if (renderer && renderer.sprite) return renderer.sprite;
-        return weapon == Loadout.Binzooka ? BinzookaArt.Sprite : null;
+        return weapon == Loadout.Bazooka ? BazookaArt.Sprite : null;
     }
 
     private static Color ProjectileColor(GameObject prefab)
