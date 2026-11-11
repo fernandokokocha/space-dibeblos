@@ -117,15 +117,13 @@ public class ShrineTests
             foreach (ShrineType type in System.Enum.GetValues(typeof(ShrineType)))
             {
                 ShrineBanner banner = ShrineBanner.Create(canvas.transform, type + " banner");
-                banner.SetFrame(new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-                    Vector2.zero, 300f);
+                banner.SetWidth(300f);
                 banner.Show(type);
                 Assert.That(banner.GetComponentInChildren<Image>().color,
                     Is.EqualTo(ShrineArt.ColorFor(type)));
                 AssertBannerFits(banner);
 
-                banner.SetFrame(new Vector2(.5f, .5f), new Vector2(.5f, .5f),
-                    Vector2.zero, 180f);
+                banner.SetWidth(180f);
                 banner.Show(type, "100s");
                 AssertBannerFits(banner);
                 Object.DestroyImmediate(banner.gameObject);

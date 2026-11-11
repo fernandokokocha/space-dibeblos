@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class ShrineManager : MonoBehaviour
 {
@@ -241,18 +242,40 @@ public sealed class ShrineManager : MonoBehaviour
     {
         if (!canvas) return;
         banner = CreateText("Shrine Banner", new Vector2(0f, -72f), new Vector2(780f, 80f), 34f, TextAlignmentOptions.Center);
-        reward = ShrineBanner.Create(canvas.transform, "Shrine Reward");
-        reward.SetFrame(new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, 300f);
+        Transform corner = CreateCorner();
+        reward = CreateCornerBanner(corner, "Shrine Reward", 300f);
+        frenzyTimer = CreateCornerBanner(corner, "Frenzy Timer", 180f);
+        freezeTimer = CreateCornerBanner(corner, "Freeze Timer", 180f);
         arrow = CreateText("Shrine Arrow", Vector2.zero, new Vector2(130f, 80f), 34f, TextAlignmentOptions.Center);
-        frenzyTimer = ShrineBanner.Create(canvas.transform, "Frenzy Timer");
-        frenzyTimer.SetFrame(Vector2.one, Vector2.one, new Vector2(-22f, -22f), 180f);
-        freezeTimer = ShrineBanner.Create(canvas.transform, "Freeze Timer");
-        freezeTimer.SetFrame(Vector2.one, Vector2.one, new Vector2(-22f, -70f), 180f);
         banner.gameObject.SetActive(false);
         reward.Hide();
         arrow.gameObject.SetActive(false);
         frenzyTimer.Hide();
         freezeTimer.Hide();
+    }
+
+    private Transform CreateCorner()
+    {
+        GameObject corner = new GameObject("Shrine Corner", typeof(RectTransform));
+        corner.layer = 5;
+        corner.transform.SetParent(canvas.transform, false);
+        RectTransform rect = (RectTransform)corner.transform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+        rect.anchoredPosition = new Vector2(-22f, -22f);
+        rect.sizeDelta = new Vector2(300f, 200f);
+        VerticalLayoutGroup stack = corner.AddComponent<VerticalLayoutGroup>();
+        stack.childAlignment = TextAnchor.UpperRight;
+        stack.spacing = UiBlocks.Gap;
+        stack.childControlWidth = stack.childControlHeight = true;
+        stack.childForceExpandWidth = stack.childForceExpandHeight = false;
+        return corner.transform;
+    }
+
+    private static ShrineBanner CreateCornerBanner(Transform corner, string name, float width)
+    {
+        ShrineBanner banner = ShrineBanner.Create(corner, name);
+        banner.SetWidth(width);
+        return banner;
     }
 
     private TextMeshProUGUI CreateText(string name, Vector2 position, Vector2 size, float fontSize, TextAlignmentOptions alignment)

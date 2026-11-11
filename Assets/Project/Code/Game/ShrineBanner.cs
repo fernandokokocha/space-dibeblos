@@ -24,13 +24,10 @@ public sealed class ShrineBanner : MonoBehaviour
         return banner;
     }
 
-    public void SetFrame(Vector2 anchor, Vector2 pivot, Vector2 position, float width)
+    public void SetWidth(float width)
     {
-        RectTransform rect = (RectTransform)transform;
-        rect.anchorMin = rect.anchorMax = anchor;
-        rect.pivot = pivot;
-        rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(width, UiBlocks.HeaderHeight);
+        ((RectTransform)transform).sizeDelta = new Vector2(width, UiBlocks.HeaderHeight);
+        GetComponent<LayoutElement>().preferredWidth = width;
     }
 
     public void Show(ShrineType type, string detail = null)
