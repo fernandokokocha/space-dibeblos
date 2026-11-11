@@ -31,6 +31,24 @@ public class CatalogTests
     }
 
     [Test]
+    public void BossDropsCurrencyAChestAndACagedHero()
+    {
+        string boss = Calibration.Current.events.Single(value => value.boss).mob;
+
+        Assert.That(CatalogData.Drops(Calibration.Current.Mob(boss)),
+            Is.EqualTo($"{Calibration.Current.currency.bossDrops} currency, chest, caged hero"));
+    }
+
+    [Test]
+    public void MobsThatDropChestsSaySo()
+    {
+        foreach (MobCalibration mob in Calibration.Current.mobs)
+            Assert.That(CatalogData.Drops(mob).Contains("chest"),
+                Is.EqualTo(Calibration.Current.chests.droppedBy.Contains(mob.name) ||
+                    Calibration.Current.events.Any(value => value.boss && value.mob == mob.name)), mob.name);
+    }
+
+    [Test]
     public void OfferingPerksDiscoversOnlyThePerksInThatOffer()
     {
         var offered = new IPerk[]
@@ -84,12 +102,13 @@ public class CatalogTests
         Assert.That(schoolsScreen.GetComponent<Image>().raycastTarget, Is.False);
         Assert.That(schoolsPanel.GetComponent<RectTransform>().sizeDelta,
             Is.EqualTo(MenuWindowFrame.CatalogSize));
-        Assert.That(schoolsPanel.Find("Scroll area/Scrollbar").GetComponent<Scrollbar>(), Is.Not.Null);
-        Assert.That(schoolsPanel.Find("Scroll area/Viewport").GetComponent<RectMask2D>(), Is.Not.Null);
+        Assert.That(schoolsPanel.Find("Body/Scroll area/Scrollbar").GetComponent<Scrollbar>(), Is.Not.Null);
+        Assert.That(schoolsPanel.Find("Body/Scroll area/Viewport").GetComponent<RectMask2D>(), Is.Not.Null);
         Assert.That(schoolsPanel.GetComponentsInChildren<TMP_Text>(true)
             .Any(text => text.text == "More hero per hero."), Is.False);
         AssertTextFits(schools.transform, "schools and perks");
-        AssertHorizontallyContained(schoolsPanel.Find("Scroll area/Viewport/Content/Schools page"));
+        AssertHorizontallyContained(schoolsPanel.Find("Body/Scroll area/Viewport/Rows/Schools page"));
+        AssertTextInsideWindow(schoolsPanel, "schools and perks");
 
         schools.Toggle();
         Assert.That(schoolsScreen.gameObject.activeSelf, Is.False,
@@ -100,6 +119,7 @@ public class CatalogTests
         Assert.DoesNotThrow(mobs.Toggle, "Opening the mobs catalog failed.");
         Assert.DoesNotThrow(mobs.ShowMobs, "Populating the mobs catalog failed.");
         AssertTextFits(mobs.transform, "mobs");
+        AssertTextInsideWindow(mobs.transform.Find("Catalog screen/Catalog panel"), "mobs");
     }
 
     private static void AssertHorizontallyContained(Transform page)
@@ -112,6 +132,35 @@ public class CatalogTests
                 Assert.That(bounds.min.x, Is.GreaterThanOrEqualTo(content.rect.xMin - .01f), cell.name);
                 Assert.That(bounds.max.x, Is.LessThanOrEqualTo(content.rect.xMax + .01f), cell.name);
             }
+    }
+
+    private static void AssertTextInsideWindow(Transform window, string screen)
+    {
+        RectTransform rect = (RectTransform)window;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+        Canvas.ForceUpdateCanvases();
+        foreach (TMP_Text text in window.GetComponentsInChildren<TMP_Text>())
+        {
+            if (string.IsNullOrWhiteSpace(text.text)) continue;
+            text.ForceMeshUpdate(true, true);
+            float left = rect.InverseTransformPoint(text.transform.TransformPoint(text.textBounds.min)).x;
+            float right = rect.InverseTransformPoint(text.transform.TransformPoint(text.textBounds.max)).x;
+            string context = $"{screen}: {text.text}";
+            Assert.That(left, Is.GreaterThanOrEqualTo(rect.rect.xMin), context);
+            Assert.That(right, Is.LessThanOrEqualTo(rect.rect.xMax), context);
+            foreach (Transform sibling in text.transform.parent)
+                if (sibling != text.transform && sibling.TryGetComponent(out TMP_Text other))
+                    Assert.That(Overlap(text, other), Is.False, $"{context} overlaps {other.text}");
+        }
+    }
+
+    private static bool Overlap(TMP_Text one, TMP_Text two)
+    {
+        Vector3 aMin = one.transform.TransformPoint(one.textBounds.min);
+        Vector3 aMax = one.transform.TransformPoint(one.textBounds.max);
+        Vector3 bMin = two.transform.TransformPoint(two.textBounds.min);
+        Vector3 bMax = two.transform.TransformPoint(two.textBounds.max);
+        return aMin.x < bMax.x && bMin.x < aMax.x && aMin.y < bMax.y && bMin.y < aMax.y;
     }
 
     private CatalogView CreateCatalog()

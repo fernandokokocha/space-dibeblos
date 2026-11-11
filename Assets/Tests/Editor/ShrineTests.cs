@@ -127,8 +127,9 @@ public class ShrineTests
     [Test]
     public void ShrineLevelUp_IsHeadedWithTheShrineInsteadOfLevelUp()
     {
-        Assert.That(LevelUp.Heading(ShrineType.Control), Is.EqualTo("Control Shrine"));
-        Assert.That(LevelUp.Heading(null), Is.EqualTo("Level Up"));
+        Assert.That(LevelUpPresentation.Title(5, ShrineType.Control, LevelUpScreen.Normal),
+            Is.EqualTo("Control Shrine"));
+        Assert.That(LevelUpPresentation.Title(5, null, LevelUpScreen.Normal), Is.EqualTo("Level 5"));
     }
 
     [Test]

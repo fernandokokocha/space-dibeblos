@@ -10,7 +10,6 @@ doesn't show every stat, and "Current schools" takes a whole section.
 
 ## Build
 
-- Rebuild with the building blocks only.
 - **Don't give items away.** A new player doesn't know items exist, and the window mustn't tell
   them. No "Items" section, and no "None" row, while no item is equipped. Once one is, it shows up
   with the other upgrades. Nothing else reveals locked things either: locked items, or what the
@@ -20,6 +19,8 @@ doesn't show every stat, and "Current schools" takes a whole section.
 - **Show every stat** the player has, including ones that only some perks unlock (area, knockback,
   freeze, slow aura, and so on), not only the ones listed today.
 - **Schools go in one row in "Run now"**, next to the level, instead of their own section.
+- **Every stat that grows with area shows the area icon** (`AreaIconText`), the same as the perk
+  cards: a perk the player took that scales with area marks its row.
 - No text is cropped (see `AGENTS.md`).
 
 ## Tests
@@ -29,6 +30,7 @@ doesn't show every stat, and "Current schools" takes a whole section.
 - No locked item or next-level text appears in the window.
 - Every stat in `Stats` that a perk can change has a row (a test walks the perks).
 - Schools appear as one row in "Run now".
+- Every row for a stat that grows with area shows the area icon, and no other row does.
 - Filled with the longest real content, nothing overflows or truncates.
 
 ## How to check (playtest)

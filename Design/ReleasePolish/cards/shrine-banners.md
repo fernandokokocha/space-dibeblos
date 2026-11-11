@@ -1,8 +1,8 @@
 # Shrine banners
 
 Context: `Design/ReleasePolish/README.md`. Shrines: `ShrineManager.cs` (the claim, the HUD texts)
-and `ShrineSettings.cs` (names and messages). The look: the window style from "The window style" in
-the README, once it exists. Before that, `Design/UIRedesign/README.md`, "The look".
+and `ShrineSettings.cs` (names and messages). The look: "The window style" in the README; the
+`Banner` block in `UiBlocks.cs` was made for these banners.
 
 ## Why
 

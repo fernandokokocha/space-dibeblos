@@ -5,7 +5,7 @@ Context: `Design/ReleasePolish/README.md`. The rolls live in `PerkList.RollPerks
 
 ## Why
 
-Every special level shows the gold SPECIAL screen, but the roll falls back to normal perks when no
+Every special level shows the special screen (gold header, "Level N · special"), but the roll falls back to normal perks when no
 special is eligible. Then the player gets a "special" screen with normal perks on it.
 
 It happens. Some specials are taken once (Bulk burn, Shockwave) and one has a cap (gem healing). A
@@ -31,8 +31,8 @@ eligible, the screen shows only one or two cards.
 ## How to check (playtest)
 
 1. Druid, take Shockwave at the first special level, then pick only Control perks.
-2. At the next special level, you get a normal level-up: normal colours, "LEVEL UP", reroll button.
-3. Pick a perk from another school, reach the next special level: the gold screen with that school's
+2. At the next special level, you get a normal level-up: yellow header "Level N", reroll button.
+3. Pick a perk from another school, reach the next special level: the gold header with that school's
    special.
 
 ## Not in this card

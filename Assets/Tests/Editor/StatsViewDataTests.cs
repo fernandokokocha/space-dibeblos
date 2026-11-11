@@ -140,7 +140,7 @@ public class StatsViewDataTests
 
             Assert.That(panelObject.activeSelf, Is.True);
             Assert.That(panelObject.GetComponentsInChildren<TMPro.TMP_Text>()
-                .Any(text => text.text == "CURRENT SCHOOLS"), Is.True);
+                .Any(text => text.text == "Current schools"), Is.True);
             Assert.That(panelObject.GetComponentsInChildren<TMPro.TMP_Text>()
                 .Any(text => text.text == "Control"), Is.True);
         }

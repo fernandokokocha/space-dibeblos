@@ -20,7 +20,7 @@ public class PerkSchoolVisualsTests
         PerkCardPresentation presentation = PerkCardPresentation.For(perk, true);
 
         Assert.That(presentation.School, Is.EqualTo("Control"));
-        Assert.That(presentation.Rarity, Is.EqualTo($"EPIC · ×{perk.GetRarityMultiplier()}"));
+        Assert.That(presentation.Rarity, Is.EqualTo($"Epic · ×{perk.GetRarityMultiplier()}"));
         Assert.That(presentation.ShowHomeMark, Is.True);
         Assert.That(presentation.ShowLockMark, Is.True);
     }
@@ -46,7 +46,7 @@ public class PerkSchoolVisualsTests
             Transform schoolTab = button.transform.Find("School tab");
             Assert.That(schoolTab.Find("Name").GetComponent<TMP_Text>().text, Is.EqualTo("Control"));
             Assert.That(button.transform.Find("Rarity").GetComponent<TMP_Text>().text,
-                Is.EqualTo($"EPIC · ×{perk.GetRarityMultiplier()}"));
+                Is.EqualTo($"Epic · ×{perk.GetRarityMultiplier()}"));
             Assert.That(schoolTab.Find("Home").gameObject.activeSelf, Is.True);
             Assert.That(schoolTab.Find("Lock").gameObject.activeSelf, Is.True);
         }

@@ -19,18 +19,23 @@ public class MenuManager : MonoBehaviour
     private History history;
     private MainMenuView settingsView;
     private CatalogView catalogView;
-    private bool gameSetupOpen = false;
-    private bool historyOpen = false;
+    private UnityAction togglePlay;
+    private UnityAction toggleHistory;
+
     public void Start()
     {
-        gameSetupOpen = false;
-        historyOpen = false;
         ProgressPersistence.Load(gameSetup, gameHistory);
         gameSetup.Clear();
         Canvas canvas = FindObjectOfType<Canvas>();
         settingsView = MainMenuView.CreateSettingsOverlay(canvas.transform);
         catalogView = CatalogView.Create(canvas.transform, gameSetup);
-        MenuLayout.Apply(canvas.transform, catalogView.Toggle, settingsView.ToggleSettings);
+        MenuWindows windows = new MenuWindows();
+        togglePlay = windows.Toggle(() => pickHero, OpenPickHero, ClosePickHero);
+        toggleHistory = windows.Toggle(() => history, OpenHistory, CloseHistory);
+        UnityAction toggleCatalog = windows.Toggle(() => catalogView.IsOpen, catalogView.Open, catalogView.Close);
+        UnityAction toggleSettings = windows.Toggle(() => settingsView.IsOpen, settingsView.Open,
+            settingsView.Close);
+        MenuLayout.Apply(canvas.transform, toggleCatalog, toggleSettings);
         MenuBackgroundCover.Attach(GameObject.Find("Background")?.GetComponent<SpriteRenderer>(),
             Camera.main);
     }
@@ -38,41 +43,39 @@ public class MenuManager : MonoBehaviour
     public void OnPlayClick()
     {
         SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
-        gameSetupOpen = !gameSetupOpen;
-        if (historyOpen) historyOpen = false;
-        UpdateWindows();
+        togglePlay();
     }
+
     public void OnHistoryClick()
     {
         SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
-        historyOpen = !historyOpen;
-        if (gameSetupOpen) gameSetupOpen = false;
-        UpdateWindows();
-
+        toggleHistory();
     }
-    private void UpdateWindows()
-    {
-        if (gameSetupOpen)
-        {
-            pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
-            pickHero.Setup(audio);
-            pickHero.OnLoadoutConfirmed += StartGame;
-            pickHero.OnBackRequested += OnPlayClick;
-        }
-        else
-        {
-            if (pickHero) Destroy(pickHero.gameObject);
-        }
 
-        if (historyOpen)
-        {
-            history = Instantiate(historyPrefab, transform.position, Quaternion.identity).GetComponent<History>();
-            history.Show(OnHistoryClick);
-        }
-        else
-        {
-            if (history) Destroy(history.gameObject);
-        }
+    private void OpenPickHero()
+    {
+        pickHero = Instantiate(pickHeroPrefab, transform.position, Quaternion.identity).GetComponent<PickHero>();
+        pickHero.Setup(audio);
+        pickHero.OnLoadoutConfirmed += StartGame;
+        pickHero.OnBackRequested += OnPlayClick;
+    }
+
+    private void ClosePickHero()
+    {
+        if (pickHero) Destroy(pickHero.gameObject);
+        pickHero = null;
+    }
+
+    private void OpenHistory()
+    {
+        history = Instantiate(historyPrefab, transform.position, Quaternion.identity).GetComponent<History>();
+        history.Show(OnHistoryClick);
+    }
+
+    private void CloseHistory()
+    {
+        if (history) Destroy(history.gameObject);
+        history = null;
     }
 
     public void OnQuitClick()
@@ -117,8 +120,9 @@ public static class MenuLayout
     public static readonly string[] Entries = { "Play", "Catalog", "History", "Settings", "Quit" };
     public const float ColumnWidth = 300f;
     public static readonly Vector2 ButtonSize = new Vector2(226f, 42f);
-    public static readonly Vector2 GameLogoSize = new Vector2(140f, 140f);
-    public static readonly Vector2 SoftwareLogoSize = new Vector2(140f, 140f);
+    public static readonly Vector2 GameLogoSize = new Vector2(204f, 170f);
+    public static readonly Rect GameLogoArt = new Rect(0f, .08f, .95f, .79f);
+    public static readonly Vector2 SoftwareLogoSize = new Vector2(110f, 110f);
     public static readonly Vector2 VersionSize = new Vector2(260f, 28f);
 
     public static void Apply(Transform canvas, UnityAction openCatalog, UnityAction openSettings)
@@ -154,6 +158,7 @@ public static class MenuLayout
 
         RectTransform logo = RequiredRect(backdrop, "SD logo");
         ConfigureItem(logo, GameLogoSize, 0);
+        logo.GetComponent<RawImage>().uvRect = GameLogoArt;
 
         Button[] buttons = { play, catalog, history, settings, quit };
         for (int i = 0; i < buttons.Length; i++)

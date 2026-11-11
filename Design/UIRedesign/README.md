@@ -32,6 +32,9 @@ personal (see `AGENTS.md`): the redesign makes it clearer, not more serious.
 
 ## Mockups
 
+**Replaced for windows** by "The window style" in `Design/ReleasePolish/README.md` (2026-11-10):
+the preview scene and the building blocks, not these mockups, say how a window looks.
+
 Static HTML mockups on fake data live in `mockups/`, with their index at `mockups/index.html`. The
 user approved them on 2026-11-07. Every UI change builds what the mockup shows, not something new.
 A mockup that turns out wrong while building gets fixed first, then built.

@@ -1,33 +1,32 @@
 # Chest shows the unlock
 
-Context: `Design/ReleasePolish/README.md`. The look: `Design/UIRedesign/README.md`. The chest lives
-in `ChestRewards.cs`.
+Context: `Design/ReleasePolish/README.md`, especially "The window style". The chest lives in
+`ChestRewards.cs`; the window is already on the building blocks and shows the unlocked thing's
+picture and name.
 
 ## Why
 
-Opening a chest shows only "CHEST COUGHED UP / <NAME> UNLOCKED!". The player doesn't see what they
-got: no picture, no word on what it does. Unlocking is the chest's whole point, so the moment should
-show it.
+Opening a chest shows the picture and "<Name> unlocked!", but not what the thing does. Unlocking is
+the chest's whole point, so the moment should explain it.
 
 ## Build
 
-- The chest window shows what was just unlocked: its icon, its name, whether it's a weapon or an
-  item, and what it does (the same text the catalog and the hero wizard use).
+- The chest window also says whether it's a weapon or an item, and what it does (the same text the
+  catalog and the hero wizard use).
 - Weapons and items both work, including any weapon added later.
-- Keep the chest's jokes ("CHEST COUGHED UP", "OK, WEIRD BOX", the tentacles line) and the
-  "THE BOX SHRUGGED" window for when everything is unlocked.
-- `ChestRewards` has unused helpers (`AddItemDetail`). Use them or delete them.
+- Keep the chest's jokes ("Chest coughed up", "OK, weird box") and the "The box shrugged" window for
+  when everything is unlocked.
 
 ## Tests
 
-- After a chest unlocks an item, the window shows that item's icon, name and description.
+- After a chest unlocks an item, the window shows its kind and description.
 - The same for a weapon.
 - With the longest real name and description, no text overflows or is cropped (see `AGENTS.md`).
 
 ## How to check (playtest)
 
 1. Start a run with items still locked; get a chest (it drops from tougher mobs and from the boss).
-2. The window shows the icon, the name and what it does.
+2. The window shows the picture, the name, whether it's a weapon or an item, and what it does.
 3. Open the catalog: the same thing is now unlocked.
 4. On a save with everything unlocked, the chest still says the box shrugged and gives currency.
 

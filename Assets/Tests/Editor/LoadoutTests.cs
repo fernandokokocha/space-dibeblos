@@ -43,7 +43,7 @@ public class LoadoutTests
             Assert.That(lockedItem.Find("Model box/Icon").gameObject.activeSelf, Is.False);
             Assert.That(lockedItem.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(lockedItem.Find("Lock").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("FOUND IN A CHEST"));
+                Is.EqualTo("Found in a chest"));
         }
         finally
         {
@@ -96,6 +96,39 @@ public class LoadoutTests
     }
 
     [Test]
+    public void LoadoutPicker_OpensWithDibeblosAndTheBeamPicked()
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas Pick Hero.prefab");
+        GameObject instance = Object.Instantiate(prefab);
+        GameSetup setup = instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup;
+        var originalUnlocks = new System.Collections.Generic.List<string>(setup.UnlockedItems);
+        try
+        {
+            PickHero picker = instance.GetComponent<PickHero>();
+            picker.Setup(null);
+            string hero = null;
+            string weapon = null;
+            picker.OnLoadoutConfirmed += (pickedHero, pickedWeapon, _, __) =>
+            {
+                hero = pickedHero;
+                weapon = pickedWeapon;
+            };
+            picker.ConfirmLoadout();
+
+            Assert.That(hero, Is.EqualTo("Dibeblos"));
+            Assert.That(weapon, Is.EqualTo(Loadout.Beam));
+            Assert.That(instance.transform.Find("Panel Class/Viewport/Cards/Button Dibeblos")
+                .GetComponent<Button>().targetGraphic.color, Is.EqualTo(UiPalette.Hero));
+        }
+        finally
+        {
+            setup.SetUnlockedItems(originalUnlocks);
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [Test]
     public void LoadoutPicker_WhenEverythingIsUnlocked_ConfirmsTwoDifferentPassives()
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
@@ -125,7 +158,7 @@ public class LoadoutTests
             Assert.That(confirmedSlot2, Is.EqualTo(Loadout.Feather));
             Assert.That(confirmedSlot3, Is.EqualTo(Loadout.PetRock));
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
-                text => text.text == "ITEM SLOTS  2 / 2"), Is.True);
+                text => text.text == "Item slots 2 / 2"), Is.True);
         }
         finally
         {
@@ -265,7 +298,7 @@ public class LoadoutTests
             instance.GetComponent<PickHero>().Setup(null);
 
             CanvasScaler scaler = instance.GetComponent<CanvasScaler>();
-            Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(1920f, 1080f)));
+            Assert.That(scaler.referenceResolution, Is.EqualTo(new Vector2(800f, 600f)));
 
             Assert.That(instance.transform.Find("Shared stats view"), Is.Null);
             Assert.That(instance.transform.Find("Loadout header"), Is.Null);
@@ -321,25 +354,25 @@ public class LoadoutTests
 
             CollectionAssert.IsSubsetOf(new[]
             {
-                Loadout.Beam.ToUpperInvariant(),
-                Loadout.DogLauncher.ToUpperInvariant(),
-                Loadout.Laser.ToUpperInvariant(),
-                Loadout.PlasmaGrenade.ToUpperInvariant()
+                Loadout.Beam,
+                Loadout.DogLauncher,
+                Loadout.Laser,
+                Loadout.PlasmaGrenade
             }, labels);
             Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
-            Assert.That(laser.Find("About text/Name").GetComponent<TMP_Text>().text, Is.EqualTo("LASER"));
+            Assert.That(laser.Find("About text/Name").GetComponent<TMP_Text>().text, Is.EqualTo("Laser"));
             Assert.That(laser.Find("About text/Effect").GetComponent<TMP_Text>().text, Does.Contain("Pierces"));
             Assert.That(laser.Find("Level strip/NOW").GetComponentInChildren<TMP_Text>().text,
-                Does.StartWith("Lvl 1/5 ·"));
-            Assert.That(laser.Find("Level strip/Level up Laser").GetComponentInChildren<TMP_Text>().text,
+                Is.EqualTo("Lvl 1/5"));
+            Assert.That(laser.Find("Level strip/NEXT/Level up Laser").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("+ 1"));
-            Assert.That(laser.Find("Level strip/Level up Laser/Currency icon"), Is.Not.Null);
+            Assert.That(laser.Find("Level strip/NEXT/Level up Laser/Currency icon"), Is.Not.Null);
             Assert.That(laser.Find("Level strip/NEXT/Upgrade effect").GetComponent<TMP_Text>().text,
                 Does.StartWith("Next: 2 ·"));
 
             Transform beam = instance.transform.Find("Weapon step/Viewport/Cards/Button Beam");
             Assert.That(beam.Find("Level strip/NOW").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("Lvl 1/5 · no bonus yet"));
+                Is.EqualTo("Lvl 1/5"), "a level with no bonus says nothing about it");
         }
         finally
         {
@@ -363,7 +396,7 @@ public class LoadoutTests
             TMP_Text[] labels = instance.GetComponentsInChildren<TMP_Text>(true);
             Transform laser = instance.transform.Find("Weapon step/Viewport/Cards/Button Laser");
 
-            Assert.That(System.Array.Exists(labels, label => label.text.StartsWith(Loadout.Laser.ToUpperInvariant())),
+            Assert.That(System.Array.Exists(labels, label => label.text.StartsWith(Loadout.Laser)),
                 Is.False);
             Assert.That(System.Array.Exists(labels, label => label.text == "???"), Is.True);
             Assert.That(laser.gameObject.activeSelf, Is.True);
@@ -371,7 +404,7 @@ public class LoadoutTests
             Assert.That(laser.Find("Model box/Projectile").gameObject.activeSelf, Is.False);
             Assert.That(laser.Find("Model box/Question").gameObject.activeSelf, Is.True);
             Assert.That(laser.Find("Lock").GetComponentInChildren<TMP_Text>().text,
-                Is.EqualTo("FOUND IN A CHEST"));
+                Is.EqualTo("Found in a chest"));
             Assert.That(laser.Find("Level strip").gameObject.activeSelf, Is.False);
         }
         finally
@@ -419,22 +452,28 @@ public class LoadoutTests
 
             Transform druid = cards.Find("Button Druid");
             Assert.That(druid.Find("About text/Effect").GetComponent<TMP_Text>().text, Does.Contain("sheep"));
-            Transform schools = druid.Find("About text/Schools");
+            Transform schools = druid.Find("Schools");
             Assert.That(schools.Find("Home school chip/Home school").GetComponent<TMP_Text>().text,
-                Is.EqualTo("CONTROL"));
+                Is.EqualTo("Control"));
             Assert.That(schools.Find("Banned school chip/Banned school").GetComponent<TMP_Text>().text,
-                Is.EqualTo("FIREPOWER"));
+                Is.EqualTo("Firepower"));
+            Assert.That(schools.Find("Home school chip").GetComponent<Image>().color,
+                Is.EqualTo(UiPalette.School(PerkSchool.Control)));
+            Assert.That(schools.Find("Banned school chip").GetComponent<Image>().color,
+                Is.EqualTo(UiPalette.PaleSchool(PerkSchool.Firepower)), "banned is its school's colour, paler");
             Assert.That(druid.Find("About text/Title/Joke").GetComponent<TMP_Text>().text,
                 Is.EqualTo("Hates violence."));
             Assert.That(schools.Find("Joke"), Is.Null);
-            Assert.That(schools.Find("HOME").GetComponent<TMP_Text>().text, Is.EqualTo("HOME"));
-            Assert.That(schools.Find("BANNED").GetComponent<TMP_Text>().text, Is.EqualTo("BANNED"));
-            Assert.That(schools.Find("HOME").GetComponent<TMP_Text>().fontSize, Is.EqualTo(14f));
+            Assert.That(schools.Find("Home school chip/HOME").GetComponent<TMP_Text>().text, Is.EqualTo("Home"));
+            Assert.That(schools.Find("Banned school chip/BANNED").GetComponent<TMP_Text>().text, Is.EqualTo("Banned"));
+            Assert.That(schools.Find("Home school chip/HOME").GetComponent<TMP_Text>().fontSize,
+                Is.EqualTo(UiBlocks.SmallSize));
             Assert.That(schools.Find("Home school chip/Home school").GetComponent<TMP_Text>().fontSize,
-                Is.EqualTo(14f));
+                Is.EqualTo(UiBlocks.SmallSize));
             foreach (string path in new[]
             {
-                "HOME", "Home school chip/Home school", "BANNED", "Banned school chip/Banned school"
+                "Home school chip/HOME", "Home school chip/Home school",
+                "Banned school chip/BANNED", "Banned school chip/Banned school"
             })
             {
                 TMP_Text text = schools.Find(path).GetComponent<TMP_Text>();
@@ -506,17 +545,23 @@ public class LoadoutTests
 
             Transform pickedHero = heroes.Find("Viewport/Cards/Button Druid");
             Transform pickedWeapon = weapons.Find("Viewport/Cards/Button Beam");
-            Assert.That(pickedHero.GetComponent<Outline>().effectDistance,
-                Is.EqualTo(new Vector2(8f, -8f)));
-            Assert.That(pickedWeapon.GetComponent<Outline>().effectDistance,
-                Is.EqualTo(new Vector2(8f, -8f)));
-            Assert.That(heroes.Find("Viewport/Cards/Button Dibeblos").GetComponent<Outline>().effectDistance,
-                Is.EqualTo(new Vector2(3f, -3f)));
+            Assert.That(pickedHero.GetComponent<Button>().targetGraphic.color, Is.EqualTo(UiPalette.Hero));
+            Assert.That(pickedWeapon.GetComponent<Button>().targetGraphic.color, Is.EqualTo(UiPalette.Weapon));
+            Assert.That(heroes.Find("Header").GetComponent<Image>().color, Is.EqualTo(UiPalette.Hero));
+            Assert.That(weapons.Find("Header").GetComponent<Image>().color, Is.EqualTo(UiPalette.Weapon));
+            Assert.That(instance.transform.Find("Items step/Header").GetComponent<Image>().color,
+                Is.EqualTo(UiPalette.Item));
+            Assert.That(instance.transform.Find("Loadout footer/Picked chips/Picked Druid").GetComponent<Image>().color,
+                Is.EqualTo(UiPalette.Hero));
+            Assert.That(instance.transform.Find("Loadout footer/Picked chips/Picked Beam").GetComponent<Image>().color,
+                Is.EqualTo(UiPalette.Weapon));
+            Assert.That(heroes.Find("Viewport/Cards/Button Dibeblos").GetComponent<Button>().targetGraphic.color,
+                Is.EqualTo(UiPalette.Card));
             Assert.That(pickedHero.Find("About text/Title/Name").GetComponent<TMP_Text>().fontSize,
-                Is.EqualTo(24f));
+                Is.EqualTo(UiBlocks.TextSize));
             Assert.That(pickedHero.Find("About text/Title/Name").GetComponent<TMP_Text>().enableAutoSizing,
                 Is.False);
-            Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().fontSize, Is.EqualTo(20f));
+            Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().fontSize, Is.EqualTo(UiBlocks.SmallSize));
             Assert.That(pickedHero.Find("About text/Effect").GetComponent<TMP_Text>().enableAutoSizing, Is.False);
 
             Assert.That(System.Array.Exists(instance.GetComponentsInChildren<TMP_Text>(true),
@@ -547,7 +592,7 @@ public class LoadoutTests
 
             float expected = instance.transform.Find("Panel Class/Viewport/Cards/Button Dibeblos")
                 .GetComponent<RectTransform>().rect.height;
-            Assert.That(expected, Is.GreaterThanOrEqualTo(198f));
+            Assert.That(expected, Is.GreaterThan(2f * UiBlocks.ButtonHeight));
             string[] paths =
             {
                 "Panel Class/Viewport/Cards/Button Developer",
@@ -583,10 +628,13 @@ public class LoadoutTests
             Assert.That(footer.Find("Item slots").gameObject.activeSelf,
                 Is.EqualTo(PickHero.HasUnlockedItemsStep(
                     instance.transform.Find("Panel Upgrades").GetComponent<UpgradesPanel>().gameSetup)));
-            Assert.That(footer.Find("START RUN").GetComponent<Outline>(), Is.Not.Null);
-            Assert.That(footer.GetComponent<RectTransform>().rect.size,
-                Is.EqualTo(new Vector2(1828f, 84f)));
-            Assert.That(footer.Find("Picked chips/Picked Druid"), Is.Not.Null);
+            RectTransform start = (RectTransform)footer.Find("Start run");
+            Assert.That(start.GetComponent<Button>(), Is.Not.Null);
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)footer);
+            Assert.That(start.rect.size, Is.EqualTo(new Vector2(MenuLayout.ButtonSize.x, UiBlocks.ButtonHeight)),
+                "Start run is the same size as the menu buttons");
+            Assert.That(footer.GetComponent<RectTransform>().rect.width, Is.EqualTo(PickHero.Area.x));
+            Assert.That(footer.Find("Picked chips/Picked Dibeblos"), Is.Not.Null);
             Assert.That(footer.Find("Picked chips/Picked Beam"), Is.Not.Null);
 
             PickHero picker = instance.GetComponent<PickHero>();
@@ -599,7 +647,7 @@ public class LoadoutTests
             RectTransform beam = instance.transform.Find(
                 "Weapon step/Viewport/Cards/Button Beam/Model box/Projectile").GetComponent<RectTransform>();
             Assert.That(beam.rect.width, Is.EqualTo(beam.rect.height));
-            Assert.That(beam.rect.size, Is.EqualTo(new Vector2(64f, 64f)));
+            Assert.That(beam.rect.width, Is.LessThan(((RectTransform)beam.parent).rect.width));
             Assert.That(beam.GetComponent<Outline>(), Is.Not.Null);
         }
         finally
@@ -674,32 +722,23 @@ public class LoadoutTests
             "Panel Class/Viewport/Cards", "Weapon step/Viewport/Cards", "Items step/Viewport/Cards"
         };
         float? cardHeight = null;
-        float tallestContent = 0f;
         foreach (string rootPath in roots)
         {
             Transform cards = wizard.Find(rootPath);
-            ScrollRect column = cards.GetComponentInParent<ScrollRect>();
+            RectTransform viewport = (RectTransform)cards.parent;
             foreach (RectTransform card in cards)
             {
                 if (!card.gameObject.activeSelf) continue;
                 if (!cardHeight.HasValue) cardHeight = card.rect.height;
                 Assert.That(card.rect.height, Is.EqualTo(cardHeight.Value).Within(.1f), card.name);
-                Assert.That(card.rect.width,
-                    Is.EqualTo(column.GetComponent<RectTransform>().rect.width - 70f).Within(.1f), card.name);
-                Assert.That(card.rect.width, Is.GreaterThan(500f), card.name);
+                Assert.That(card.rect.width, Is.EqualTo(viewport.rect.width).Within(.1f), card.name);
 
                 RectTransform stack = card.Find("About text") as RectTransform;
                 RectTransform model = card.Find("Model box") as RectTransform;
+                RectTransform bottom = (RectTransform)(card.Find("Level strip").gameObject.activeSelf
+                    ? card.Find("Level strip") : card.Find("Lock"));
                 LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
-                Vector3[] stackCorners = new Vector3[4];
-                Vector3[] modelCorners = new Vector3[4];
-                stack.GetWorldCorners(stackCorners);
-                model.GetWorldCorners(modelCorners);
-                float stackTop = card.InverseTransformPoint(stackCorners[1]).y;
-                float modelTop = card.InverseTransformPoint(modelCorners[1]).y;
-                Assert.That(stackTop, Is.EqualTo(modelTop).Within(.1f), card.name);
-                tallestContent = Mathf.Max(tallestContent,
-                    Mathf.Max(stack.rect.height, model.rect.height));
+                Assert.That(Top(card, stack), Is.EqualTo(Top(card, model)).Within(.1f), card.name);
 
                 TMP_Text description = stack.Find("Effect")?.GetComponent<TMP_Text>();
                 if (description && description.gameObject.activeSelf &&
@@ -714,53 +753,34 @@ public class LoadoutTests
                         Is.EqualTo(renderedLinesHeight).Within(1.5f), card.name + "/Effect");
                 }
 
-                RectTransform previous = null;
-                foreach (RectTransform child in stack)
+                float contentBottom = Mathf.Min(Bottom(card, stack), Bottom(card, model));
+                RectTransform schools = card.Find("Schools") as RectTransform;
+                if (schools && schools.gameObject.activeSelf)
                 {
-                    if (!child.gameObject.activeSelf) continue;
-                    if (previous)
-                    {
-                        Vector3[] previousCorners = new Vector3[4];
-                        Vector3[] childCorners = new Vector3[4];
-                        previous.GetWorldCorners(previousCorners);
-                        child.GetWorldCorners(childCorners);
-                        float previousBottom = stack.InverseTransformPoint(previousCorners[0]).y;
-                        float childTop = stack.InverseTransformPoint(childCorners[1]).y;
-                        Assert.That(previousBottom - childTop,
-                            Is.EqualTo(4f).Within(.2f), card.name + "/" + child.name);
-                    }
-                    previous = child;
+                    Assert.That(contentBottom - Top(card, schools), Is.GreaterThanOrEqualTo(UiBlocks.Gap - .1f),
+                        card.name + ": the schools sit below the card's text and picture");
+                    contentBottom = Bottom(card, schools);
                 }
-
+                Assert.That(contentBottom - Top(card, bottom), Is.GreaterThanOrEqualTo(UiBlocks.Gap - .1f),
+                    card.name + ": the level strip must not overlap the card's text or picture");
+                Assert.That(Bottom(card, bottom) - card.rect.yMin, Is.GreaterThanOrEqualTo(UiBlocks.Gap - .1f),
+                    card.name + ": the level strip stays inside the card");
             }
         }
-        Assert.That(cardHeight.Value,
-            Is.EqualTo(Mathf.Ceil(12f + tallestContent + 10f + 76f)).Within(.1f));
+    }
 
-        foreach (string rootPath in roots)
-        {
-            foreach (RectTransform card in wizard.Find(rootPath))
-            {
-                if (!card.gameObject.activeSelf) continue;
-                RectTransform stack = card.Find("About text") as RectTransform;
-                RectTransform model = card.Find("Model box") as RectTransform;
-                RectTransform level = card.Find("Level strip") as RectTransform;
-                float contentHeight = Mathf.Max(stack.rect.height, model.rect.height);
-                Vector3[] stackCorners = new Vector3[4];
-                Vector3[] modelCorners = new Vector3[4];
-                Vector3[] levelCorners = new Vector3[4];
-                stack.GetWorldCorners(stackCorners);
-                model.GetWorldCorners(modelCorners);
-                level.GetWorldCorners(levelCorners);
-                float contentBottom = Mathf.Min(
-                    card.InverseTransformPoint(stackCorners[0]).y,
-                    card.InverseTransformPoint(modelCorners[0]).y);
-                float levelTop = card.InverseTransformPoint(levelCorners[1]).y;
-                float requiredSharedHeightSlack = tallestContent - contentHeight;
-                Assert.That(contentBottom - levelTop,
-                    Is.EqualTo(10f + requiredSharedHeightSlack).Within(1.1f), card.name);
-            }
-        }
+    private static float Top(RectTransform card, RectTransform part)
+    {
+        Vector3[] corners = new Vector3[4];
+        part.GetWorldCorners(corners);
+        return card.InverseTransformPoint(corners[1]).y;
+    }
+
+    private static float Bottom(RectTransform card, RectTransform part)
+    {
+        Vector3[] corners = new Vector3[4];
+        part.GetWorldCorners(corners);
+        return card.InverseTransformPoint(corners[0]).y;
     }
 
     [Test]
@@ -787,11 +807,9 @@ public class LoadoutTests
             Assert.That(strip.Find("NEXT").gameObject.activeSelf, Is.True);
             Assert.That(strip.Find("NEXT").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("Fully upgraded"));
-            Assert.That(strip.Find("NOW").GetComponent<Image>().color,
-                Is.EqualTo((Color)new Color32(251, 231, 239, 255)));
-            Assert.That(strip.Find("NEXT").GetComponent<Image>().color,
-                Is.EqualTo((Color)new Color32(239, 191, 209, 255)));
-            Assert.That(strip.Find("Level up Dibeblos").GetComponentInChildren<TMP_Text>().text,
+            Assert.That(strip.Find("NOW").GetComponent<Image>().color, Is.EqualTo(UiPalette.Paper));
+            Assert.That(strip.Find("NEXT").GetComponent<Image>().color, Is.EqualTo(UiPalette.Paper));
+            Assert.That(strip.Find("NEXT/Level up Dibeblos").GetComponentInChildren<TMP_Text>().text,
                 Is.EqualTo("MAX"));
         }
         finally

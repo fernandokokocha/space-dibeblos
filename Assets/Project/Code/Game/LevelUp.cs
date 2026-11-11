@@ -12,10 +12,9 @@ public enum LevelUpScreen
 
 public static class LevelUpPresentation
 {
-    public static readonly Color NormalBackground = new Color32(18, 22, 40, 218);
-    public static readonly Color SpecialBackground = new Color32(91, 67, 19, 218);
-    public const float SubtitleTop = 102f;
-    public const float SubtitleHeight = 32f;
+    public static readonly Vector2 WindowSize = new Vector2(700f, 500f);
+    public const float SubtitleTop = (600f - 500f) / 2f + UiBlocks.HeaderHeight + UiBlocks.Padding;
+    public const float SubtitleHeight = 22f;
     public const float SubtitleBottom = SubtitleTop + SubtitleHeight;
     public const float CardRowY = -18f;
     public const float CardHeight = 310f;
@@ -28,12 +27,24 @@ public static class LevelUpPresentation
             ? LevelUpScreen.Special
             : LevelUpScreen.Normal;
 
-    public static string Eyebrow(int level, bool isShrine, LevelUpScreen screen)
+    public static string Title(int level, ShrineType? shrine, LevelUpScreen screen)
     {
-        if (isShrine) return "SHRINE LEVEL-UP";
+        if (shrine.HasValue) return ShrineSettings.DisplayName(shrine.Value);
+        return screen == LevelUpScreen.Special ? $"Level {level} · special" : $"Level {level}";
+    }
+
+    public static string Subtitle(ShrineType? shrine, LevelUpScreen screen)
+    {
+        if (shrine.HasValue) return ShrineSettings.LevelUpSubtitle(shrine.Value);
         return screen == LevelUpScreen.Special
-            ? $"LEVEL {level}  ·  SPECIAL"
-            : $"LEVEL {level}";
+            ? "A special perk from one of your committed schools."
+            : "Choose one perk.";
+    }
+
+    public static Color HeaderFill(ShrineType? shrine, LevelUpScreen screen)
+    {
+        if (shrine.HasValue) return UiPalette.School(ShrineSettings.School(shrine.Value));
+        return screen == LevelUpScreen.Special ? UiPalette.Special : UiPalette.Yellow;
     }
 }
 
@@ -51,28 +62,32 @@ public class LevelUp : MonoBehaviour
     private HeroCalibration hero;
     private readonly Queue<ShrineType> shrineChoices = new Queue<ShrineType>();
     private ShrineType? activeShrine;
+    private RectTransform header;
     private TMP_Text heading;
-    private TMP_Text eyebrow;
-    private TextMeshProUGUI subtitle;
-    private TextMeshProUGUI rerollCount;
+    private TMP_Text subtitle;
+    private TMP_Text rerollCount;
     private Image background;
 
     void Awake()
     {
         canvas.worldCamera = Camera.main;
         canvas.enabled = false;
+        Build();
+    }
 
+    public void Build()
+    {
         choices = new PerkButton[]
         {
             transform.Find("Choice 1").GetComponent<PerkButton>(),
             transform.Find("Choice 2").GetComponent<PerkButton>(),
             transform.Find("Choice 3").GetComponent<PerkButton>()
         };
-        heading = transform.Find("Level Up").GetComponent<TMP_Text>();
+        transform.Find("Level Up").gameObject.SetActive(false);
         background = transform.Find("Panel").GetComponent<Image>();
         BuildLayout();
-        subtitle = CreateSubtitle();
     }
+
     private void Update()
     {
         if (!canvas.enabled) return;
@@ -130,9 +145,6 @@ public class LevelUp : MonoBehaviour
     public static SoundEffect ChoiceSound(bool isShrine) =>
         isShrine ? SoundEffect.ShrineLevelUp : SoundEffect.LevelUp;
 
-    public static string Heading(ShrineType? shrine) =>
-        shrine.HasValue ? ShrineSettings.DisplayName(shrine.Value) : "Level Up";
-
     public void PreparePerks(bool isReroll = false)
     {
         LevelUpScreen screen = LevelUpPresentation.ScreenFor(choiceQueue.CurrentLevel,
@@ -149,27 +161,38 @@ public class LevelUp : MonoBehaviour
             RunTelemetryRecorder.Active?.BeginShrineLevelUp(activeShrine.Value, perksRolled);
         else
             RunTelemetryRecorder.Active?.BeginLevelUp(perksRolled);
+        Present(perksRolled, screen, choiceQueue.CurrentLevel, activeShrine);
+    }
+
+    private void Present(IPerk[] perks, LevelUpScreen screen, int level, ShrineType? shrine)
+    {
         for (int i = 0; i < choices.Length; i++)
         {
-            bool hasOffer = i < perksRolled.Length;
+            bool hasOffer = i < perks.Length;
             choices[i].gameObject.SetActive(hasOffer);
             if (hasOffer)
-                choices[i].Decorate(perksRolled[i], stats, Clean,
-                    !activeShrine.HasValue && committedSchools.Contains(perksRolled[i].school));
+                choices[i].Decorate(perks[i], stats, Clean,
+                    !shrine.HasValue && committedSchools.Contains(perks[i].school));
         }
 
-        ApplyScreen(screen);
-        subtitle.text = activeShrine.HasValue
-            ? ShrineSettings.LevelUpSubtitle(activeShrine.Value)
-            : screen == LevelUpScreen.Special
-                ? "A special perk from one of your committed schools."
-                : "Choose one perk.";
-
-        rerollCount.text = $"{stats.rerollsLeft} LEFT";
-        rerollButton.gameObject.SetActive(screen == LevelUpScreen.Normal &&
-            !activeShrine.HasValue && stats.rerollsLeft > 0);
-        rerollCount.gameObject.SetActive(rerollButton.gameObject.activeSelf);
+        heading.text = LevelUpPresentation.Title(level, shrine, screen);
+        subtitle.text = LevelUpPresentation.Subtitle(shrine, screen);
+        UiBlocks.Paint(header.gameObject, LevelUpPresentation.HeaderFill(shrine, screen));
+        rerollCount.text = $"{stats.rerollsLeft} left";
+        bool canReroll = screen == LevelUpScreen.Normal && !shrine.HasValue && stats.rerollsLeft > 0;
+        rerollButton.transform.parent.gameObject.SetActive(canReroll);
     }
+
+#if UNITY_EDITOR
+    public void Preview(Stats stats, HeroCalibration hero, IPerk[] perks, LevelUpScreen screen, int level,
+        ShrineType? shrine)
+    {
+        this.stats = stats;
+        committedSchools = new SchoolCommitments(hero.HomeSchool);
+        Present(perks, screen, level, shrine);
+    }
+#endif
+
     public void Clean(IPerk pickedPerk)
     {
         bool isShrine = activeShrine.HasValue;
@@ -187,23 +210,6 @@ public class LevelUp : MonoBehaviour
         PreparePerks(true);
     }
 
-    private TextMeshProUGUI CreateSubtitle()
-    {
-        GameObject subtitleObject = new GameObject("Level-Up Subtitle", typeof(RectTransform), typeof(CanvasRenderer));
-        subtitleObject.transform.SetParent(canvas.transform, false);
-        RectTransform rect = subtitleObject.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
-        rect.pivot = new Vector2(.5f, 1f);
-        rect.anchoredPosition = new Vector2(0f, -LevelUpPresentation.SubtitleTop);
-        rect.sizeDelta = new Vector2(680f, LevelUpPresentation.SubtitleHeight);
-        TextMeshProUGUI text = subtitleObject.AddComponent<TextMeshProUGUI>();
-        text.alignment = TextAlignmentOptions.Center;
-        text.fontSize = 14f;
-        text.fontStyle = FontStyles.Bold;
-        text.color = Color.white;
-        return text;
-    }
-
     private void BuildLayout()
     {
         RectTransform backgroundRect = background.rectTransform;
@@ -213,87 +219,42 @@ public class LevelUp : MonoBehaviour
         backgroundRect.offsetMin = Vector2.zero;
         backgroundRect.offsetMax = Vector2.zero;
         background.sprite = null;
+        background.color = UiPalette.Shade;
         background.raycastTarget = true;
 
-        eyebrow = CreateText("Level Eyebrow", 12f, FontStyles.Bold);
-        heading.enableWordWrapping = false;
-        heading.fontSize = 32f;
-        heading.fontStyle = FontStyles.Bold;
-        heading.color = Color.white;
+        RectTransform window = UiBlocks.Window(transform, "Level-up window");
+        window.SetSiblingIndex(background.transform.GetSiblingIndex() + 1);
+        window.anchorMin = window.anchorMax = window.pivot = Vector2.one * .5f;
+        window.anchoredPosition = Vector2.zero;
+        window.sizeDelta = LevelUpPresentation.WindowSize;
+        header = UiBlocks.Header(window, string.Empty);
+        heading = header.Find("Title").GetComponent<TMP_Text>();
+        RectTransform body = UiBlocks.Body(window);
+        subtitle = UiBlocks.Label(body, string.Empty);
+        subtitle.name = "Subtitle";
+        subtitle.enableWordWrapping = true;
+
+        GameObject cardsRoom = new GameObject("Cards room", typeof(RectTransform));
+        cardsRoom.transform.SetParent(body, false);
+        cardsRoom.AddComponent<LayoutElement>().flexibleHeight = 1f;
+
+        RectTransform footer = UiBlocks.Row(body, string.Empty);
+        footer.name = "Reroll row";
+        rerollCount = footer.GetComponentInChildren<TMP_Text>();
+        rerollCount.alignment = TextAlignmentOptions.Right;
+        rerollCount.name = "Rerolls left";
+        rerollButton.gameObject.SetActive(false);
+        rerollButton = UiBlocks.Button(footer, "Reroll");
+        rerollButton.onClick.AddListener(Reroll);
 
         for (int i = 0; i < choices.Length; i++)
         {
             RectTransform card = (RectTransform)choices[i].transform;
+            card.SetAsLastSibling();
             card.localScale = Vector3.one;
             card.anchorMin = card.anchorMax = new Vector2(.5f, .5f);
             card.sizeDelta = new Vector2(205f, LevelUpPresentation.CardHeight);
             card.anchoredPosition = LevelUpPresentation.CardPosition(i);
         }
-
-        RectTransform reroll = (RectTransform)rerollButton.transform;
-        reroll.anchorMin = reroll.anchorMax = new Vector2(1f, 0f);
-        reroll.pivot = new Vector2(1f, 0f);
-        reroll.anchoredPosition = new Vector2(-62f, 44f);
-        reroll.sizeDelta = new Vector2(112f, 44f);
-        Image buttonImage = rerollButton.GetComponent<Image>();
-        buttonImage.sprite = null;
-        buttonImage.color = Color.white;
-        TMP_Text buttonLabel = rerollButton.transform.GetChild(0).GetComponent<TMP_Text>();
-        buttonLabel.text = "REROLL";
-        buttonLabel.fontSize = 16f;
-        buttonLabel.fontStyle = FontStyles.Bold;
-        buttonLabel.color = PerkSchoolVisuals.Ink;
-        AddOutline(buttonImage, PerkSchoolVisuals.Ink, 3f);
-
-        rerollCount = CreateText("Rerolls Left", 14f, FontStyles.Bold);
-        RectTransform countRect = rerollCount.rectTransform;
-        countRect.anchorMin = countRect.anchorMax = new Vector2(1f, 0f);
-        countRect.pivot = new Vector2(1f, 0f);
-        countRect.anchoredPosition = new Vector2(-188f, 44f);
-        countRect.sizeDelta = new Vector2(90f, 44f);
-        rerollCount.alignment = TextAlignmentOptions.MidlineRight;
-    }
-
-    private void ApplyScreen(LevelUpScreen screen)
-    {
-        bool shrine = activeShrine.HasValue;
-        bool special = screen == LevelUpScreen.Special;
-        background.color = special ? LevelUpPresentation.SpecialBackground : LevelUpPresentation.NormalBackground;
-        heading.text = shrine ? Heading(activeShrine) : special ? "CHOOSE A PERK" : "LEVEL UP";
-        eyebrow.text = LevelUpPresentation.Eyebrow(choiceQueue.CurrentLevel, shrine, screen);
-
-        Vector2 headingAnchor = new Vector2(.5f, 1f);
-        heading.rectTransform.anchorMin = heading.rectTransform.anchorMax = headingAnchor;
-        heading.rectTransform.pivot = new Vector2(.5f, 1f);
-        heading.rectTransform.anchoredPosition = new Vector2(0f, -56f);
-        heading.rectTransform.sizeDelta = new Vector2(520f, 42f);
-        heading.alignment = TextAlignmentOptions.Top;
-
-        eyebrow.rectTransform.anchorMin = eyebrow.rectTransform.anchorMax = headingAnchor;
-        eyebrow.rectTransform.pivot = new Vector2(.5f, 1f);
-        eyebrow.rectTransform.anchoredPosition = new Vector2(0f, -36f);
-        eyebrow.rectTransform.sizeDelta = new Vector2(520f, 22f);
-        eyebrow.alignment = TextAlignmentOptions.Top;
-    }
-
-    private TextMeshProUGUI CreateText(string name, float fontSize, FontStyles style)
-    {
-        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
-        textObject.transform.SetParent(canvas.transform, false);
-        TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
-        text.fontSize = fontSize;
-        text.fontStyle = style;
-        text.color = Color.white;
-        text.enableWordWrapping = false;
-        return text;
-    }
-
-    private static void AddOutline(Graphic graphic, Color color, float thickness)
-    {
-        Outline outline = graphic.GetComponent<Outline>();
-        if (!outline) outline = graphic.gameObject.AddComponent<Outline>();
-        outline.effectColor = color;
-        outline.effectDistance = new Vector2(thickness, -thickness);
-        outline.useGraphicAlpha = false;
     }
 }

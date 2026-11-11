@@ -8,10 +8,9 @@ using UnityEngine.UI;
 
 public class ChestRewards : MonoBehaviour
 {
-    private static readonly Color Ink = new Color32(247, 244, 218, 255);
-    private static readonly Color Void = new Color32(15, 10, 35, 248);
-    private static readonly Color Slime = new Color32(121, 241, 113, 255);
-    private static readonly Color CosmicPink = new Color32(239, 75, 181, 255);
+    public static readonly Vector2 WindowSize = new Vector2(420f, 300f);
+    private const float ButtonWidth = 226f;
+    private const float PictureSize = 80f;
 
     private GameSetup gameSetup;
     private GameManager gameManager;
@@ -81,13 +80,13 @@ public class ChestRewards : MonoBehaviour
         {
             GiveUpgrade();
             RunTelemetryRecorder.Active?.RecordChestReward("+1 currency");
-            ShowNotice("THE BOX SHRUGGED", "+1 currency\n(you already know all its secrets)", afterOpened);
+            ShowView(parent => Shrug(parent, () => Close(afterOpened)));
             return;
         }
 
         string unlocked = locked[UnityEngine.Random.Range(0, locked.Count)];
         Unlock(unlocked);
-        ShowNotice("CHEST COUGHED UP", unlocked.ToUpperInvariant() + "\nUNLOCKED!", afterOpened);
+        ShowView(parent => Unlocked(parent, unlocked, () => Close(afterOpened)));
     }
 
     private void Unlock(string item)
@@ -111,14 +110,13 @@ public class ChestRewards : MonoBehaviour
         }
     }
 
-    private void ShowNotice(string title, string message, Action afterClose)
-    {
-        RectTransform card = BeginView(title, message);
-        Button button = CreateButton(card, "OK, WEIRD BOX", new Vector2(0, -150), new Vector2(250, 58), Slime);
-        button.onClick.AddListener(() => Close(afterClose));
-    }
+    public static RectTransform Unlocked(Transform parent, string item, UnityAction ok) =>
+        Notice(parent, "Chest coughed up", $"{item} unlocked!", ok, item);
 
-    private RectTransform BeginView(string title, string subtitle)
+    public static RectTransform Shrug(Transform parent, UnityAction ok) =>
+        Notice(parent, "The box shrugged", "+1 currency\n(you already know all its secrets)", ok);
+
+    private void ShowView(Action<Transform> build)
     {
         if (openView)
             Destroy(openView);
@@ -133,20 +131,51 @@ public class ChestRewards : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(800, 600);
         scaler.matchWidthOrHeight = 1f;
+        build(openView.transform);
+    }
 
-        RectTransform shade = Panel("Vacuum", openView.transform, new Color32(4, 3, 13, 235));
-        Stretch(shade);
-        RectTransform card = Panel("Not remotely regulation chest", shade, Void);
-        card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, .5f);
-        card.sizeDelta = new Vector2(650, 440);
-        card.anchoredPosition = Vector2.zero;
+    private static RectTransform Notice(Transform parent, string title, string message, UnityAction ok,
+        string unlocked = null)
+    {
+        GameObject overlay = UiBlocks.Overlay(parent, "Vacuum", true);
+        RectTransform window = UiBlocks.Window(overlay.transform, "Not remotely regulation chest");
+        window.anchorMin = window.anchorMax = window.pivot = Vector2.one * .5f;
+        window.anchoredPosition = Vector2.zero;
+        window.sizeDelta = WindowSize;
+        UiBlocks.Header(window, title);
+        RectTransform body = UiBlocks.Body(window);
+        if (unlocked != null) AddPicture(Centered(body, "Picture row"), unlocked);
 
-        TMP_Text heading = Text(card, title, new Vector2(0, 164), new Vector2(590, 58), 31, Slime);
-        heading.fontStyle = FontStyles.Bold;
-        Text(card, "*  " + subtitle + "  *", new Vector2(0, 110), new Vector2(590, 65), 20, Ink);
-        Text(card, "PROPERTY OF SOMEONE WITH TOO MANY TENTACLES", new Vector2(0, -202),
-            new Vector2(590, 26), 12, new Color32(155, 140, 183, 255));
-        return card;
+        TMP_Text text = UiBlocks.Label(body, message, UiBlocks.TitleSize, TextAlignmentOptions.Center);
+        text.name = "Message";
+        text.enableWordWrapping = true;
+        text.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
+
+        Button button = UiBlocks.Button(Centered(body, "Buttons"), "OK, weird box", UiPalette.Yellow, ButtonWidth);
+        button.onClick.AddListener(ok);
+        return window;
+    }
+
+    private static Transform Centered(Transform body, string name)
+    {
+        GameObject row = new GameObject(name, typeof(RectTransform));
+        row.transform.SetParent(body, false);
+        HorizontalLayoutGroup layout = row.AddComponent<HorizontalLayoutGroup>();
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        return row.transform;
+    }
+
+    private static void AddPicture(Transform row, string item)
+    {
+        WeaponPictures.Picture weapon = WeaponPictures.Load().For(item);
+        Sprite sprite = weapon != null ? weapon.sprite : Resources.Load<Sprite>(Loadout.PassiveIcon(item));
+        Color tint = weapon != null ? weapon.tint : UiPalette.Untinted;
+        RectTransform frame = UiBlocks.Cell(row, "Model box", UiPalette.Paper);
+        frame.GetComponent<HorizontalLayoutGroup>().padding =
+            new RectOffset((int)UiBlocks.Gap, (int)UiBlocks.Gap, (int)UiBlocks.Gap, (int)UiBlocks.Gap);
+        UiBlocks.Picture(frame, sprite, tint, PictureSize).name = item;
     }
 
     private void Close(Action afterClose)
@@ -158,14 +187,6 @@ public class ChestRewards : MonoBehaviour
         afterClose?.Invoke();
     }
 
-    private static void AddItemDetail(Transform parent, string item)
-    {
-        string detail = item == Loadout.PlasmaGrenade ? "weapon" : Loadout.PassiveDescription(item);
-        TMP_Text text = Text(parent, detail, new Vector2(0, -43), new Vector2(145, 62), 14,
-            new Color32(28, 22, 42, 255));
-        text.alignment = TextAlignmentOptions.Center;
-    }
-
     private static void BuildChestVisual(Transform root)
     {
         Texture2D texture = Resources.Load<Texture2D>("Chest/chest");
@@ -175,54 +196,6 @@ public class ChestRewards : MonoBehaviour
             new Vector2(.5f, .5f), 128f);
         DrawOrder.Put(renderer, DrawOrder.WorldObjects);
     }
-
-    private static Button CreateButton(Transform parent, string label, Vector2 position, Vector2 size, Color color)
-    {
-        RectTransform rect = Panel("Button " + label, parent, color);
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-        Button button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = rect.GetComponent<Image>();
-        TMP_Text text = Text(rect, label, new Vector2(0, 38), new Vector2(size.x - 16, 52), 17, Color.black);
-        text.fontStyle = FontStyles.Bold;
-        return button;
-    }
-
-    private static RectTransform Panel(string name, Transform parent, Color color)
-    {
-        GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        panel.transform.SetParent(parent, false);
-        panel.GetComponent<Image>().color = color;
-        return panel.GetComponent<RectTransform>();
-    }
-
-    private static TMP_Text Text(Transform parent, string value, Vector2 position, Vector2 size,
-        float fontSize, Color color)
-    {
-        GameObject textObject = new GameObject(value, typeof(RectTransform), typeof(CanvasRenderer),
-            typeof(TextMeshProUGUI));
-        textObject.transform.SetParent(parent, false);
-        RectTransform rect = textObject.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-        TMP_Text text = textObject.GetComponent<TMP_Text>();
-        text.text = value;
-        text.fontSize = fontSize;
-        text.color = color;
-        text.alignment = TextAlignmentOptions.Center;
-        text.enableWordWrapping = true;
-        return text;
-    }
-
-    private static void Stretch(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-    }
-
 }
 
 public class ChestPickup : MonoBehaviour

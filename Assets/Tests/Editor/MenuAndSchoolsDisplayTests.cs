@@ -182,7 +182,7 @@ public class MenuAndSchoolsDisplayTests
         history.games = games;
         history.Show();
 
-        Button row = history.transform.Find("Run history screen/History window/Viewport/Runs")
+        Button row = history.transform.Find("Run history screen/History window/Body/Runs/Viewport/Rows")
             .GetComponentInChildren<Button>();
         row.onClick.Invoke();
 
@@ -248,21 +248,21 @@ public class MenuAndSchoolsDisplayTests
         history.Show();
 
         Transform window = history.transform.Find("Run history screen/History window");
-        Transform runs = window.Find("Viewport/Runs");
+        Transform runs = window.Find("Body/Runs/Viewport/Rows");
         LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)runs);
         Canvas.ForceUpdateCanvases();
         TMP_Text newest = runs.GetChild(0).GetComponentInChildren<TMP_Text>();
         Assert.That(newest.text, Does.StartWith("08.11.2026 · 00:50"));
         Assert.That(runs.GetChild(runs.childCount - 1).GetComponentInChildren<TMP_Text>().text,
             Does.StartWith("08.11.2026 · 00:01"));
-        ScrollRect scroll = window.GetComponent<ScrollRect>();
+        ScrollRect scroll = window.GetComponentInChildren<ScrollRect>();
         Assert.That(scroll.vertical, Is.True);
         Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
         Button first = runs.GetChild(0).GetComponent<Button>();
         Button second = runs.GetChild(1).GetComponent<Button>();
-        Assert.That(first.GetComponent<Image>().color,
+        Assert.That(first.targetGraphic.color,
             Is.EqualTo((Color)new Color32(107, 232, 144, 255)));
-        Assert.That(second.GetComponent<Image>().color,
+        Assert.That(second.targetGraphic.color,
             Is.EqualTo((Color)new Color32(215, 141, 148, 255)));
         Assert.That(first.colors.highlightedColor, Is.Not.EqualTo(first.colors.normalColor));
         AssertTextFits(history.transform.Find("Run history screen"), "full run history");
@@ -289,7 +289,7 @@ public class MenuAndSchoolsDisplayTests
         Rect("SD logo", column).gameObject.AddComponent<RawImage>();
         Rect("DS image", column).gameObject.AddComponent<RawImage>();
         TextMeshProUGUI version = Rect("Version", column).gameObject.AddComponent<TextMeshProUGUI>();
-        version.text = "v 0.8 (2026-10-23)";
+        version.text = "v 0.9 Quadbeblos (2026-11-11)";
         version.fontSize = 16f;
         version.fontStyle = FontStyles.Bold;
         version.enableAutoSizing = false;
@@ -356,8 +356,6 @@ public class MenuAndSchoolsDisplayTests
         Assert.That(rect.anchorMax, Is.EqualTo(Vector2.one * .5f));
         Assert.That(rect.anchoredPosition, Is.EqualTo(MenuWindowFrame.Center));
         Assert.That(rect.sizeDelta, Is.EqualTo(size));
-        Assert.That(rect.anchoredPosition.x - size.x * .5f, Is.GreaterThanOrEqualTo(-60f),
-            "The dialog must stay to the right of the 340 px menu strip.");
         Assert.That(rect.GetComponent<Outline>(), Is.Not.Null);
     }
 

@@ -79,17 +79,20 @@ public static class HeroLevels
     {
         float value = PerkValue(hero, nextLevel);
         string number = value.ToString("0.##", CultureInfo.InvariantCulture);
-        string stat = nextLevel <= Calibration.Current.levels.minimum ? "no stat bonus" : StatPerLevelDescription(hero);
+        string perk;
         switch (hero)
         {
-            case "Dibeblos": return $"Level {nextLevel}: {stat} · up to {number}× fire rate while standing still";
-            case "Druid": return $"Level {nextLevel}: {stat} · a sheep every {number} s";
-            case "Welder": return $"Level {nextLevel}: {stat} · shield returns after {number} s";
-            case "Virus": return $"Level {nextLevel}: {stat} · dash recharges in {number} s";
-            case "Developer": return $"Level {nextLevel}: {stat} · duck's mob takes +{value * 100f:0}% damage";
-            case "Politician": return $"Level {nextLevel}: {stat} · switched for {number} s";
+            case "Dibeblos": perk = $"up to {number}× fire rate while standing still"; break;
+            case "Druid": perk = $"a sheep every {number} s"; break;
+            case "Welder": perk = $"shield returns after {number} s"; break;
+            case "Virus": perk = $"dash recharges in {number} s"; break;
+            case "Developer": perk = $"duck's mob takes +{value * 100f:0}% damage"; break;
+            case "Politician": perk = $"switched for {number} s"; break;
             default: return $"Level {nextLevel}";
         }
+        return nextLevel <= Calibration.Current.levels.minimum
+            ? $"Level {nextLevel}: {perk}"
+            : $"Level {nextLevel}: {StatPerLevelDescription(hero)} · {perk}";
     }
 
     private static string StatPerLevelDescription(string hero)

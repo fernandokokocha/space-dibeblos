@@ -1,4 +1,7 @@
 using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
 
 public class LevelUpFlowTests
 {
@@ -18,11 +21,36 @@ public class LevelUpFlowTests
     }
 
     [Test]
-    public void EveryLevelUpType_UsesATranslucentBackdrop()
+    public void EveryLevelUpType_DimsTheGameLikeTheOtherWindows()
     {
-        Assert.That(LevelUpPresentation.NormalBackground.a, Is.InRange(.5f, .99f));
-        Assert.That(LevelUpPresentation.SpecialBackground.a, Is.EqualTo(
-            LevelUpPresentation.NormalBackground.a).Within(.001f));
+        GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/UI/Canvas LevelUp.prefab"));
+        try
+        {
+            instance.GetComponent<LevelUp>().Build();
+            Assert.That(instance.transform.Find("Panel").GetComponent<Image>().color, Is.EqualTo(UiPalette.Shade));
+            Assert.That(instance.transform.Find("Level-up window/Header"), Is.Not.Null);
+        }
+        finally
+        {
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    [TestCase(LevelUpScreen.Normal, "Level 12")]
+    [TestCase(LevelUpScreen.Special, "Level 12 · special")]
+    public void TitleSaysTheLevel(LevelUpScreen screen, string expected)
+    {
+        Assert.That(LevelUpPresentation.Title(12, null, screen), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void SpecialLevelsHaveAGoldHeaderAndShrinesTheirSchoolsColour()
+    {
+        Assert.That(LevelUpPresentation.HeaderFill(null, LevelUpScreen.Normal), Is.EqualTo(UiPalette.Yellow));
+        Assert.That(LevelUpPresentation.HeaderFill(null, LevelUpScreen.Special), Is.EqualTo(UiPalette.Special));
+        Assert.That(LevelUpPresentation.HeaderFill(ShrineType.Bulk, LevelUpScreen.Normal),
+            Is.EqualTo(UiPalette.School(ShrineSettings.School(ShrineType.Bulk))));
     }
 
     [TestCase(40, false, ExpectedResult = LevelUpScreen.Special)]
