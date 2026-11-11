@@ -85,6 +85,9 @@ public class MenuAndSchoolsDisplayTests
                 MenuLayout.VisibleEntries(canvas.transform));
             AssertColumnContentsFitWithoutOverlap(columnRect);
             AssertTextFits(column, $"main menu {viewport.x}:{viewport.y}");
+            TMP_Text version = column.Find("Version").GetComponent<TMP_Text>();
+            Assert.That(version.preferredWidth, Is.LessThanOrEqualTo(version.rectTransform.rect.width),
+                $"\"{version.text}\" ({version.preferredWidth:0}) must fit the version label ({version.rectTransform.rect.width:0}) on one line.");
 
             foreach (Button button in column.GetComponentsInChildren<Button>())
             {
@@ -289,7 +292,7 @@ public class MenuAndSchoolsDisplayTests
         Rect("SD logo", column).gameObject.AddComponent<RawImage>();
         Rect("DS image", column).gameObject.AddComponent<RawImage>();
         TextMeshProUGUI version = Rect("Version", column).gameObject.AddComponent<TextMeshProUGUI>();
-        version.text = "v 0.9 Quadbeblos (2026-11-11)";
+        version.text = SceneVersionLabel();
         version.fontSize = 16f;
         version.fontStyle = FontStyles.Bold;
         version.enableAutoSizing = false;
@@ -297,6 +300,12 @@ public class MenuAndSchoolsDisplayTests
         version.overflowMode = TextOverflowModes.Overflow;
         return column;
     }
+
+    private static string SceneVersionLabel() =>
+        System.IO.File.ReadLines("Assets/Project/Scenes/Menu.unity")
+            .Select(line => line.Trim())
+            .Single(line => line.StartsWith("m_text: v "))
+            .Substring("m_text: ".Length);
 
     private static void AssertColumnContentsFitWithoutOverlap(RectTransform column)
     {

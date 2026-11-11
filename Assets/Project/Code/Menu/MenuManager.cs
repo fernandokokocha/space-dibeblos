@@ -172,7 +172,7 @@ public static class MenuLayout
     public static readonly Vector2 GameLogoSize = new Vector2(204f, 170f);
     public static readonly Rect GameLogoArt = new Rect(0f, .08f, .95f, .79f);
     public static readonly Vector2 SoftwareLogoSize = new Vector2(110f, 110f);
-    public static readonly Vector2 VersionSize = new Vector2(260f, 28f);
+    public static readonly Vector2 VersionSize = new Vector2(280f, 28f);
 
     public static void Apply(Transform canvas, UnityAction openCatalog, UnityAction openSettings)
     {
