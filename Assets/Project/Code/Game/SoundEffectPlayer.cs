@@ -78,6 +78,15 @@ public static class SoundEffectPlayer
         return chosenIndex >= lastIndex ? chosenIndex + 1 : chosenIndex;
     }
 
+    public static float Duration(SoundEffect effect)
+    {
+        AudioClip[] clips = GetApprovedClips(effect);
+        float duration = 0f;
+        foreach (AudioClip clip in clips)
+            duration = Mathf.Max(duration, clip.length);
+        return duration;
+    }
+
     private static float Play(AudioSource source, SoundEffect effect, float pitch,
         float volumeMultiplier)
     {

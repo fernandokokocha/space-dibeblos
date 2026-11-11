@@ -44,7 +44,6 @@ public class PickHero : MonoBehaviour
     private string passiveItem;
     private string passiveItemSlot3;
     private bool initialized;
-    private AudioSource audio;
     private GameObject heroPanel;
     private GameObject weaponPanel;
     private GameObject passivePanel;
@@ -79,7 +78,6 @@ public class PickHero : MonoBehaviour
 
     public void Setup(AudioSource audioSource)
     {
-        audio = audioSource;
         InitializeUi();
     }
 
@@ -90,7 +88,6 @@ public class PickHero : MonoBehaviour
         InitializeUi();
         if (!upgradesPanel.gameSetup.IsHeroUnlocked(klass)) return;
         hero = klass;
-        SoundEffectPlayer.PlayOneShot(audio, SoundForHeroPick());
         if (!CanEquip(weapon)) weapon = null;
         RefreshUi();
     }
@@ -100,8 +97,6 @@ public class PickHero : MonoBehaviour
         InitializeUi();
         if (!CanEquip(item)) return;
         weapon = item;
-        if (audio) audio.Stop();
-        SoundEffectPlayer.PlayOneShot(audio, SoundForWeapon(item));
         RefreshUi();
     }
 
@@ -863,20 +858,6 @@ public class PickHero : MonoBehaviour
     }
 
     public static string Concealed(string text, bool unlocked) => unlocked ? text : "???";
-
-    public static SoundEffect SoundForWeapon(string item)
-    {
-        switch (item)
-        {
-            case Loadout.DogLauncher: return SoundEffect.DruidAttack;
-            case Loadout.Laser: return SoundEffect.DibeblosAttack;
-            case Loadout.PlasmaGrenade: return SoundEffect.PlasmaGrenadeBlast;
-            case Loadout.Bazooka: return SoundEffect.BazookaShot;
-            default: return SoundEffect.NormalAttack;
-        }
-    }
-
-    public static SoundEffect SoundForHeroPick() => SoundEffect.MenuClick;
 
     private static Sprite ProjectileSprite(GameObject prefab, string weapon)
     {

@@ -1,11 +1,12 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 
 public class MenuManager : MonoBehaviour
 {
@@ -36,19 +37,18 @@ public class MenuManager : MonoBehaviour
         UnityAction toggleSettings = windows.Toggle(() => settingsView.IsOpen, settingsView.Open,
             settingsView.Close);
         MenuLayout.Apply(canvas.transform, toggleCatalog, toggleSettings);
+        MenuButtonClicks.Attach(gameObject, audio);
         MenuBackgroundCover.Attach(GameObject.Find("Background")?.GetComponent<SpriteRenderer>(),
             Camera.main);
     }
 
     public void OnPlayClick()
     {
-        SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
         togglePlay();
     }
 
     public void OnHistoryClick()
     {
-        SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
         toggleHistory();
     }
 
@@ -92,15 +92,13 @@ public class MenuManager : MonoBehaviour
     }
     public IEnumerator DeferPlay()
     {
-        float duration = SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(SoundEffectPlayer.Duration(SoundEffect.MenuClick));
         SceneManager.LoadScene("Game");
         yield return null;
     }
     public IEnumerator DeferQuit()
     {
-        float duration = SoundEffectPlayer.PlayOneShot(audio, SoundEffect.MenuClick);
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(SoundEffectPlayer.Duration(SoundEffect.MenuClick));
         QuitApplication();
         yield return null;
     }
@@ -112,6 +110,47 @@ public class MenuManager : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+}
+
+public sealed class MenuButtonClicks : MonoBehaviour
+{
+    private readonly HashSet<Button> wired = new HashSet<Button>();
+    private AudioSource audioSource;
+
+    public event Action<Button, SoundEffect> ClickPlayed;
+
+    public static MenuButtonClicks Attach(GameObject host, AudioSource audioSource)
+    {
+        MenuButtonClicks clicks = host.GetComponent<MenuButtonClicks>() ??
+            host.AddComponent<MenuButtonClicks>();
+        clicks.audioSource = audioSource;
+        clicks.Refresh();
+        return clicks;
+    }
+
+    public void Refresh()
+    {
+        wired.RemoveWhere(button => !button);
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+            foreach (Button button in root.GetComponentsInChildren<Button>(true))
+                Wire(button);
+    }
+
+    public bool IsWired(Button button) => wired.Contains(button);
+
+    private void LateUpdate() => Refresh();
+
+    private void Wire(Button button)
+    {
+        if (!button || !wired.Add(button)) return;
+        button.onClick.AddListener(() => Play(button));
+    }
+
+    private void Play(Button button)
+    {
+        SoundEffectPlayer.PlayOneShot(audioSource, SoundEffect.MenuClick);
+        ClickPlayed?.Invoke(button, SoundEffect.MenuClick);
     }
 }
 
@@ -193,7 +232,7 @@ public static class MenuLayout
 
     private static Button CloneButton(Button source, string objectName, string label)
     {
-        GameObject clone = Object.Instantiate(source.gameObject, source.transform.parent);
+        GameObject clone = UnityEngine.Object.Instantiate(source.gameObject, source.transform.parent);
         clone.name = objectName;
         Button button = clone.GetComponent<Button>();
         button.onClick = new Button.ButtonClickedEvent();

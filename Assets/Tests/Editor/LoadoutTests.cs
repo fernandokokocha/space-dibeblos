@@ -349,22 +349,6 @@ public class LoadoutTests
         Assert.That(weaponPrefab.GetComponent<Weapon>().cooldown, Is.EqualTo(1.5f));
     }
 
-    [TestCase(Loadout.Beam, SoundEffect.NormalAttack)]
-    [TestCase(Loadout.DogLauncher, SoundEffect.DruidAttack)]
-    [TestCase(Loadout.Laser, SoundEffect.DibeblosAttack)]
-    [TestCase(Loadout.PlasmaGrenade, SoundEffect.PlasmaGrenadeBlast)]
-    [TestCase(Loadout.Bazooka, SoundEffect.BazookaShot)]
-    public void LoadoutPicker_PreviewsSelectedWeaponSound(string weapon, SoundEffect expected)
-    {
-        Assert.That(PickHero.SoundForWeapon(weapon), Is.EqualTo(expected));
-    }
-
-    [Test]
-    public void LoadoutPicker_UsesMenuClickWhenHeroIsPicked()
-    {
-        Assert.That(PickHero.SoundForHeroPick(), Is.EqualTo(SoundEffect.MenuClick));
-    }
-
     [Test]
     public void LoadoutPicker_SeparatesWeaponNameEffectLevelAndUpgradeButton()
     {
