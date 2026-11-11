@@ -36,7 +36,7 @@ public static class UiBlocks
     public const float LineHeight = 30f;
     public const float HeaderHeight = 40f;
     public const float CloseSize = 28f;
-    public const float Edge = .5f;
+    public const float Edge = 1f;
     public const float ShineHeight = 1.5f;
     public const float Inset = 1.5f;
     public const float Gap = 8f;
