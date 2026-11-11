@@ -192,6 +192,22 @@ public class PerkListTests
     }
 
     [Test]
+    public void SpecialOffer_ListsSchoolsInTheSameOrderAsANormalOffer()
+    {
+        var list = new PerkList(statsObject.AddComponent<Stats>());
+        var held = new[] { PerkSchool.Control, PerkSchool.Firepower, PerkSchool.Swift };
+
+        for (int seed = 0; seed < 50; seed++)
+        {
+            List<IPerk> normal = list.RollPerks(3, 8, held, new System.Random(seed));
+            List<IPerk> special = list.RollPerks(3, 10, held, new System.Random(seed));
+
+            CollectionAssert.AreEqual(held, normal.Select(perk => perk.school), $"seed {seed}");
+            CollectionAssert.AreEqual(held, special.Select(perk => perk.school), $"seed {seed}");
+        }
+    }
+
+    [Test]
     public void EveryFifthLevel_WithOnlyFirepowerOffersItsSpecial()
     {
         var list = new PerkList(statsObject.AddComponent<Stats>());

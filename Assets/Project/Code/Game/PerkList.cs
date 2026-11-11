@@ -76,7 +76,8 @@ public class PerkList
                     (!bannedSchool.HasValue || perk.school != bannedSchool.Value))
                 .ToList();
             if (eligibleSpecials.Count > 0)
-                return RollSpecials(howMany, eligibleSpecials, random);
+                return RollSpecials(howMany, eligibleSpecials, random)
+                    .OrderBy(perk => held.IndexOf(perk.school)).ToList();
         }
 
         return RollNormalPerks(howMany, held, random);
