@@ -136,7 +136,7 @@ public sealed class ShrineManager : MonoBehaviour
         foreach (ChargerController charger in guardObject.GetComponents<ChargerController>()) charger.enabled = false;
         foreach (SpitterController spitter in guardObject.GetComponents<SpitterController>()) spitter.enabled = false;
         foreach (WeaponBoss weapon in guardObject.GetComponentsInChildren<WeaponBoss>()) weapon.enabled = false;
-        foreach (DealDamage contact in guardObject.GetComponentsInChildren<DealDamage>()) contact.enabled = false;
+        foreach (DealDamage contact in guardObject.GetComponentsInChildren<DealDamage>()) contact.enabled = true;
 
         Health health = mob.myHealth ? mob.myHealth : guardObject.GetComponentInChildren<Health>();
         if (!health)

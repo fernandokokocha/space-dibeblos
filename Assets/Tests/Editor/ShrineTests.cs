@@ -1,9 +1,23 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 public class ShrineTests
 {
+    [SetUp]
+    public void ResetRuntimeEffects()
+    {
+        ShrineEffectRuntime.Reset();
+    }
+
+    [TearDown]
+    public void CleanUpRuntimeEffects()
+    {
+        ShrineEffectRuntime.Reset();
+    }
+
     [Test]
     public void Schedule_UsesTheFourConfiguredSpawnTimes()
     {
@@ -78,6 +92,90 @@ public class ShrineTests
     }
 
     [Test]
+    public void GuardContact_HurtsPlayerOnNormalCooldown_AndFreezeStopsIt()
+    {
+        var objects = new List<GameObject>();
+        try
+        {
+            ShrineGuard guard = CreateGuard(objects, out Mob guardMob);
+            DealDamage contact = guard.GetComponentInChildren<DealDamage>();
+            GameObject player = CreatePlayer(objects, 10f);
+
+            Assert.That(contact.enabled, Is.True);
+            ShrineEffectRuntime.StartFreeze();
+            Assert.That(contact.TryDamagePlayer(player, 1f), Is.False);
+            Assert.That(player.GetComponentInChildren<Health>().currentHP, Is.EqualTo(10f));
+
+            ShrineEffectRuntime.Reset();
+            Assert.That(contact.TryDamagePlayer(player, 1f), Is.True);
+            Assert.That(player.GetComponentInChildren<Health>().currentHP,
+                Is.EqualTo(10f - contact.damage));
+            Assert.That(contact.TryDamagePlayer(player, 1f), Is.False);
+            Assert.That(player.GetComponentInChildren<Health>().currentHP,
+                Is.EqualTo(10f - contact.damage));
+            Assert.That(guardMob.isShrineGuard, Is.True);
+        }
+        finally
+        {
+            DestroyAll(objects);
+        }
+    }
+
+    [Test]
+    public void GuardAndSwitchedMob_TradeTheirNormalTouchDamage()
+    {
+        var objects = new List<GameObject>();
+        try
+        {
+            ShrineGuard guard = CreateGuard(objects, out Mob guardMob);
+            Mob switched = CreateMob(objects, "Switched mob", 10f, 2f);
+            switched.SetSwitchedStateForTests(true, float.MaxValue);
+            Health guardHealth = guard.GetComponentInChildren<Health>();
+            guardHealth.SetMaxHP(10f);
+            float guardHp = guardHealth.currentHP;
+            float switchedHp = switched.myHealth.currentHP;
+            float guardDamage = guard.GetComponentInChildren<DealDamage>().damage;
+
+            Assert.That(switched.GetComponentInChildren<DealDamage>().TryDamageMob(guardMob),
+                Is.True);
+            Assert.That(guardHealth.currentHP, Is.EqualTo(guardHp - 2f));
+            Assert.That(switched.myHealth.currentHP, Is.EqualTo(switchedHp - guardDamage));
+        }
+        finally
+        {
+            DestroyAll(objects);
+        }
+    }
+
+    [Test]
+    public void GuardBodyAndEveryPushPath_KeepItFixed()
+    {
+        var objects = new List<GameObject>();
+        try
+        {
+            ShrineGuard guard = CreateGuard(objects, out Mob guardMob);
+            Rigidbody2D body = guard.GetComponent<Rigidbody2D>();
+            var statsObject = new GameObject("Stats");
+            objects.Add(statsObject);
+            Stats stats = statsObject.AddComponent<Stats>();
+            stats.knockback = 1f;
+
+            Assert.That(body.bodyType, Is.EqualTo(RigidbodyType2D.Kinematic));
+            Assert.That(body.constraints, Is.EqualTo(RigidbodyConstraints2D.FreezeAll));
+            Assert.That(BigShot.ApplyKnockback(stats, guard.transform, Vector2.zero, false),
+                Is.False);
+            Assert.That(ControlEffects.BeginPushSlide(guardMob, Vector2.zero,
+                Calibration.Current.perks.shockwavePush), Is.False);
+            Assert.That(ShieldPopEffects.ShouldPush(guardMob), Is.False);
+            Assert.That(guardMob.IsPushSliding, Is.False);
+        }
+        finally
+        {
+            DestroyAll(objects);
+        }
+    }
+
+    [Test]
     public void GuardProjectile_HitboxScalesWithItsConfiguredSize()
     {
         GameObject projectile = ShrineGuardProjectile.Create(Vector3.zero, Vector2.right,
@@ -96,6 +194,71 @@ public class ShrineTests
         {
             Object.DestroyImmediate(projectile);
         }
+    }
+
+    private static ShrineGuard CreateGuard(List<GameObject> objects, out Mob guardMob)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/Project/Prefabs/Mob1.prefab");
+        Assert.That(prefab, Is.Not.Null);
+
+        var managerObject = new GameObject("Shrine manager");
+        var player = new GameObject("Player target");
+        var mobs = new GameObject("Mobs");
+        var gems = new GameObject("Gems");
+        var shrine = new GameObject("Shrine");
+        objects.Add(managerObject);
+        objects.Add(player);
+        objects.Add(mobs);
+        objects.Add(gems);
+        objects.Add(shrine);
+
+        ShrineManager manager = managerObject.AddComponent<ShrineManager>();
+        manager.Initialize(player.transform, mobs.transform, gems.transform, null, null,
+            new[] { prefab }, null);
+        MethodInfo createGuard = typeof(ShrineManager).GetMethod("CreateGuard",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(createGuard, Is.Not.Null);
+        ShrineGuard guard = (ShrineGuard)createGuard.Invoke(manager,
+            new object[] { shrine.transform, ShrineType.Control, 0 });
+        Assert.That(guard, Is.Not.Null);
+        guardMob = guard.GetComponent<Mob>();
+        Assert.That(guardMob, Is.Not.Null);
+        return guard;
+    }
+
+    private static GameObject CreatePlayer(List<GameObject> objects, float hp)
+    {
+        var player = new GameObject("Player");
+        var healthObject = new GameObject("Health");
+        healthObject.transform.SetParent(player.transform, false);
+        healthObject.AddComponent<Health>().SetMaxHP(hp);
+        objects.Add(player);
+        return player;
+    }
+
+    private static Mob CreateMob(List<GameObject> objects, string name, float hp, float damage)
+    {
+        var root = new GameObject(name);
+        root.AddComponent<SpriteRenderer>();
+        root.AddComponent<Rigidbody2D>();
+        var contactObject = new GameObject("Health and contact");
+        contactObject.transform.SetParent(root.transform, false);
+        Health health = contactObject.AddComponent<Health>();
+        health.SetMaxHP(hp);
+        DealDamage contact = contactObject.AddComponent<DealDamage>();
+        contact.damage = damage;
+        contact.damageCooldown = 1f;
+        Mob mob = root.AddComponent<Mob>();
+        mob.myHealth = health;
+        objects.Add(root);
+        return mob;
+    }
+
+    private static void DestroyAll(List<GameObject> objects)
+    {
+        for (int i = objects.Count - 1; i >= 0; i--)
+            if (objects[i]) Object.DestroyImmediate(objects[i]);
     }
 
     [Test]
