@@ -7,6 +7,7 @@ public sealed class StatsViewRow
 {
     public string Label { get; }
     public string Value { get; }
+    public string Detail { get; }
     public bool ShowsAreaIcon { get; }
     public IReadOnlyList<string> StatsFields { get; }
 
@@ -18,6 +19,9 @@ public sealed class StatsViewRow
         ShowsAreaIcon = showsAreaIcon;
         StatsFields = statsFields ?? new string[0];
     }
+
+    public StatsViewRow(string label, string value, string detail, bool showsAreaIcon)
+        : this(label, value, showsAreaIcon) => Detail = detail;
 }
 
 public sealed class StatsViewSection
@@ -33,6 +37,18 @@ public sealed class StatsViewSection
         Rows.Add(new StatsViewRow(label, value, showsAreaIcon, statsFields));
         return this;
     }
+
+    public StatsViewSection AddUpgrade(string label, int level, string nextDescription,
+        bool showsAreaIcon)
+    {
+        string levelText = "Level " + level.ToString(CultureInfo.InvariantCulture);
+        string prefix = levelText + ": ";
+        string effect = nextDescription.StartsWith(prefix)
+            ? nextDescription.Substring(prefix.Length)
+            : nextDescription;
+        Rows.Add(new StatsViewRow(label, levelText, effect, showsAreaIcon));
+        return this;
+    }
 }
 
 public sealed class StatsViewData
@@ -45,7 +61,8 @@ public sealed class StatsViewData
         {
             yield return "[" + section.Heading + "]";
             foreach (StatsViewRow row in section.Rows)
-                yield return row.Label + "|" + row.Value;
+                yield return row.Label + "|" + row.Value +
+                    (row.Detail == null ? string.Empty : "|" + row.Detail);
         }
     }
 
@@ -76,20 +93,17 @@ public sealed class StatsViewData
 
         StatsViewSection upgrades = new StatsViewSection("Upgrades");
         if (!string.IsNullOrWhiteSpace(hero))
-            upgrades.Add("Hero · " + hero,
-                CurrentLevel(heroLevel, HeroLevels.NextDescription(hero, heroLevel)),
-                AreaScaling.UsesHero(hero));
+            upgrades.AddUpgrade("Hero · " + hero, heroLevel,
+                HeroLevels.NextDescription(hero, heroLevel), AreaScaling.UsesHero(hero));
         if (!string.IsNullOrWhiteSpace(weapon))
-            upgrades.Add("Weapon · " + weapon,
-                CurrentLevel(weaponLevel, WeaponLevels.NextDescription(weapon, weaponLevel)),
-                AreaScaling.UsesLoadout(weapon));
+            upgrades.AddUpgrade("Weapon · " + weapon, weaponLevel,
+                WeaponLevels.NextDescription(weapon, weaponLevel), AreaScaling.UsesLoadout(weapon));
         string[] equipped = { setup.passiveItem, setup.passiveItemSlot3 };
         foreach (string item in equipped.Where(value => !string.IsNullOrWhiteSpace(value)).Distinct())
         {
             int itemLevel = setup.LevelOf(ItemLevels.Kind, item);
-            upgrades.Add("Item · " + item,
-                CurrentLevel(itemLevel, ItemLevels.NextDescription(item, itemLevel)),
-                AreaScaling.UsesLoadout(item));
+            upgrades.AddUpgrade("Item · " + item, itemLevel,
+                ItemLevels.NextDescription(item, itemLevel), AreaScaling.UsesLoadout(item));
         }
         result.Sections.Add(upgrades);
 
@@ -163,13 +177,6 @@ public sealed class StatsViewData
         result.Sections.Add(runBonuses);
 
         return result;
-    }
-
-    private static string CurrentLevel(int level, string description)
-    {
-        string prefix = "Level " + level.ToString(CultureInfo.InvariantCulture) + ": ";
-        string effect = description.StartsWith(prefix) ? description.Substring(prefix.Length) : description;
-        return "Level " + level.ToString(CultureInfo.InvariantCulture) + " · " + effect;
     }
 
     private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);

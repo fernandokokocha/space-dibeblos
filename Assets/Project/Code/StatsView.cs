@@ -48,8 +48,14 @@ public sealed class StatsView : MonoBehaviour
     private static void AddRow(Transform section, StatsViewRow row)
     {
         TMP_Text value = UiBlocks.Row(section, row.Label, row.Value);
-        AreaIconText.Apply(value, row.ShowsAreaIcon);
-        value.GetComponent<LayoutElement>().minWidth = value.preferredWidth;
+        if (row.Detail == null)
+        {
+            AreaIconText.Apply(value, row.ShowsAreaIcon);
+            value.GetComponent<LayoutElement>().minWidth = value.preferredWidth;
+            return;
+        }
+        TMP_Text detail = UiBlocks.Row(section, row.Detail).GetComponentInChildren<TMP_Text>();
+        AreaIconText.Apply(detail, row.ShowsAreaIcon);
     }
 
     private void Close()

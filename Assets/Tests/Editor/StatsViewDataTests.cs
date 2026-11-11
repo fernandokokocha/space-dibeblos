@@ -40,10 +40,11 @@ public class StatsViewDataTests
 
             StatsViewData data = StatsViewData.ForRun(stats, 1, null, setup);
             StatsViewSection upgrades = data.Sections.Single(section => section.Heading == "Upgrades");
-            Assert.That(Value(upgrades, "Hero · Druid"), Does.StartWith("Level 3 · "));
-            Assert.That(Value(upgrades, "Weapon · Beam"), Does.StartWith("Level 4 · "));
-            Assert.That(Value(upgrades, "Item · Vampire Fangs"), Does.StartWith("Level 5 · "));
-            Assert.That(string.Join("\n", upgrades.Rows.Select(row => row.Value)),
+            Assert.That(Value(upgrades, "Hero · Druid"), Is.EqualTo("Level 3"));
+            Assert.That(Value(upgrades, "Weapon · Beam"), Is.EqualTo("Level 4"));
+            Assert.That(Value(upgrades, "Item · Vampire Fangs"), Is.EqualTo("Level 5"));
+            Assert.That(upgrades.Rows.Select(row => row.Detail), Has.All.Not.Empty);
+            Assert.That(string.Join("\n", upgrades.Rows.Select(row => row.Value + " " + row.Detail)),
                 Does.Not.Contain("Level 6"), "The panel must not preview the next level.");
         });
     }
@@ -208,6 +209,81 @@ public class StatsViewDataTests
         finally
         {
             UnityEngine.Object.DestroyImmediate(canvas);
+        }
+    }
+
+    [Test]
+    public void EveryHeroAndWeaponAtTopLevelLaysOutWithoutOverlappingText()
+    {
+        string[] items = Loadout.PassiveItems;
+        HeroCalibration[] heroes = Calibration.Current.heroes;
+        WeaponCalibration[] weapons = Calibration.Current.weapons;
+        for (int h = 0; h < heroes.Length; h++)
+        for (int w = 0; w < weapons.Length; w++)
+        {
+            string firstItem = items[(h + w) % items.Length];
+            string secondItem = items[(h + w + 1) % items.Length];
+            WithRun((setup, stats) =>
+            {
+                setup.klass = heroes[h].name;
+                setup.weapon = weapons[w].name;
+                setup.passiveItem = firstItem;
+                setup.passiveItemSlot3 = secondItem;
+                setup.SetLevels(new[]
+                {
+                    new ThingLevel { kind = HeroLevels.Kind, name = setup.klass, level = 5 },
+                    new ThingLevel { kind = WeaponLevels.Kind, name = setup.weapon, level = 5 },
+                    new ThingLevel { kind = ItemLevels.Kind, name = firstItem, level = 5 },
+                    new ThingLevel { kind = ItemLevels.Kind, name = secondItem, level = 5 }
+                });
+                stats.Setup(setup);
+                AssertTabStatsHaveNoOverlappingText(stats, setup);
+            });
+        }
+    }
+
+    private static void AssertTabStatsHaveNoOverlappingText(Stats stats, GameSetup setup)
+    {
+        GameObject panelObject = new GameObject("Stats panel", typeof(RectTransform), typeof(Canvas));
+        try
+        {
+            ((RectTransform)panelObject.transform).sizeDelta = new Vector2(800f, 600f);
+            StatsPanel panel = panelObject.AddComponent<StatsPanel>();
+            panel.canvas = panelObject.GetComponent<Canvas>();
+            typeof(StatsPanel).GetMethod("Awake",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(panel, null);
+            panel.Show(stats, null, null, setup);
+            Canvas.ForceUpdateCanvases();
+            AssertNoTextOverlaps(panelObject.GetComponentInChildren<StatsView>(),
+                $"{setup.klass} · {setup.weapon}");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(panelObject);
+        }
+    }
+
+    private static void AssertNoTextOverlaps(StatsView view, string context)
+    {
+        var drawn = view.GetComponentsInChildren<TMP_Text>()
+            .Where(text => !string.IsNullOrWhiteSpace(text.text))
+            .Select(text =>
+            {
+                text.ForceMeshUpdate(true, true);
+                Bounds bounds = text.textBounds;
+                Vector3 min = text.transform.TransformPoint(bounds.min);
+                Vector3 max = text.transform.TransformPoint(bounds.max);
+                return (text, rect: Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+            }).ToArray();
+        for (int i = 0; i < drawn.Length; i++)
+        for (int j = i + 1; j < drawn.Length; j++)
+        {
+            Rect a = drawn[i].rect;
+            Rect b = drawn[j].rect;
+            bool overlaps = a.xMin < b.xMax - 1f && b.xMin < a.xMax - 1f &&
+                a.yMin < b.yMax - 1f && b.yMin < a.yMax - 1f;
+            Assert.That(overlaps, Is.False,
+                $"{context}: \"{drawn[i].text.text}\" overlaps \"{drawn[j].text.text}\"");
         }
     }
 
