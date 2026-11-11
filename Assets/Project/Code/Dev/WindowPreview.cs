@@ -296,10 +296,10 @@ public sealed class WindowPreview : MonoBehaviour
         layout.childControlWidth = layout.childControlHeight = true;
         layout.childForceExpandWidth = true;
         layout.childForceExpandHeight = false;
-        layout.spacing = 40f;
+        layout.spacing = UiBlocks.Gap;
         layout.padding = new RectOffset(350, 350, 0, 0);
-        UiBlocks.Banner(column.transform, "MAGNET", UiPalette.Yellow);
-        UiBlocks.Banner(column.transform, "SHIELD", UiPalette.Pink);
+        foreach (ShrineType type in Enum.GetValues(typeof(ShrineType)))
+            ShrineBanner.Create(column.transform, type + " banner").Show(type);
     }
 
     private static void MenuColumn(Transform screen)

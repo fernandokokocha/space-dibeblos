@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ShrineTests
 {
@@ -58,6 +60,93 @@ public class ShrineTests
         PerkSchool banned = Calibration.Current.Hero("Druid").BannedSchool;
 
         Assert.That(ShrineSettings.School(roller.Roll(0d)), Is.EqualTo(banned));
+    }
+
+    [TestCase(ShrineType.Firepower, "FRENZY")]
+    [TestCase(ShrineType.Precision, "BOMB")]
+    [TestCase(ShrineType.Control, "FREEZE")]
+    [TestCase(ShrineType.Greed, "MAGNET")]
+    [TestCase(ShrineType.Bulk, "SHIELD")]
+    [TestCase(ShrineType.Swift, "DASH")]
+    public void EveryShrineMapsToWhatItsBannerGives(ShrineType type, string expected)
+    {
+        Assert.That(ShrineSettings.BannerName(type), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void ClaimingPrecisionShrineUsesTheBombSound()
+    {
+        var objects = new List<GameObject>();
+        try
+        {
+            var managerObject = new GameObject("Shrine manager");
+            var player = new GameObject("Player");
+            var mobs = new GameObject("Mobs");
+            var gems = new GameObject("Gems");
+            objects.Add(managerObject);
+            objects.Add(player);
+            objects.Add(mobs);
+            objects.Add(gems);
+
+            ShrineManager manager = managerObject.AddComponent<ShrineManager>();
+            manager.Initialize(player.transform, mobs.transform, gems.transform, null, null,
+                new GameObject[0], null);
+            var played = new List<SoundEffect>();
+            manager.RewardSoundPlayed += played.Add;
+            MethodInfo applyEffect = typeof(ShrineManager).GetMethod("ApplyEffect",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(applyEffect, Is.Not.Null);
+
+            applyEffect.Invoke(manager, new object[] { ShrineType.Precision });
+
+            CollectionAssert.AreEqual(new[] { SoundEffect.ShrineBomb }, played);
+        }
+        finally
+        {
+            DestroyAll(objects);
+        }
+    }
+
+    [Test]
+    public void EveryShrineBannerAndLongestTimerFitWithoutOverflowOrTruncation()
+    {
+        GameObject canvas = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas));
+        try
+        {
+            ((RectTransform)canvas.transform).sizeDelta = new Vector2(800f, 600f);
+            foreach (ShrineType type in System.Enum.GetValues(typeof(ShrineType)))
+            {
+                ShrineBanner banner = ShrineBanner.Create(canvas.transform, type + " banner");
+                banner.SetFrame(new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                    Vector2.zero, 300f);
+                banner.Show(type);
+                Assert.That(banner.GetComponentInChildren<Image>().color,
+                    Is.EqualTo(ShrineArt.ColorFor(type)));
+                AssertBannerFits(banner);
+
+                banner.SetFrame(new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                    Vector2.zero, 180f);
+                banner.Show(type, "100s");
+                AssertBannerFits(banner);
+                Object.DestroyImmediate(banner.gameObject);
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(canvas);
+        }
+    }
+
+    private static void AssertBannerFits(ShrineBanner banner)
+    {
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)banner.transform);
+        Canvas.ForceUpdateCanvases();
+        TMP_Text text = banner.Label;
+        text.ForceMeshUpdate(true, true);
+        string context = $"{text.text}; rect {text.rectTransform.rect.size}";
+        Assert.That(text.overflowMode, Is.EqualTo(TextOverflowModes.Overflow), context);
+        Assert.That(text.isTextOverflowing, Is.False, context);
+        Assert.That(text.isTextTruncated, Is.False, context);
     }
 
     [Test]

@@ -20,6 +20,7 @@ public class WindowStyleTests
         "Menu/PickHero.cs",
         "Game/ChestRewards.cs",
         "Game/LevelUp.cs",
+        "Game/ShrineBanner.cs",
     };
 
     private static readonly Regex OwnStyle = new Regex(

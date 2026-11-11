@@ -5,6 +5,8 @@ using UnityEngine;
 
 public sealed class ShrineManager : MonoBehaviour
 {
+    public event System.Action<SoundEffect> RewardSoundPlayed;
+
     private Transform player;
     private Transform mobsContainer;
     private Transform gemsXPContainer;
@@ -20,9 +22,10 @@ public sealed class ShrineManager : MonoBehaviour
     private ShrineType activeType;
     private float activeGuardHp;
     private TextMeshProUGUI banner;
-    private TextMeshProUGUI reward;
+    private ShrineBanner reward;
     private TextMeshProUGUI arrow;
-    private TextMeshProUGUI effects;
+    private ShrineBanner frenzyTimer;
+    private ShrineBanner freezeTimer;
     private AudioSource audioSource;
     private Coroutine bannerRoutine;
     private Coroutine rewardRoutine;
@@ -163,7 +166,7 @@ public sealed class ShrineManager : MonoBehaviour
         RunTelemetryRecorder.Active?.RecordShrineClaimed(activeType, bannedSchool);
         ApplyEffect(activeType);
         activeShrine.GetComponent<ShrineModel>().Spend();
-        ShowReward(ShrineSettings.RewardMessage(activeType));
+        ShowReward(activeType);
         StartCoroutine(RewardBurst(activeType, activeShrine.transform.position, player));
         StartCoroutine(FadeSpentShrine(activeShrine));
         activeGuard = null;
@@ -195,6 +198,13 @@ public sealed class ShrineManager : MonoBehaviour
                 PlayerMovement movement = player.GetComponent<PlayerMovement>();
                 if (movement) movement.GrantSwiftShrineDash();
                 break;
+        }
+
+        SoundEffect? rewardSound = ShrineSettings.RewardSound(type);
+        if (rewardSound.HasValue)
+        {
+            SoundEffectPlayer.PlayOneShot(audioSource, rewardSound.Value);
+            RewardSoundPlayed?.Invoke(rewardSound.Value);
         }
     }
 
@@ -231,13 +241,18 @@ public sealed class ShrineManager : MonoBehaviour
     {
         if (!canvas) return;
         banner = CreateText("Shrine Banner", new Vector2(0f, -72f), new Vector2(780f, 80f), 34f, TextAlignmentOptions.Center);
-        reward = CreateText("Shrine Reward", Vector2.zero, new Vector2(700f, 120f), 48f, TextAlignmentOptions.Center);
+        reward = ShrineBanner.Create(canvas.transform, "Shrine Reward");
+        reward.SetFrame(new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, 300f);
         arrow = CreateText("Shrine Arrow", Vector2.zero, new Vector2(130f, 80f), 34f, TextAlignmentOptions.Center);
-        effects = CreateText("Shrine Effects", new Vector2(-22f, -22f), new Vector2(300f, 110f), 25f, TextAlignmentOptions.TopRight);
+        frenzyTimer = ShrineBanner.Create(canvas.transform, "Frenzy Timer");
+        frenzyTimer.SetFrame(Vector2.one, Vector2.one, new Vector2(-22f, -22f), 180f);
+        freezeTimer = ShrineBanner.Create(canvas.transform, "Freeze Timer");
+        freezeTimer.SetFrame(Vector2.one, Vector2.one, new Vector2(-22f, -70f), 180f);
         banner.gameObject.SetActive(false);
-        reward.gameObject.SetActive(false);
+        reward.Hide();
         arrow.gameObject.SetActive(false);
-        effects.gameObject.SetActive(false);
+        frenzyTimer.Hide();
+        freezeTimer.Hide();
     }
 
     private TextMeshProUGUI CreateText(string name, Vector2 position, Vector2 size, float fontSize, TextAlignmentOptions alignment)
@@ -245,8 +260,8 @@ public sealed class ShrineManager : MonoBehaviour
         GameObject textObject = new GameObject(name, typeof(RectTransform));
         textObject.transform.SetParent(canvas.transform, false);
         RectTransform rect = textObject.GetComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = name == "Shrine Effects" ? Vector2.one : new Vector2(0.5f, name == "Shrine Banner" ? 1f : 0.5f);
-        rect.pivot = name == "Shrine Effects" ? Vector2.one : new Vector2(0.5f, 0.5f);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, name == "Shrine Banner" ? 1f : 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = position;
         rect.sizeDelta = size;
         TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
@@ -266,11 +281,18 @@ public sealed class ShrineManager : MonoBehaviour
         bannerRoutine = StartCoroutine(ShowTemporarily(banner, message, ShrineSettings.BannerDuration));
     }
 
-    private void ShowReward(string message)
+    private void ShowReward(ShrineType type)
     {
         if (!reward) return;
         if (rewardRoutine != null) StopCoroutine(rewardRoutine);
-        rewardRoutine = StartCoroutine(ShowTemporarily(reward, message, ShrineSettings.RewardTextDuration));
+        rewardRoutine = StartCoroutine(ShowRewardTemporarily(type));
+    }
+
+    private IEnumerator ShowRewardTemporarily(ShrineType type)
+    {
+        reward.Show(type);
+        yield return new WaitForSeconds(ShrineSettings.RewardTextDuration);
+        if (reward) reward.Hide();
     }
 
     private static IEnumerator ShowTemporarily(TMP_Text label, string message, float duration)
@@ -307,17 +329,18 @@ public sealed class ShrineManager : MonoBehaviour
 
     private void UpdateEffects()
     {
-        if (!effects) return;
-        string text = "";
+        if (!frenzyTimer || !freezeTimer) return;
         if (ShrineEffectRuntime.FrenzyActive)
-            text += $"+ FIREPOWER SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FrenzySecondsLeft)}s";
+            frenzyTimer.Show(ShrineType.Firepower,
+                $"{Mathf.CeilToInt(ShrineEffectRuntime.FrenzySecondsLeft)}s");
+        else
+            frenzyTimer.Hide();
+
         if (ShrineEffectRuntime.IsFrozen)
-        {
-            if (text.Length > 0) text += "\n";
-            text += $"* CONTROL SHRINE  {Mathf.CeilToInt(ShrineEffectRuntime.FreezeSecondsLeft)}s";
-        }
-        effects.text = text;
-        effects.gameObject.SetActive(text.Length > 0);
+            freezeTimer.Show(ShrineType.Control,
+                $"{Mathf.CeilToInt(ShrineEffectRuntime.FreezeSecondsLeft)}s");
+        else
+            freezeTimer.Hide();
     }
 
     private IEnumerator RewardBurst(ShrineType type, Vector3 start, Transform target)

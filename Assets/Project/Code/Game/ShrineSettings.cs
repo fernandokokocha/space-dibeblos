@@ -59,6 +59,20 @@ public static class ShrineSettings
         }
     }
     public static string DisplayName(ShrineType type) => type + " Shrine";
+    public static string BannerName(ShrineType type)
+    {
+        switch (type)
+        {
+            case ShrineType.Firepower: return "FRENZY";
+            case ShrineType.Precision: return "BOMB";
+            case ShrineType.Control: return "FREEZE";
+            case ShrineType.Greed: return "MAGNET";
+            case ShrineType.Bulk: return "SHIELD";
+            default: return "DASH";
+        }
+    }
+    public static SoundEffect? RewardSound(ShrineType type) =>
+        type == ShrineType.Precision ? SoundEffect.ShrineBomb : (SoundEffect?)null;
     public static string LevelUpSubtitle(ShrineType type) =>
         $"Free {School(type)} perk. Doesn't lock the school.";
     public static string RewardMessage(ShrineType type) => type == ShrineType.Bulk
