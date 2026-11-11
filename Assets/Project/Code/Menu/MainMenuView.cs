@@ -69,6 +69,7 @@ public static class MenuWindowFrame
     public static readonly Vector2 HistorySize = new Vector2(620f, 460f);
     public static readonly Vector2 SummarySize = new Vector2(620f, 460f);
     public static readonly Vector2 CatalogSize = new Vector2(620f, 460f);
+    public static readonly Vector2 WhatsNewSize = new Vector2(620f, 460f);
     public static readonly Vector2 Center = Vector2.zero;
 
     public static void Apply(RectTransform rect, Vector2 size)

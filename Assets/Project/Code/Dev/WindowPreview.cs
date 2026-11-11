@@ -24,6 +24,7 @@ public sealed class WindowPreview : MonoBehaviour
         ("Run summary", ShowRunSummary),
         ("Catalog", ShowCatalog),
         ("Catalog: mobs", ShowCatalogMobs),
+        ("What's new", ShowWhatsNew),
         ("Stats (TAB)", ShowStats),
         ("Hero pick", screen => ShowHeroPick(screen, setup => setup.UnlockEverything())),
         ("Hero pick: fresh save", screen => ShowHeroPick(screen, setup => setup.LockEverything())),
@@ -228,6 +229,12 @@ public sealed class WindowPreview : MonoBehaviour
     {
         ShowCatalog(screen);
         screen.GetComponentInChildren<CatalogView>().ShowMobs();
+    }
+
+    private static void ShowWhatsNew(Transform screen)
+    {
+        MenuColumn(screen);
+        WhatsNewView.Create(screen).Open();
     }
 
     private static void ShowStats(Transform screen)

@@ -21,6 +21,7 @@ public class WindowStyleTests
         "Game/ChestRewards.cs",
         "Game/LevelUp.cs",
         "Game/ShrineBanner.cs",
+        "Menu/WhatsNew.cs",
     };
 
     private static readonly Regex OwnStyle = new Regex(

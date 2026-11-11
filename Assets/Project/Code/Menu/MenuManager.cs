@@ -37,9 +37,19 @@ public class MenuManager : MonoBehaviour
         UnityAction toggleSettings = windows.Toggle(() => settingsView.IsOpen, settingsView.Open,
             settingsView.Close);
         MenuLayout.Apply(canvas.transform, toggleCatalog, toggleSettings);
+        ShowWhatsNewOnce(canvas.transform, windows);
         MenuButtonClicks.Attach(gameObject, audio);
         MenuBackgroundCover.Attach(GameObject.Find("Background")?.GetComponent<SpriteRenderer>(),
             Camera.main);
+    }
+
+    private static void ShowWhatsNewOnce(Transform canvas, MenuWindows windows)
+    {
+        WhatsNewView whatsNew = WhatsNewView.Create(canvas);
+        windows.Toggle(() => whatsNew.IsOpen, whatsNew.Open, whatsNew.Close);
+        if (!WhatsNew.ShouldShow(Application.version)) return;
+        whatsNew.Open();
+        WhatsNew.MarkSeen(Application.version);
     }
 
     public void OnPlayClick()
