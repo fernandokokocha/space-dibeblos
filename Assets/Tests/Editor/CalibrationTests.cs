@@ -251,7 +251,7 @@ public class CalibrationTests
         CollectionAssert.AreEqual(new[] { 90f, 180f, 300f, 450f }, data.shrines.spawnTimes);
         CollectionAssert.AreEqual(new[] { "Blob", "Charger", "Brute", "Brute" },
             System.Array.ConvertAll(data.shrines.guardHp, value => value.mob));
-        CollectionAssert.AreEqual(new[] { 1f, 1f, 1f, 2f },
+        CollectionAssert.AreEqual(new[] { 1f, .5f, 1f, 2f },
             System.Array.ConvertAll(data.shrines.guardHp, value => value.times));
         Assert.That(data.chests.readyAfter, Is.EqualTo(360f));
         CollectionAssert.AreEqual(new[] { 24f, 32f }, data.balanceTargets.levelAtTenMinutes);

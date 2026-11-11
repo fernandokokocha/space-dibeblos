@@ -86,9 +86,18 @@ public class ShrineTests
     public void GuardHp_ComesFromConfiguredMobHpAndMultiplier()
     {
         Assert.That(ShrineSettings.GuardHP(0), Is.EqualTo(Calibration.Current.Mob("Blob").hp));
-        Assert.That(ShrineSettings.GuardHP(1), Is.EqualTo(Calibration.Current.Mob("Charger").hp));
+        Assert.That(ShrineSettings.GuardHP(1), Is.EqualTo(Calibration.Current.Mob("Charger").hp * .5f));
         Assert.That(ShrineSettings.GuardHP(2), Is.EqualTo(Calibration.Current.Mob("Brute").hp));
         Assert.That(ShrineSettings.GuardHP(3), Is.EqualTo(Calibration.Current.Mob("Brute").hp * 2f));
+    }
+
+    [Test]
+    public void GuardHp_NeverFallsAndSecondGuardIsWeakerThanACharger()
+    {
+        for (int i = 1; i < ShrineSettings.SpawnCount; i++)
+            Assert.That(ShrineSettings.GuardHP(i), Is.GreaterThanOrEqualTo(ShrineSettings.GuardHP(i - 1)));
+
+        Assert.That(ShrineSettings.GuardHP(1), Is.LessThan(Calibration.Current.Mob("Charger").hp));
     }
 
     [Test]
